@@ -60,12 +60,11 @@ Available now:
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode, recording of live actions and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
 - Remote control from other devices through the built-in web server, with the address as a QR code
-- 3D stage in real scale: library of trusses, stage elements, fixtures and musicians, your own `.obj` models, screens and LED walls copying the video outputs with their mapping, hanging and mounting, and a live view of the fixtures from the DMX output with beams, gobos, prisms, effects and shadows
+- 3D stage in real scale: library of trusses, stage elements, fixtures and musicians, your own `.obj` models, screens, LED walls and video projectors copying the video outputs with their mapping, hanging and mounting, and a live view of the fixtures from the DMX output with beams, gobos, prisms, effects and shadows
 - Multilingual interface (English and Italian), extensible with language packs
 
 Planned (see [ROADMAP.md](ROADMAP.md)):
 
-- Virtual projectors in the 3D stage
 - 3D mapping; several synchronized machines
 - Layout for phones, OSC control surfaces and installers
 

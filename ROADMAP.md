@@ -137,13 +137,13 @@ A two-preset console (A/B) like the classic hardware desks, defined with the hum
 - [x] 7.4 Layers: video, overlay images, opacity, transitions
 - [x] 7.5 Video inputs (webcams and capture cards) as layer sources, with quality and frame rate per layer, without sound
 - [x] 7.6 Preview and program, with Take and transition time; the program of the outputs is recorded in scenes
-- [ ] 7.7 Text gobos: text layers on the video outputs and LED walls, with a gobo look (done on the video outputs; 3D stage and pixel mapping with Phases 13 and 14)
+- [x] 7.7 Text gobos: text layers on the video outputs and LED walls, with a gobo look
   - [x] 7.7.1 Text, font, size, weight, color, outline, alignment and position
   - [x] 7.7.2 Gobo look: shape mask (circle or custom) with soft edge, focus (blur), rotation, prism repeat
   - [x] 7.7.3 Animations: scroll, rotation, fade, type-on; speed and direction
   - [x] 7.7.4 Dynamic texts: cue or song name, timecode, clock, countdown (the timecode follows the shared clock of Phase 8.5)
   - [x] 7.7.5 Text gobos recallable from scenes, cues and the timeline, saved in `show.json` with their own presets (timeline with Phase 8)
-  - [ ] 7.7.6 Shown in the 3D stage on screens, LED walls and virtual projectors (13.9), and usable in the pixel mapping (5.4, 14.5)
+  - [x] 7.7.6 Shown in the 3D stage on screens, LED walls and virtual projectors (13.9), and usable in the pixel mapping (5.4, 14.5)
 - [x] 7.8 Timer screens for live shows (requested by the human on 2026-11-26): current time, countdown for a duration, countdown to a time, stopwatch; controlled from the Video section and the grid
 
 ## Phase 8 - Pre-programmed shows (track timeline)
@@ -240,11 +240,11 @@ Static website presenting Backshade, in English and Italian. It lives in `/landi
   - [x] 13.6.4 Visible beams (volumetric cones) and light on the stage surfaces, with an optional haze level
 - [x] 13.7 Performance: frame rate limit, quality levels, beam on/off switch
 - [x] 13.8 Import of custom `.obj` models into the show folder
-- [ ] 13.9 Video outputs in the 3D stage, to pre-program the whole show (lights and video together) without the real hardware:
+- [x] 13.9 Video outputs in the 3D stage, to pre-program the whole show (lights and video together) without the real hardware:
   - [x] 13.9.1 Screens and LED walls: flat or curved surfaces, sized in meters and pixels, showing the real program output of the linked video output as a live texture
-  - [ ] 13.9.2 Virtual projectors: position, orientation, lens (throw ratio, lens shift), brightness and aspect ratio; the image is projected on the stage surfaces and models, with the visible light cone
-  - [ ] 13.9.3 Preview of the videomapping (Phase 14): warp, masks and edge blending shown on the 3D surfaces as they would appear in the venue (done on screens and LED walls; virtual projectors with 13.9.2)
-  - [ ] 13.9.4 Screens, LED walls and projectors placed in the stage editor and linked to the video outputs of Phase 7; layout saved in `show.json`
+  - [x] 13.9.2 Virtual projectors: position, orientation, lens (throw ratio, lens shift), brightness and aspect ratio; the image is projected on the stage surfaces and models, with the visible light cone
+  - [x] 13.9.3 Preview of the videomapping (Phase 14): warp, masks and edge blending shown on the 3D surfaces as they would appear in the venue
+  - [x] 13.9.4 Screens, LED walls and projectors placed in the stage editor and linked to the video outputs of Phase 7; layout saved in `show.json`
 - [ ] 13.10 Overcome the limits of the live emulation (requested by the human on 2026-11-28):
   - [x] 13.10.1 Beams stopped by the objects they meet
   - [x] 13.10.2 Focus, frost and iris
