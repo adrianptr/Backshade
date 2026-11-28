@@ -18,8 +18,6 @@ import {
     type VideoOutputConfig
 } from '../../shared/video/video';
 import { mappingOf, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
-import type { ShowStage } from '../../shared/stage/stage';
-import type { MappingSurface } from '../../shared/video/mapping';
 import type { TimerState } from '../../shared/video/show-timer';
 import type { GoboContext } from '../../shared/video/text-gobo';
 import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
@@ -63,8 +61,7 @@ export class VideoEngine {
     /**
      * @param timerStates - Live states of the timer screens
      */
-    constructor(video: () => ShowVideo | null, onState: (compositions: Record<string, OutputComposition>) => void, timerStates: () => Record<string, TimerState>,
-        private readonly stage: () => ShowStage | null, private readonly readModel: (id: string) => { obj: string; mtl: string | null }) {
+    constructor(video: () => ShowVideo | null, onState: (compositions: Record<string, OutputComposition>) => void, timerStates: () => Record<string, TimerState>) {
         this.video = video;
         this.onState = onState;
         this.timerStates = timerStates;
@@ -116,7 +113,7 @@ export class VideoEngine {
             }
             let window = this.windows.get(output.id);
             if (window === undefined) {
-                window = new OutputWindow(output, output.enabled, (frames) => videoSamples.receive(output.id, frames), this.readModel);
+                window = new OutputWindow(output, output.enabled, (frames) => videoSamples.receive(output.id, frames));
                 this.windows.set(output.id, window);
                 window.compose(this.message(output, this.withTimeline(output.id, state.program), 0));
             } else {
@@ -369,24 +366,10 @@ export class VideoEngine {
         });
     }
 
-    /** What the 3D surfaces of a mapping need from the stage */
-    private scenes3d(surfaces: readonly MappingSurface[]): Pick<ComposeMessage, 'scenes3d' | 'models'> {
-        const stage = this.stage();
-        const scenes: ComposeMessage['scenes3d'] = {};
-        for (const surface of surfaces) {
-            const projector = stage?.objects.find((object) => object.id === surface.three?.projector);
-            if (stage !== null && projector?.projector) {
-                const mapped = new Set(projector.projector.mapped);
-                scenes[projector.id] = { projector, objects: stage.objects.filter((object) => mapped.has(object.id)), viewpoint: projector.projector.viewpoint };
-            }
-        }
-        return { scenes3d: scenes, models: Object.keys(scenes).length > 0 ? stage?.models ?? [] : [] };
-    }
-
     private message(output: VideoOutputConfig, layers: LayerState[], transition: number): ComposeMessage {
         return {
             layers, since: this.track(output, layers), transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
-            ...this.mapping(output).mapping, ...this.scenes3d(this.mapping(output).mapping.surfaces), morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name
+            ...this.mapping(output).mapping, morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror
         };
     }
 

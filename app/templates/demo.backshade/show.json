@@ -1907,6 +1907,29 @@
               "fit": "fill",
               "loop": true
             }
+          ],
+          "demo-output-rear": [
+            {
+              "source": {
+                "kind": "video",
+                "file": "color-loop.webm"
+              },
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            },
+            {
+              "source": null,
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            },
+            {
+              "source": null,
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            }
           ]
         },
         "mixer": null,
@@ -3046,73 +3069,51 @@
               },
               "black": 0
             }
-          },
-          {
-            "id": "demo-preset-3d",
-            "name": "3D on the side screen",
-            "morph": 0,
-            "surfaces": [
-              {
-                "id": "demo-surface-3d",
-                "name": "Side screen in 3D",
-                "source": "program",
-                "corners": [
-                  [
-                    0,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    1
-                  ],
-                  [
-                    0,
-                    1
-                  ]
-                ],
-                "crop": {
-                  "x": 0,
-                  "y": 0,
-                  "width": 1,
-                  "height": 1
-                },
-                "three": {
-                  "projector": "demo-projector"
-                }
-              }
-            ],
-            "masks": [],
-            "blend": {
-              "edges": {
-                "left": {
-                  "width": 0,
-                  "curve": 2,
-                  "gamma": 2.2
-                },
-                "right": {
-                  "width": 0.06,
-                  "curve": 2,
-                  "gamma": 2.2
-                },
-                "top": {
-                  "width": 0,
-                  "curve": 2,
-                  "gamma": 2.2
-                },
-                "bottom": {
-                  "width": 0,
-                  "curve": 2,
-                  "gamma": 2.2
-                }
-              },
-              "black": 0
-            }
           }
-        ]
+        ],
+        "mirror": false
+      },
+      {
+        "id": "demo-output-rear",
+        "name": "Rear screen",
+        "enabled": false,
+        "display": "",
+        "fullscreen": false,
+        "x": 760,
+        "y": 80,
+        "width": 640,
+        "height": 360,
+        "stack": 1,
+        "layers": 3,
+        "surfaces": [],
+        "masks": [],
+        "blend": {
+          "edges": {
+            "left": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "right": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "top": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "bottom": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            }
+          },
+          "black": 0
+        },
+        "presets": [],
+        "mirror": true
       }
     ],
     "gobos": [
@@ -4689,25 +4690,25 @@
           "moduleWidth": 1,
           "moduleHeight": 1,
           "curve": 0,
-          "output": "",
+          "output": "demo-output-rear",
           "area": {
             "x": 0,
             "y": 0,
             "width": 1,
             "height": 1
-          }
+          },
+          "fabric": "tulle"
         }
       },
       {
         "fixture": null,
         "screen": null,
-        "projector": null,
         "id": "demo-projector-stand",
         "model": "windup-stand",
         "position": [
-          7.15,
+          8.85,
           0,
-          2.59
+          -3.79
         ],
         "rotation": [
           0,
@@ -4720,32 +4721,16 @@
       {
         "fixture": null,
         "screen": null,
-        "projector": {
-          "throwRatio": 1.5,
-          "shiftX": 0,
-          "shiftY": 0,
-          "lumens": 5000,
-          "aspect": "16:9",
-          "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
-          "mapped": [
-            "demo-projection-screen"
-          ],
-          "viewpoint": [
-            0,
-            1.7,
-            14
-          ]
-        },
         "id": "demo-projector",
         "model": "projector",
         "position": [
-          7.15,
+          8.85,
           1.7,
-          2.59
+          -3.79
         ],
         "rotation": [
           0,
-          -15,
+          165,
           0
         ],
         "hungOn": "demo-projector-stand",

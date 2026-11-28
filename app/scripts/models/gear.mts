@@ -123,3 +123,21 @@ export function djBooth(): Obj {
     }
     return obj;
 }
+
+/** Video projector: a box with its lens, looking upstage, standing on its feet */
+export function videoProjector(): Obj {
+    const obj = new Obj();
+    obj.object('projector');
+    obj.material('panel');
+    obj.box([0, 0.11, 0], [0.5, 0.18, 0.45]);
+    obj.material('body');
+    obj.tube([0, 0.11, -0.2], [0, 0.11, -0.26], 0.065, 16);
+    for (const x of [-0.2, 0.2]) {
+        for (const z of [-0.17, 0.17]) {
+            obj.box([x, 0.01, z], [0.05, 0.02, 0.05]);
+        }
+    }
+    obj.material('lens');
+    obj.tube([0, 0.11, -0.26], [0, 0.11, -0.265], 0.05, 16);
+    return obj;
+}

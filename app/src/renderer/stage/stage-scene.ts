@@ -8,7 +8,6 @@ import { isScreenModel } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
 import { loadModel, modelKey, type ModelInfo } from './model-library.js';
 import { screenMesh } from './stage-screen-mesh.js';
-import { projectorMesh } from './stage-projector-mesh.js';
 
 interface Entry {
     model: string;
@@ -54,7 +53,7 @@ export class StageScene {
             const info = this.models.get(object.model);
             const screen = object.screen;
             // A screen is made again when its modules or curve change
-            const key = screen !== null ? `${screen.columns} ${screen.rows} ${screen.moduleWidth} ${screen.moduleHeight} ${screen.curve}`
+            const key = screen !== null ? `${screen.columns} ${screen.rows} ${screen.moduleWidth} ${screen.moduleHeight} ${screen.curve} ${screen.fabric}`
                 : info === undefined ? '' : modelKey(info);
             if (entry === undefined || entry.model !== object.model || entry.key !== key) {
                 if (entry !== undefined) {
@@ -64,9 +63,7 @@ export class StageScene {
                 entry.node.userData.stageId = object.id;
                 this.entries.set(object.id, entry);
                 this.root.add(entry.node);
-                if (object.projector !== null) {
-                    entry.node.add(projectorMesh());
-                } else if (screen !== null && isScreenModel(object.model)) {
+                if (screen !== null && isScreenModel(object.model)) {
                     entry.node.add(screenMesh(screen, object.model));
                 } else {
                     loading.push(this.fill(entry));

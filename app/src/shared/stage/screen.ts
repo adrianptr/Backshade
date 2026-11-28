@@ -9,7 +9,13 @@ import type { Crop } from '../video/mapping.js';
 export const SCREEN_MODELS = ['led-wall', 'projection-screen'] as const;
 export type ScreenModel = typeof SCREEN_MODELS[number];
 
+/** What a projection screen is made of: an opaque cloth, or a tulle partly clear */
+export type ScreenFabric = 'cloth' | 'tulle';
+export const SCREEN_FABRICS: readonly ScreenFabric[] = ['cloth', 'tulle'];
+
 export interface StageScreen {
+    /** Projection screens only; LED walls are always "cloth" */
+    fabric: ScreenFabric;
     /** Modules across and up */
     columns: number;
     rows: number;
@@ -38,6 +44,7 @@ export function isScreenModel(model: string): model is ScreenModel {
 export function newScreen(model: ScreenModel): StageScreen {
     const led = model === 'led-wall';
     return {
+        fabric: 'cloth',
         columns: led ? 8 : 4,
         rows: led ? 4 : 2,
         moduleWidth: led ? 0.5 : 1,
@@ -60,6 +67,7 @@ export function normalizeScreen(value: unknown, model: ScreenModel): StageScreen
     const x = within(area.x, { min: 0, max: 0.99 }, 0);
     const y = within(area.y, { min: 0, max: 0.99 }, 0);
     return {
+        fabric: model === 'projection-screen' && SCREEN_FABRICS.includes(input.fabric as ScreenFabric) ? input.fabric as ScreenFabric : 'cloth',
         columns: Math.round(within(input.columns, SCREEN_LIMITS.columns, base.columns)),
         rows: Math.round(within(input.rows, SCREEN_LIMITS.rows, base.rows)),
         moduleWidth: within(input.moduleWidth, SCREEN_LIMITS.module, base.moduleWidth),

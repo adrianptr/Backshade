@@ -12,7 +12,7 @@ import path from 'node:path';
 import { deck, drumRiser, stairs } from './models/deck.mts';
 import { amp, bassAmp, combo, paSpeaker, subwoofer, wedge } from './models/elements.mts';
 import { blinder, BOSS_LIGHTS, DERBY_FRONT, followSpot, ledBar, movingBeam, movingHead, movingWash, par, QUAD_SPOTS, STROBE_LEDS, stairvilleBossFx, stairvilleQuad, strobe } from './models/fixtures.mts';
-import { djBooth, guitarStand, keyboardStand, largeCase, micStand, smallCase } from './models/gear.mts';
+import { djBooth, guitarStand, keyboardStand, largeCase, micStand, smallCase, videoProjector } from './models/gear.mts';
 import { acousticGuitarist, bassist, drummer, guitarist, keyboardist, pianist } from './models/musicians.mts';
 import type { Obj } from './models/obj.mts';
 import { flutist, harpist, saxophonist, stringTrio, trombonist, trumpeter, violinist } from './models/orchestra.mts';
@@ -127,6 +127,8 @@ const MODELS: Model[] = [
     ...musician('flutist', flutist),
     ...musician('string-trio', (build) => stringTrio(build)),
     { id: 'string-trio-mixed', category: 'musicians', obj: stringTrio('female', 'male', 'female') },
+    // Scenery only: the video is not projected in the stage. Hung by its top, standing on its bottom
+    { id: 'projector', category: 'elements', obj: videoProjector(), hang: 0.2, mount: 0 },
     { id: 'windup-stand', category: 'elements', obj: windupStand(), lift: WINDUP },
     { id: 'amp', category: 'elements', obj: amp() },
     { id: 'guitar-combo', category: 'elements', obj: combo() },

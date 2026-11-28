@@ -19,6 +19,9 @@ const LOOKS: Readonly<Record<ScreenModel, number>> = { 'projection-screen': 0xe8
 
 const DEPTH: Readonly<Record<ScreenModel, number>> = { 'projection-screen': 0.04, 'led-wall': 0.09 };
 
+/** Thickness of the frame of a tulle */
+const FRAME = 0.04;
+
 /** Point of the face at a share u of its width, and the direction it looks to */
 function arc(screen: StageScreen, u: number): { x: number; z: number; nx: number; nz: number } {
     const width = screenWidth(screen);
@@ -62,15 +65,29 @@ export function screenMesh(screen: StageScreen, model: ScreenModel): THREE.Group
         return new THREE.Vector3(x - nx * back, y, z - nz * back);
     };
     const depth = DEPTH[model];
+    const tulle = screen.fabric === 'tulle';
     const face = new THREE.Mesh(
         strip((u) => point(u, 0, 0), (u) => point(u, height, 0), pieces),
-        new THREE.MeshStandardMaterial({ color: LOOKS[model], roughness: 0.9, side: THREE.FrontSide })
+        new THREE.MeshStandardMaterial({
+            color: LOOKS[model],
+            roughness: 0.9,
+            side: tulle ? THREE.DoubleSide : THREE.FrontSide,
+            transparent: tulle,
+            opacity: tulle ? 0.65 : 1,
+            depthWrite: !tulle
+        })
     );
     face.name = SCREEN_FACE;
     const body = stageMaterial('body');
     const group = new THREE.Group();
+    group.add(face);
+    if (tulle) {
+        // Only a frame: nothing stands behind the net
+        const rail = (from: number, to: number): THREE.Mesh => new THREE.Mesh(strip((u) => point(u, from, 0), (u) => point(u, to, 0), pieces), body);
+        group.add(rail(height, height + FRAME), rail(-FRAME, 0));
+        return group;
+    }
     group.add(
-        face,
         // Back, top and bottom
         new THREE.Mesh(strip((u) => point(u, 0, depth), (u) => point(u, height, depth), pieces), body),
         new THREE.Mesh(strip((u) => point(u, height, 0), (u) => point(u, height, depth), pieces), body),

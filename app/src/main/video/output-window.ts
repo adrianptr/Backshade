@@ -6,7 +6,7 @@
  */
 
 import { BrowserWindow, screen, type Display } from 'electron';
-import { VIDEO_MODEL_CHANNEL, VIDEO_OUTPUT_CHANNEL, VIDEO_PIXELS_CHANNEL, VIDEO_SAMPLE_CHANNEL, type ComposeMessage, type SampleRequest } from '../../shared/video/video-output-protocol';
+import { VIDEO_OUTPUT_CHANNEL, VIDEO_PIXELS_CHANNEL, VIDEO_SAMPLE_CHANNEL, type ComposeMessage, type SampleRequest } from '../../shared/video/video-output-protocol';
 import type { VideoOutputConfig, VideoDisplay } from '../../shared/video/video';
 import { VIDEO_OUTPUT_PRELOAD_FILE } from '../paths';
 import * as appProtocol from '../protocol/app-protocol';
@@ -41,7 +41,7 @@ export class OutputWindow {
      * @param shown - The output is on; otherwise it only gives pixels
      * @param pixels - Called with the frames of the sampled areas
      */
-    constructor(config: VideoOutputConfig, readonly shown: boolean, pixels: (frames: unknown) => void, readModel: (id: string) => { obj: string; mtl: string | null }) {
+    constructor(config: VideoOutputConfig, readonly shown: boolean, pixels: (frames: unknown) => void) {
         this.window = new BrowserWindow({
             show: false,
             frame: false,
@@ -57,7 +57,6 @@ export class OutputWindow {
                 backgroundThrottling: false
             }
         });
-        this.window.webContents.ipc.handle(VIDEO_MODEL_CHANNEL, (_event, id: unknown) => readModel(String(id)));
         this.window.webContents.ipc.on(VIDEO_PIXELS_CHANNEL, (_event, frames: unknown) => pixels(frames));
         this.window.webContents.on('did-finish-load', () => {
             this.ready = true;

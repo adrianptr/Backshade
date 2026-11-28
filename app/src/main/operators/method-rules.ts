@@ -169,7 +169,6 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'video.updateOutput': edit('video'),
     'video.removeOutput': edit('video'),
     'video.setMapping': edit('video'),
-    'stage.adjustProjector': edit('video'),
     'video.savePreset': edit('video'),
     'video.deletePreset': edit('video'),
     'video.recallPreset': play('video'),

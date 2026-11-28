@@ -237,8 +237,8 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
             continue;
         }
         const scenery = kind === 'stageFixtures' && objects.some((object) => object.hungOn !== null) ? [importKey('stageScenery', 'stage')] : [];
-        // Screens and projectors come with the video outputs they show
-        const shown = [...new Set(objects.flatMap((object) => from.video.outputs.some((output) => output.id === (object.screen ?? object.projector)?.output) ? [importKey('videoOutput', (object.screen ?? object.projector)!.output)] : []))];
+        // Screens come with the video outputs they show
+        const shown = [...new Set(objects.flatMap((object) => from.video.outputs.some((output) => output.id === object.screen?.output) ? [importKey('videoOutput', object.screen!.output)] : []))];
         items.push({
             key: importKey(kind, 'stage'),
             kind,

@@ -1,20 +1,20 @@
 /**
- * Pictures of the screens, LED walls and projectors of the stage. Setting
- * up, each shows a test card to place it; in the live view it shows an exact copy of its
- * video output, videomapping included, made in this window out of sight.
+ * Pictures of the screens and LED walls of the stage. Setting up, each shows
+ * a test card to place it; in the live view it shows the program of its video
+ * output, without videomapping (decided by the human: the mapping is only in
+ * the real world), played in this window out of sight.
  */
 
 import * as THREE from 'three';
 import { create } from '../../framework/ts/index.js';
-import { aspectRatio } from '../../shared/stage/projector.js';
-import { screenHeight, screenWidth } from '../../shared/stage/screen.js';
+import { screenHeight, screenWidth, type StageScreen } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
-import type { Crop } from '../../shared/video/mapping.js';
 import type { ShowVideo, VideoOutputConfig } from '../../shared/video/video.js';
 import { showError } from '../dialogs/show-error.js';
 import { engine } from '../transport/engine.js';
+import { CompositionView } from '../video/composition-view.js';
+import { drawComposition } from '../video/draw-composition.js';
 import { testCard } from '../video/mapping-test-card.js';
-import { OutputPicture } from '../video/output-picture.js';
 import { SCREEN_FACE } from './stage-screen-mesh.js';
 import type { StageScene } from './stage-scene.js';
 import type { StageView } from './stage-view.js';
@@ -22,26 +22,18 @@ import type { StageView } from './stage-view.js';
 /** Time between two pictures of the live view, and between two readings of what is on air */
 const FRAME_MS = 40;
 const READ_MS = 100;
+/** How often the videos are brought back to the clock */
+const SYNC_MS = 500;
 /** Longest side of the picture of a screen, in pixels */
 const PICTURE = 1024;
 
 interface Player {
     holder: HTMLDivElement;
-    output: OutputPicture;
-    /** Message shown now, to apply changes only */
+    view: CompositionView;
+    /** Layers shown now, to show changes only */
     shown: string;
-}
-
-/** A screen or projector that shows an output */
-interface Target {
-    object: StageObject;
-    output: string;
-    /** Shape of the picture */
-    width: number;
-    height: number;
-    /** Part of the output on a screen, null for the whole output on a projector */
-    area: Crop | null;
-    face: THREE.Mesh | null;
+    /** Timer that keeps the videos on the clock of the engine */
+    sync: number;
 }
 
 interface Picture {
@@ -57,15 +49,8 @@ export class StageScreens {
     private readonly pictures = new Map<string, Picture>();
     private frameTimer = 0;
     private readTimer = 0;
-    private readonly scratch = create('canvas');
-    private changed: () => void = () => undefined;
 
     constructor(private readonly view: StageView, private readonly scene: StageScene) {}
-
-    /** Called when pictures are made again */
-    onChange(listener: () => void): void {
-        this.changed = listener;
-    }
 
     /** Reads the video outputs of the show again */
     async load(): Promise<void> {
@@ -100,34 +85,26 @@ export class StageScreens {
         this.refresh();
     }
 
-    /** Picture of a projector, null while it has nothing to show */
-    picture(id: string): THREE.Texture | null {
-        return this.pictures.get(id)?.texture ?? null;
+    private output(screen: StageScreen): VideoOutputConfig | undefined {
+        return this.video?.outputs.find((output) => output.id === screen.output);
     }
 
-    private output(id: string): VideoOutputConfig | undefined {
-        return this.video?.outputs.find((output) => output.id === id);
-    }
-
-    /** Screens and projectors, with the shape of their picture */
-    private targets(): Target[] {
-        return this.objects.flatMap((object): Target[] => {
-            const { screen, projector } = object;
-            if (projector !== null) {
-                return [{ object, output: projector.output, width: aspectRatio(projector.aspect), height: 1, area: null, face: null }];
-            }
+    private screens(): Array<{ object: StageObject; screen: StageScreen; face: THREE.Mesh }> {
+        return this.objects.flatMap((object) => {
             const face = this.scene.node(object.id)?.getObjectByName(SCREEN_FACE);
-            return screen !== null && face instanceof THREE.Mesh ? [{ object, output: screen.output, width: screenWidth(screen), height: screenHeight(screen), area: screen.area, face }] : [];
+            return object.screen !== null && face instanceof THREE.Mesh ? [{ object, screen: object.screen, face }] : [];
         });
     }
 
-    /** Makes the pictures and gives every screen face the material of the mode */
+    /** Gives every screen face the material of the mode */
     private refresh(): void {
         const used = new Set<string>();
-        this.targets().forEach(({ object, output: outputId, width, height, face }, index) => {
+        this.screens().forEach(({ object, screen, face }, index) => {
             used.add(object.id);
-            const output = this.output(outputId);
-            const size = face === null ? '' : `${width} x ${height} m`;
+            const material = face.material as THREE.MeshStandardMaterial;
+            const output = this.output(screen);
+            const width = screenWidth(screen);
+            const height = screenHeight(screen);
             const key = this.live ? `live ${width} ${height} ${output?.id ?? ''}` : `card ${index} ${width} ${height} ${output?.name ?? ''}`;
             let picture = this.pictures.get(object.id);
             if (picture?.key !== key) {
@@ -135,22 +112,30 @@ export class StageScreens {
                 picture = undefined;
                 if (!this.live || output !== undefined) {
                     const scale = PICTURE / Math.max(width, height);
-                    const canvas = this.live ? create('canvas') : testCard(index + 1, size, output?.name ?? '');
+                    const canvas = this.live ? create('canvas') : testCard(index + 1, `${width} x ${height} m`, output?.name ?? '');
                     if (this.live) {
                         canvas.width = Math.max(1, Math.round(width * scale));
                         canvas.height = Math.max(1, Math.round(height * scale));
                     }
                     const texture = new THREE.CanvasTexture(canvas);
-                    // Screens are drawn by the library; projectors add the values as they are
-                    texture.colorSpace = face === null ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+                    texture.colorSpace = THREE.SRGBColorSpace;
                     picture = { key, texture };
                     this.pictures.set(object.id, picture);
                 } else {
                     this.pictures.delete(object.id);
                 }
             }
-            if (face !== null) {
-                this.dress(face.material as THREE.MeshStandardMaterial, picture?.texture ?? null);
+            const texture = picture?.texture ?? null;
+            // The picture gives its own light; the base colour is left to the lights of the stage only without it
+            const map = this.live ? null : texture;
+            const emissiveMap = this.live ? texture : null;
+            if (material.map !== map || material.emissiveMap !== emissiveMap || material.userData.base === undefined) {
+                material.userData.base ??= material.color.getHex();
+                material.map = map;
+                material.emissiveMap = emissiveMap;
+                material.emissive.set(emissiveMap === null ? 0x000000 : 0xffffff);
+                material.color.set(map !== null ? 0xffffff : emissiveMap !== null ? 0x222222 : material.userData.base as number);
+                material.needsUpdate = true;
             }
         });
         for (const [id, picture] of this.pictures) {
@@ -159,27 +144,12 @@ export class StageScreens {
                 this.pictures.delete(id);
             }
         }
-        this.changed();
         this.view.draw();
-    }
-
-    private dress(material: THREE.MeshStandardMaterial, texture: THREE.Texture | null): void {
-        // The picture gives its own light; the base colour is left to the lights of the stage only without it
-        const map = this.live ? null : texture;
-        const emissiveMap = this.live ? texture : null;
-        if (material.map !== map || material.emissiveMap !== emissiveMap || material.userData.base === undefined) {
-            material.userData.base ??= material.color.getHex();
-            material.map = map;
-            material.emissiveMap = emissiveMap;
-            material.emissive.set(emissiveMap === null ? 0x000000 : 0xffffff);
-            material.color.set(map !== null ? 0xffffff : emissiveMap !== null ? 0x222222 : material.userData.base as number);
-            material.needsUpdate = true;
-        }
     }
 
     /** Reads what is on air and shows it in the compositions of the outputs used */
     private async read(): Promise<void> {
-        const wanted = new Set(this.targets().flatMap((target) => this.output(target.output) !== undefined ? [target.output] : []));
+        const wanted = new Set(this.objects.flatMap((object) => object.screen !== null && this.output(object.screen) !== undefined ? [object.screen.output] : []));
         if (!this.live || this.video === null) {
             return;
         }
@@ -201,17 +171,21 @@ export class StageScreens {
             let player = this.players.get(output.id);
             if (player === undefined) {
                 const holder = create('div', { classes: ['stage-composition'] });
+                const view = new CompositionView();
+                view.mount(holder);
                 document.body.append(holder);
-                player = { holder, output: new OutputPicture(holder), shown: '' };
+                player = { holder, view, shown: '', sync: window.setInterval(() => view.sync(), SYNC_MS) };
                 this.players.set(output.id, player);
             }
             // A fullscreen output has the proportions of its display
             const display = displays.find((item) => String(item.id) === output.display) ?? displays.find((item) => item.primary);
             const size = output.fullscreen && display !== undefined ? display : output;
             player.holder.style.setProperty('--ratio', `${size.width} / ${size.height}`);
-            const shown = JSON.stringify(message);
+            player.view.setGobos(message.gobos, message.context);
+            player.view.setTimers(message.timers, message.timerStates);
+            const shown = JSON.stringify([message.layers, message.since]);
             if (shown !== player.shown) {
-                player.output.apply(player.shown === '' ? { ...message, transition: 0, morph: 0 } : message);
+                player.view.show(message.layers, player.shown === '' ? 0 : message.transition, message.since);
                 player.shown = shown;
             }
         }
@@ -219,45 +193,24 @@ export class StageScreens {
 
     private draw(): void {
         let drawn = false;
-        for (const { object, output, area } of this.targets()) {
-            const player = this.players.get(output);
+        for (const { object, screen } of this.screens()) {
+            const player = this.players.get(screen.output);
             const picture = this.pictures.get(object.id);
             const context = (picture?.texture.image as HTMLCanvasElement | undefined)?.getContext('2d');
-            if (player === undefined || picture === undefined || !context) {
-                continue;
+            if (player !== undefined && picture !== undefined && context) {
+                drawComposition(context, player.view.element, null, screen.area);
+                picture.texture.needsUpdate = true;
+                drawn = true;
             }
-            if (area !== null) {
-                player.output.copy(context, area);
-            } else {
-                this.letterbox(context, player);
-            }
-            picture.texture.needsUpdate = true;
-            drawn = true;
         }
         if (drawn) {
             this.view.draw();
         }
     }
 
-    /** The whole output inside the image of a projector, with black bars when their shapes differ */
-    private letterbox(context: CanvasRenderingContext2D, player: Player): void {
-        const { width, height } = context.canvas;
-        const ratio = player.holder.clientWidth / Math.max(1, player.holder.clientHeight);
-        const fit = Math.min(width, height * ratio);
-        this.scratch.width = Math.max(1, Math.round(fit));
-        this.scratch.height = Math.max(1, Math.round(fit / ratio));
-        const inner = this.scratch.getContext('2d');
-        if (inner === null) {
-            return;
-        }
-        player.output.copy(inner, { x: 0, y: 0, width: 1, height: 1 });
-        context.fillStyle = '#000';
-        context.fillRect(0, 0, width, height);
-        context.drawImage(this.scratch, (width - this.scratch.width) / 2, (height - this.scratch.height) / 2);
-    }
-
     private remove(player: Player): void {
-        player.output.destroy();
+        window.clearInterval(player.sync);
+        player.view.destroy();
         player.holder.remove();
     }
 }

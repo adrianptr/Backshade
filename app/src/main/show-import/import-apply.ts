@@ -425,27 +425,11 @@ export function planImport(
                 id,
                 fixture,
                 hungOn: object.hungOn === null ? null : stageIds.get(object.hungOn) ?? null,
-                screen: object.screen === null ? null : { ...object.screen, output: videoIds.get(object.screen.output) ?? '' },
-                projector: object.projector === null ? null : { ...object.projector, output: videoIds.get(object.projector.output) ?? '' }
+                screen: object.screen === null ? null : { ...object.screen, output: videoIds.get(object.screen.output) ?? '' }
             });
         }
         done();
     }
 
-    // 3D mapping: projectors and mapped objects took new identifiers
-    const moved = (id: string): string => stageIds.get(id) ?? id;
-    const newObjects = new Set(stageIds.values());
-    for (const object of (stage as ShowStage | null)?.objects ?? []) {
-        if (object.projector !== null && newObjects.has(object.id)) {
-            object.projector = { ...object.projector, mapped: object.projector.mapped.map(moved) };
-        }
-    }
-    const newOutputs = new Set(videoIds.values());
-    for (const output of (video as ShowVideo | null)?.outputs.filter((item) => newOutputs.has(item.id)) ?? []) {
-        const move = (surfaces: typeof output.surfaces): typeof output.surfaces =>
-            surfaces.map((surface) => surface.three === undefined ? surface : { ...surface, three: { projector: moved(surface.three.projector) } });
-        output.surfaces = move(output.surfaces);
-        output.presets = output.presets.map((preset) => ({ ...preset, surfaces: move(preset.surfaces) }));
-    }
     return { patch, memories, audio, video, operators, stage, copies, result };
 }

@@ -4,14 +4,14 @@
  */
 
 import { Key, Label, NumberField, SelectField, Stack } from '../../framework/ts/index.js';
-import { SCREEN_LIMITS, type StageScreen } from '../../shared/stage/screen.js';
+import { SCREEN_FABRICS, SCREEN_LIMITS, type ScreenFabric, type StageScreen } from '../../shared/stage/screen.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { openAreaDialog } from '../sections/matrices/area-dialog.js';
 import { moduleFields, screenSize } from './screen-dialog.js';
 
-export function screenControls(screen: StageScreen, outputs: readonly VideoOutputConfig[], change: (screen: StageScreen) => void): Stack {
+export function screenControls(model: string, screen: StageScreen, outputs: readonly VideoOutputConfig[], change: (screen: StageScreen) => void): Stack {
     let current = screen;
     const set = (part: Partial<StageScreen>): void => {
         current = { ...current, ...part };
@@ -32,10 +32,18 @@ export function screenControls(screen: StageScreen, outputs: readonly VideoOutpu
         let chosen = current.area;
         void openAreaDialog({ output: current.output, layer: null, area: current.area }, (next) => {
             chosen = next;
-        }, () => set({ area: chosen }), true).catch(showError);
+        }, () => set({ area: chosen })).catch(showError);
     });
+    // LED walls give their own light: only projection screens have a fabric
+    const fabric = new SelectField<ScreenFabric>({
+        label: t('stage.screen.fabric'),
+        options: SCREEN_FABRICS.map((value) => ({ value, label: t(`stage.screen.fabrics.${value}`) })),
+        value: screen.fabric
+    });
+    fabric.onChange((value) => set({ fabric: value }));
+    fabric.element.hidden = model !== 'projection-screen';
     return new Stack({
         gap: 8,
-        children: [new Label({ text: screenSize(screen), size: 'small', tone: 'secondary' }), moduleFields(screen, set), curve, output, area]
+        children: [new Label({ text: screenSize(screen), size: 'small', tone: 'secondary' }), fabric, moduleFields(screen, set), curve, output, area]
     });
 }

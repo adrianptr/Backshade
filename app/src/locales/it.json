@@ -608,7 +608,8 @@
       "frameRate": "Fotogrammi",
       "fps": "{rate} fps",
       "goboName": "Gobo: {name}",
-      "timerName": "Timer: {name}"
+      "timerName": "Timer: {name}",
+      "mirror": "Specchiata (retroproiezione)"
     },
     "gobos": {
       "title": "Gobo di testo",
@@ -1535,7 +1536,7 @@
         "musicians": "Musicisti",
         "elements": "Elementi di scena",
         "custom": "Modelli importati",
-        "screens": "Schermi e proiettori"
+        "screens": "Schermi e ledwall"
       },
       "models": {
         "truss-05m": "Traliccio, 0,5 m",
@@ -1695,33 +1696,12 @@
         "moduleWidth": "Larghezza modulo",
         "moduleHeight": "Altezza modulo",
         "size": "Misura: {width} x {height} m",
-        "curve": "Curvatura (arco)"
-      },
-      "projector": {
-        "lens": "Ottica",
-        "lenses": {
-          "short": "Corta ({ratio})",
-          "standard": "Standard ({ratio})",
-          "long": "Lunga ({ratio})",
-          "custom": "Personalizzata"
-        },
-        "throwRatio": "Rapporto di tiro",
-        "shiftX": "Shift laterale",
-        "shiftY": "Shift in alto",
-        "lumens": "Luminosità (lumen)",
-        "aspect": "Formato immagine",
-        "pan": "Pan",
-        "tilt": "Tilt",
-        "image": "Immagine {width} x {height} m a {distance} m",
-        "noSurface": "Niente davanti all'ottica",
-        "tooMany": "Il palco mostra al massimo {count} proiettori."
-      },
-      "mapping3d": {
-        "title": "Mapping 3D",
-        "objects": "Oggetti mappati ({count})",
-        "objectsTitle": "Oggetti mappati da questo proiettore",
-        "viewpoint": "Punto di vista del pubblico: X {x} m, altezza {y} m, Z {z} m",
-        "useView": "Punto di vista da questa vista"
+        "curve": "Curvatura (arco)",
+        "fabric": "Tipo di telo",
+        "fabrics": {
+          "cloth": "Telo",
+          "tulle": "Tulle, semitrasparente"
+        }
       }
     },
     "library": {
@@ -1803,15 +1783,7 @@
       "fit": "Adatta",
       "snapPoints": "Aggancia a bordi e punti",
       "snapGrid": "Aggancia alla griglia",
-      "gridStep": "Passo della griglia",
-      "addThree": "Aggiungi superficie 3D",
-      "noThree": "Nessun proiettore con oggetti mappati: sceglili nel palco 3D",
-      "chooseProjector": "Scegli un proiettore",
-      "projectorNumber": "Proiettore {number} ({count} oggetti)",
-      "threeSurface": "Superficie 3D {number}",
-      "threeHint": "L'immagine 3D si vede sulla proiezione e nel palco 3D; qui il contenuto è mostrato piatto. Angoli e griglia la piegano sopra.",
-      "projector": "Proiettore, ritocco dal vivo (salvato subito, Annulla non lo ripristina)",
-      "heightAxis": "Altezza"
+      "gridStep": "Passo della griglia"
     }
   }
 }

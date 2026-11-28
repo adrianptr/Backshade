@@ -4,8 +4,6 @@
  * areas sampled for the pixel mapping, with their pixels back.
  */
 
-import type { CustomModel } from '../stage/custom-model.js';
-import type { StageObject } from '../stage/stage.js';
 import type { OutputBlend } from './blend.js';
 import type { Crop, MappingSurface } from './mapping.js';
 import type { OutputMask } from './mask.js';
@@ -33,24 +31,13 @@ export interface ComposeMessage {
     blend: OutputBlend;
     /** Seconds to move to this mapping from the one shown */
     morph: number;
-    /** 3D mapping: for each projector of the surfaces, what it maps; and the imported models of the show */
-    scenes3d: Record<string, Scene3d>;
-    models: CustomModel[];
+    /** The pictures are mirrored, for rear projection */
+    mirror: boolean;
     /** A test image is shown on every surface instead of the program */
     testPattern: boolean;
     /** Name of the output, written on the test image */
     name: string;
 }
-
-/** Objects mapped in 3D from a projector */
-export interface Scene3d {
-    projector: StageObject;
-    objects: StageObject[];
-    viewpoint: [number, number, number];
-}
-
-/** IPC channel on which an output window reads an imported model */
-export const VIDEO_MODEL_CHANNEL = 'backshade:video-model';
 
 /** Area of the composition to sample for the pixel mapping */
 export interface SampleRequest {
@@ -81,5 +68,4 @@ export interface VideoOutputBridge {
     onCompose(listener: (message: ComposeMessage) => void): void;
     onSample(listener: (requests: SampleRequest[]) => void): void;
     sendPixels(frames: SampleFrame[]): void;
-    readModel(id: string): Promise<{ obj: string; mtl: string | null }>;
 }

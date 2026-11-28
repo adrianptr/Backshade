@@ -44,6 +44,8 @@ export interface VideoOutputConfig {
     blend: OutputBlend;
     /** Mappings that scenes and timelines recall */
     presets: MappingPreset[];
+    /** The pictures are shown mirrored, for a projector behind its screen */
+    mirror: boolean;
 }
 
 /** Video section of show.json */
@@ -207,7 +209,8 @@ export function normalizeVideo(value: unknown): ShowVideo {
             surfaces: normalizeSurfaces(output.surfaces),
             masks: normalizeMasks(output.masks),
             blend: normalizeBlend(output.blend),
-            presets: normalizePresets(output.presets)
+            presets: normalizePresets(output.presets),
+            mirror: output.mirror === true
         });
     }
     const gobos: TextGobo[] = [];

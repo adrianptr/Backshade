@@ -5,14 +5,11 @@
 
 import { Emitter, Key, Label, Panel, SelectField, Stack, type Unsubscribe } from '../../framework/ts/index.js';
 import type { StageScreen } from '../../shared/stage/screen.js';
-import type { StageProjector } from '../../shared/stage/projector.js';
-import type { StageObject, StageVector } from '../../shared/stage/stage.js';
+import type { StageObject } from '../../shared/stage/stage.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import type { PatchEntry } from '../../shared/transport/engine-api.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import type { ModelInfo } from './model-library.js';
-import { projectorControls } from './projector-inspector.js';
-import { mappingControls } from './projector-mapping.js';
 import { screenControls } from './screen-inspector.js';
 import { modelName } from './stage-library-panel.js';
 
@@ -32,18 +29,12 @@ export interface InspectorState {
     mounted: boolean;
     /** Video outputs a screen can show */
     outputs: readonly VideoOutputConfig[];
-    /** Distance of the surface in front of a projector, null for none */
-    distance: number | null;
-    /** Objects a projector can map in 3D, and the place of the camera of the view */
-    mappable: readonly StageObject[];
-    view: () => StageVector;
 }
 
 export class StageInspector extends Panel {
     private readonly actions = new Emitter<InspectorAction>();
     private readonly modelChanges = new Emitter<string>();
     private readonly screenChanges = new Emitter<StageScreen>();
-    private readonly projectorChanges = new Emitter<{ projector?: StageProjector; rotation?: StageVector }>();
     private content = new Stack();
     private readonly area = new Stack();
 
@@ -64,11 +55,7 @@ export class StageInspector extends Panel {
         return this.screenChanges.subscribe(listener);
     }
 
-    onProjector(listener: (part: { projector?: StageProjector; rotation?: StageVector }) => void): Unsubscribe {
-        return this.projectorChanges.subscribe(listener);
-    }
-
-    show({ object, fixture, editable, hasTruss, hasStand, height, mounted, outputs, distance, mappable, view }: InspectorState): void {
+    show({ object, fixture, editable, hasTruss, hasStand, height, mounted, outputs }: InspectorState): void {
         this.content.destroy();
         this.content = new Stack({ gap: 12 });
         this.area.append(this.content);
@@ -91,21 +78,9 @@ export class StageInspector extends Panel {
         if (!editable) {
             return;
         }
-        if (object.projector !== null) {
-            const { projector } = object;
+        if (object.screen !== null) {
             this.content.append(
-                projectorControls({ projector, rotation: object.rotation, distance, outputs }, (part) => this.projectorChanges.emit(part)),
-                mappingControls(projector, mappable, view, (part) => this.projectorChanges.emit({ projector: { ...projector, ...part } }))
-            );
-            if (object.hungOn === null) {
-                this.content.append(this.key('hang', !hasTruss), this.key('mount', !hasStand));
-            } else {
-                this.content.append(this.key('detach', false, undefined, mounted ? t('stage.unmount') : undefined));
-            }
-            this.content.append(this.key('duplicate', false, 'copy'));
-        } else if (object.screen !== null) {
-            this.content.append(
-                screenControls(object.screen, outputs, (screen) => this.screenChanges.emit(screen)),
+                screenControls(object.model, object.screen, outputs, (screen) => this.screenChanges.emit(screen)),
                 object.hungOn === null ? this.key('hang', !hasTruss) : this.key('detach', false),
                 this.key('duplicate', false, 'copy')
             );
@@ -123,6 +98,14 @@ export class StageInspector extends Panel {
                 this.content.append(this.key('detach', false, undefined, mounted ? t('stage.unmount') : undefined));
             }
         } else {
+            // Scenery made to be hung and mounted, as the video projector
+            if (this.models.find((model) => model.id === object.model)?.mount !== undefined) {
+                if (object.hungOn === null) {
+                    this.content.append(this.key('hang', !hasTruss), this.key('mount', !hasStand));
+                } else {
+                    this.content.append(this.key('detach', false, undefined, mounted ? t('stage.unmount') : undefined));
+                }
+            }
             this.content.append(this.key('duplicate', false, 'copy'));
         }
         this.content.append(this.key('remove', false, 'trash-2'));

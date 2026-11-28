@@ -5,7 +5,6 @@
  * can come from remote clients.
  */
 
-import type { StageVector } from '../stage/stage.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
@@ -545,8 +544,6 @@ export interface EngineMethods {
     /** Videomapping surfaces of an output, saved in the show */
     'video.getMapping': { params: { id: string }; result: { mapping: OutputMapping; preset: string | null } };
     /** What each output shows now, with its videomapping, as sent to its window */
-    /** Moves, aims and focuses a projector of the stage, from the mapping editor */
-    'stage.adjustProjector': { params: { id: string; position: StageVector; rotation: StageVector; throwRatio: number; shiftX: number; shiftY: number }; result: undefined };
     'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };

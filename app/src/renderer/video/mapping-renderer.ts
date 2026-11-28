@@ -8,17 +8,8 @@
 
 import { fitScale, pictureSize, type Picture } from './picture.js';
 import { FULL_CROP, homography, meshPoint, type Corners, type Crop, type MappingSurface, type Mesh } from '../../shared/video/mapping.js';
-import { drawComposition } from './draw-composition.js';
 import { createMappingProgram, type MappingProgram } from './mapping-shader.js';
 import { testCard } from './mapping-test-card.js';
-
-/** Width of the flat content of a 3D surface, in pixels */
-const CONTENT_WIDTH = 1280;
-
-/** Draws what a projector of the stage sees, with a content laid from the audience */
-export interface ThreeDrawer {
-    draw(projector: string, content: HTMLCanvasElement, width: number, height: number): HTMLCanvasElement | null;
-}
 
 /** Pieces of each side of a bent surface; a flat one is a single piece */
 const PIECES = 48;
@@ -43,6 +34,8 @@ function triangles(mesh: Mesh | undefined): Float32Array {
 export interface MappingScene {
     surfaces: MappingSurface[];
     testPattern: boolean;
+    /** Pictures mirrored, for a projector behind its screen */
+    mirror: boolean;
     /** Name of the output */
     name: string;
 }
@@ -60,7 +53,7 @@ export class MappingRenderer {
     private readonly program: MappingProgram;
     private readonly textures = new Map<Picture, Texture>();
     private readonly cards = new Map<string, HTMLCanvasElement>();
-    private scene: MappingScene = { surfaces: [], testPattern: false, name: '' };
+    private scene: MappingScene = { surfaces: [], testPattern: false, mirror: false, name: '' };
     /** Vertices of the shapes, computed once for each mesh */
     private readonly shapes = new Map<string, Float32Array>();
     /** Vertices of the surface being drawn */
@@ -79,11 +72,6 @@ export class MappingRenderer {
         this.gl = gl;
         this.program = createMappingProgram(gl);
     }
-
-    /** Draws the 3D surfaces; without it they show their content flat */
-    three: ThreeDrawer | null = null;
-    /** Content of each 3D surface, seen from the audience */
-    private readonly contents = new Map<string, HTMLCanvasElement>();
 
     setScene(scene: MappingScene): void {
         if (scene.name !== this.scene.name || scene.surfaces.length !== this.scene.surfaces.length) {
@@ -109,8 +97,7 @@ export class MappingRenderer {
         this.textures.clear();
     }
 
-    /** Draws a frame now; also done at every frame of the screen */
-    draw(): void {
+    private draw(): void {
         const { gl, canvas, scene } = this;
         const width = Math.round(canvas.clientWidth * devicePixelRatio);
         const height = Math.round(canvas.clientHeight * devicePixelRatio);
@@ -134,14 +121,7 @@ export class MappingRenderer {
                 return;
             }
             this.shape(surface.mesh);
-            if (surface.three !== undefined && this.three !== null) {
-                const picture = this.three.draw(surface.three.projector, this.content(surface, index), width, height);
-                if (picture !== null) {
-                    seen.add(picture);
-                    this.paint(picture, FULL_CROP, [1, 1], 1, false);
-                }
-                return;
-            }
+            this.gl.uniform1f(this.program.mirror, this.scene.mirror ? 1 : 0);
             if (scene.testPattern) {
                 const key = `${index} ${surface.name}`;
                 let card = this.cards.get(key);
@@ -172,32 +152,6 @@ export class MappingRenderer {
                 this.textures.delete(picture);
             }
         }
-    }
-
-    /** Flat picture of a 3D surface: its source and crop, or its test card */
-    private content(surface: MappingSurface, index: number): HTMLCanvasElement {
-        let canvas = this.contents.get(surface.id);
-        if (canvas === undefined) {
-            canvas = document.createElement('canvas');
-            this.contents.set(surface.id, canvas);
-        }
-        // The shape of what is shown, so it can be laid on the objects without being deformed
-        const output = this.composition.clientWidth / Math.max(1, this.composition.clientHeight);
-        const ratio = this.scene.testPattern ? output : output * surface.crop.width / surface.crop.height;
-        const height = Math.max(1, Math.round(CONTENT_WIDTH / Math.max(0.01, ratio)));
-        if (canvas.width !== CONTENT_WIDTH || canvas.height !== height) {
-            canvas.width = CONTENT_WIDTH;
-            canvas.height = Math.min(height, CONTENT_WIDTH * 4);
-        }
-        const context = canvas.getContext('2d');
-        if (context !== null) {
-            if (this.scene.testPattern) {
-                context.drawImage(testCard(index + 1, surface.name, this.scene.name), 0, 0, canvas.width, canvas.height);
-            } else {
-                drawComposition(context, this.composition, surface.source === 'program' ? null : surface.source, surface.crop);
-            }
-        }
-        return canvas;
     }
 
     private place(corners: Corners): boolean {

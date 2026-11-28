@@ -11,7 +11,6 @@ import type { ComposeMessage, SampleRequest, VideoOutputBridge } from '../shared
 const CHANNEL = 'backshade:video-output';
 const SAMPLE_CHANNEL = 'backshade:video-sample';
 const PIXELS_CHANNEL = 'backshade:video-pixels';
-const MODEL_CHANNEL = 'backshade:video-model';
 
 const bridge: VideoOutputBridge = {
     onCompose: (listener) => {
@@ -20,8 +19,7 @@ const bridge: VideoOutputBridge = {
     onSample: (listener) => {
         ipcRenderer.on(SAMPLE_CHANNEL, (_event: IpcRendererEvent, requests: SampleRequest[]) => listener(requests));
     },
-    sendPixels: (frames) => ipcRenderer.send(PIXELS_CHANNEL, frames),
-    readModel: (id) => ipcRenderer.invoke(MODEL_CHANNEL, id)
+    sendPixels: (frames) => ipcRenderer.send(PIXELS_CHANNEL, frames)
 };
 
 contextBridge.exposeInMainWorld('backshadeVideoOutput', bridge);

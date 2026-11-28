@@ -46,20 +46,6 @@ export function registerStageService(router: RequestRouter, bus: EventBus, sessi
         return session.stage();
     });
 
-    router.register('stage.adjustProjector', (params) => {
-        const input = requireObject(params);
-        const id = requireString(input, 'id');
-        const stage = session.stage();
-        const objects = stage.objects.map((object) => object.id !== id || object.projector === null ? object : {
-            ...object,
-            position: input.position,
-            rotation: input.rotation,
-            projector: { ...object.projector, throwRatio: input.throwRatio, shiftX: input.shiftX, shiftY: input.shiftY }
-        });
-        session.setStage(normalizeStage({ objects, models: stage.models }));
-        return undefined;
-    });
-
     const folder = (): string => session.snapshot().folder;
 
     const details = (input: Record<string, unknown>): Pick<CustomModel, 'name' | 'unit' | 'up'> => {

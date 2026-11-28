@@ -33,6 +33,7 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
         value: displays.some((item) => item.id === output.display) ? output.display : ''
     });
     const fullscreen = yesNo(t('video.fullscreen'), output.fullscreen);
+    const mirror = yesNo(t('video.mirror'), output.mirror);
     const x = new NumberField({ label: 'X', value: output.x, min: 0, max: 16384 });
     const y = new NumberField({ label: 'Y', value: output.y, min: 0, max: 16384 });
     const width = new NumberField({ label: t('video.width'), value: output.width, min: 64, max: 16384 });
@@ -49,7 +50,7 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
         new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [name, enabled] }),
         new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [display, fullscreen] }),
         windowRow,
-        new Stack({ direction: 'row', gap: 8, wrap: true, children: [stack, layers] }),
+        new Stack({ direction: 'row', gap: 8, wrap: true, children: [stack, layers, mirror] }),
         new Label({ text: t('video.outputHint'), tone: 'secondary', size: 'small' })
     );
 
@@ -66,7 +67,8 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
                 width: width.value,
                 height: height.value,
                 stack: stack.value,
-                layers: layers.value
+                layers: layers.value,
+                mirror: mirror.value === 'yes'
             });
             dialog.close();
         } catch (error) {

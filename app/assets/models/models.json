@@ -797,6 +797,14 @@
         "width": 3.2
     },
     {
+        "id": "projector",
+        "category": "elements",
+        "file": "projector.obj",
+        "width": 0.5,
+        "hang": 0.2,
+        "mount": 0
+    },
+    {
         "id": "windup-stand",
         "category": "elements",
         "file": "windup-stand.obj",
