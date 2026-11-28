@@ -43,6 +43,8 @@ export interface NodeState {
     refused: JoinError | null;
     /** Joined again: the outputs of before are being taken */
     rejoining: boolean;
+    /** The master it came back to was started again */
+    restarted: boolean;
 }
 
 /** Who joined which master, to join it again */
@@ -70,6 +72,8 @@ export class SessionNode {
     private estimate = new ClockEstimate();
     private clockTimer: NodeJS.Timeout | null = null;
     private credentials: Credentials | null = null;
+    /** Identifier of the opening of the session joined */
+    private session = '';
     private rejoinTimer: NodeJS.Timeout | null = null;
     private lastReceived = 0;
 
@@ -175,9 +179,10 @@ export class SessionNode {
         }
         this.leave();
         this.credentials = { address, port, machine, pin, operator: answer.operator.id };
+        this.session = answer.session;
         // The show identifier names a folder: nothing but letters, digits and dashes
         const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], free: [], ended: false, refused: null, rejoining: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], free: [], ended: false, refused: null, rejoining: false, restarted: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
         this.connect(address, port, answer.token);
         this.changed();
         return { joined: true };
@@ -279,7 +284,9 @@ export class SessionNode {
             this.rejoinLater();
             return;
         }
-        this.current = { ...this.current, operator: answer.operator, lost: false, connected: false, refused: null, rejoining: true, outputs: [], free: [] };
+        const restarted = answer.session !== this.session;
+        this.session = answer.session;
+        this.current = { ...this.current, operator: answer.operator, lost: false, connected: false, refused: null, rejoining: true, restarted, outputs: [], free: [] };
         this.connect(credentials.address, credentials.port, answer.token);
         this.changed();
     }

@@ -1,11 +1,13 @@
 /**
  * Machines of a session, seen by the master: operator, latency and clock
  * difference, outputs taken and whether the machine is ready to drive them;
- * below, the machines gone that had outputs. Kept up to date while open.
+ * below, the machines gone that had outputs. A node going on by itself after
+ * the master was started again can be aligned. Kept up to date while open.
  */
 
 import { Dialog, Key, Label, Stack } from '../../shared/framework/ts/index.js';
 import { SLOW_LATENCY, type SessionMachine, type SessionState } from '../../shared/session/session.js';
+import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { engine } from '../transport/engine.js';
 import { outputNames } from './output-names.js';
@@ -20,10 +22,17 @@ function machineBlock(state: SessionState, machine: SessionMachine, names: Map<s
     return new Stack({ gap: 4, children: [
         new Label({ text: t(machine.master ? 'session.masterLine' : 'session.nodeLine', { name: machine.name, operator: machine.operator ?? t('session.nobody') }), weight: 'medium' }),
         ...(status === null ? [] : [new Label({ text: status, size: 'small' })]),
+        ...(machine.apart === true ? [new Label({ text: t('session.apart'), size: 'small', tone: 'accent' }), alignKey(machine)] : []),
         ...(network === null ? [] : [new Label({ text: network, size: 'small', tone: slow ? 'accent' : 'secondary' })]),
         ...(slow ? [new Label({ text: t('session.slow'), size: 'small', tone: 'accent' })] : []),
         ...(outputs.length === 0 ? [] : [new Label({ text: t('session.monitorOutputs', { outputs: outputs.join(', ') }), size: 'small', tone: 'secondary' })])
     ] });
+}
+
+function alignKey(machine: SessionMachine): Key {
+    const key = new Key({ label: t('session.align') });
+    key.onPress(() => void engine().request('hardware.align', { machine: machine.id }).catch(showError));
+    return key;
 }
 
 export function openMachinesDialog(): void {

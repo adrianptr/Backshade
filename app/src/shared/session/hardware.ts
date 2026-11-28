@@ -17,6 +17,16 @@ export interface HeldOutput {
     machine: string;
 }
 
+/**
+ * What the master remembers of the outputs of the nodes of a show, so that
+ * after an unexpected end it does not send over a node still running them
+ */
+export interface HeldMemory {
+    keys: string[];
+    /** Of those, the universes a node sends through its own USB interfaces */
+    usb: string[];
+}
+
 /** A node that went away holding outputs, told until its operator is back */
 export interface LostNode {
     operator: string;

@@ -1903,7 +1903,13 @@
       "monitorPreparing": "Prepara le sue uscite",
       "monitorIdle": "Nessuna uscita presa",
       "monitorOutputs": "Uscite: {outputs}",
-      "monitorAway": "Scollegata: {name} ({operator})"
+      "monitorAway": "Scollegata: {name} ({operator})",
+      "apart": "Va per conto suo (il master è stato riavviato)",
+      "align": "Allinea al master",
+      "apartTitle": "{name} va per conto suo",
+      "apartMaster": "Il master è stato riavviato: quella macchina continua il suo e obbedisce ai comandi nuovi. Si allinea dal tasto delle macchine.",
+      "restartedTitle": "Il master è stato riavviato",
+      "restartedNode": "Questa macchina continua il suo e obbedisce ai comandi nuovi."
     },
     "machineOutputs": {
       "title": "Uscite delle macchine",
@@ -1913,13 +1919,13 @@
       "here": "Questa macchina",
       "heldBy": "{operator} su {machine}",
       "master": "Master",
-      "free": "Libera, ferma",
+      "free": "Libera, non inviata da qui",
       "video": "Video: {name}",
       "player": "Lettore audio",
       "track": "Traccia audio: {timeline} - {track}",
       "mixer": "Mixer: {name}",
       "lostTitle": "Macchina scollegata: {machine}",
-      "lostText": "{operator} non è più collegato. Le sue uscite sono libere per un'altra macchina.",
+      "lostText": "{operator} non è più collegato. Quella macchina potrebbe pilotare ancora le sue uscite; un'altra può prenderle.",
       "lostFree": "{name}: libera",
       "lostTaken": "{name}: presa da {operator} su {machine}",
       "minimize": "Riduci",
@@ -1942,7 +1948,11 @@
       "screenMissing": "Schermo scelto, non collegato",
       "off": "{place} (spenta nello show)",
       "deviceLabel": "Scheda audio di questa macchina",
-      "deviceMissing": "Scheda scelta, non collegata"
+      "deviceMissing": "Scheda scelta, non collegata",
+      "heldTitle": "Uscite lasciate ai nodi",
+      "heldText": "Il programma si è chiuso mentre altre macchine avevano queste uscite. Potrebbero ancora pilotarle, quindi da qui non vengono inviate. Apri la sessione e rientrano.",
+      "heldWait": "Aspetta le macchine",
+      "heldForget": "Pilota tutto da qui"
     }
   }
 }

@@ -4,14 +4,16 @@
  * (decided by the human), the master included. A node stays while its
  * connection is open and its operator keeps the same PIN; the outputs it
  * took are free as soon as it goes away. Those of a node that fell are driven
- * by nobody until another takes them (decided by the human), the master
- * included, which may take them back by hand.
+ * by nobody until another takes them (decided by the human). The master may
+ * take back only those it really reaches, over the network. Which outputs are
+ * of the nodes is remembered, so after an unexpected end the master does not
+ * send over a node still running them.
  */
 
 import { randomBytes } from 'node:crypto';
 import { effectiveAccess, isValidPin, operatorProfile, type ShowOperator } from '../../shared/show/operators';
 import type { ReplicaMessage } from '../../shared/session/replica';
-import type { HeldOutput, LostNode } from '../../shared/session/hardware';
+import type { HeldMemory, HeldOutput, LostNode } from '../../shared/session/hardware';
 import { LEAVING, type ClockMessage, type JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
 import { sessionTime } from './clock';
 import { matchesPin } from '../operators/operator-pin';
@@ -42,6 +44,7 @@ interface Node {
     leaving: boolean;
     /** Its replica engine */
     replica: 'off' | 'wanted' | 'ready';
+    apart: boolean;
 }
 
 export interface SessionMasterContext {
@@ -64,6 +67,10 @@ export interface SessionMasterContext {
     folder: () => string | null;
     /** A node asks for the picture of the running show, to compute its outputs */
     wanted: (node: string) => void;
+    /** Keeps what the nodes have of a show */
+    remember: (showId: string, memory: HeldMemory) => void;
+    /** The network reaches what is behind an output, so the master can drive it */
+    network: (key: string) => boolean;
 }
 
 export class SessionMaster {
@@ -74,6 +81,13 @@ export class SessionMaster {
     private readonly lost = new Map<string, LostNode>();
     /** Outputs of the fallen nodes, driven by nobody */
     private readonly orphaned = new Set<string>();
+    /** Universes a node sends through its own USB interfaces */
+    private readonly usb = new Set<string>();
+    /** Distinguishes this opening of the session from one before a restart */
+    private sessionId = '';
+    /** Show whose outputs are remembered, null with nothing to remember */
+    private remembered: string | null = null;
+    private closing = false;
     private readonly pins = new PinLock();
     private opened = false;
 
@@ -84,20 +98,52 @@ export class SessionMaster {
     }
 
     open(): void {
+        this.sessionId = randomBytes(8).toString('hex');
+        this.remembered = this.context.showId();
         this.opened = true;
         this.context.changed();
     }
 
     /** @param quitting - The program is closing: the nodes lose the master, they are not put out */
     close(quitting = false): void {
+        // What is remembered stays as it is while the nodes go
+        this.closing = true;
         this.opened = false;
         for (const node of [...this.nodes.values()]) {
             node.leaving = true;
             this.remove(node, quitting ? GOING_AWAY : PUT_OUT);
         }
         this.lost.clear();
+        if (!quitting) {
+            // Closing on purpose stops the nodes: nothing is theirs any more
+            this.orphaned.clear();
+            this.usb.clear();
+            this.closing = false;
+            this.persist();
+            this.remembered = null;
+            this.context.changed();
+        }
+    }
+
+    /** After an unexpected end: the outputs the nodes had are left to them */
+    restore(showId: string, memory: HeldMemory): void {
+        this.remembered = showId;
+        memory.keys.forEach((key) => this.orphaned.add(key));
+        memory.usb.forEach((key) => this.usb.add(key));
+        this.context.changed();
+    }
+
+    /** The operator does not wait for the nodes: the master drives everything */
+    forget(): void {
         this.orphaned.clear();
         this.context.changed();
+    }
+
+    /** Saves which outputs are of the nodes */
+    persist(): void {
+        if (this.remembered !== null && !this.closing) {
+            this.context.remember(this.remembered, { keys: [...new Set([...this.orphaned, ...this.taken.keys()])].sort(), usb: [...this.usb].sort() });
+        }
     }
 
     /** The operator is on a node: it cannot enter elsewhere */
@@ -112,7 +158,7 @@ export class SessionMaster {
         return [
             { ...this.context.machine(), operator: name(this.context.masterOperator()), master: true },
             ...[...this.nodes.values()].filter((node) => node.connection !== null)
-                .map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false, ...(node.latency === null ? {} : { latency: node.latency, offset: node.offset }), ...(node.replica === 'off' ? {} : { replica: node.replica }) }))
+                .map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false, ...(node.latency === null ? {} : { latency: node.latency, offset: node.offset }), ...(node.replica === 'off' ? {} : { replica: node.replica }), ...(node.apart && node.replica === 'ready' ? { apart: true } : {}) }))
         ];
     }
 
@@ -151,10 +197,10 @@ export class SessionMaster {
         if (this.nodes.size >= MAX_NODES) {
             return { error: 'no-session' };
         }
-        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, offset: 0, leaving: false, replica: 'off' };
+        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, offset: 0, leaving: false, replica: 'off', apart: false };
         node.waiting = setTimeout(() => this.remove(node), CONNECT_MS);
         this.nodes.set(machine.id, node);
-        return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) } };
+        return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) }, session: this.sessionId };
     }
 
     /** The connection of a machine that joined; false for an unknown token */
@@ -209,7 +255,7 @@ export class SessionMaster {
      * A node takes or leaves an output.
      * @returns false when another node holds it
      */
-    assign(nodeId: string, key: string, take: boolean): boolean {
+    assign(nodeId: string, key: string, take: boolean, usb = false): boolean {
         const node = this.nodes.get(nodeId);
         if (node === undefined) {
             return false;
@@ -217,6 +263,11 @@ export class SessionMaster {
         const holder = this.taken.get(key);
         if (holder !== undefined && holder !== node) {
             return false;
+        }
+        if (take && usb) {
+            this.usb.add(key);
+        } else {
+            this.usb.delete(key);
         }
         if (take) {
             this.taken.set(key, node);
@@ -249,9 +300,14 @@ export class SessionMaster {
         this.context.changed();
     }
 
-    /** The master takes back an output of a fallen node */
+    /** The network reaches what is behind a free output: the master can drive it */
+    reclaimable(): string[] {
+        return this.free().filter((key) => !this.usb.has(key) && this.context.network(key));
+    }
+
+    /** The master takes back an output of a fallen node, one it reaches */
     reclaim(key: string): void {
-        if (this.orphaned.delete(key)) {
+        if (this.reclaimable().includes(key) && this.orphaned.delete(key)) {
             this.context.changed();
         }
     }
@@ -283,12 +339,17 @@ export class SessionMaster {
         } catch {
             return;
         }
-        if (state === 'wanted') {
+        const apart = (JSON.parse(text) as Partial<ReplicaMessage>).apart === true;
+        if (state === 'ready' && node.replica === 'ready') {
+            node.apart = apart;
+            this.context.changed();
+        } else if (state === 'wanted') {
             node.replica = 'wanted';
             this.context.changed();
             this.context.wanted(node.id);
         } else if (state === 'ready' && node.replica === 'wanted') {
             node.replica = 'ready';
+            node.apart = apart;
             // From now on the node sends them, so they are not left still any more
             for (const [key, holder] of this.taken) {
                 if (holder === node) {

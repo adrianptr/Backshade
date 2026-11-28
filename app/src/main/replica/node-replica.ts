@@ -4,7 +4,9 @@
  * complete, and runs the commands at their instant. When the master is lost,
  * lights, video and sound go on by themselves (decided by the human). Joined
  * again, the same engine takes the picture of now: windows stay open and what
- * already plays at the right place goes on.
+ * already plays at the right place goes on. A master started again knows
+ * nothing of what runs here: then the node goes on with its own show and
+ * obeys the new commands only, until aligned (decided by the human).
  */
 
 import type { VideoOutputConfig } from '../../shared/video/video';
@@ -50,14 +52,20 @@ export class NodeReplica {
     private lastCommand = 0;
     private settings = '';
     private told = '';
+    /** The master was started again since the last time */
+    private restarted = false;
+    /** Going on with its own show, and its timeline too until one is commanded */
+    private apart = false;
+    private ownTimeline = false;
 
     constructor(private readonly context: NodeReplicaContext) {}
 
     /**
      * Follows what the node took, as keys of outputs.
      * @param ready - The copy of the show is complete
+     * @param restarted - The master was started again while it was lost
      */
-    update(keys: readonly string[], ready: boolean): void {
+    update(keys: readonly string[], ready: boolean, restarted = false): void {
         const of = (kind: string): string[] => keys.filter((key) => key.startsWith(`${kind}:`)).map((key) => key.slice(kind.length + 1));
         const videos = new Set(of('video'));
         const changed = [...videos].sort().join() !== [...this.videos].sort().join();
@@ -70,6 +78,7 @@ export class NodeReplica {
             return;
         }
         if ((this.state === 'off' || this.state === 'alone') && ready) {
+            this.restarted = restarted;
             this.state = this.state === 'off' ? 'wanted' : 'resuming';
             this.context.send({ type: 'replica', state: 'wanted' });
         }
@@ -94,10 +103,13 @@ export class NodeReplica {
                 this.start(message);
             } else if (message.type === 'snapshot' && this.state === 'resuming') {
                 this.resume(message);
+            } else if (message.type === 'snapshot' && this.state === 'on' && message.align === true) {
+                this.apart = false;
+                this.resume(message);
             } else if (message.type === 'document' && this.state === 'on') {
                 this.engine?.adopt(message.document);
                 this.check();
-            } else if (message.type === 'sync' && this.state === 'on' && message.at >= this.lastCommand) {
+            } else if (message.type === 'sync' && this.state === 'on' && !this.ownTimeline && message.at >= this.lastCommand) {
                 const age = message.playing ? (this.context.masterTime() - message.at) / 1000 : 0;
                 this.engine?.follow(message.timeline, message.playing, message.position + age);
             }
@@ -159,6 +171,9 @@ export class NodeReplica {
         this.output?.dispose();
         this.engine = null;
         this.output = null;
+        this.apart = false;
+        this.ownTimeline = false;
+        this.restarted = false;
         this.told = '';
         if (was !== 'off') {
             this.context.send({ type: 'replica', state: 'stopped' });
@@ -184,9 +199,18 @@ export class NodeReplica {
     }
 
     /** Back after losing the master: what it shows now takes the place of what was held */
-    private resume({ document, live }: SnapshotMessage): void {
-        this.engine?.adopt(document);
-        this.engine?.restore(live, Math.max(0, this.context.masterTime() - live.at));
+    private resume({ document, live, align }: SnapshotMessage): void {
+        // A master started again has nothing to give: what runs here goes on
+        if (align !== true && (this.restarted || this.apart)) {
+            this.apart = true;
+            this.ownTimeline = true;
+        } else {
+            this.apart = false;
+            this.ownTimeline = false;
+            this.engine?.adopt(document);
+            this.engine?.restore(live, Math.max(0, this.context.masterTime() - live.at));
+        }
+        this.restarted = false;
         this.engine?.syncScreens();
         this.engine?.syncSound();
         this.run(live.at);
@@ -200,13 +224,15 @@ export class NodeReplica {
                 this.schedule(command);
             }
         }
-        this.context.send({ type: 'replica', state: 'ready' });
+        this.context.send({ type: 'replica', state: 'ready', ...(this.apart ? { apart: true } : {}) });
         this.check();
     }
 
     private schedule({ method, params, at }: CommandMessage): void {
         const run = (): void => {
             this.lastCommand = at;
+            // A timeline commanded is the master's again
+            this.ownTimeline &&= !method.startsWith('timeline.');
             this.engine?.run(method, params, at);
         };
         const delay = at - this.context.masterTime();

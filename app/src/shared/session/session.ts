@@ -22,6 +22,8 @@ export interface SessionMachine {
     offset?: number;
     /** A node computing outputs: preparing them, or ready */
     replica?: 'wanted' | 'ready';
+    /** A node back to a master started again: it goes on with its own show */
+    apart?: boolean;
 }
 
 /** Sent by a node that leaves on purpose, so nobody is warned about it */
@@ -68,6 +70,10 @@ export interface SessionState {
     outputs: HeldOutput[];
     /** Outputs of fallen nodes, driven by nobody */
     free: string[];
+    /** Master: of those, the ones it can drive itself: the network reaches them */
+    reclaimable: string[];
+    /** Node: it came back to a master started again, so it goes on with its own show */
+    restarted: boolean;
     /** Master: nodes that went away holding outputs */
     away: LostNode[];
 }
@@ -128,7 +134,7 @@ export const COPY_RETRIES = 3;
 
 /** Answer of a master to a machine that asks to join */
 export type JoinAnswer =
-    | { token: string; show: string; showId: string; operator: OperatorProfile }
+    | { token: string; show: string; showId: string; operator: OperatorProfile; session: string }
     /** Several operators have the PIN: one is chosen */
     | { choices: Array<{ id: string; name: string }> }
     | { error: JoinError };

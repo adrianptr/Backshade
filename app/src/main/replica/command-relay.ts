@@ -57,10 +57,10 @@ export class CommandRelay {
     }
 
     /** A node asks to start: the picture is taken once the commands already sent have run */
-    wanted(node: string): void {
+    wanted(node: string, align = false): void {
         setTimeout(() => {
             if (this.session.summary() !== null) {
-                const message: SnapshotMessage = { type: 'snapshot', document: this.session.snapshot().document, live: collectLive(this.parts, sessionTime()) };
+                const message: SnapshotMessage = { type: 'snapshot', document: this.session.snapshot().document, live: collectLive(this.parts, sessionTime()), ...(align ? { align } : {}) };
                 this.send([node], message);
             }
         }, MAX_LEAD_MS + MARGIN_MS);

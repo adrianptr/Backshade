@@ -5,6 +5,7 @@
  * can come from remote clients.
  */
 
+import type { HeldMemory } from '../session/hardware.js';
 import type { OutputProblem } from '../session/replica.js';
 import type { SessionActivity, SessionState } from '../session/session.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
@@ -212,6 +213,8 @@ export interface AppSettings {
     videoDisplays: Record<string, string>;
     /** As a node: the audio device of this computer chosen for each sound output ("player", "track:<id>") */
     audioDevices: Record<string, string>;
+    /** As a master: the outputs the nodes had of each show, until the session is closed on purpose */
+    masterHeld: Record<string, HeldMemory>;
 }
 
 /** Serial port of the computer, for the choice of a USB DMX interface */
@@ -563,8 +566,12 @@ export interface EngineMethods {
     'session.search': { params: undefined; result: DiscoveredInstance[] };
     /** Joins a session with the PIN of an operator; several operators with it are offered */
     'session.join': { params: { address: string; port: number; pin: string; operator?: string }; result: { choices: Array<{ id: string; name: string }> } };
-    /** Node: takes or leaves an output of the show (needs the I/O section editable) */
-    'hardware.take': { params: { key: string; take: boolean }; result: undefined };
+    /** Node: takes or leaves an output of the show (needs the I/O section editable); usb: it sends that universe through its own interface */
+    'hardware.take': { params: { key: string; take: boolean; usb?: boolean }; result: undefined };
+    /** Master: stops waiting for the nodes and drives every output (needs the I/O section editable) */
+    'hardware.forget': { params: undefined; result: undefined };
+    /** Master: a node going on by itself takes the show as the master has it now (needs the I/O section editable) */
+    'hardware.align': { params: { machine: string }; result: undefined };
     /** Node: the outputs it had for the show could not all be taken again */
     /** Master: takes back an output of a fallen node (needs the I/O section editable) */
     'hardware.reclaim': { params: { key: string }; result: undefined };

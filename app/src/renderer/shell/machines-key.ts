@@ -1,6 +1,6 @@
 /**
  * Key of the top bar of the master of a session: how many machines are in it,
- * armed while one that had outputs is gone. Pressing it shows every machine
+ * armed while one that had outputs is gone or goes on by itself. Pressing it shows every machine
  * with its operator, network, outputs and state.
  */
 
@@ -23,7 +23,7 @@ export class MachinesKey extends Key {
     private render(state: SessionState): void {
         this.element.hidden = state.role !== 'master';
         this.setLabel(String(state.machines.length));
-        this.setArmed(state.away.length > 0);
+        this.setArmed(state.away.length > 0 || state.machines.some((machine) => machine.apart === true));
         const name = t('session.monitorKey', { count: state.machines.length });
         this.element.setAttribute('aria-label', name);
         this.element.title = name;

@@ -1903,7 +1903,13 @@
       "monitorPreparing": "Preparing its outputs",
       "monitorIdle": "No output taken",
       "monitorOutputs": "Outputs: {outputs}",
-      "monitorAway": "Disconnected: {name} ({operator})"
+      "monitorAway": "Disconnected: {name} ({operator})",
+      "apart": "Goes on with its own show (the master was started again)",
+      "align": "Align to the master",
+      "apartTitle": "{name} goes on by itself",
+      "apartMaster": "The master was started again: that machine keeps its show and obeys the new commands. Align it from the machines key.",
+      "restartedTitle": "The master was started again",
+      "restartedNode": "This machine keeps its show and obeys the new commands."
     },
     "machineOutputs": {
       "title": "Outputs of the machines",
@@ -1913,13 +1919,13 @@
       "here": "This machine",
       "heldBy": "{operator} on {machine}",
       "master": "Master",
-      "free": "Free, not sent",
+      "free": "Free, not sent from here",
       "video": "Video: {name}",
       "player": "Audio player",
       "track": "Audio track: {timeline} - {track}",
       "mixer": "Mixer: {name}",
       "lostTitle": "Machine disconnected: {machine}",
-      "lostText": "{operator} is no longer connected. Its outputs are free for another machine.",
+      "lostText": "{operator} is no longer connected. That machine may still be driving its outputs; another one can take them.",
       "lostFree": "{name}: free",
       "lostTaken": "{name}: taken by {operator} on {machine}",
       "minimize": "Minimize",
@@ -1942,7 +1948,11 @@
       "screenMissing": "Chosen screen, not connected",
       "off": "{place} (off in the show)",
       "deviceLabel": "Audio device of this machine",
-      "deviceMissing": "Chosen device, not connected"
+      "deviceMissing": "Chosen device, not connected",
+      "heldTitle": "Outputs left to the nodes",
+      "heldText": "The program ended while other machines had these outputs. They may still be running them, so they are not sent from here. Open the session and they come back.",
+      "heldWait": "Wait for them",
+      "heldForget": "Drive everything here"
     }
   }
 }

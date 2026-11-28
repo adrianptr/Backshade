@@ -2,7 +2,8 @@
  * I/O section, in a session: which machine has each output of the show. A
  * node takes and leaves them; those nobody took are the master's, and an
  * output taken must be left before another machine takes it. Those of a node
- * that fell are driven by nobody until taken, or taken back by the master.
+ * that fell are driven by nobody until taken, or taken back by the master
+ * when the network reaches them (universes with Art-Net, network mixers).
  * A node chooses on which of its screens each video output it took goes, and
  * on which of its audio devices each sound output.
  */
@@ -73,7 +74,7 @@ export class MachineOutputsPanel extends Panel {
         const state = this.session;
         this.element.hidden = state === null || state.role === 'none';
         // Not at every measure of the latency: an open list of screens stays open
-        const next = JSON.stringify(state === null ? null : [state.role, state.outputs, state.free, state.lost, [...this.names], [...this.off], this.screens, this.sound]);
+        const next = JSON.stringify(state === null ? null : [state.role, state.outputs, state.free, state.reclaimable, state.lost, [...this.names], [...this.off], this.screens, this.sound]);
         if (next === this.shown) {
             return;
         }
@@ -111,7 +112,7 @@ export class MachineOutputsPanel extends Panel {
             const press = new Key({ label: t(own ? 'machineOutputs.leave' : 'machineOutputs.take'), ...(own ? { state: 'active' as const } : {}) });
             press.onPress(() => void engine().request('hardware.take', { key, take: !own }).catch(showError));
             row.append(press);
-        } else if (state.role === 'master' && lost && canEdit('output')) {
+        } else if (state.role === 'master' && state.reclaimable.includes(key) && canEdit('output')) {
             const press = new Key({ label: t('machineOutputs.reclaim') });
             press.onPress(() => void engine().request('hardware.reclaim', { key }).catch(showError));
             row.append(press);

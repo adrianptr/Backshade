@@ -30,7 +30,8 @@ function defaults(): AppSettings {
         machineId: '',
         sessionOutputs: {},
         videoDisplays: {},
-        audioDevices: {}
+        audioDevices: {},
+        masterHeld: {}
     };
 }
 
@@ -68,6 +69,10 @@ export function readSettings(): AppSettings {
         if (typeof data?.audioDevices === 'object' && data.audioDevices !== null) {
             result.audioDevices = Object.fromEntries(Object.entries(data.audioDevices)
                 .filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+        }
+        if (typeof data?.masterHeld === 'object' && data.masterHeld !== null) {
+            const keys = (value: unknown): string[] => Array.isArray(value) ? value.filter((key) => typeof key === 'string' && OUTPUT_KEY.test(key)) : [];
+            result.masterHeld = Object.fromEntries(Object.entries(data.masterHeld).map(([show, memory]) => [show, { keys: keys(memory?.keys), usb: keys(memory?.usb) }]));
         }
         if (Array.isArray(data?.usbDmxDevices)) {
             result.usbDmxDevices = data.usbDmxDevices

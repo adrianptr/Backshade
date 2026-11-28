@@ -14,6 +14,7 @@ import { effectiveAccess } from '../../shared/show/operators';
 import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
 import type { ActivityMessage, SessionActivity, SessionState } from '../../shared/session/session';
 import { OUTPUT_KEY } from '../../shared/session/hardware';
+import { outputUniverse } from '../../shared/output/output-config';
 import type { AudioDevice } from '../../shared/audio/audio';
 import type { VideoOutputConfig } from '../../shared/video/video';
 import type { OutputState, ShowSummary } from '../../shared/transport/engine-api';
@@ -57,11 +58,11 @@ export function registerSessionService(
         const joined = node.state;
         const machine = machineIdentity().id;
         if (joined !== null) {
-            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, ended: joined.ended, refused: joined.refused, copy: joined.copy, clock: joined.clock, outputs: joined.outputs, free: joined.free, away: [] };
+            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, ended: joined.ended, refused: joined.refused, restarted: joined.restarted, reclaimable: [], copy: joined.copy, clock: joined.clock, outputs: joined.outputs, free: joined.free, away: [] };
         }
         return master.isOpen
-            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, ended: false, refused: null, copy: null, clock: null, outputs: master.outputs(), free: master.free(), away: master.away() }
-            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, ended: false, refused: null, copy: null, clock: null, outputs: [], free: [], away: [] };
+            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, ended: false, refused: null, restarted: false, reclaimable: master.reclaimable(), copy: null, clock: null, outputs: master.outputs(), free: master.free(), away: master.away() }
+            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, ended: false, refused: null, restarted: false, reclaimable: master.reclaimable(), copy: null, clock: null, outputs: [], free: master.free(), away: [] };
     };
     const announce = (): void => bus.emit('session.changed', { state: state() });
 
@@ -111,7 +112,27 @@ export function registerSessionService(
             }
             held.delete(nodeId);
         },
+        remember: (showId, memory) => {
+            const all = readSettings().masterHeld;
+            if (JSON.stringify(all[showId] ?? { keys: [], usb: [] }) !== JSON.stringify(memory)) {
+                const next = { ...all, [showId]: memory };
+                if (memory.keys.length === 0) {
+                    delete next[showId];
+                }
+                updateSettings({ masterHeld: next });
+            }
+        },
+        network: (key) => {
+            if (session.summary() === null) {
+                return false;
+            }
+            if (key.startsWith('universe:')) {
+                return outputUniverse(session.output(), Number(key.slice('universe:'.length))).enabled;
+            }
+            return session.mixers().mixers.some((mixer) => key === `mixer:${mixer.id}` && mixer.model !== 'midi');
+        },
         changed: () => {
+            master.persist();
             master.refresh();
             followSilenced();
             announce();
@@ -134,6 +155,22 @@ export function registerSessionService(
         }
     };
 
+    router.register('hardware.forget', (_params, context) => {
+        if (context.transport === 'node') {
+            throw new EngineError('master-only', 'Only on the master');
+        }
+        master.forget();
+        return undefined;
+    });
+    router.register('hardware.align', (params, context) => {
+        const machine = requireString(requireObject(params), 'machine');
+        if (context.transport === 'node') {
+            throw new EngineError('master-only', 'Only on the master');
+        }
+        relay.wanted(machine, true);
+        return undefined;
+    });
+
     router.register('hardware.reclaim', (params, context) => {
         const key = requireString(requireObject(params), 'key');
         if (context.transport === 'node') {
@@ -149,7 +186,7 @@ export function registerSessionService(
         if (context.transport !== 'node' || context.node === undefined || !OUTPUT_KEY.test(key)) {
             throw new EngineError('invalid-params', 'Only a node takes the outputs of the show');
         }
-        if (!master.assign(context.node, key, input.take === true)) {
+        if (!master.assign(context.node, key, input.take === true, input.usb === true)) {
             throw new EngineError('output-taken', 'Another machine holds this output');
         }
         return undefined;
@@ -203,7 +240,7 @@ export function registerSessionService(
         } else if (joined.lost) {
             replica.alone();
         } else if (!joined.rejoining) {
-            replica.update(taken(joined), joined.copy.savedAt !== '' && !joined.copy.joining);
+            replica.update(taken(joined), joined.copy.savedAt !== '' && !joined.copy.joining, joined.restarted);
         }
     };
     const node: SessionNode = new SessionNode(
@@ -349,11 +386,13 @@ export function registerSessionService(
             updateSettings({ sessionOutputs: { ...readSettings().sessionOutputs, [show]: keys } });
         }
     };
+    /** A universe this node sends through an interface of its own */
+    const viaUsb = (key: string): boolean => readSettings().usbDmxDevices.some((device) => device.enabled && key === `universe:${device.universe}`);
     /** Takes again the outputs of before; those that cannot be taken are told */
     const takeAgain = async (): Promise<void> => {
         const refused: string[] = [];
         for (const key of readSettings().sessionOutputs[node.state?.showId ?? ''] ?? []) {
-            const answer = await node.request('hardware.take', { key, take: true }, 0);
+            const answer = await node.request('hardware.take', { key, take: true, usb: viaUsb(key) }, 0);
             if (!answer.ok) {
                 refused.push(key);
             }
@@ -388,7 +427,8 @@ export function registerSessionService(
             return answer(undefined);
         }
         if (method === 'hardware.take') {
-            return node.request(method, params, id).then((response) => {
+            const asked = params as { key?: unknown };
+            return node.request(method, { ...(params as object), usb: viaUsb(String(asked?.key)) }, id).then((response) => {
                 const input = params as { key?: unknown; take?: unknown };
                 if (response.ok && typeof input?.key === 'string') {
                     const show = node.state?.showId ?? '';
@@ -427,6 +467,11 @@ export function registerSessionService(
         if (part === 'all') {
             // Another show, or none: the session was of the one before
             master.close();
+            const show = session.summary();
+            const held = show === null ? undefined : readSettings().masterHeld[show.id];
+            if (show !== null && node.state === null && held !== undefined) {
+                master.restore(show.id, held);
+            }
             if (session.summary() !== null && node.state !== null) {
                 node.leave();
             }

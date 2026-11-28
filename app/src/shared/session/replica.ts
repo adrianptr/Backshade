@@ -46,6 +46,8 @@ export interface SnapshotMessage {
     type: 'snapshot';
     document: ShowDocument;
     live: LiveSnapshot;
+    /** Asked by the operator of the master: a node going on by itself takes it */
+    align?: boolean;
 }
 
 /** Master: where its timeline is, so the nodes do not drift away */
@@ -61,6 +63,8 @@ export interface SyncMessage {
 export interface ReplicaMessage {
     type: 'replica';
     state: 'wanted' | 'ready' | 'stopped';
+    /** Ready, but going on with its own show */
+    apart?: boolean;
 }
 
 /** Problems of the outputs of a node, told to its operator */
