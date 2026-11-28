@@ -53,7 +53,7 @@ Available now:
 - Fixture library with a custom fixture editor (gobo masks, prisms, dimmer curves), with definitions kept in the show and, on request, in a personal library for all the shows; multi-universe patch with groups and LED matrices
 - DMX output over Art-Net and USB DMX interfaces, with grand master, blackout and a DMX monitor
 - Simple console: two-preset desk, attributes panel with jog wheels and color wheel, scenes, chasers with tap tempo, live cues
-- LED matrices with effects, animations and image mapping, recorded in scenes
+- LED matrices with effects, animations, image mapping and pixel mapping of the video outputs, recorded in scenes
 - Virtual console on a customizable grid for each show, with multi-touch
 - Audio player with playlist, fades and output device; video outputs on external displays with layers, inputs from cameras, preview and program, text gobos and timer screens
 - Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, edited live with test images, and presets with morph recalled by scenes and timelines
@@ -66,7 +66,7 @@ Available now:
 Planned (see [ROADMAP.md](ROADMAP.md)):
 
 - Video outputs in the 3D stage
-- 3D mapping and pixel mapping; several synchronized machines
+- 3D mapping; several synchronized machines
 - Layout for phones, OSC control surfaces and installers
 
 ## Requirements

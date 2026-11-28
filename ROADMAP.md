@@ -285,7 +285,7 @@ Mapping of the video outputs on real surfaces: screens, projection surfaces, sce
   - [ ] 14.4.1 Mapping surfaces taken from the 3D stage models (scenery, objects, imported `.obj`)
   - [ ] 14.4.2 Virtual projector calibrated on the real one (position, orientation, lens), so the render from its point of view matches the real projection
   - [ ] 14.4.3 Calibration helper: matching points between the model and the real projected image
-- [ ] 14.5 Pixel mapping of the video on LED walls and LED matrices (extends Phase 5.4): pixel area, pixel order, output on Art-Net universes or on a video output
+- [x] 14.5 Pixel mapping of the video on LED walls and LED matrices (extends Phase 5.4): pixel area, pixel order, output on Art-Net universes or on a video output
 - [x] 14.6 Mapping editor: live editing from the Video section, test patterns with grid, colors and numbers, snap and zoom
 - [x] 14.7 Mapping presets saved in `show.json`, recallable from cues and from the timeline (Phase 8)
 
