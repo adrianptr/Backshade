@@ -3,7 +3,7 @@
  * and reference to the open instance.
  */
 
-import { BrowserWindow } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import { ICON_FILE, PRELOAD_FILE } from '../paths';
 import * as appProtocol from '../protocol/app-protocol';
 
@@ -60,6 +60,11 @@ export function create(page: string): BrowserWindow {
     window.on('closed', () => {
         instance = null;
         closeAllowed = false;
+        // Closing the main window quits, with the video outputs and the hidden
+        // windows that would otherwise keep the application running unseen
+        if (process.platform !== 'darwin') {
+            app.quit();
+        }
     });
 
     void window.loadURL(appProtocol.pageUrl(page));
