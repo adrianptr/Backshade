@@ -319,6 +319,8 @@ Several Backshade machines work on the same show at the same time, communicating
   - [ ] 15.14.5 Synchronized start of cues, timeline, audio and video on all machines (clock of 15.6), with a check of the residual offset
   - [ ] 15.14.6 Hardware map editor: list of the machines with their connected devices, choice of which outputs of the show (universes, video outputs, audio outputs) each machine drives with its own devices, warnings for devices missing on their machine
   - [ ] 15.14.7 Failure of a machine: alert and quick reassignment of its hardware to another machine where the same devices are available
+  - [x] 15.14.8 "I/O" section: in a session each node takes and leaves the outputs of the show (universes, video outputs, audio player and tracks, mixers); one machine per output, freed when the machine goes away, with a notice on the master (assignment only: the signal moves with 15.7)
+  - [ ] 15.14.9 Audio, video and MIDI inputs and outputs gathered in the "I/O" section
 
 ## Phase 16 - Touch and external controllers
 

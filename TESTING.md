@@ -276,4 +276,5 @@ How to use it:
 - [ ] Copy of a show with several gigabytes of media over Wi-Fi: the progress is understandable, the master stays responsive while it lists and sends the files, a dropped network resumes on the next join.
 - [ ] Copy errors on real machines: pulled network cable, master switched off, node disk full or folder not writable: the reason in the dialog says what happened and what to do.
 - [ ] Latency and clock difference on a wired network and on a busy Wi-Fi: values plausible and steady, the slow network notice only when it makes sense.
+- [ ] Outputs on separate computers: pulling the power or the network cable of a node frees its outputs within about 10 s and raises the notice; a spare computer takes them; the node coming back is told which ones it could not take.
 - [ ] Section by section on a node: nothing offers what only the master can do without a clear message.

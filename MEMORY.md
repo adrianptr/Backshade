@@ -1017,9 +1017,21 @@ Decided by the human with polls:
 - each node chooses the outputs it takes; an output is driven by one machine at a time;
 - audio outputs are set in the hardware settings of the project; each player can have its own output;
 - a node remembers its outputs for a show and takes them again; a modal tells of I/O problems;
-- when a node disconnects, its outputs stay as they are and the master shows a serious notice, which can be reduced but not closed until that operator is back (also from another machine).
+- when a node disconnects, the master shows a serious notice, which can be reduced but not closed until that operator is back (also from another machine);
+- the outputs of a machine that is switched off are free at once, so that another machine can take them as a spare (corrected by the human on 2026-11-28);
+- the page is an "I/O" section with the audio, video, DMX, Art-Net, MIDI and other inputs and outputs;
+- each audio player and audio track of the timelines is an output of its own;
+- an output taken by a machine must be left before another one takes it.
 
 Status: Confirmed. It keeps the first idea that every node drives its outputs from the replicated state, without frames over the network.
+
+### Outputs of the machines (15.14, first part, 2026-11-28)
+
+- The "Output" section is now "I/O" (same identifier and permission, `output`). In a session its first panel lists the outputs of the show: universes, video outputs, audio player, audio tracks of the timelines and mixers (keys in `shared/session/hardware.ts`). A node takes and leaves them with `hardware.take`, which needs the section editable; those nobody took are the master's. (Confirmed)
+- The master keeps who holds what for the open session. A node going away frees its outputs; the master notices a machine switched off within about 10 s (WebSocket ping). The notice (framework `feedback/alert-card.ts`, a toast at the top centre as asked by the human, above the passing ones; reduced, it becomes a red key in the top bar so it covers nothing; the text of every toast is aligned left, title included) is raised only for nodes that held outputs, and not when the node leaves the session or logs out on purpose; it lists which outputs are free and which were taken over. (Confirmed notice, Proposed rest)
+- A node remembers its outputs per show (`sessionOutputs` in its settings) and takes them again on joining; those another machine holds are told by a dialog. (Confirmed)
+- Until someone takes them, nobody drives the outputs of a fallen machine, the master included: they stay on the last state, so a machine only cut off from the network does not send together with another one (decided by the human, for 15.7). (Confirmed)
+- **Not yet:** taking an output does not move the signal: the master still drives everything until the node engine runs its copy of the show. Moving the audio, video and MIDI device settings into the I/O section, and the hardware settings of a node being its own, come with that.
 
 ### Common clock (15.6, 2026-11-28)
 
