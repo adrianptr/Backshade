@@ -23,7 +23,7 @@ export interface AlertCard {
 export function createAlertCard(options: AlertCardOptions): AlertCard {
     const title = create('span', { classes: ['alert-card__title'] });
     const text = create('span', { classes: ['alert-card__text'] });
-    const minimize = new Key({ label: options.minimizeLabel, icon: 'minimize', iconOnly: true });
+    const minimize = new Key({ label: options.minimizeLabel, icon: 'minus', iconOnly: true });
     const head = create('div', { classes: ['alert-card__head'] });
     head.append(title, minimize.element);
     const element = create('div', { classes: ['alert-card'], attributes: { role: 'alert' } });

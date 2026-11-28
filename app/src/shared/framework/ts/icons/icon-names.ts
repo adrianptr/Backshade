@@ -42,6 +42,7 @@ export const ICON_NAMES = [
     'lock',
     'maximize',
     'minimize',
+    'minus',
     'music',
     'package',
     'package-open',
