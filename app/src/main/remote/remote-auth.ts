@@ -9,13 +9,9 @@ import { randomBytes } from 'node:crypto';
 import { isValidPin } from '../../shared/show/operators';
 import { matchesPin } from '../operators/operator-pin';
 import type { OperatorSessionInfo } from '../services/operator-service';
+import { PinLock } from './pin-lock';
 
 const MAX_SESSIONS = 64;
-// Wrong PINs before an address, and before every address, is locked
-const ADDRESS_ATTEMPTS = 5;
-const TOTAL_ATTEMPTS = 30;
-const LOCK_MS = 5 * 60 * 1000;
-const WRONG_PIN_DELAY_MS = 600;
 
 /** Why entering failed */
 export type LoginError = 'no-operator' | 'wrong-pin' | 'pin-locked';
@@ -26,12 +22,9 @@ export type LoginResult = { token: string } | { error: LoginError };
 export class RemoteAuth {
     private readonly operators: OperatorSessionInfo;
     private readonly sessions = new Map<string, { operatorId: string; pinHash: string }>();
-    private readonly failures = new Map<string, number>();
     /** Sessions of clients that opened or closed a show and may enter again */
     readonly waiting = new Set<string>();
-    private totalFailures = 0;
-    private readonly locked = new Map<string, number>();
-    private totalLockedUntil = 0;
+    private readonly pins = new PinLock();
 
     constructor(operators: OperatorSessionInfo) {
         this.operators = operators;
@@ -43,8 +36,7 @@ export class RemoteAuth {
     }
 
     async login(address: string, pin: unknown): Promise<LoginResult> {
-        const now = Date.now();
-        if (now < this.totalLockedUntil || now < (this.locked.get(address) ?? 0)) {
+        if (this.pins.isLocked(address)) {
             return { error: 'pin-locked' };
         }
         const current = this.operators.current();
@@ -52,11 +44,10 @@ export class RemoteAuth {
             return { error: 'no-operator' };
         }
         if (!isValidPin(pin) || !matchesPin(pin, current.operator)) {
-            this.fail(address);
-            await new Promise((resolve) => setTimeout(resolve, WRONG_PIN_DELAY_MS));
+            await this.pins.fail(address);
             return { error: 'wrong-pin' };
         }
-        this.failures.delete(address);
+        this.pins.succeed(address);
         this.revokeEnded();
         if (this.sessions.size >= MAX_SESSIONS) {
             this.sessions.delete(this.sessions.keys().next().value as string);
@@ -95,20 +86,6 @@ export class RemoteAuth {
             if (!this.isValid(token) && !this.waiting.has(token)) {
                 this.sessions.delete(token);
             }
-        }
-    }
-
-    private fail(address: string): void {
-        const count = (this.failures.get(address) ?? 0) + 1;
-        this.failures.set(address, count);
-        this.totalFailures += 1;
-        if (count >= ADDRESS_ATTEMPTS) {
-            this.failures.delete(address);
-            this.locked.set(address, Date.now() + LOCK_MS);
-        }
-        if (this.totalFailures >= TOTAL_ATTEMPTS) {
-            this.totalFailures = 0;
-            this.totalLockedUntil = Date.now() + LOCK_MS;
         }
     }
 }

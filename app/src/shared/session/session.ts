@@ -1,0 +1,74 @@
+/**
+ * Multi-device session (Phase 15): a master with a show open, and the nodes
+ * joined to it, each with its own operator. Shared between engine and
+ * interface.
+ */
+
+import type { OperatorProfile } from '../show/operators.js';
+
+/** A machine of a session */
+export interface SessionMachine {
+    /** Stable identifier of the machine */
+    id: string;
+    /** Name given to the machine */
+    name: string;
+    /** Operator on it, null on a master where nobody entered */
+    operator: string | null;
+    master: boolean;
+}
+
+/** Session as one machine sees it */
+export interface SessionState {
+    role: 'none' | 'master' | 'node';
+    /** Name of the show of the session, empty without one */
+    show: string;
+    /** The master first, then the nodes */
+    machines: SessionMachine[];
+    /** Identifier of this machine */
+    machine: string;
+    /** Node: the operator it entered as */
+    operator: OperatorProfile | null;
+    /** Node: the master went away or closed the session */
+    lost: boolean;
+    /** Node: state of its copy of the show */
+    copy: CopyState | null;
+}
+
+/** Copy of the show of the master kept by a node */
+export interface CopyState {
+    /** Files taken, of those to take; equal when up to date */
+    done: number;
+    total: number;
+    /** Date of the save of the master the copy comes from, empty before the first */
+    savedAt: string;
+    failed: boolean;
+}
+
+/** Answer of a master to a machine that asks to join */
+export type JoinAnswer =
+    | { token: string; show: string; showId: string; operator: OperatorProfile }
+    /** Several operators have the PIN: one is chosen */
+    | { choices: Array<{ id: string; name: string }> }
+    | { error: JoinError };
+
+export type JoinError = 'no-session' | 'wrong-pin' | 'pin-locked' | 'operator-busy';
+
+/** An update of the show taken from the master */
+export interface ShowUpdate {
+    /** Date of the save of the master */
+    savedAt: string;
+    /** Files of the show folder that changed or were removed */
+    files: string[];
+}
+
+/** Message that tells the nodes the files of the show changed */
+export interface FilesMessage {
+    type: 'files';
+}
+
+/** Message the master sends to its nodes */
+export interface SessionMessage {
+    type: 'session';
+    show: string;
+    machines: SessionMachine[];
+}

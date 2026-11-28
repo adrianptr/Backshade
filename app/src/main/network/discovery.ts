@@ -39,8 +39,9 @@ export class Discovery {
     /**
      * @param name - Name of this instance now
      * @param port - Port of its web server, null while not listening
+     * @param session - Show of the session open on this instance, null without one
      */
-    constructor(name: () => string, port: () => number | null) {
+    constructor(name: () => string, port: () => number | null, private readonly session: () => string | null = () => null) {
         this.name = name;
         this.port = port;
     }
@@ -56,7 +57,7 @@ export class Discovery {
         socket.on('message', (message, sender) => {
             const port = this.port();
             if (message.toString('utf8') === QUESTION && port !== null) {
-                socket.send(JSON.stringify({ app: 'Backshade', id: this.id, name: this.name(), port }), sender.port, sender.address);
+                socket.send(JSON.stringify({ app: 'Backshade', id: this.id, name: this.name(), port, session: this.session() ?? undefined }), sender.port, sender.address);
             }
         });
         socket.bind(DISCOVERY_PORT);
@@ -86,7 +87,7 @@ export class Discovery {
             socket.on('message', (message, sender) => {
                 const answer = readAnswer(message);
                 if (answer !== null && answer.id !== this.id && !found.has(answer.id)) {
-                    found.set(answer.id, { name: answer.name, address: sender.address, port: answer.port });
+                    found.set(answer.id, { name: answer.name, address: sender.address, port: answer.port, ...(answer.session === undefined ? {} : { session: answer.session }) });
                 }
             });
             socket.bind(0, () => {
@@ -101,15 +102,15 @@ export class Discovery {
 }
 
 /** Checks an answer; null when it is not one of Backshade */
-function readAnswer(message: Buffer): { id: string; name: string; port: number } | null {
+function readAnswer(message: Buffer): { id: string; name: string; port: number; session?: string } | null {
     if (message.length > MAX_ANSWER_BYTES) {
         return null;
     }
     try {
-        const data = JSON.parse(message.toString('utf8')) as { app?: unknown; id?: unknown; name?: unknown; port?: unknown };
+        const data = JSON.parse(message.toString('utf8')) as { app?: unknown; id?: unknown; name?: unknown; port?: unknown; session?: unknown };
         return data.app === 'Backshade' && typeof data.id === 'string' && typeof data.name === 'string'
             && typeof data.port === 'number' && Number.isInteger(data.port) && data.port > 0 && data.port < 65536
-            ? { id: data.id, name: data.name.slice(0, INSTANCE_NAME_LENGTH), port: data.port }
+            ? { id: data.id, name: data.name.slice(0, INSTANCE_NAME_LENGTH), port: data.port, ...(typeof data.session === 'string' ? { session: data.session.slice(0, 200) } : {}) }
             : null;
     } catch {
         return null;

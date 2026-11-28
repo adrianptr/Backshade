@@ -10,6 +10,12 @@ export type EventSink = (message: EventMessage) => void;
 
 export class EventBus {
     private readonly sinks = new Set<EventSink>();
+    private gate: (event: string) => boolean = () => true;
+
+    /** Holds back events of this engine, as those a node replaces with the master's */
+    setGate(gate: (event: string) => boolean): void {
+        this.gate = gate;
+    }
 
     /**
      * Adds a destination and returns the function that removes it.
@@ -25,7 +31,13 @@ export class EventBus {
      * Sends an event to all destinations.
      */
     emit<E extends EngineEvent>(event: E, payload: EngineEvents[E]): void {
-        const message: EventMessage = { type: 'event', event, payload };
+        if (this.gate(event)) {
+            this.deliver({ type: 'event', event, payload });
+        }
+    }
+
+    /** Sends an event as it is, also past the gate */
+    deliver(message: EventMessage): void {
         for (const sink of this.sinks) {
             sink(message);
         }

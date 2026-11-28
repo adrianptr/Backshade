@@ -29,6 +29,7 @@ import { registerMemoryService } from '../services/memory-service';
 import { registerRecentService } from '../services/recent-service';
 import { registerRemoteService } from '../services/remote-service';
 import { registerRemoteViewService } from '../services/remote-view-service';
+import { registerSessionService } from '../services/session-service';
 import { registerSettingsService } from '../services/settings-service';
 import { registerShowImportService } from '../services/show-import-service';
 import { registerShowService } from '../services/show-service';
@@ -83,12 +84,14 @@ export function startEngine(): void {
     startCloseGuard(bus, session);
 
     attachIpcTransport(router, bus);
-    const remoteAccess = registerRemoteService(router, bus, operators, registerUploadService(router, bus, session));
+    const sessions = registerSessionService(router, bus, session, operators);
+    const remoteAccess = registerRemoteService(router, bus, operators, registerUploadService(router, bus, session), sessions.master, () => session.summary()?.name ?? null);
     registerRemoteViewService(router);
     registerStageService(router, bus, session);
 
     // At quit the recovery copy stays only if there are unsaved changes
     app.on('before-quit', () => {
+        sessions.stop();
         remoteAccess.stop();
         session.autosave();
         session.dispose();

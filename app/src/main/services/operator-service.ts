@@ -37,11 +37,14 @@ export interface OperatorSessionInfo {
     current(): { operator: ShowOperator; pin: string } | null;
     /** Enters as an operator of the open show and tells every window, for example who just created it */
     signIn(id: string, pin: string): void;
+    /** Tells whether an operator is on another machine of the session */
+    setBusy(check: (id: string) => boolean): void;
 }
 
 export function registerOperatorService(router: RequestRouter, bus: EventBus, session: ShowSession): OperatorSessionInfo {
     let currentId: string | null = null;
     let currentPin: string | null = null;
+    let busy: (id: string) => boolean = () => false;
     let failures = 0;
     let lockedUntil = 0;
 
@@ -85,7 +88,8 @@ export function registerOperatorService(router: RequestRouter, bus: EventBus, se
         if (session.summary() === null || rule?.kind === 'free') {
             return;
         }
-        const operator = current();
+        // A node acts as its own operator
+        const operator = context.transport === 'node' ? session.operators().find((item) => item.id === context.operatorId) : current();
         if (operator === undefined) {
             throw new EngineError('operator-required', 'Enter the PIN of an operator');
         }
@@ -124,6 +128,10 @@ export function registerOperatorService(router: RequestRouter, bus: EventBus, se
             throw new EngineError('wrong-pin', 'Wrong PIN');
         }
         failures = 0;
+        // An operator is on one machine at a time
+        if (busy(operator.id)) {
+            throw new EngineError('operator-busy', 'This operator is on another machine');
+        }
         currentId = operator.id;
         currentPin = pin;
         changed();
@@ -203,6 +211,9 @@ export function registerOperatorService(router: RequestRouter, bus: EventBus, se
         current: () => {
             const operator = current();
             return operator === undefined || currentPin === null ? null : { operator, pin: currentPin };
+        },
+        setBusy: (check) => {
+            busy = check;
         },
         signIn: (id, pin) => {
             currentId = id;

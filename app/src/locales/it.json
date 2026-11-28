@@ -170,7 +170,12 @@
       "diskFull": "Sul disco del computer non c'è abbastanza spazio.",
       "uploadBusy": "Troppi file in attesa: riprova tra un momento.",
       "modelInvalid": "Il file non è un modello con facce.",
-      "modelTooLarge": "Il modello supera i 30 MB."
+      "modelTooLarge": "Il modello supera i 30 MB.",
+      "operatorBusy": "Questo operatore è già su un'altra macchina.",
+      "noSession": "Su quella macchina non c'è una sessione aperta.",
+      "unreachable": "La macchina non risponde.",
+      "showOpen": "Chiudi lo show prima di unirti a una sessione.",
+      "masterOnly": "Questa operazione si fa solo sul master."
     },
     "settings": {
       "language": "Lingua",
@@ -1803,6 +1808,34 @@
       "snapPoints": "Aggancia a bordi e punti",
       "snapGrid": "Aggancia alla griglia",
       "gridStep": "Passo della griglia"
+    },
+    "session": {
+      "title": "Sessione",
+      "join": "Unisciti a una sessione",
+      "joinTitle": "Unisciti a \"{name}\"",
+      "joinHint": "Unisciti alla sessione di un'altra macchina per lavorare al suo show con il tuo operatore.",
+      "pinHint": "Digita il PIN di un operatore di quello show.",
+      "noneFound": "Nessuna sessione aperta trovata in rete.",
+      "openSession": "Apri sessione",
+      "closeSession": "Chiudi sessione",
+      "open": "Sessione aperta: {show}",
+      "waiting": "In attesa di altre macchine.",
+      "adminOnly": "Un amministratore può aprire la sessione.",
+      "joined": "Nella sessione \"{show}\" come {operator}",
+      "lost": "Il master non è più raggiungibile o ha chiuso la sessione.",
+      "leave": "Lascia la sessione",
+      "masterLine": "Master: {name}, {operator}",
+      "nodeLine": "Nodo: {name}, {operator}",
+      "thisMachine": "{name} (questa)",
+      "nobody": "nessun operatore",
+      "copying": "Copia dello show: {done} di {total} file",
+      "copyReady": "Copia dello show aggiornata al salvataggio del {date}",
+      "copyFailed": "Non è stato possibile aggiornare la copia dello show.",
+      "updateTitle": "Il master ha aggiornato lo show",
+      "updateText": "Modifiche ricevute dal salvataggio del {date}:",
+      "updateShow": "Show (impostazioni, scene, timeline e il resto)",
+      "updateMore": "e altri {count} file",
+      "updateSeen": "Ho visto"
     }
   }
 }

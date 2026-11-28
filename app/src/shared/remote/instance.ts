@@ -13,4 +13,6 @@ export interface DiscoveredInstance {
     address: string;
     /** Port of its web server */
     port: number;
+    /** Show of the session it has open, absent without one */
+    session?: string;
 }

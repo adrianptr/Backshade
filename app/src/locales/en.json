@@ -170,7 +170,12 @@
       "diskFull": "There is not enough space on the disk of the computer.",
       "uploadBusy": "Too many files are waiting: try again in a moment.",
       "modelInvalid": "The file is not a model with faces.",
-      "modelTooLarge": "The model is larger than 30 MB."
+      "modelTooLarge": "The model is larger than 30 MB.",
+      "operatorBusy": "This operator is already on another machine.",
+      "noSession": "There is no session open on that machine.",
+      "unreachable": "The machine does not answer.",
+      "showOpen": "Close the show before joining a session.",
+      "masterOnly": "This can only be done on the master."
     },
     "settings": {
       "language": "Language",
@@ -1803,6 +1808,34 @@
       "snapPoints": "Snap to edges and points",
       "snapGrid": "Snap to grid",
       "gridStep": "Grid step"
+    },
+    "session": {
+      "title": "Session",
+      "join": "Join a session",
+      "joinTitle": "Join \"{name}\"",
+      "joinHint": "Join the session of another machine to work on its show with your operator.",
+      "pinHint": "Type the PIN of an operator of that show.",
+      "noneFound": "No open session found on the network.",
+      "openSession": "Open session",
+      "closeSession": "Close session",
+      "open": "Session open: {show}",
+      "waiting": "Waiting for other machines to join.",
+      "adminOnly": "An administrator can open a session.",
+      "joined": "In the session \"{show}\" as {operator}",
+      "lost": "The master went away or closed the session.",
+      "leave": "Leave the session",
+      "masterLine": "Master: {name}, {operator}",
+      "nodeLine": "Node: {name}, {operator}",
+      "thisMachine": "{name} (this one)",
+      "nobody": "nobody entered",
+      "copying": "Copying the show: {done} of {total} files",
+      "copyReady": "Copy of the show up to date with the save of {date}",
+      "copyFailed": "The copy of the show could not be updated.",
+      "updateTitle": "The master updated the show",
+      "updateText": "Changes taken from the save of {date}:",
+      "updateShow": "Show (settings, scenes, timelines and the rest)",
+      "updateMore": "and {count} more files",
+      "updateSeen": "Seen"
     }
   }
 }

@@ -25,7 +25,8 @@ function defaults(): AppSettings {
         artNetInterface: '',
         outputEnabled: true,
         usbDmxDevices: [],
-        instanceName: os.hostname().slice(0, INSTANCE_NAME_LENGTH)
+        instanceName: os.hostname().slice(0, INSTANCE_NAME_LENGTH),
+        machineId: ''
     };
 }
 
@@ -47,6 +48,9 @@ export function readSettings(): AppSettings {
         }
         if (typeof data?.instanceName === 'string' && data.instanceName.trim() !== '') {
             result.instanceName = data.instanceName.trim().slice(0, INSTANCE_NAME_LENGTH);
+        }
+        if (typeof data?.machineId === 'string') {
+            result.machineId = data.machineId;
         }
         if (Array.isArray(data?.usbDmxDevices)) {
             result.usbDmxDevices = data.usbDmxDevices

@@ -9,8 +9,13 @@ import { EngineError } from './engine-error';
 
 /** Origin of a request */
 export interface RequestContext {
-    /** Transport the request comes from; internal is the engine itself, without permission checks */
-    transport: 'ipc' | 'remote' | 'internal';
+    /**
+     * Transport the request comes from; internal is the engine itself, without
+     * permission checks; node is a machine of the session, with its operator
+     */
+    transport: 'ipc' | 'remote' | 'internal' | 'node';
+    /** Operator of a node */
+    operatorId?: string;
 }
 
 /**
@@ -25,9 +30,17 @@ export type MethodHandler<M extends EngineMethod> = (
     context: RequestContext
 ) => EngineMethods[M]['result'] | Promise<EngineMethods[M]['result']>;
 
+/** Takes a request elsewhere (a node sends it to the master); null to run it here */
+export type RequestForwarder = (method: string, params: unknown, id: number, context: RequestContext) => Promise<ResponseMessage> | null;
+
 export class RequestRouter {
     private readonly handlers = new Map<string, MethodHandler<EngineMethod>>();
     private guard: RequestGuard | null = null;
+    private forwarder: RequestForwarder | null = null;
+
+    setForwarder(forwarder: RequestForwarder): void {
+        this.forwarder = forwarder;
+    }
 
     /**
      * Sets the check of the permissions run before every method.
@@ -53,6 +66,11 @@ export class RequestRouter {
     async handle(message: unknown, context: RequestContext): Promise<ResponseMessage> {
         if (!isRequestMessage(message)) {
             return { type: 'response', id: -1, ok: false, error: { code: 'invalid-message', message: 'Invalid message' } };
+        }
+
+        const elsewhere = this.forwarder?.(message.method, message.params, message.id, context) ?? null;
+        if (elsewhere !== null) {
+            return elsewhere;
         }
 
         const handler = this.handlers.get(message.method);

@@ -1,0 +1,236 @@
+/**
+ * session.* methods: opening and closing a session on the master, joining
+ * and leaving it from a node, and who is in it (session.changed). A node
+ * mirrors the master: its interface sends the requests of the show to the
+ * master and receives its events, and keeps a copy of the show files.
+ * Opening another show closes the session of a master and takes a node out
+ * of it.
+ */
+
+import path from 'node:path';
+import { app } from 'electron';
+import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
+import type { SessionState } from '../../shared/session/session';
+import type { ShowSummary } from '../../shared/transport/engine-api';
+import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
+import { Discovery } from '../network/discovery';
+import { setShowMediaFolder } from '../protocol/show-media-route';
+import { HeldControls } from '../remote/held-controls';
+import { machineIdentity } from '../session/machine';
+import { SessionMaster } from '../session/session-master';
+import { SessionNode } from '../session/session-node';
+import type { ShowSession } from '../shows/show-session';
+import { EngineError } from '../transport/engine-error';
+import type { EventBus } from '../transport/event-bus';
+import { optionalString, requireInteger, requireObject, requireString } from '../transport/params';
+import type { RequestRouter } from '../transport/request-router';
+import type { OperatorSessionInfo } from './operator-service';
+
+/** Pause after the last change of the files before the nodes are told */
+const FILES_MS = 800;
+
+export function registerSessionService(router: RequestRouter, bus: EventBus, session: ShowSession, operators: OperatorSessionInfo): { master: SessionMaster; stop: () => void } {
+    const showName = (): string | null => session.summary()?.name ?? null;
+    const state = (): SessionState => {
+        const joined = node.state;
+        const machine = machineIdentity().id;
+        if (joined !== null) {
+            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy };
+        }
+        return master.isOpen
+            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null }
+            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null };
+    };
+    const announce = (): void => bus.emit('session.changed', { state: state() });
+
+    // Master side: the requests of the nodes run here, with their operators
+    const held = new Map<string, HeldControls>();
+    const run = async (text: string, operatorId: string, nodeId: string): Promise<string | null> => {
+        let message: unknown;
+        try {
+            message = JSON.parse(text);
+        } catch {
+            return null;
+        }
+        if (!isRequestMessage(message)) {
+            return null;
+        }
+        if (isRefusedToNodes(message.method)) {
+            const refused: ResponseMessage = { type: 'response', id: message.id, ok: false, error: { code: 'master-only', message: 'Only on the master' } };
+            return JSON.stringify(refused);
+        }
+        let controls = held.get(nodeId);
+        if (controls === undefined) {
+            controls = new HeldControls();
+            held.set(nodeId, controls);
+        }
+        controls.follow(message.method, message.params);
+        return JSON.stringify(await router.handle(message, { transport: 'node', operatorId }));
+    };
+    const master: SessionMaster = new SessionMaster({
+        show: showName,
+        showId: () => session.summary()?.id ?? null,
+        savedAt: () => session.summary()?.modifiedAt ?? '',
+        folder: () => session.summary()?.folder ?? null,
+        operators: () => session.summary() === null ? [] : session.operators(),
+        masterOperator: () => operators.current()?.operator.id ?? null,
+        machine: machineIdentity,
+        request: run,
+        gone: (nodeId) => {
+            // What the node held is released: no light stays at full
+            for (const release of held.get(nodeId)?.releases() ?? []) {
+                void router.handle({ type: 'request', id: 0, ...release }, { transport: 'internal' });
+            }
+            held.delete(nodeId);
+        },
+        changed: () => {
+            master.refresh();
+            announce();
+        }
+    });
+
+    // Node side: the interface works on the show of the master
+    let mirroring = false;
+    const node = new SessionNode(
+        () => {
+            const joined = node.state;
+            if (joined !== null && !joined.lost) {
+                // Media come from the copy of this machine
+                setShowMediaFolder(node.copyFolder);
+                if (!mirroring) {
+                    mirroring = true;
+                    void enter();
+                }
+            } else if (mirroring) {
+                mirroring = false;
+                setShowMediaFolder(null);
+                bus.deliver({ type: 'event', event: 'show.changed', payload: { show: null } });
+                bus.deliver({ type: 'event', event: 'operators.changed', payload: { state: { showId: null, required: false, operator: null } } });
+            }
+            announce();
+        },
+        (message: EventMessage) => {
+            if (!isLocalEvent(message.event) && message.event !== 'operators.changed') {
+                bus.deliver(message);
+            }
+        },
+        (showId) => path.join(app.getPath('documents'), 'Backshade', 'Sessions', showId),
+        (update) => bus.emit('session.updated', { update })
+    );
+    // While mirroring, the events of this engine about a show would hide the master's
+    bus.setGate((event) => node.state === null || isLocalEvent(event));
+
+    const nodeOperator = (): unknown => ({ showId: node.state?.showId ?? null, required: true, operator: node.state?.operator ?? null });
+    /** Shows the interface the show of the master */
+    const enter = async (): Promise<void> => {
+        const answer = await node.request('show.getCurrent', undefined, 0);
+        if (answer.ok && node.state !== null) {
+            bus.deliver({ type: 'event', event: 'show.changed', payload: { show: answer.result as ShowSummary } });
+            bus.deliver({ type: 'event', event: 'operators.changed', payload: { state: nodeOperator() } });
+        }
+    };
+    router.setForwarder((method, params, id, context) => {
+        if (node.state === null || node.state.lost || context.transport === 'internal' || context.transport === 'node') {
+            return null;
+        }
+        const answer = (result: unknown): Promise<ResponseMessage> => Promise.resolve({ type: 'response', id, ok: true, result });
+        if (method === 'operators.getState') {
+            return answer(nodeOperator());
+        }
+        // Leaving as operator leaves the session
+        if (method === 'operators.logout') {
+            node.leave();
+            return answer(undefined);
+        }
+        return isLocalMethod(method) ? null : node.request(method, params, id);
+    });
+    operators.setBusy((id) => master.holds(id));
+
+    let filesTimer: NodeJS.Timeout | null = null;
+    const filesChanged = (): void => {
+        if (master.isOpen) {
+            clearTimeout(filesTimer ?? undefined);
+            filesTimer = setTimeout(() => master.broadcast(JSON.stringify({ type: 'files' })), FILES_MS);
+        }
+    };
+    let dirty = false;
+
+    session.onContentChange((part) => {
+        if (part === 'all') {
+            // Another show, or none: the session was of the one before
+            master.close();
+            if (session.summary() !== null && node.state !== null) {
+                node.leave();
+            }
+        } else if (part === 'operators' && master.isOpen) {
+            master.refresh();
+            announce();
+        }
+    });
+    bus.addSink((message) => {
+        if (!master.isOpen) {
+            return;
+        }
+        if (message.event === 'operators.changed') {
+            master.refresh();
+            announce();
+        } else if (!isLocalEvent(message.event)) {
+            master.broadcast(JSON.stringify(message));
+        }
+        // The files change when the show is saved and when media come or go
+        if (message.event === 'show.changed') {
+            const next = session.summary()?.dirty === true;
+            if (!next && dirty) {
+                filesChanged();
+            }
+            dirty = next;
+        } else if (message.event === 'media.changed') {
+            filesChanged();
+        }
+    });
+
+    router.register('session.getState', () => state());
+    router.register('session.open', () => {
+        if (session.summary() === null) {
+            throw new EngineError('invalid-params', 'No show is open');
+        }
+        if (node.state !== null) {
+            throw new EngineError('invalid-params', 'This machine is in another session');
+        }
+        dirty = session.summary()?.dirty === true;
+        master.open();
+        return state();
+    });
+    router.register('session.close', () => {
+        master.close();
+        return state();
+    });
+    router.register('session.search', async () => {
+        const found = await new Discovery(() => '', () => null).search();
+        return found.filter((instance) => instance.session !== undefined);
+    });
+    router.register('session.join', async (params) => {
+        const input = requireObject(params);
+        if (session.summary() !== null) {
+            throw new EngineError('show-open', 'Close the show before joining a session');
+        }
+        const result = await node.join(requireString(input, 'address'), requireInteger(input, 'port'), machineIdentity(), requireString(input, 'pin'), optionalString(input, 'operator'));
+        if ('error' in result) {
+            throw new EngineError(result.error, `Not joined: ${result.error}`);
+        }
+        return { choices: 'choices' in result ? result.choices : [] };
+    });
+    router.register('session.leave', () => {
+        node.leave();
+        return state();
+    });
+
+    return {
+        master,
+        stop: () => {
+            clearTimeout(filesTimer ?? undefined);
+            node.leave();
+            master.close();
+        }
+    };
+}

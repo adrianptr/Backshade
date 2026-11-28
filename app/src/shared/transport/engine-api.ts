@@ -5,6 +5,7 @@
  * can come from remote clients.
  */
 
+import type { SessionState, ShowUpdate } from '../session/session.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
@@ -202,6 +203,8 @@ export interface AppSettings {
     usbDmxDevices: UsbDmxDevice[];
     /** Name of this computer among the instances on the network */
     instanceName: string;
+    /** Identifier of this computer in the sessions, empty until first needed */
+    machineId: string;
 }
 
 /** Serial port of the computer, for the choice of a USB DMX interface */
@@ -544,6 +547,16 @@ export interface EngineMethods {
     /** Videomapping surfaces of an output, saved in the show */
     'video.getMapping': { params: { id: string }; result: { mapping: OutputMapping; preset: string | null } };
     /** What each output shows now, with its videomapping, as sent to its window */
+    /** Multi-device session: who is in it, as this machine sees it */
+    'session.getState': { params: undefined; result: SessionState };
+    /** Opens or closes the session of the open show (master, administrators) */
+    'session.open': { params: undefined; result: SessionState };
+    'session.close': { params: undefined; result: SessionState };
+    /** Instances of the network with a session open */
+    'session.search': { params: undefined; result: DiscoveredInstance[] };
+    /** Joins a session with the PIN of an operator; several operators with it are offered */
+    'session.join': { params: { address: string; port: number; pin: string; operator?: string }; result: { choices: Array<{ id: string; name: string }> } };
+    'session.leave': { params: undefined; result: SessionState };
     'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };
@@ -748,6 +761,9 @@ export interface EngineEvents {
     /** The playback of the audio player has changed, or its position moved */
     'audio.stateChanged': { state: AudioPlayback };
     /** The video outputs of the open show have changed */
+    'session.changed': { state: SessionState };
+    /** Node: the master updated the show */
+    'session.updated': { update: ShowUpdate };
     'video.changed': Record<string, never>;
     /** MIDI ports or learn changed */
     'midi.stateChanged': { state: MidiState };

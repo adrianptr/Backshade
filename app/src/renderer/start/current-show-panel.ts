@@ -8,11 +8,14 @@ import type { ShowSummary } from '../../shared/transport/engine-api.js';
 import { t } from '../i18n/i18n.js';
 import { closeShow, exportShow, renameShow, saveAsTemplate, saveShow, saveShowAs } from '../show/show-commands.js';
 import { currentShow, onShowChange } from '../show/show-store.js';
+import { showError } from '../dialogs/show-error.js';
+import { engine } from '../transport/engine.js';
 
 export class CurrentShowPanel extends Panel {
     private readonly name: Label;
     private readonly state: Label;
     private readonly folder: Label;
+    private mirrored = false;
 
     constructor() {
         super({ title: t('start.currentShow'), classes: ['current-show'] });
@@ -42,10 +45,20 @@ export class CurrentShowPanel extends Panel {
 
         this.render(currentShow());
         this.track(onShowChange((show) => this.render(show)));
+        this.track(engine().on('session.changed', ({ state }) => this.mirror(state.role === 'node')));
+        void engine().request('session.getState').then((state) => this.mirror(state.role === 'node')).catch(showError);
+    }
+
+    /** A node shows the master's show: saving and closing it are not its own */
+    private mirror(on: boolean): void {
+        if (on !== this.mirrored) {
+            this.mirrored = on;
+            this.render(currentShow());
+        }
     }
 
     private render(show: ShowSummary | null): void {
-        this.element.hidden = show === null;
+        this.element.hidden = show === null || this.mirrored;
         if (show === null) {
             return;
         }

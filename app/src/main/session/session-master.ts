@@ -1,0 +1,196 @@
+/**
+ * The master side of a session: the machines that joined, each with the PIN
+ * of an operator of the open show. An operator is on one machine at a time
+ * (decided by the human), the master included. A node stays while its
+ * connection is open and its operator keeps the same PIN.
+ */
+
+import { randomBytes } from 'node:crypto';
+import { effectiveAccess, isValidPin, operatorProfile, type ShowOperator } from '../../shared/show/operators';
+import type { JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
+import { matchesPin } from '../operators/operator-pin';
+import { PinLock } from '../remote/pin-lock';
+import type { WebSocketConnection } from '../remote/websocket';
+import { listFiles, type ShowManifest } from './show-files-sync';
+
+/** Time a machine has to connect after joining */
+const CONNECT_MS = 15 * 1000;
+const MAX_NODES = 32;
+
+interface Node {
+    id: string;
+    name: string;
+    operatorId: string;
+    pinHash: string;
+    token: string;
+    connection: WebSocketConnection | null;
+    /** Ends a join that never connected */
+    waiting: NodeJS.Timeout | null;
+}
+
+export interface SessionMasterContext {
+    /** Name of the open show, null without one */
+    show: () => string | null;
+    showId: () => string | null;
+    /** Date of the last save of the show */
+    savedAt: () => string;
+    operators: () => readonly ShowOperator[];
+    /** Operator entered on the master, null for none */
+    masterOperator: () => string | null;
+    /** This machine */
+    machine: () => { id: string; name: string };
+    changed: () => void;
+    /** Runs a request of a node as its operator, and gives the response as text */
+    request: (text: string, operatorId: string, node: string) => Promise<string | null>;
+    /** The node went away: what it held is released */
+    gone: (node: string) => void;
+    /** Folder of the open show, null without one */
+    folder: () => string | null;
+}
+
+export class SessionMaster {
+    private readonly nodes = new Map<string, Node>();
+    private readonly pins = new PinLock();
+    private opened = false;
+
+    constructor(private readonly context: SessionMasterContext) {}
+
+    get isOpen(): boolean {
+        return this.opened && this.context.show() !== null;
+    }
+
+    open(): void {
+        this.opened = true;
+        this.context.changed();
+    }
+
+    close(): void {
+        this.opened = false;
+        for (const node of [...this.nodes.values()]) {
+            this.remove(node);
+        }
+        this.context.changed();
+    }
+
+    /** The operator is on a node: it cannot enter elsewhere */
+    holds(operatorId: string): boolean {
+        return [...this.nodes.values()].some((node) => node.operatorId === operatorId);
+    }
+
+    /** The master first, then the nodes connected */
+    machines(): SessionMachine[] {
+        const operators = this.context.operators();
+        const name = (id: string | null): string | null => operators.find((operator) => operator.id === id)?.name ?? null;
+        return [
+            { ...this.context.machine(), operator: name(this.context.masterOperator()), master: true },
+            ...[...this.nodes.values()].filter((node) => node.connection !== null).map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false }))
+        ];
+    }
+
+    /**
+     * A machine asks to join with the PIN of an operator.
+     * @param operatorId - Chosen operator, when several have the PIN
+     */
+    async join(address: string, machine: { id: string; name: string }, pin: unknown, operatorId: unknown): Promise<JoinAnswer> {
+        if (!this.isOpen) {
+            return { error: 'no-session' };
+        }
+        if (this.pins.isLocked(address)) {
+            return { error: 'pin-locked' };
+        }
+        let matches = isValidPin(pin) ? this.context.operators().filter((operator) => matchesPin(pin, operator)) : [];
+        if (typeof operatorId === 'string') {
+            matches = matches.filter((operator) => operator.id === operatorId);
+        }
+        if (matches.length === 0) {
+            await this.pins.fail(address);
+            return { error: 'wrong-pin' };
+        }
+        this.pins.succeed(address);
+        if (matches.length > 1) {
+            return { choices: matches.map(({ id, name }) => ({ id, name })) };
+        }
+        const operator = matches[0];
+        const elsewhere = [...this.nodes.values()].some((node) => node.operatorId === operator.id && node.id !== machine.id);
+        if (elsewhere || this.context.masterOperator() === operator.id || machine.id === this.context.machine().id) {
+            return { error: 'operator-busy' };
+        }
+        const before = this.nodes.get(machine.id);
+        if (before !== undefined) {
+            this.remove(before);
+        }
+        if (this.nodes.size >= MAX_NODES) {
+            return { error: 'no-session' };
+        }
+        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null };
+        node.waiting = setTimeout(() => this.remove(node), CONNECT_MS);
+        this.nodes.set(machine.id, node);
+        return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) } };
+    }
+
+    /** The connection of a machine that joined; false for an unknown token */
+    connect(token: string, connection: WebSocketConnection): boolean {
+        const node = [...this.nodes.values()].find((item) => item.token === token && item.connection === null);
+        if (node === undefined) {
+            return false;
+        }
+        if (node.waiting !== null) {
+            clearTimeout(node.waiting);
+            node.waiting = null;
+        }
+        node.connection = connection;
+        connection.onMessage((text) => void this.context.request(text, node.operatorId, node.id).then((response) => {
+            if (response !== null) {
+                connection.send(response);
+            }
+        }));
+        connection.onClose(() => {
+            this.context.gone(node.id);
+            if (this.nodes.get(node.id) === node) {
+                this.nodes.delete(node.id);
+                this.context.changed();
+            }
+        });
+        this.context.changed();
+        return true;
+    }
+
+    /** What the files of the show are now */
+    async manifest(folder: string): Promise<ShowManifest> {
+        return { show: this.context.showId() ?? '', name: this.context.show() ?? '', savedAt: this.context.savedAt(), files: await listFiles(folder) };
+    }
+
+    /** Show folder for a node connected with its token, null otherwise */
+    folderFor(token: string): string | null {
+        return [...this.nodes.values()].some((node) => node.token === token && node.connection !== null) ? this.context.folder() : null;
+    }
+
+    /** Sends a text to every node */
+    broadcast(text: string): void {
+        for (const node of this.nodes.values()) {
+            node.connection?.send(text);
+        }
+    }
+
+    /** Drops the nodes whose operator is gone or changed PIN, and tells the others who is there */
+    refresh(): void {
+        const operators = this.context.operators();
+        for (const node of [...this.nodes.values()]) {
+            if (!operators.some((operator) => operator.id === node.operatorId && operator.pinHash === node.pinHash)) {
+                this.remove(node);
+            }
+        }
+        const message: SessionMessage = { type: 'session', show: this.context.show() ?? '', machines: this.machines() };
+        this.broadcast(JSON.stringify(message));
+    }
+
+    private remove(node: Node): void {
+        if (this.nodes.get(node.id) === node) {
+            this.nodes.delete(node.id);
+        }
+        if (node.waiting !== null) {
+            clearTimeout(node.waiting);
+        }
+        node.connection?.close(4001);
+    }
+}
