@@ -278,5 +278,6 @@ How to use it:
 - [ ] Latency and clock difference on a wired network and on a busy Wi-Fi: values plausible and steady, the slow network notice only when it makes sense.
 - [ ] Outputs on separate computers: pulling the power or the network cable of a node frees its outputs within about 10 s and raises the notice; a spare computer takes them; the node coming back is told which ones it could not take.
 - [ ] Universes taken by a node with real fixtures and Art-Net or USB interfaces of that computer: no flicker or double signal when taking and leaving, fades and chasers in step with the master by eye, also over Wi-Fi; a long show without drift; pulled cable on the node holds the last look, and a spare computer or the master takes over.
-- [ ] Crossfades pressed one over the other with moving heads: no visible jump of pan and tilt (a jump was seen once in tests).
+- [ ] Crossfades pressed one over the other with moving heads (cues, scene keys, crossing light clips): pan, tilt and colors move straight, with no jump or shake.
+- [ ] Video outputs taken by a node with real screens and projectors: right screen (automatic and chosen), fullscreen, no black gap worth noticing when passing from the master, videos in step with the master and with each other after a long time, camera inputs of the node, pixel mapping on a real LED wall from a node. A node with a single screen: the output covers its interface, as on the master.
 - [ ] Section by section on a node: nothing offers what only the master can do without a clear message.
