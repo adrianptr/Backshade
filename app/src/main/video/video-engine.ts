@@ -369,7 +369,7 @@ export class VideoEngine {
     private message(output: VideoOutputConfig, layers: LayerState[], transition: number): ComposeMessage {
         return {
             layers, since: this.track(output, layers), transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
-            ...this.mapping(output).mapping, morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror
+            ...this.mapping(output).mapping, morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror, rotate: output.rotate
         };
     }
 

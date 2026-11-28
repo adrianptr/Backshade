@@ -10,6 +10,8 @@ import { stageMaterial } from './stage-materials.js';
 
 /** Name of the mesh that shows the picture */
 export const SCREEN_FACE = 'screen-face';
+/** Name of the pass over a projection screen that adds the light of its projectors */
+export const SCREEN_LIGHT = 'screen-light';
 
 /** Straight pieces of a curved screen */
 const PIECES = 48;
@@ -57,6 +59,12 @@ function strip(from: (u: number) => THREE.Vector3, to: (u: number) => THREE.Vect
     return geometry;
 }
 
+/** Point of the face of a screen, u from its left side and v from its top, in its own measures */
+export function screenPoint(screen: StageScreen, u: number, v: number): THREE.Vector3 {
+    const { x, z } = arc(screen, u);
+    return new THREE.Vector3(x, (1 - v) * screenHeight(screen), z);
+}
+
 export function screenMesh(screen: StageScreen, model: ScreenModel): THREE.Group {
     const height = screenHeight(screen);
     const pieces = screen.curve === 0 ? 1 : PIECES;
@@ -81,6 +89,13 @@ export function screenMesh(screen: StageScreen, model: ScreenModel): THREE.Group
     const body = stageMaterial('body');
     const group = new THREE.Group();
     group.add(face);
+    if (model === 'projection-screen') {
+        const light = new THREE.Mesh(face.geometry, new THREE.MeshBasicMaterial());
+        light.name = SCREEN_LIGHT;
+        light.visible = false;
+        light.raycast = () => undefined;
+        group.add(light);
+    }
     if (tulle) {
         // Only a frame: nothing stands behind the net
         const rail = (from: number, to: number): THREE.Mesh => new THREE.Mesh(strip((u) => point(u, from, 0), (u) => point(u, to, 0), pieces), body);

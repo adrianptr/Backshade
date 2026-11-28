@@ -97,7 +97,7 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
             ...masks.masks.filter((mask) => editing !== 'masks' || mask.id !== masks.selectedId).flatMap((mask) => mask.points.map((point) => point.at))
         ];
         stage.show({ ...overlay, snap: others });
-        mapping.apply({ ...now(), testPattern, mirror: output.mirror, name: output.name }, morph);
+        mapping.apply({ ...now(), testPattern, mirror: output.mirror, rotate: output.rotate, name: output.name }, morph);
     };
 
     const presets = new MappingPresets(output.id, output.presets, current.preset, now);
@@ -264,7 +264,7 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
         send();
     });
     // Masks are drawn again at the new size of the picture
-    stage.zoom.onChange(() => mapping.apply({ ...now(), testPattern, mirror: output.mirror, name: output.name }));
+    stage.zoom.onChange(() => mapping.apply({ ...now(), testPattern, mirror: output.mirror, rotate: output.rotate, name: output.name }));
     stage.onPick((id) => editing === 'masks' ? masks.pick(id) : choose(id));
     stage.onPress((index) => {
         if (editing === 'masks') {

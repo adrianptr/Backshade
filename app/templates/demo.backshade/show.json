@@ -3071,7 +3071,8 @@
             }
           }
         ],
-        "mirror": false
+        "mirror": false,
+        "rotate": false
       },
       {
         "id": "demo-output-rear",
@@ -3113,7 +3114,8 @@
           "black": 0
         },
         "presets": [],
-        "mirror": true
+        "mirror": true,
+        "rotate": false
       }
     ],
     "gobos": [
@@ -4690,7 +4692,7 @@
           "moduleWidth": 1,
           "moduleHeight": 1,
           "curve": 0,
-          "output": "demo-output-rear",
+          "output": "",
           "area": {
             "x": 0,
             "y": 0,
@@ -4734,7 +4736,13 @@
           0
         ],
         "hungOn": "demo-projector-stand",
-        "height": null
+        "height": null,
+        "projector": {
+          "output": "demo-output-rear",
+          "onto": "demo-projection-screen",
+          "rect": null,
+          "aspect": "16:9"
+        }
       }
     ],
     "models": [

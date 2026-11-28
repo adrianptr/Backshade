@@ -5,6 +5,7 @@
  */
 
 import { normalizeCustomModels, type CustomModel } from './custom-model.js';
+import { PROJECTOR_MODEL, normalizeProjector, type StageProjector } from './projector.js';
 import { isScreenModel, normalizeScreen, type StageScreen } from './screen.js';
 
 /** Step of the positions on the grid, in meters */
@@ -43,6 +44,8 @@ export interface StageObject {
     height: number | null;
     /** Modules and picture of a screen or LED wall, null for the other objects */
     screen: StageScreen | null;
+    /** Output and screen of a video projector, null for the other objects */
+    projector: StageProjector | null;
 }
 
 /** Stage section of show.json */
@@ -96,8 +99,17 @@ export function normalizeStage(value: unknown): ShowStage {
             fixture,
             hungOn: typeof entry.hungOn === 'string' ? entry.hungOn : null,
             height: typeof entry.height === 'number' && Number.isFinite(entry.height) ? Math.max(0, Math.min(MAX_HEIGHT, entry.height)) : null,
-            screen: isScreenModel(entry.model) ? normalizeScreen(entry.screen, entry.model) : null
+            screen: isScreenModel(entry.model) ? normalizeScreen(entry.screen, entry.model) : null,
+            projector: entry.model === PROJECTOR_MODEL ? normalizeProjector(entry.projector) : null
         });
     }
-    return { models: normalizeCustomModels(input.models), objects: objects.map((object) => object.hungOn === null || (object.hungOn !== object.id && ids.has(object.hungOn)) ? object : { ...object, hungOn: null }) };
+    const screens = new Set(objects.filter((object) => object.model === 'projection-screen').map((object) => object.id));
+    return {
+        models: normalizeCustomModels(input.models),
+        objects: objects.map((object) => ({
+            ...object,
+            hungOn: object.hungOn === null || (object.hungOn !== object.id && ids.has(object.hungOn)) ? object.hungOn : null,
+            projector: object.projector === null || object.projector.onto === null || screens.has(object.projector.onto) ? object.projector : { ...object.projector, onto: null }
+        }))
+    };
 }

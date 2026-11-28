@@ -23,7 +23,7 @@ export class MappedComposition {
     private shown: OutputMapping | null = null;
     private target = '';
     private frame = 0;
-    private scene = { testPattern: false, mirror: false, name: '' };
+    private scene = { testPattern: false, mirror: false, rotate: false, name: '' };
 
     /**
      * @param view - Composition, already in the holder
@@ -33,7 +33,7 @@ export class MappedComposition {
 
     /** @param morph - Seconds to move from the mapping shown to a different one */
     apply(scene: MappingScene & OutputMapping, morph = 0): void {
-        this.scene = { testPattern: scene.testPattern, mirror: scene.mirror, name: scene.name };
+        this.scene = { testPattern: scene.testPattern, mirror: scene.mirror, rotate: scene.rotate, name: scene.name };
         const to = mappingOf(scene);
         const key = JSON.stringify(to);
         if (key === this.target) {
@@ -64,7 +64,7 @@ export class MappedComposition {
         this.shown = mapping;
         this.applyMasks(mapping.masks);
         this.applyBlend(mapping.blend);
-        const mapped = mapping.surfaces.length > 0 || this.scene.testPattern || this.scene.mirror;
+        const mapped = mapping.surfaces.length > 0 || this.scene.testPattern || this.scene.mirror || this.scene.rotate;
         this.view.element.classList.toggle('composition--hidden', mapped);
         if (!mapped) {
             this.unmap();
@@ -77,6 +77,12 @@ export class MappedComposition {
             this.renderer.start();
         }
         this.renderer.setScene({ ...this.scene, surfaces: mapping.surfaces });
+    }
+
+    /** Draws the surfaces now and returns their canvas; null when the composition is shown as it is */
+    render(): HTMLCanvasElement | null {
+        this.renderer?.draw();
+        return this.renderer?.canvas ?? null;
     }
 
     private stopMorph(): void {

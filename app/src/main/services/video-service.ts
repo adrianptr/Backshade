@@ -104,7 +104,8 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             height: value('height', 64, 16384),
             stack: value('stack', 0, 99),
             layers: value('layers', 1, MAX_VIDEO_LAYERS),
-            mirror: typeof input.mirror === 'boolean' ? input.mirror : current.mirror
+            mirror: typeof input.mirror === 'boolean' ? input.mirror : current.mirror,
+            rotate: typeof input.rotate === 'boolean' ? input.rotate : current.rotate
         };
     };
 
@@ -121,7 +122,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         }
         const base: VideoOutputConfig = {
             id: randomUUID(), name: requireString(input, 'name'), enabled: false, display: '', fullscreen: true,
-            x: 0, y: 0, width: 1280, height: 720, stack: session.video().outputs.length, layers: 3, surfaces: [], masks: [], blend: noBlend(), presets: [], mirror: false
+            x: 0, y: 0, width: 1280, height: 720, stack: session.video().outputs.length, layers: 3, surfaces: [], masks: [], blend: noBlend(), presets: [], mirror: false, rotate: false
         };
         const output = outputData(input, base);
         return update((video) => ({ ...video, outputs: [...video.outputs, output] }));

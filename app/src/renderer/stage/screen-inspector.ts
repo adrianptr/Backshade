@@ -1,6 +1,6 @@
 /**
- * Part of the inspector for a screen or LED wall: modules, curve, the video
- * output it shows and the area of its program.
+ * Part of the inspector for a screen or LED wall: modules and curve; the video
+ * output and area of a LED wall, the fabric of a projection screen.
  */
 
 import { Key, Label, NumberField, SelectField, Stack } from '../../framework/ts/index.js';
@@ -41,7 +41,10 @@ export function screenControls(model: string, screen: StageScreen, outputs: read
         value: screen.fabric
     });
     fabric.onChange((value) => set({ fabric: value }));
-    fabric.element.hidden = model !== 'projection-screen';
+    const projected = model === 'projection-screen';
+    fabric.element.hidden = !projected;
+    output.element.hidden = projected;
+    area.element.hidden = projected;
     return new Stack({
         gap: 8,
         children: [new Label({ text: screenSize(screen), size: 'small', tone: 'secondary' }), fabric, moduleFields(screen, set), curve, output, area]

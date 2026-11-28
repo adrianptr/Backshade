@@ -24,7 +24,7 @@ export interface StageScreen {
     moduleHeight: number;
     /** Degrees of arc from one side to the other: above 0 concave towards the audience, below convex */
     curve: number;
-    /** Video output shown, empty for none */
+    /** Video output of a LED wall, empty for none; projection screens are lit by projectors */
     output: string;
     /** Part of its program */
     area: Crop;
@@ -73,7 +73,8 @@ export function normalizeScreen(value: unknown, model: ScreenModel): StageScreen
         moduleWidth: within(input.moduleWidth, SCREEN_LIMITS.module, base.moduleWidth),
         moduleHeight: within(input.moduleHeight, SCREEN_LIMITS.module, base.moduleHeight),
         curve: within(input.curve, SCREEN_LIMITS.curve, 0),
-        output: typeof input.output === 'string' ? input.output.slice(0, 100) : '',
+        // A projection screen is lit by projectors only (decided by the human)
+        output: model === 'led-wall' && typeof input.output === 'string' ? input.output.slice(0, 100) : '',
         area: { x, y, width: within(area.width, { min: 0.01, max: 1 - x }, 1 - x), height: within(area.height, { min: 0.01, max: 1 - y }, 1 - y) }
     };
 }

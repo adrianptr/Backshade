@@ -6,6 +6,7 @@
 
 import { ChoiceKeys, Key, Label, Spacer, Stack } from '../../framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
+import { PROJECTOR_MODEL, newProjector } from '../../shared/stage/projector.js';
 import { isScreenModel, screenWidth, type StageScreen } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
@@ -27,6 +28,8 @@ import { readLiveSettings } from './stage-live-settings.js';
 import { StageLive } from './stage-live.js';
 import { StageScene } from './stage-scene.js';
 import { StageScreens } from './stage-screens.js';
+import { StageCones } from './stage-cones.js';
+import { ProjectorWatch } from './projector-watch.js';
 import { askScreen } from './screen-dialog.js';
 import { STAGE_CAMERAS, StageView, VIEW_TOOLS, type StageCamera, type ViewTool } from './stage-view.js';
 
@@ -50,7 +53,12 @@ export class StageEditor extends Stack {
     private fixtures: PatchEntry[] = [];
     private readonly live: StageLive;
     private readonly screens: StageScreens;
+    private readonly cones: StageCones;
+    private readonly conesKey = new Key({ label: t('stage.cones') });
+    private readonly projectorWatch = new ProjectorWatch();
     private outputs: VideoOutputConfig[] = [];
+    /** A show is being read */
+    private loading = false;
     private readonly liveBar: StageLiveBar;
     private mode: StageMode = 'setup';
     private editable = false;
@@ -64,10 +72,18 @@ export class StageEditor extends Stack {
         this.scene = new StageScene(this.models, () => {
             this.handles.refresh();
             this.screens.update(this.document.objects);
+            this.cones.update(this.document.objects);
         });
         this.view.scene.add(this.scene.root);
         this.handles = new StageHandles(this.view, this.scene);
         this.screens = new StageScreens(this.view, this.scene);
+        this.cones = new StageCones(this.view, this.scene);
+        this.track(() => this.cones.dispose());
+        this.conesKey.setState(this.cones.shown ? 'active' : 'normal');
+        this.conesKey.onPress(() => {
+            this.cones.show(!this.cones.shown);
+            this.conesKey.setState(this.cones.shown ? 'active' : 'normal');
+        });
         this.track(() => this.screens.setLive(false));
         this.track(engine().on('video.changed', () => void this.loadOutputs().catch(showError)));
         this.library = new StageLibraryPanel(models);
@@ -109,7 +125,7 @@ export class StageEditor extends Stack {
         this.modeKeys.onChange((mode) => this.handles.setMode(mode));
 
         this.append(
-            new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [modes, cameras, this.tools, new Spacer(), this.readOnly, this.liveBar, this.modeKeys, this.undoKey, this.redoKey] }),
+            new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [modes, cameras, this.tools, this.conesKey, new Spacer(), this.readOnly, this.liveBar, this.modeKeys, this.undoKey, this.redoKey] }),
             new Stack({ direction: 'row', gap: 8, classes: ['stage-editor__body'], children: [this.library, this.view, this.inspector] })
         );
         this.bind();
@@ -118,7 +134,14 @@ export class StageEditor extends Stack {
     /** Reads the stage and the patch of the open show; a new show frames its content */
     async load(newShow: boolean): Promise<void> {
         this.fixtures = await engine().request('patch.get');
+        // A show just opened is only noted: nothing changed yet
+        if (newShow) {
+            this.outputs = (await engine().request('video.get')).outputs;
+            this.projectorWatch.check([], this.outputs, true);
+        }
+        this.loading = newShow;
         await this.document.load(newShow);
+        this.loading = false;
         this.libraryModels = await engine().request('stage.listLibraryModels');
         this.showImported();
         await this.live.update(this.document.objects, this.fixtures);
@@ -133,6 +156,8 @@ export class StageEditor extends Stack {
     private async loadOutputs(): Promise<void> {
         this.outputs = (await engine().request('video.get')).outputs;
         await this.screens.load();
+        // An output given to a screen asks too
+        this.projectorWatch.check(this.document.objects, this.outputs, this.loading || !this.editable || this.mode !== 'setup');
         this.render();
     }
 
@@ -172,6 +197,7 @@ export class StageEditor extends Stack {
     private bind(): void {
         this.track(this.document.onChange(() => {
             this.showImported();
+            this.projectorWatch.check(this.document.objects, this.outputs, this.loading || !this.editable || this.mode !== 'setup');
             void this.scene.sync(this.document.objects)
                 .then(() => this.live.update(this.document.objects, this.fixtures))
                 .catch(showError);
@@ -222,6 +248,7 @@ export class StageEditor extends Stack {
         this.library.onPlace((fixture) => void defaultModel(fixture).then((model) => this.add(model, fixture.id)));
         this.inspector.onAction((action) => this.act(action));
         this.inspector.onScreen((screen) => this.change((objects, id) => objects.map((object) => object.id === id ? { ...object, screen } : object)));
+        this.inspector.onProjector((projector) => this.change((objects, id) => objects.map((object) => object.id === id ? { ...object, projector } : object)));
         this.inspector.onModel((model) => this.change((objects, id) => objects.map((object) => object.id === id ? { ...object, model } : object)));
         this.undoKey.onPress(() => this.document.undo());
         this.redoKey.onPress(() => this.document.redo());
@@ -254,7 +281,7 @@ export class StageEditor extends Stack {
             return;
         }
         const width = screen === null ? this.models.get(model)?.width ?? 0.6 : screenWidth(screen);
-        const object = { ...edits.newObject(model, edits.freeSpot(this.document.objects, this.view.centre, width), fixture), screen };
+        const object = { ...edits.newObject(model, edits.freeSpot(this.document.objects, this.view.centre, width), fixture), screen, projector: model === PROJECTOR_MODEL ? newProjector() : null };
         this.document.apply([...this.document.objects, object]);
         this.handles.select(object.id);
     }
@@ -270,7 +297,7 @@ export class StageEditor extends Stack {
         const source = this.document.objects.find((object) => object.id === this.handles.selection);
         if (action === 'duplicate' && source !== undefined && source.fixture === null) {
             const [x, y, z] = source.position;
-            const copy = { ...edits.newObject(source.model, [x, y, edits.snap(z + 0.6)]), rotation: source.rotation, height: source.height, screen: source.screen };
+            const copy = { ...edits.newObject(source.model, [x, y, edits.snap(z + 0.6)]), rotation: source.rotation, height: source.height, screen: source.screen, projector: source.projector };
             this.document.apply([...this.document.objects, copy]);
             this.handles.select(copy.id);
         } else if (action === 'remove') {
@@ -342,6 +369,7 @@ export class StageEditor extends Stack {
         this.library.setFixtures(this.fixtures.filter((fixture) => !placed.has(fixture.id)));
         this.inspector.show({
             outputs: this.outputs,
+            objects,
             object: selected,
             fixture: this.fixtures.find((fixture) => fixture.id === selected?.fixture) ?? null,
             editable: this.editable,

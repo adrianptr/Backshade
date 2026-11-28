@@ -33,6 +33,8 @@ export interface ComposeMessage {
     morph: number;
     /** The pictures are mirrored, for rear projection */
     mirror: boolean;
+    /** The pictures are turned by 180 degrees */
+    rotate: boolean;
     /** A test image is shown on every surface instead of the program */
     testPattern: boolean;
     /** Name of the output, written on the test image */

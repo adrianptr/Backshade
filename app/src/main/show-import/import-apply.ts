@@ -425,11 +425,19 @@ export function planImport(
                 id,
                 fixture,
                 hungOn: object.hungOn === null ? null : stageIds.get(object.hungOn) ?? null,
-                screen: object.screen === null ? null : { ...object.screen, output: videoIds.get(object.screen.output) ?? '' }
+                screen: object.screen === null ? null : { ...object.screen, output: videoIds.get(object.screen.output) ?? '' },
+                projector: object.projector === null ? null : { ...object.projector, output: videoIds.get(object.projector.output) ?? '' }
             });
         }
         done();
     }
 
+    // Projectors follow the new identifiers of their screens
+    const newObjects = new Set(stageIds.values());
+    for (const object of (stage as ShowStage | null)?.objects ?? []) {
+        if (object.projector !== null && object.projector.onto !== null && newObjects.has(object.id)) {
+            object.projector = { ...object.projector, onto: stageIds.get(object.projector.onto) ?? null };
+        }
+    }
     return { patch, memories, audio, video, operators, stage, copies, result };
 }

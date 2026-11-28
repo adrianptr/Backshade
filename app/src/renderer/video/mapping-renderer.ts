@@ -36,6 +36,8 @@ export interface MappingScene {
     testPattern: boolean;
     /** Pictures mirrored, for a projector behind its screen */
     mirror: boolean;
+    /** Pictures turned by 180 degrees, for a projector upside down */
+    rotate: boolean;
     /** Name of the output */
     name: string;
 }
@@ -53,7 +55,7 @@ export class MappingRenderer {
     private readonly program: MappingProgram;
     private readonly textures = new Map<Picture, Texture>();
     private readonly cards = new Map<string, HTMLCanvasElement>();
-    private scene: MappingScene = { surfaces: [], testPattern: false, mirror: false, name: '' };
+    private scene: MappingScene = { surfaces: [], testPattern: false, mirror: false, rotate: false, name: '' };
     /** Vertices of the shapes, computed once for each mesh */
     private readonly shapes = new Map<string, Float32Array>();
     /** Vertices of the surface being drawn */
@@ -97,7 +99,8 @@ export class MappingRenderer {
         this.textures.clear();
     }
 
-    private draw(): void {
+    /** Draws a frame now; also done at every frame of the screen */
+    draw(): void {
         const { gl, canvas, scene } = this;
         const width = Math.round(canvas.clientWidth * devicePixelRatio);
         const height = Math.round(canvas.clientHeight * devicePixelRatio);
@@ -121,7 +124,8 @@ export class MappingRenderer {
                 return;
             }
             this.shape(surface.mesh);
-            this.gl.uniform1f(this.program.mirror, this.scene.mirror ? 1 : 0);
+            // Turning by 180 degrees flips both ways, so it undoes a mirroring sideways
+            this.gl.uniform2f(this.program.flip, this.scene.mirror !== this.scene.rotate ? 1 : 0, this.scene.rotate ? 1 : 0);
             if (scene.testPattern) {
                 const key = `${index} ${surface.name}`;
                 let card = this.cards.get(key);

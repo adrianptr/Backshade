@@ -25,12 +25,12 @@ uniform sampler2D picture;
 uniform vec4 crop;
 uniform vec2 fit;
 uniform float opacity;
-uniform float mirror;
+uniform vec2 flip;
 in vec2 surface;
 out vec4 color;
 void main() {
-    // Mirrored within the surface, whose shape stays where it is
-    vec2 composition = crop.xy + vec2(mix(surface.x, 1.0 - surface.x, mirror), surface.y) * crop.zw;
+    // Mirrored or turned within the surface, whose shape stays where it is
+    vec2 composition = crop.xy + mix(surface, 1.0 - surface, flip) * crop.zw;
     vec2 at = (composition - 0.5) * fit + 0.5;
     if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) {
         discard;
@@ -46,7 +46,7 @@ export interface MappingProgram {
     crop: WebGLUniformLocation | null;
     fit: WebGLUniformLocation | null;
     opacity: WebGLUniformLocation | null;
-    mirror: WebGLUniformLocation | null;
+    flip: WebGLUniformLocation | null;
     /** Filled by the renderer: for every vertex, the point and where the mesh takes it */
     vertices: WebGLBuffer;
 }
@@ -85,7 +85,7 @@ export function createMappingProgram(gl: WebGL2RenderingContext): MappingProgram
         crop: gl.getUniformLocation(program, 'crop'),
         fit: gl.getUniformLocation(program, 'fit'),
         opacity: gl.getUniformLocation(program, 'opacity'),
-        mirror: gl.getUniformLocation(program, 'mirror'),
+        flip: gl.getUniformLocation(program, 'flip'),
         vertices
     };
 }

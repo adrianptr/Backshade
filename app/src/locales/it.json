@@ -609,7 +609,8 @@
       "fps": "{rate} fps",
       "goboName": "Gobo: {name}",
       "timerName": "Timer: {name}",
-      "mirror": "Specchiata (retroproiezione)"
+      "mirror": "Specchiata (retroproiezione)",
+      "rotate": "Ruotata di 180 gradi"
     },
     "gobos": {
       "title": "Gobo di testo",
@@ -1702,7 +1703,25 @@
           "cloth": "Telo",
           "tulle": "Tulle, semitrasparente"
         }
-      }
+      },
+      "projector": {
+        "onto": "Telo di proiezione",
+        "noScreen": "Nessun telo",
+        "turnTitle": "Il proiettore ha cambiato posizione",
+        "turnOutput": "Immagine dell'uscita video \"{name}\":",
+        "mirrorOn": "Il proiettore ora è dietro il telo.",
+        "mirrorOff": "Il proiettore ora è davanti al telo.",
+        "rotateOn": "Il proiettore ora è capovolto.",
+        "rotateOff": "Il proiettore ora è dritto.",
+        "keep": "Lascia com'è",
+        "rect": "Rettangolo sul telo",
+        "rectTitle": "Rettangolo del proiettore sul telo",
+        "rectHint": "Il rettangolo di telo coperto da questo proiettore, con il formato della sua immagine; sono tracciati anche quelli degli altri proiettori dello stesso telo.",
+        "wholeScreen": "Il più grande possibile",
+        "notDrawn": "Senza telo l'uscita è reale, ma non viene disegnata nel palco.",
+        "aspect": "Formato immagine"
+      },
+      "cones": "Coni di proiezione"
     },
     "library": {
       "alsoPersonal": "Aggiungi anche alla libreria per tutti i progetti",

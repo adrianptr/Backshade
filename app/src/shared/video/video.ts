@@ -46,6 +46,8 @@ export interface VideoOutputConfig {
     presets: MappingPreset[];
     /** The pictures are shown mirrored, for a projector behind its screen */
     mirror: boolean;
+    /** The pictures are turned by 180 degrees, for a projector upside down */
+    rotate: boolean;
 }
 
 /** Video section of show.json */
@@ -210,7 +212,8 @@ export function normalizeVideo(value: unknown): ShowVideo {
             masks: normalizeMasks(output.masks),
             blend: normalizeBlend(output.blend),
             presets: normalizePresets(output.presets),
-            mirror: output.mirror === true
+            mirror: output.mirror === true,
+            rotate: output.rotate === true
         });
     }
     const gobos: TextGobo[] = [];
