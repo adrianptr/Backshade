@@ -275,4 +275,5 @@ How to use it:
 - [ ] Mirroring on two computers: faders, memories, cues and timeline follow without visible delay on a busy network; large videos copied the first time and only changes afterwards; the copy updated after the master changed the show while the node was off. The dialog on rejoining and the notices of the others' changes are readable and not too frequent with several operators editing; saving from a node writes the show on the master.
 - [ ] Copy of a show with several gigabytes of media over Wi-Fi: the progress is understandable, the master stays responsive while it lists and sends the files, a dropped network resumes on the next join.
 - [ ] Copy errors on real machines: pulled network cable, master switched off, node disk full or folder not writable: the reason in the dialog says what happened and what to do.
+- [ ] Latency and clock difference on a wired network and on a busy Wi-Fi: values plausible and steady, the slow network notice only when it makes sense.
 - [ ] Section by section on a node: nothing offers what only the master can do without a clear message.

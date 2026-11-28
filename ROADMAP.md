@@ -10,7 +10,7 @@ Versioning rules (see `AGENTS.md`):
 
 ---
 
-Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included.
+Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15.
 
 ---
 
@@ -300,7 +300,7 @@ Several Backshade machines work on the same show at the same time, communicating
 - 15.3 Roles per node: dropped (decided by the human on 2026-11-28: the permissions of the operators are enough, and each machine drives its own hardware)
 - [x] 15.4 State replication: the master is the source of truth; nodes receive the full state on join and then incremental changes; edits from a node are sent to the master, validated and broadcast to everyone
 - [ ] 15.5 Edit locks per object (fixture, scene, cue, track, mapping) to avoid conflicts between operators
-- [ ] 15.6 Clock synchronization: nodes estimate the offset and the latency from the master (round trip measurement, NTP-like), so cues and timeline playback start at the same instant on every machine
+- [x] 15.6 Clock synchronization: nodes estimate the offset and the latency from the master (round trip measurement, NTP-like), so cues and timeline playback start at the same instant on every machine
 - [ ] 15.7 Local outputs: each node drives its own outputs (Art-Net, video outputs, audio devices) from the replicated state, without streaming the frames over the network
 - [x] 15.8 Media distribution: missing media files are copied from the master to the node show folder, with a check by hash
 - [ ] 15.9 Monitoring: list of connected nodes with role, latency, clock offset and status; alerts on disconnection
@@ -341,3 +341,15 @@ Requirements that apply to the whole interface: every new component is designed 
   - [x] 16.2.7 Ready-made profiles for common controllers (for example Akai APC, Novation Launchpad and Launch Control, Behringer X-Touch, Korg nanoKONTROL), also in Mackie Control mode: guided profiles and an automatic Mackie Control profile (decided by the human on 2026-11-27)
   - [x] 16.2.8 Monitor of the received and sent MIDI messages
 - [ ] 16.3 Other controllers: OSC control surfaces (for example TouchOSC) on the OSC layer of Phase 9.2; HID devices such as Stream Deck to be evaluated (they need a native dependency)
+
+## Phase 17 - Movement effects (EFX) for moving heads
+
+Requested by the human on 2026-11-28: automatic pan and tilt movements, with ready shapes and shapes made by the user. To be built after Phase 15.
+
+- [ ] 17.1 EFX engine: the fixtures follow a closed path in pan and tilt (16-bit where available), with size, rotation, speed (also following the shared tempo), direction, loop, bounce or one shot, and the offset between fixtures
+- [ ] 17.2 Ready shapes: circle, eight, line, square, triangle, diamond and Lissajous curves
+- [ ] 17.3 Shapes of the user: path drawn with points and smooth curves on a pan/tilt square, and presets of parameters, saved and reused
+- [ ] 17.4 Centre chosen for each EFX: around where the fixtures already point, or a centre of its own
+- [ ] 17.5 EFX as memories with their own keys, started and stopped like scenes and chasers, usable in the grid, the timeline and MIDI; scenes can also start an EFX
+- [ ] 17.6 Editor with a preview of the paths of the chosen fixtures, and the 3D stage following them
+- [ ] 17.7 Demo show and import from other shows

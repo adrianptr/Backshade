@@ -1007,6 +1007,36 @@ Status: Confirmed.
 - **Progress and interruptions** (decided by the human on 2026-11-28): joining, a dialog with the file being taken, how many files and how many megabytes, until the copy is complete; during the session only when an update takes more than 3 s. It cannot be closed and has no key to leave the session: the operator waits. Large files go on from the bytes already taken (`.part-<hash>` files, HTTP ranges). Only problems of the connection (master not answering, transfer cut, 15 s without data) are tried again by themselves, after 3 s, 3 times (decided by the human); all the others stop at once. The dialog then has only "Try again". The reason stands out in a red frame (`copy-problem`), already during the attempts, with the file, what to do and the technical detail: disk full (also checked before starting, with the megabytes needed and free), no permission, disk error, master not answering, file refused, transfer silent or cut, content not as announced, unexpected. If the connection to the master itself drops, the session is lost: the pieces stay and the next join goes on (automatic reconnection is 15.10). The update notice of joining comes after the copy. (Confirmed behaviour, Proposed times)
 - **Not yet:** the node drives no output of its own (hardware map, next block).
 
+### Hardware per machine: decisions (2026-11-28, before 15.14)
+
+Decided by the human with polls:
+
+- every machine handles its portion of the show and computes it itself; the master gives the times of the timeline and starts and stops scenes, live console values, video and audio, without computing for the others;
+- the machines keep measuring the latency between them, to be as precise as possible;
+- operators on nodes can make live changes, with their permissions;
+- each node chooses the outputs it takes; an output is driven by one machine at a time;
+- audio outputs are set in the hardware settings of the project; each player can have its own output;
+- a node remembers its outputs for a show and takes them again; a modal tells of I/O problems;
+- when a node disconnects, its outputs stay as they are and the master shows a serious notice, which can be reduced but not closed until that operator is back (also from another machine).
+
+Status: Confirmed. It keeps the first idea that every node drives its outputs from the replicated state, without frames over the network.
+
+### Common clock (15.6, 2026-11-28)
+
+- Session time is monotonic (`performance.timeOrigin + performance.now()`, `main/session/clock.ts`): it does not jump when the system clock is corrected. (Proposed)
+- A node asks the master the time every 2 s over the session connection (5 quick questions at the start); from the four instants come delay and offset as in NTP: the latency is the middle one of the last 15 delays, halved, the offset that of the fastest exchange. The node reports its latency to the master. Machines and latency are listed in the "Session" panel, with a notice above 30 ms; the node also shows the clock difference. Tested with a simulated master 500 ms ahead and 40 ms of delay: measured 500 ms and 42 ms. (Confirmed recurring measure, Proposed times)
+
+## Movement effects (EFX)
+
+Requested by the human on 2026-11-28 (Phase 17), for moving heads. Decided with polls:
+
+- an EFX is a memory of its own, with its keys, and a scene can also start one;
+- ready shapes, and shapes of the user both drawn with points and saved as presets of parameters;
+- the centre is chosen in each EFX: around the current pointing, or its own;
+- built after Phase 15.
+
+Status: Confirmed.
+
 ## Touch and external controllers
 
 Requested by the human on 2026-11-23 (Phase 16). These are requirements for **every** component, also before Phase 16:
