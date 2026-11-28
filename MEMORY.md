@@ -1031,7 +1031,7 @@ Status: Confirmed. It keeps the first idea that every node drives its outputs fr
 - The master keeps who holds what for the open session. A node going away frees its outputs; the master notices a machine switched off within about 10 s (WebSocket ping). The notice (framework `feedback/alert-card.ts`, a toast at the top centre as asked by the human, above the passing ones; reduced, it becomes a red key in the top bar so it covers nothing; the text of every toast is aligned left, title included) is raised only for nodes that held outputs, and not when the node leaves the session or logs out on purpose; it lists which outputs are free and which were taken over. (Confirmed notice, Proposed rest)
 - A node remembers its outputs per show (`sessionOutputs` in its settings) and takes them again on joining; those another machine holds are told by a dialog. (Confirmed)
 - Until someone takes them, nobody drives the outputs of a fallen machine, the master included: they stay on the last state, so a machine only cut off from the network does not send together with another one (decided by the human, for 15.7). (Confirmed)
-- Taking a universe or a video output moves it (see below). **Not yet:** audio player and tracks and mixers are only assigned; the master still drives them. The audio, video and MIDI device settings are not yet gathered in the I/O section.
+- Taking an output moves it (see below). **Not yet:** the audio, video and MIDI device settings are not yet gathered in the I/O section.
 
 ### Lights computed by the nodes (15.7, first part, 2026-11-28)
 
@@ -1048,9 +1048,17 @@ Decided by the human with polls: master and nodes act at the same instant, the m
 ### Video outputs shown by the nodes (15.7, second part, 2026-11-28)
 
 - The replica of a node (now `main/replica/replica-engine.ts` and `node-replica.ts`) also runs the video engine on its copy: it opens the windows of the outputs the node took, with their mapping, masks, blend, texts, timers and test pattern, and the hidden ones the pixel mapping samples. The master closes the window of an output once the node is ready, and keeps it closed for a fallen node until taken or taken back (`VideoEngine.setHardware`). (Proposed)
-- The `video.*` live commands are sent like the light ones; the picture for who starts has the layers, the time each source was put on (videos start where they are on the master, about 25 ms apart on one computer), recalled presets, timers and timeline layers; the song of the master comes with the timeline sync for the dynamic texts. (Proposed)
+- The `video.*` live commands are sent like the light ones; the picture for who starts has the layers, the time each source was put on (videos start where they are on the master, about 25 ms apart on one computer), recalled presets, timers and timeline layers; (Proposed)
 - The screen of a video output on a node is chosen there, in the I/O panel (`videoDisplays` in its settings): automatic takes the screen of the show when the computer has it, otherwise one that is not the main one. A chosen screen not connected is told by the output dialog. Position, size and fullscreen stay those of the show. (Proposed)
 - A video input of a layer is found on the node by the name of the device. Clocks and countdowns to a time of day follow the clock of each computer. A node that loses its master pauses timeline and cues and keeps its windows as they are. (Proposed)
+
+### Sound and mixers of the nodes (15.7, third part, 2026-11-28)
+
+- The replica also runs the audio player, the audio tracks of the timelines and the mixer recalls, with its own playback window. Every machine plays all the sound and makes silent the buses it does not have (`PlaybackWindow.setRoute`), so positions and ends of the items stay known everywhere and an output taken half way is heard at once from the same point (checked within about 40 ms on one computer; the time spent loading is made up). The master is silent on a bus once the node is ready. (Proposed)
+- A mixer is recalled only by the machine that has it; the test key of the mixer dialog always sends from the master. (Proposed)
+- The audio device of each player and track taken is chosen on the node, in the I/O panel (`audioDevices` in its settings); automatic takes the device of the show when the computer has it, otherwise the default one. A chosen device not connected is told by the output dialog. (Confirmed own device per player, Proposed rest)
+- A node that loses its master goes on with what it plays to its end, its timeline too, without starting the next item of the playlist; cues are paused (decided by the human on 2026-11-28). A node holding no sound pauses its timeline. (Confirmed)
+- Not synchronized after the start: the two sound cards run each on its own clock; to be checked on long items.
 
 ### Common clock (15.6, 2026-11-28)
 
