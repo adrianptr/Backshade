@@ -891,6 +891,15 @@ Decided by the human on 2026-11-28, to be built after Phase 14:
 - **Look:** projection screens white, LED walls light grey.
 - **Pictures:** in the live view the real program of the linked video output; in setup a test pattern to place them.
 
+### Screens and LED walls (13.9.1, 2026-11-28)
+
+Chosen by the human with polls: the module size is chosen when adding (50 x 50 cm to start); a screen shows the whole program or an area of an output; the curve is given in degrees of arc; screens hang on trusses and tower sides or stand on the floor.
+
+- **Objects:** models "led-wall" and "projection-screen" (category "Screens and LED walls" of the library) without files: the stage object has `screen` (`shared/stage/screen.ts`): modules across and up, module size, curve (-180 to 180 degrees, above 0 concave towards the audience), video output and area. New LED walls are 8 x 4 modules of 50 cm, projection screens 4 x 2 of 1 m. The origin is the middle of the bottom edge; the body is plain, without module seams (`stage-screen-mesh.ts`). They hang by their top, like bars of lights. (Confirmed choices, Proposed rest)
+- **Pictures** (`stage-screens.ts`): setting up, a test card with number, size and output; in the live view what is on air on the output (`video.getOnAir`, with the layers taken by the timeline, read 4 times a second), played by a composition of the stage window kept out of sight and drawn 25 times a second on a texture of up to 1024 pixels that gives its own light; without output the screen stays white (projection) or light grey (LED). The stage plays its own copy of the videos, so they can be a little out of step with the real output; videomapping is not shown yet (13.9.3). The pixels of a screen are those of the output and area: no pixel size is asked. (Proposed)
+- **Area:** the editor of the pixel mapping areas. Importing the stage brings the outputs its screens show.
+- **Demo show:** a curved LED wall hung upstage and a projection screen on one side.
+
 ## Videomapping
 
 Requested by the human on 2026-11-23 (Phase 14). Supported features:

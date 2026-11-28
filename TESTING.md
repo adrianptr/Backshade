@@ -264,3 +264,4 @@ How to use it:
 - [ ] Mapping presets: recall from scenes, cues, grid keys and a mapping track during a show; the morph is smooth at the output resolution with videos playing, also with masks and edge blending changing.
 - [ ] Mapping editor on a real touch screen: two fingers zoom and move the picture, dragging points with a finger snaps as expected and can be turned off.
 - [ ] Pixel mapping on a real LED wall over Art-Net: colors, pixel order and smoothness, delay from the projected picture, with the output on and off; several matrices on the same output; a video input as source.
+- [ ] 3D screens and LED walls on the show computer: frame rate of the live view with several large screens and moving lights (on the development PC the automatic quality went down to low with a screen), videos in step with the real output, camera inputs on a screen.
