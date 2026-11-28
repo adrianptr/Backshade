@@ -880,8 +880,8 @@ Chosen by the human with polls.
 Requested by the human on 2026-11-23: the 3D stage also emulates the video outputs, so the whole show can be pre-programmed. It includes (Phase 13.9):
 
 - screens and LED walls showing the real program output of the linked video output as a live texture;
-- virtual projectors with lens and position, projecting on the stage surfaces and models;
-- the preview of the videomapping (warp, masks, edge blending) on the 3D surfaces.
+- virtual projectors with lens and position, projecting on the stage surfaces and models (dropped on 2026-11-28, see below);
+- the preview of the videomapping (warp, masks, edge blending) on the 3D surfaces (dropped on 2026-11-28, see below).
 
 Status: Confirmed (2026-11-23).
 
@@ -896,18 +896,20 @@ Decided by the human on 2026-11-28, to be built after Phase 14:
 Chosen by the human with polls: the module size is chosen when adding (50 x 50 cm to start); a screen shows the whole program or an area of an output; the curve is given in degrees of arc; screens hang on trusses and tower sides or stand on the floor.
 
 - **Objects:** models "led-wall" and "projection-screen" (category "Screens and LED walls" of the library) without files: the stage object has `screen` (`shared/stage/screen.ts`): modules across and up, module size, curve (-180 to 180 degrees, above 0 concave towards the audience), video output and area. New LED walls are 8 x 4 modules of 50 cm, projection screens 4 x 2 of 1 m. The origin is the middle of the bottom edge; the body is plain, without module seams (`stage-screen-mesh.ts`). They hang by their top, like bars of lights. (Confirmed choices, Proposed rest)
-- **Pictures** (`stage-screens.ts`): setting up, a test card with number, size and output. In the live view a screen is an **exact copy of its video output** (requested by the human on 2026-11-28): layers with their transitions, timeline clips, mapping surfaces and grids, masks, edge blending, recalled presets with their morph and the test image. The output windows and the stage use the same code (`renderer/video/output-picture.ts`) fed by the same message (`video.getOnAir`, read 10 times a second, also for outputs that are off), made out of sight in the stage window with the proportions of the output (of its display when fullscreen), and drawn 25 times a second on a texture of up to 1024 pixels that gives its own light. Without output the screen stays white (projection) or light grey (LED). The pixels of a screen are those of the output and area: no pixel size is asked. (Confirmed exact copy, Proposed rest)
+- **Pictures** (`stage-screens.ts`): setting up, a test card with number, size and output. In the live view a screen shows the program of its video output without videomapping: layers with their transitions and timeline clips (`video.getOnAir`, read 10 times a second, also for outputs that are off), played out of sight in the stage window with the proportions of the output (of its display when fullscreen) and drawn 25 times a second on a texture of up to 1024 pixels that gives its own light. Without output the screen stays white (projection) or light grey (LED). The pixels of a screen are those of the output and area: no pixel size is asked. A projection screen has a fabric: cloth, or tulle (partly clear, with a thin frame). (Confirmed clean program and tulle, Proposed rest)
 - **Shared video clock** (2026-11-28): the engine notes when the source of each layer is put on (`since` of the message); videos and animated texts start from it in every copy, and videos are nudged (playback speed up to 8 %) or moved (beyond 0.4 s) every 500 ms (`renderer/video/video-clock.ts`). Measured on the development PC: output and stage within 45 ms. (Proposed)
-- **Area:** the editor of the pixel mapping areas, showing the picture as it goes out, so an area can take one mapping surface. Importing the stage brings the outputs its screens show.
-- **Demo show:** a curved LED wall hung upstage, taking the main surface of the stage screen, and a projection screen without output on one side, lit by a virtual projector.
+- **Area:** the editor of the pixel mapping areas. Importing the stage brings the outputs its screens show.
+- **Demo show:** a curved LED wall hung upstage showing a part of the stage screen, and a tulle on one side showing the output "Rear screen", with a video projector behind it as a prop.
 
-### Virtual projectors (13.9.2, 2026-11-28)
+### No projection and no videomapping in the 3D stage (decided by the human on 2026-11-28)
 
-Chosen by the human with polls: lens by throw ratio and shift, with ready lenses; brightness in lumens; objects always shade the image, so up to 4 projectors; they hang, mount or stand like fixtures.
+It replaces the virtual projectors (13.9.2), the exact copy with videomapping and the 3D mapping (14.4), built the same day and removed (commits 892b79c and 6a646b4 keep them): it makes the 3D rendering much lighter.
 
-- **Object:** model "projector" without file, `projector` of the stage object (`shared/stage/projector.ts`): throw ratio (0.25 to 10; ready lenses 0.5, 1.5, 3), shift sideways (-100 to 100 %) and up (-200 to 200 %) in widths and heights of the image, lumens (100 to 50000, new ones 6000), image shape 16:9, 16:10 or 4:3, video output. The lens looks towards -Z, upstage; the inspector also sets pan and tilt in degrees (`projector-optics.ts`), since the rotation rings step by 15 degrees, and shows the size of the image and the distance of what is in front. (Confirmed choices, Proposed rest)
-- **Rendering** (`stage-projectors.ts`, `projection-material.ts`): one additive pass over every surface, the floor included, with the colour of the surface; each projector draws a depth map of 2048 pixels for its shadows, again only when the stage changes (moving heads do not update it). Brightness from the lumens over the area at that distance, in lux, as 1 - exp(-lux / 220). The picture is the exact copy of the output (the same as the screens), fitted in the image with black bars; setting up a test card, with the edges of the pyramid; in the live view the pyramid is seen in the haze (off with haze or beams off), coloured by the edges of the picture. A projection screen with its own output also lights itself: leave it without output when a projector lights it. Calibration on a real projector is 14.4. (Proposed)
-- **Demo show:** a projector on a wind-up stand projecting the stage screen on the side screen.
+- the video projector is only an object of the scene (model "projector" of the stage elements, `videoProjector` in `scripts/models/gear.mts`): placed, hung and mounted like any other, without lens, light or output;
+- a projection screen works like a screen: it shows its video output by itself;
+- videomapping exists only in the real world: the 3D stage shows the clean program of the output, without surfaces, grids, masks, edge blending, presets or test image.
+
+Status: Confirmed.
 
 ## Videomapping
 
@@ -915,7 +917,7 @@ Requested by the human on 2026-11-23 (Phase 14). Supported features:
 
 - 2D warp on the output: corner pin, mesh warp, masks, input crop;
 - edge blending between overlapping projectors;
-- 3D mapping on the stage models with virtual projectors calibrated on the real ones;
+- 3D mapping on the stage models with virtual projectors calibrated on the real ones (dropped on 2026-11-28: videomapping is only in the real world);
 - pixel mapping of the video on LED walls and LED matrices.
 
 Technical choices:
@@ -944,25 +946,12 @@ Chosen by the human with polls: surfaces show the program or one layer; the edit
 - **Demo show:** two presets on the stage screen, recalled by the scenes "Warm open" and "Chorus red" and by a mapping track of the timeline.
 - **Demo show:** the stage screen has a main surface, a bent side panel showing the first layer, a rounded mask at the bottom and a narrow blending zone on its right side.
 
-### 3D mapping (14.4)
+### Rear projection (14.8, 2026-11-28)
 
-Decided by the human with polls on 2026-11-28:
+Requested by the human: a projector can stand behind the screen, opposite the audience, and project mirrored, on the surfaces that allow it. Mirroring is an option of the video output (chosen with a poll); in the 3D stage there is nothing to simulate beyond the tulle.
 
-- the picture is laid on the objects as seen from a viewpoint in the audience;
-- the virtual projector is calibrated by hand in the 3D stage while pre-programming (no matching points), then adjusted live, since reality never matches perfectly;
-- live adjustment uses the same mapping stack as for LED walls (only the output hardware differs), and a projector also has its own parameters to adjust;
-- 3D mapped objects and flat surfaces live together on an output;
-- no fine tuning function for lights: scenes are adjusted live.
-
-Status: Confirmed.
-
-Built on 2026-11-28 (Proposed details):
-
-- **Preparation in the 3D stage:** the inspector of a projector chooses the mapped objects (any object that is not a fixture or a projector, imported models included) and the viewpoint of the audience ("Viewpoint from this view"): `mapped` and `viewpoint` of the projector.
-- **Surface:** a mapping surface with `three: { projector }` ("Add 3D surface" of the mapping editor), so source, crop, corners, grid, masks, blending, presets and morph work as on flat surfaces. Its picture is what the projector sees of the mapped objects, black elsewhere, with the content laid from the viewpoint over the rectangle that frames the objects, keeping its shape and covering it, the excess cut (decided by the human); the test image is laid the same way.
-- **Rendering** (`renderer/video/three-mapping.ts`): the vendored three.js, loaded only when a 3D surface appears, in the output windows (import map and hash in `video-output.html`) and in the stage; the engine sends the projectors and objects with the composition (`scenes3d`), imported models are read through a bridge of the output window. Only the mapped objects hide each other from the projector. The mapping editor shows the content of a 3D surface flat, as the editor also runs on devices without 3D.
-- **Live adjustment:** position, pan, tilt, throw ratio and shift of the projector in the mapping editor (`stage.adjustProjector`, permission to edit video, so also from a tablet), saved in the stage at once and not undone by Cancel.
-- **Demo show:** preset "3D on the side screen" of the stage screen, mapping the side screen from the demo projector.
+- **Output:** `mirror` of a video output (output dialog, "Mirrored (rear projection)"): the pictures of the surfaces, the program without surfaces and the test image are mirrored within their shapes; corners, grids, masks and blending stay where they are put. The pixel mapping samples the program unmirrored, and the 3D screens show it unmirrored. (Confirmed option, Proposed rest)
+- **Demo show:** the output "Rear screen" is mirrored; the scene "Video wall" plays a video on it.
 
 ## Multi-device
 

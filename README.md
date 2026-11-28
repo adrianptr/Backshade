@@ -56,11 +56,11 @@ Available now:
 - LED matrices with effects, animations, image mapping and pixel mapping of the video outputs, recorded in scenes
 - Virtual console on a customizable grid for each show, with multi-touch
 - Audio player with playlist, fades and output device; video outputs on external displays with layers, inputs from cameras, preview and program, text gobos and timer screens
-- Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, 3D mapping on the stage models, edited live with test images, and presets with morph recalled by scenes and timelines
+- Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, edited live with test images, and presets with morph recalled by scenes and timelines; mirrored outputs for rear projection
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode, recording of live actions and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
 - Remote control from other devices through the built-in web server, with the address as a QR code
-- 3D stage in real scale: library of trusses, stage elements, fixtures and musicians, your own `.obj` models, screens, LED walls and video projectors copying the video outputs with their mapping, hanging and mounting, and a live view of the fixtures from the DMX output with beams, gobos, prisms, effects and shadows
+- 3D stage in real scale: library of trusses, stage elements, fixtures and musicians, your own `.obj` models, screens and LED walls showing the video outputs, hanging and mounting, and a live view of the fixtures from the DMX output with beams, gobos, prisms, effects and shadows
 - Multilingual interface (English and Italian), extensible with language packs
 
 Planned (see [ROADMAP.md](ROADMAP.md)):

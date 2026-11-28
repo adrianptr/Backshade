@@ -143,7 +143,7 @@ A two-preset console (A/B) like the classic hardware desks, defined with the hum
   - [x] 7.7.3 Animations: scroll, rotation, fade, type-on; speed and direction
   - [x] 7.7.4 Dynamic texts: cue or song name, timecode, clock, countdown (the timecode follows the shared clock of Phase 8.5)
   - [x] 7.7.5 Text gobos recallable from scenes, cues and the timeline, saved in `show.json` with their own presets (timeline with Phase 8)
-  - [x] 7.7.6 Shown in the 3D stage on screens, LED walls and virtual projectors (13.9), and usable in the pixel mapping (5.4, 14.5)
+  - [x] 7.7.6 Shown in the 3D stage on screens and LED walls (13.9), and usable in the pixel mapping (5.4, 14.5)
 - [x] 7.8 Timer screens for live shows (requested by the human on 2026-11-26): current time, countdown for a duration, countdown to a time, stopwatch; controlled from the Video section and the grid
 
 ## Phase 8 - Pre-programmed shows (track timeline)
@@ -242,9 +242,9 @@ Static website presenting Backshade, in English and Italian. It lives in `/landi
 - [x] 13.8 Import of custom `.obj` models into the show folder
 - [x] 13.9 Video outputs in the 3D stage, to pre-program the whole show (lights and video together) without the real hardware:
   - [x] 13.9.1 Screens and LED walls: flat or curved surfaces, sized in meters and pixels, showing the real program output of the linked video output as a live texture
-  - [x] 13.9.2 Virtual projectors: position, orientation, lens (throw ratio, lens shift), brightness and aspect ratio; the image is projected on the stage surfaces and models, with the visible light cone
-  - [x] 13.9.3 Preview of the videomapping (Phase 14): warp, masks and edge blending shown on the 3D surfaces as they would appear in the venue
-  - [x] 13.9.4 Screens, LED walls and projectors placed in the stage editor and linked to the video outputs of Phase 7; layout saved in `show.json`
+  - 13.9.2 Virtual projectors: dropped (decided by the human on 2026-11-28); the video projector is only an object of the stage, done
+  - 13.9.3 Preview of the videomapping in the 3D stage: dropped (decided by the human on 2026-11-28); videomapping exists only in the real world
+  - [x] 13.9.4 Screens and LED walls placed in the stage editor and linked to the video outputs of Phase 7; layout saved in `show.json`
 - [ ] 13.10 Overcome the limits of the live emulation (requested by the human on 2026-11-28):
   - [x] 13.10.1 Beams stopped by the objects they meet
   - [x] 13.10.2 Focus, frost and iris
@@ -272,7 +272,7 @@ Static website presenting Backshade, in English and Italian. It lives in `/landi
 
 ## Phase 14 - Videomapping
 
-Mapping of the video outputs on real surfaces: screens, projection surfaces, scenery and LED walls. It depends on the video outputs and layers (Phase 7) and, for the 3D mapping, on the 3D stage (Phase 13). Rendering runs on the GPU with WebGL in the output windows.
+Mapping of the video outputs on real surfaces: screens, projection surfaces, scenery and LED walls. It depends on the video outputs and layers (Phase 7). Rendering runs on the GPU with WebGL in the output windows.
 
 - [x] 14.1 Output model: each video output has a canvas (resolution) split into one or more mapping surfaces, each showing the whole program or one layer (decided by the human on 2026-11-28)
 - [x] 14.2 2D warp on the output:
@@ -281,13 +281,11 @@ Mapping of the video outputs on real surfaces: screens, projection surfaces, sce
   - [x] 14.2.3 Masks: polygons and bezier shapes, with feather and inversion, over the whole output
   - [x] 14.2.4 Input crop: the part of the source shown on each surface
 - [x] 14.3 Edge blending between overlapping projectors: blend width, curve and gamma per edge, black level compensation
-- [x] 14.4 3D mapping on models:
-  - [x] 14.4.1 Mapping surfaces taken from the 3D stage models (scenery, objects, imported `.obj`)
-  - [x] 14.4.2 Virtual projector calibrated on the real one (position, orientation, lens), so the render from its point of view matches the real projection
-  - 14.4.3 Calibration helper by matching points: dropped (decided by the human on 2026-11-28: calibration by hand)
+- 14.4 3D mapping on models (with 14.4.1, 14.4.2 and 14.4.3): dropped (decided by the human on 2026-11-28)
 - [x] 14.5 Pixel mapping of the video on LED walls and LED matrices (extends Phase 5.4): pixel area, pixel order, output on Art-Net universes or on a video output
 - [x] 14.6 Mapping editor: live editing from the Video section, test patterns with grid, colors and numbers, snap and zoom
 - [x] 14.7 Mapping presets saved in `show.json`, recallable from cues and from the timeline (Phase 8)
+- [x] 14.8 Rear projection (requested by the human on 2026-11-28): mirrored video outputs; tulle in the 3D stage
 
 ## Phase 15 - Multi-device
 
