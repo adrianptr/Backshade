@@ -21,10 +21,18 @@ export interface MixerRecaller {
     recall(recall: MixerRecall): void;
 }
 
+/** The recalls of the engine, and the mixers this machine drives */
+export interface MixerRuntime extends MixerRecaller {
+    setHardware(allows: (id: string) => boolean): void;
+    close(): void;
+}
+
 /**
  * Registers the methods of the service.
  */
-export function registerMixerService(router: RequestRouter, bus: EventBus, session: ShowSession, playback: PlaybackWindow): MixerRecaller {
+export function registerMixerService(router: RequestRouter, bus: EventBus, session: ShowSession, playback: PlaybackWindow): MixerRuntime {
+    // In a session each machine recalls its own mixers only
+    let allows: (id: string) => boolean = () => true;
     // MIDI mixers are reached through the MIDI ports of the playback window
     const sender = new MixerSender((device, data) => playback.send({ type: 'midiSend', device, data }));
     const mixersOf = (): ShowMixers => session.summary() === null ? { mixers: [] } : session.mixers();
@@ -80,9 +88,13 @@ export function registerMixerService(router: RequestRouter, bus: EventBus, sessi
     });
 
     return {
+        setHardware: (next) => {
+            allows = next;
+        },
+        close: () => sender.close(),
         recall: (recall) => {
             const mixer = mixersOf().mixers.find((item) => item.id === recall.mixer);
-            if (mixer !== undefined) {
+            if (mixer !== undefined && allows(mixer.id)) {
                 sender.recallLive(mixer, recall.number);
             }
         }

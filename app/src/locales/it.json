@@ -1894,7 +1894,7 @@
     },
     "machineOutputs": {
       "title": "Uscite delle macchine",
-      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda. Universi e uscite video passano alla macchina che li prende; per ora audio e mixer restano sul master.",
+      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda. Quello che una macchina prende viene calcolato e pilotato da lei.",
       "take": "Prendi",
       "leave": "Lascia",
       "here": "Questa macchina",
@@ -1920,13 +1920,16 @@
         "no-network": "Nessuna rete su cui inviare Art-Net: controlla il cavo e la scheda di rete nella sezione I/O.",
         "network": "Art-Net non può essere inviato da questa macchina.",
         "usb": "Un'interfaccia USB DMX di un universo preso qui non funziona.",
-        "display": "Uno schermo scelto per un'uscita video presa qui non è collegato: l'uscita compare su un altro."
+        "display": "Uno schermo scelto per un'uscita video presa qui non è collegato: l'uscita compare su un altro.",
+        "audio": "Una scheda audio scelta per un'uscita presa qui non è collegata: il suono esce da quella predefinita."
       },
       "screenLabel": "Schermo di questa macchina",
       "screenAuto": "Automatico",
       "screen": "{name} ({width} x {height})",
       "screenMissing": "Schermo scelto, non collegato",
-      "off": "{place} (spenta nello show)"
+      "off": "{place} (spenta nello show)",
+      "deviceLabel": "Scheda audio di questa macchina",
+      "deviceMissing": "Scheda scelta, non collegata"
     }
   }
 }

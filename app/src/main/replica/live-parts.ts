@@ -4,6 +4,7 @@
  */
 
 import type { LiveSnapshot } from '../../shared/session/live-snapshot';
+import type { AudioEngine } from '../audio/audio-engine';
 import type { CueStack } from '../console/cue-stack';
 import type { GroupLevels } from '../console/group-levels';
 import type { MemoryPlayer } from '../console/memory-player';
@@ -24,6 +25,7 @@ export interface LiveParts {
     timeline: TimelinePlayer;
     video: VideoEngine;
     timers: TimerClock;
+    audio: AudioEngine;
 }
 
 export function collectLive(parts: LiveParts, at: number): LiveSnapshot {
@@ -38,7 +40,8 @@ export function collectLive(parts: LiveParts, at: number): LiveSnapshot {
         cues: parts.cues.snapshot(),
         timeline: parts.timeline.snapshot(),
         video: parts.video.snapshot(),
-        timers: parts.timers.snapshot()
+        timers: parts.timers.snapshot(),
+        audio: parts.audio.snapshot()
     };
 }
 
@@ -47,6 +50,7 @@ export function restoreLive(parts: LiveParts, live: LiveSnapshot, age: number): 
     parts.output.setGrandMaster(live.output.grandMaster);
     parts.output.setBlackout(live.output.blackout);
     parts.output.setFullOn(live.output.fullOn);
+    parts.audio.restore(live.audio, age);
     parts.timers.restore(live.timers, age);
     parts.video.restore(live.video, age);
     parts.desk.restore(live.desk);

@@ -23,7 +23,7 @@ export class CommandRelay {
     private stale = false;
     private readonly sync: NodeJS.Timeout;
 
-    constructor(router: RequestRouter, private readonly session: ShowSession, private readonly master: () => SessionMaster, private readonly parts: LiveParts, private readonly song: () => string | null) {
+    constructor(router: RequestRouter, private readonly session: ShowSession, private readonly master: () => SessionMaster, private readonly parts: LiveParts) {
         router.setRunner((method, params, run) => {
             const nodes = REPLICA_COMMANDS.has(method) ? this.master().replicas() : [];
             if (nodes.length === 0) {
@@ -82,7 +82,7 @@ export class CommandRelay {
         const nodes = this.master().replicas();
         if (nodes.length > 0) {
             const { timeline, playing, position } = this.parts.timeline.state();
-            const message: SyncMessage = { type: 'sync', at: sessionTime(), timeline, playing, position, song: this.song() };
+            const message: SyncMessage = { type: 'sync', at: sessionTime(), timeline, playing, position };
             this.send(nodes.map((node) => node.id), message);
         }
     }

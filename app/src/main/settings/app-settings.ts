@@ -29,7 +29,8 @@ function defaults(): AppSettings {
         instanceName: os.hostname().slice(0, INSTANCE_NAME_LENGTH),
         machineId: '',
         sessionOutputs: {},
-        videoDisplays: {}
+        videoDisplays: {},
+        audioDevices: {}
     };
 }
 
@@ -62,6 +63,10 @@ export function readSettings(): AppSettings {
         }
         if (typeof data?.videoDisplays === 'object' && data.videoDisplays !== null) {
             result.videoDisplays = Object.fromEntries(Object.entries(data.videoDisplays)
+                .filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+        }
+        if (typeof data?.audioDevices === 'object' && data.audioDevices !== null) {
+            result.audioDevices = Object.fromEntries(Object.entries(data.audioDevices)
                 .filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
         }
         if (Array.isArray(data?.usbDmxDevices)) {

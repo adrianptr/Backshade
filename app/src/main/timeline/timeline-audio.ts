@@ -66,7 +66,9 @@ export class TimelineAudio {
             loop: false,
             volume: clip.source.volume,
             fadeIn: Math.max(0, clip.fadeIn - inside),
-            fadeOut: Math.min(clip.fadeOut, clip.duration - inside)
+            fadeOut: Math.min(clip.fadeOut, clip.duration - inside),
+            // Joined half way, it makes up the time of loading
+            ...(inside > 0.1 ? { since: Date.now() } : {})
         });
     }
 

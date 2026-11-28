@@ -72,6 +72,15 @@ export interface TimelineSnapshot {
     videoTracks: Array<[string, string]>;
 }
 
+export interface AudioSnapshot {
+    item: string;
+    scene: string | null;
+    level: number;
+    paused: boolean;
+    /** Seconds in the file */
+    position: number;
+}
+
 export interface VideoSnapshot {
     outputs: Array<[string, {
         program: LayerState[];
@@ -99,5 +108,6 @@ export interface LiveSnapshot {
     cues: CuesSnapshot;
     timeline: TimelineSnapshot;
     video: VideoSnapshot;
+    audio: AudioSnapshot | null;
     timers: Record<string, TimerState>;
 }

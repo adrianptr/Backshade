@@ -18,6 +18,7 @@ export const REPLICA_COMMANDS: ReadonlySet<string> = new Set([
     'memories.setActive', 'memories.setLevel', 'memories.selectChaser', 'memories.releaseAll',
     'cues.go', 'cues.back', 'cues.pause', 'cues.release', 'cues.setNext',
     'timeline.load', 'timeline.transport', 'timeline.setOptions',
+    'audio.play', 'audio.stop', 'audio.pause', 'audio.next', 'audio.previous',
     'video.setLayer', 'video.moveLayer', 'video.take', 'video.recallPreset', 'video.setTestPattern', 'video.timerCommand',
     // The change of the mapping comes with the show: here it only ends the recalled preset
     'video.setMapping'
@@ -54,8 +55,6 @@ export interface SyncMessage {
     timeline: string | null;
     playing: boolean;
     position: number;
-    /** Song of the audio player, for the dynamic texts */
-    song: string | null;
 }
 
 /** Node: what its replica is doing */
@@ -65,4 +64,4 @@ export interface ReplicaMessage {
 }
 
 /** Problems of the outputs of a node, told to its operator */
-export type OutputProblem = 'start' | 'off' | 'no-network' | 'network' | 'usb' | 'display';
+export type OutputProblem = 'start' | 'off' | 'no-network' | 'network' | 'usb' | 'display' | 'audio';

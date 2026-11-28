@@ -85,8 +85,8 @@ export function startEngine(): void {
     startCloseGuard(bus, session);
 
     attachIpcTransport(router, bus);
-    const sessions = registerSessionService(router, bus, session, operators, output, () => audio.state().item, {
-        output: output.engine, desk, groups: groupLevels.levels, matrices: live, player, cues, timeline: timelinePlayer, video, timers: videoRuntime.timers
+    const sessions = registerSessionService(router, bus, session, operators, output, { playback, mixers }, {
+        output: output.engine, desk, groups: groupLevels.levels, matrices: live, player, cues, timeline: timelinePlayer, video, timers: videoRuntime.timers, audio
     });
     const remoteAccess = registerRemoteService(router, bus, operators, registerUploadService(router, bus, session), sessions.master, () => session.summary()?.name ?? null);
     registerRemoteViewService(router);

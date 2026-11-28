@@ -25,10 +25,12 @@ export class AudioVoice {
     private lastReport = 0;
     private fadingOut = false;
     private finished = false;
+    private paused: boolean;
 
     constructor(command: PlayCommand, context: AudioContext, output: AudioNode, report: (status: PlaybackStatus) => void) {
         this.id = command.voice;
         this.command = command;
+        this.paused = command.paused === true;
         this.context = context;
         this.report = report;
         this.element = new Audio();
@@ -43,10 +45,12 @@ export class AudioVoice {
     }
 
     pause(): void {
+        this.paused = true;
         this.element.pause();
     }
 
     resume(): void {
+        this.paused = false;
         void this.element.play().catch(() => this.fail('Playback refused'));
     }
 
@@ -73,10 +77,13 @@ export class AudioVoice {
     }
 
     private async begin(): Promise<void> {
-        this.element.currentTime = this.command.start;
+        const loading = this.command.since === undefined || this.paused ? 0 : Math.max(0, Date.now() - this.command.since) / 1000;
+        this.element.currentTime = (this.command.from ?? this.command.start) + loading;
         try {
             await this.context.resume();
-            await this.element.play();
+            if (!this.paused) {
+                await this.element.play();
+            }
         } catch {
             this.fail('Playback refused');
             return;

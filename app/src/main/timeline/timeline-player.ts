@@ -304,7 +304,10 @@ export class TimelinePlayer {
         snapshot.clips.forEach((id) => this.lightClips.add(id));
         this.videoTracks.clear();
         snapshot.videoTracks.forEach(([track, place]) => this.videoTracks.set(track, place));
-        if (this.playing) {
+        const timeline = this.current();
+        if (this.playing && timeline !== null) {
+            // The clips of the sound start by themselves at the first tick
+            this.context.audio.applyOutputs(timeline, (track) => this.muted(timeline, track));
             this.timer = setInterval(() => this.tick(), TICK_MS);
         }
     }

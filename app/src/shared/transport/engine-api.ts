@@ -210,6 +210,8 @@ export interface AppSettings {
     sessionOutputs: Record<string, string[]>;
     /** As a node: the screen of this computer chosen for each video output taken */
     videoDisplays: Record<string, string>;
+    /** As a node: the audio device of this computer chosen for each sound output ("player", "track:<id>") */
+    audioDevices: Record<string, string>;
 }
 
 /** Serial port of the computer, for the choice of a USB DMX interface */
@@ -570,6 +572,10 @@ export interface EngineMethods {
     'hardware.getDisplays': { params: undefined; result: { displays: VideoDisplay[]; chosen: Record<string, string> } };
     /** Node: chooses its screen for a video output, empty for the automatic one (needs the I/O section editable) */
     'hardware.setDisplay': { params: { output: string; display: string }; result: undefined };
+    /** Node: its audio outputs, and those chosen for the sound outputs of the show */
+    'hardware.getAudio': { params: undefined; result: { devices: AudioDevice[]; chosen: Record<string, string> } };
+    /** Node: chooses its audio device for a sound output, empty for the automatic one (needs the I/O section editable) */
+    'hardware.setAudio': { params: { output: string; device: string }; result: undefined };
     'session.leave': { params: undefined; result: SessionState };
     /** Node: tries again a copy of the show that failed */
     'session.retryCopy': { params: undefined; result: SessionState };

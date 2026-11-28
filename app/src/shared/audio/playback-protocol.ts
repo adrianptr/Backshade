@@ -28,6 +28,15 @@ export type PlaybackCommand =
         /** Fade in at the start and fade out before the end, in seconds */
         fadeIn: number;
         fadeOut: number;
+        /** Position to begin from, when it is not the start; loops go back to the start */
+        from?: number;
+        /**
+         * Joining a file already playing: when the position was right, on the
+         * clock of this computer, so the time spent loading is made up
+         */
+        since?: number;
+        /** Ready but not playing yet */
+        paused?: boolean;
     }
     | { type: 'stop'; voice: string; fade: number }
     | { type: 'pause'; voice: string }

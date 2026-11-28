@@ -4,8 +4,8 @@
  * mirrors the master: its interface sends the requests of the show to the
  * master and receives its events, and keeps a copy of the show files.
  * Opening another show closes the session of a master and takes a node out
- * of it. The lights are computed by each machine for its universes
- * (main/replica), and so are the video outputs; the hardware of a node stays its own.
+ * of it. The show is run by each machine for its own outputs (main/replica);
+ * the hardware of a node stays its own.
  */
 
 import path from 'node:path';
@@ -14,6 +14,7 @@ import { effectiveAccess } from '../../shared/show/operators';
 import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
 import type { ActivityMessage, SessionActivity, SessionState } from '../../shared/session/session';
 import { OUTPUT_KEY } from '../../shared/session/hardware';
+import type { AudioDevice } from '../../shared/audio/audio';
 import type { VideoOutputConfig } from '../../shared/video/video';
 import type { OutputState, ShowSummary } from '../../shared/transport/engine-api';
 import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
@@ -29,6 +30,8 @@ import { CommandRelay } from '../replica/command-relay';
 import { NodeReplica } from '../replica/node-replica';
 import type { LiveParts } from '../replica/live-parts';
 import { listDisplays } from '../video/output-window';
+import { PlaybackWindow } from '../playback/playback-window';
+import type { MixerRuntime } from './mixer-service';
 import type { ShowSession } from '../shows/show-session';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
@@ -46,7 +49,7 @@ export function registerSessionService(
     session: ShowSession,
     operators: OperatorSessionInfo,
     output: OutputRuntime,
-    song: () => string | null,
+    sound: { playback: PlaybackWindow; mixers: MixerRuntime },
     parts: LiveParts
 ): { master: SessionMaster; stop: () => void } {
     const showName = (): string | null => session.summary()?.name ?? null;
@@ -115,7 +118,7 @@ export function registerSessionService(
         },
         wanted: (nodeId) => relay.wanted(nodeId)
     });
-    const relay: CommandRelay = new CommandRelay(router, session, () => master, parts, song);
+    const relay: CommandRelay = new CommandRelay(router, session, () => master, parts);
     // The outputs passed to the nodes are not driven here
     let silenced = '';
     const followSilenced = (): void => {
@@ -126,6 +129,8 @@ export function registerSessionService(
             output.engine.setUniverseFilter((universe) => !keys.has(`universe:${universe}`));
             parts.video.setHardware((id) => !keys.has(`video:${id}`));
             parts.video.sync();
+            sound.playback.setRoute((bus, device) => ({ device, audible: !keys.has(bus) }));
+            sound.mixers.setHardware((id) => !keys.has(`mixer:${id}`));
         }
     };
 
@@ -245,7 +250,24 @@ export function registerSessionService(
         const chosen = [readSettings().videoDisplays[config.id], config.display].find((id) => displays.some((display) => display.id === id));
         return { ...config, display: chosen ?? displays.find((display) => !display.primary)?.id ?? '' };
     };
-    const replica = new NodeReplica({
+    /** Audio outputs of this computer as last listed, null before */
+    let audioDevices: string[] | null = null;
+    const listAudio = async (): Promise<AudioDevice[]> => {
+        const devices = await parts.audio.devices();
+        audioDevices = devices.map((device) => device.id);
+        return devices;
+    };
+    const replica: NodeReplica = new NodeReplica({
+        createPlayback: () => {
+            // The devices are listed again, to tell a chosen one that is gone
+            void listAudio().then(() => replica.soundChanged());
+            return new PlaybackWindow();
+        },
+        device: (bus, show) => readSettings().audioDevices[bus] ?? show,
+        missingDevice: (buses) => [...buses].some((bus) => {
+            const chosen = readSettings().audioDevices[bus] ?? '';
+            return chosen !== '' && audioDevices !== null && audioDevices.length > 0 && !audioDevices.includes(chosen);
+        }),
         place,
         missingScreen: (outputs) => {
             const displays = listDisplays();
@@ -283,6 +305,22 @@ export function registerSessionService(
         }
         updateSettings({ videoDisplays: chosen });
         replica.screensChanged();
+        return undefined;
+    });
+    router.register('hardware.getAudio', async () => ({ devices: await listAudio(), chosen: readSettings().audioDevices }));
+    router.register('hardware.setAudio', (params) => {
+        const input = requireObject(params);
+        const key = requireString(input, 'output');
+        const device = requireString(input, 'device').slice(0, 256);
+        if (!OUTPUT_KEY.test(key)) {
+            throw new EngineError('invalid-params', 'Invalid output');
+        }
+        const chosen = { ...readSettings().audioDevices, [key]: device };
+        if (device === '') {
+            delete chosen[key];
+        }
+        updateSettings({ audioDevices: chosen });
+        replica.soundChanged();
         return undefined;
     });
     // A screen plugged or unplugged moves the windows of the node

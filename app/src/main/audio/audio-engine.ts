@@ -10,6 +10,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AudioDevice, AudioItem, AudioPlayback, ShowAudio } from '../../shared/audio/audio';
 import type { VideoInput } from '../../shared/video/video';
+import type { AudioSnapshot } from '../../shared/session/live-snapshot';
 import { SHOW_MEDIA_ROUTE, type PlaybackStatus } from '../../shared/audio/playback-protocol';
 import type { PlaybackWindow } from '../playback/playback-window';
 import * as appProtocol from '../protocol/app-protocol';
@@ -28,6 +29,10 @@ interface Voice {
     paused: boolean;
     position: number;
     duration: number;
+    /** When the position was reported, to go on from it */
+    positionAt: number;
+    /** Volume of the voice before the scene fader */
+    level: number;
 }
 
 export class AudioEngine {
@@ -35,6 +40,8 @@ export class AudioEngine {
     private readonly audio: () => ShowAudio | null;
     private readonly onState: (state: AudioPlayback) => void;
     private current: Voice | null = null;
+    /** Off on a node that lost its master: what plays ends, nothing follows */
+    private follows = true;
     private lastState = 0;
     private deviceRequest = 0;
     private readonly deviceAnswers = new Map<number, (devices: AudioDevice[]) => void>();
@@ -121,8 +128,14 @@ export class AudioEngine {
             return;
         }
         this.stop();
-        const voice: Voice = { id: randomUUID(), item, scene, paused: false, position: item.start, duration: 0 };
+        const voice: Voice = { id: randomUUID(), item, scene, paused: false, position: item.start, duration: 0, positionAt: Date.now(), level: volume };
         this.current = voice;
+        this.send(voice, fadeIn ?? item.fadeIn);
+        this.announce();
+    }
+
+    private send(voice: Voice, fadeIn: number, joining = false): void {
+        const { item } = voice;
         this.window.send({
             type: 'play',
             voice: voice.id,
@@ -131,11 +144,40 @@ export class AudioEngine {
             start: item.start,
             end: item.end,
             loop: item.loop,
-            volume: item.volume * volume,
-            fadeIn: fadeIn ?? item.fadeIn,
-            fadeOut: item.fadeOut
+            volume: item.volume * voice.level,
+            fadeIn,
+            fadeOut: item.fadeOut,
+            from: voice.position,
+            paused: voice.paused,
+            ...(joining ? { since: voice.positionAt } : {})
         });
+    }
+
+    /** What plays now, for a node that starts */
+    snapshot(): AudioSnapshot | null {
+        const voice = this.current;
+        if (voice === null) {
+            return null;
+        }
+        const position = voice.position + (voice.paused ? 0 : (Date.now() - voice.positionAt) / 1000);
+        return { item: voice.item.id, scene: voice.scene, level: voice.level, paused: voice.paused, position };
+    }
+
+    restore(snapshot: AudioSnapshot | null, age: number): void {
+        const item = this.audio()?.items.find((entry) => entry.id === snapshot?.item);
+        if (snapshot === null || item === undefined) {
+            return;
+        }
+        this.stop(0);
+        const position = snapshot.position + (snapshot.paused ? 0 : age / 1000);
+        this.current = { id: randomUUID(), item, scene: snapshot.scene, level: snapshot.level, paused: snapshot.paused, position, duration: 0, positionAt: Date.now() };
+        this.send(this.current, 0, true);
         this.announce();
+    }
+
+    /** Nothing starts by itself any more */
+    stopFollowing(): void {
+        this.follows = false;
     }
 
     /**
@@ -157,6 +199,9 @@ export class AudioEngine {
         if (voice === null) {
             return;
         }
+        // Counted from where it is now
+        voice.position += voice.paused ? 0 : (Date.now() - voice.positionAt) / 1000;
+        voice.positionAt = Date.now();
         voice.paused = !voice.paused;
         this.window.send({ type: voice.paused ? 'pause' : 'resume', voice: voice.id });
         this.announce();
@@ -197,6 +242,7 @@ export class AudioEngine {
     levelFromScene(scene: string, level: number): void {
         const voice = this.current;
         if (voice?.scene === scene) {
+            voice.level = level;
             this.window.send({ type: 'volume', voice: voice.id, volume: voice.item.volume * level, ramp: 0.05 });
         }
     }
@@ -217,6 +263,7 @@ export class AudioEngine {
             case 'position':
                 if (this.current?.id === status.voice) {
                     this.current.position = status.position;
+                    this.current.positionAt = Date.now();
                     this.current.duration = status.duration;
                     if (Date.now() - this.lastState >= STATE_INTERVAL_MS) {
                         this.announce();
@@ -230,7 +277,7 @@ export class AudioEngine {
                     this.current = null;
                     const items = this.audio()?.items ?? [];
                     const next = items[items.findIndex((item) => item.id === ended.item.id) + 1];
-                    if (status.type === 'ended' && ended.scene === null && this.audio()?.autoAdvance === true && next !== undefined) {
+                    if (status.type === 'ended' && this.follows && ended.scene === null && this.audio()?.autoAdvance === true && next !== undefined) {
                         this.play(next.id);
                     } else {
                         this.announce();

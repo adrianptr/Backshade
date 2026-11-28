@@ -10,7 +10,7 @@ const LOCAL_AREAS: ReadonlySet<string> = new Set(['app', 'window', 'settings', '
 /** Local methods of areas that otherwise belong to the show */
 const LOCAL_METHODS: ReadonlySet<string> = new Set<EngineMethod>([
     'stage.open',
-    'hardware.getDisplays', 'hardware.setDisplay',
+    'hardware.getDisplays', 'hardware.setDisplay', 'hardware.getAudio', 'hardware.setAudio',
     // The hardware of a node is its own
     'output.setWorkstation', 'output.listInterfaces', 'output.discover', 'output.listSerialPorts', 'output.setUsbDevice', 'output.removeUsbDevice'
 ]);

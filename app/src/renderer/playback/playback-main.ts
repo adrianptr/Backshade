@@ -29,11 +29,13 @@ interface Bus {
 
 const buses = new Map<string, Bus>();
 
-function busOf(id: string): Bus {
+/** @param volume - Volume of a bus made now: a silent one never starts loud */
+function busOf(id: string, volume = 1): Bus {
     let bus = buses.get(id);
     if (bus === undefined) {
         const context = new AudioContext();
         const master = context.createGain();
+        master.gain.value = volume;
         master.connect(context.destination);
         bus = { context, master };
         buses.set(id, bus);
@@ -75,7 +77,7 @@ function handle(command: PlaybackCommand): void {
             voices.get(command.voice)?.setVolume(command.volume, command.ramp);
             break;
         case 'output': {
-            const bus = busOf(command.bus);
+            const bus = busOf(command.bus, command.volume);
             bus.master.gain.setTargetAtTime(command.volume, bus.context.currentTime, 0.02);
             // An output that is gone falls back to the default one
             void bus.context.setSinkId(command.device).catch(() => bus.context.setSinkId(''));
