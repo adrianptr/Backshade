@@ -95,7 +95,8 @@ export class MappingRenderer {
         this.textures.clear();
     }
 
-    private draw(): void {
+    /** Draws a frame now; also done at every frame of the screen */
+    draw(): void {
         const { gl, canvas, scene } = this;
         const width = Math.round(canvas.clientWidth * devicePixelRatio);
         const height = Math.round(canvas.clientHeight * devicePixelRatio);

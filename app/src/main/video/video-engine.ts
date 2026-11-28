@@ -31,6 +31,10 @@ interface OutputRuntime {
     owner: { key: string; before: LayerState[] } | null;
     /** Preset recalled over the mapping of the show: playing does not change the show */
     recalled: MappingPreset | null;
+    /** Time of the last change of the layers, in seconds */
+    transition: number;
+    /** Source of each layer on air, and when it was put on */
+    sources: Array<{ key: string; since: number }>;
 }
 
 export class VideoEngine {
@@ -74,9 +78,12 @@ export class VideoEngine {
         return result;
     }
 
-    /** What every output shows now, with the layers taken by the timeline */
-    onAir(): Record<string, LayerState[]> {
-        return Object.fromEntries(this.outputs().map((output) => [output.id, structuredClone(this.withTimeline(output.id, this.state(output).program))]));
+    /** What every output shows now, as sent to its window: also for the outputs that are off */
+    onAir(): Record<string, ComposeMessage> {
+        return Object.fromEntries(this.outputs().map((output) => {
+            const state = this.state(output);
+            return [output.id, structuredClone(this.message(output, this.withTimeline(output.id, state.program), state.transition))];
+        }));
     }
 
     /** Program of every output, as a scene records it */
@@ -242,7 +249,7 @@ export class VideoEngine {
         let state = this.runtime.get(output.id);
         if (state === undefined) {
             const empty = Array.from({ length: output.layers }, () => ({ ...EMPTY_LAYER }));
-            state = { program: empty, preview: structuredClone(empty), owner: null, recalled: null };
+            state = { program: empty, preview: structuredClone(empty), owner: null, recalled: null, transition: 0, sources: [] };
             this.runtime.set(output.id, state);
         }
         return state;
@@ -252,6 +259,11 @@ export class VideoEngine {
         const state = this.runtime.get(outputId);
         const output = this.outputs().find((item) => item.id === outputId);
         if (state !== undefined && output !== undefined) {
+            if (transition > 0) {
+                state.transition = transition;
+            }
+            // Noted also for an output without window
+            this.track(output, this.withTimeline(outputId, state.program));
             this.windows.get(outputId)?.compose(this.message(output, this.withTimeline(outputId, state.program), transition));
         }
     }
@@ -342,9 +354,21 @@ export class VideoEngine {
         return { mapping: mappingOf(recalled ?? output), preset: recalled?.id ?? null };
     }
 
+    /** Notes when the source of each layer changes */
+    private track(output: VideoOutputConfig, layers: readonly LayerState[]): number[] {
+        const { sources } = this.state(output);
+        return layers.map((layer, index) => {
+            const key = JSON.stringify(layer.source);
+            if (sources[index]?.key !== key) {
+                sources[index] = { key, since: Date.now() };
+            }
+            return sources[index].since;
+        });
+    }
+
     private message(output: VideoOutputConfig, layers: LayerState[], transition: number): ComposeMessage {
         return {
-            layers, transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
+            layers, since: this.track(output, layers), transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
             ...this.mapping(output).mapping, morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name
         };
     }

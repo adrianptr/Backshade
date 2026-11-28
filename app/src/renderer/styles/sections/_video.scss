@@ -328,8 +328,10 @@ body.video-output .blend-layer {
     aspect-ratio: var(--ratio, 16 / 9);
     pointer-events: none;
 
-    > .composition {
+    > * {
         position: absolute;
         inset: 0;
+        width: 100%;
+        height: 100%;
     }
 }

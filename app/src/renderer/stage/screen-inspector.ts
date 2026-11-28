@@ -32,7 +32,7 @@ export function screenControls(screen: StageScreen, outputs: readonly VideoOutpu
         let chosen = current.area;
         void openAreaDialog({ output: current.output, layer: null, area: current.area }, (next) => {
             chosen = next;
-        }, () => set({ area: chosen })).catch(showError);
+        }, () => set({ area: chosen }), true).catch(showError);
     });
     return new Stack({
         gap: 8,

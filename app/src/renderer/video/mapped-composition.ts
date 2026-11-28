@@ -79,6 +79,12 @@ export class MappedComposition {
         this.renderer.setScene({ ...this.scene, surfaces: mapping.surfaces });
     }
 
+    /** Draws the surfaces now and returns their canvas; null when the composition is shown as it is */
+    render(): HTMLCanvasElement | null {
+        this.renderer?.draw();
+        return this.renderer?.canvas ?? null;
+    }
+
     private stopMorph(): void {
         cancelAnimationFrame(this.frame);
         this.frame = 0;

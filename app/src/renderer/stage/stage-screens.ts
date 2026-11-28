@@ -1,7 +1,7 @@
 /**
  * Pictures of the screens and LED walls of the stage. Setting up, each shows
- * a test card to place it; in the live view it shows what is on air on its
- * video output, played by a composition of this window that is out of sight.
+ * a test card to place it; in the live view it shows an exact copy of its
+ * video output, videomapping included, made in this window out of sight.
  */
 
 import * as THREE from 'three';
@@ -11,23 +11,22 @@ import type { StageObject } from '../../shared/stage/stage.js';
 import type { ShowVideo, VideoOutputConfig } from '../../shared/video/video.js';
 import { showError } from '../dialogs/show-error.js';
 import { engine } from '../transport/engine.js';
-import { CompositionView } from '../video/composition-view.js';
-import { drawComposition } from '../video/draw-composition.js';
 import { testCard } from '../video/mapping-test-card.js';
+import { OutputPicture } from '../video/output-picture.js';
 import { SCREEN_FACE } from './stage-screen-mesh.js';
 import type { StageScene } from './stage-scene.js';
 import type { StageView } from './stage-view.js';
 
 /** Time between two pictures of the live view, and between two readings of what is on air */
 const FRAME_MS = 40;
-const READ_MS = 250;
+const READ_MS = 100;
 /** Longest side of the picture of a screen, in pixels */
 const PICTURE = 1024;
 
 interface Player {
     holder: HTMLDivElement;
-    view: CompositionView;
-    /** Layers shown now, to show changes only */
+    output: OutputPicture;
+    /** Message shown now, to apply changes only */
     shown: string;
 }
 
@@ -148,7 +147,7 @@ export class StageScreens {
         if (!this.live || this.video === null) {
             return;
         }
-        const [onAir, timers] = await Promise.all([engine().request('video.getOnAir'), engine().request('video.getTimers')]);
+        const [onAir, displays] = await Promise.all([engine().request('video.getOnAir'), engine().request('video.listDisplays')]);
         if (!this.live) {
             return;
         }
@@ -159,22 +158,24 @@ export class StageScreens {
             }
         }
         for (const output of this.video.outputs.filter((item) => wanted.has(item.id))) {
+            const message = onAir[output.id];
+            if (message === undefined) {
+                continue;
+            }
             let player = this.players.get(output.id);
             if (player === undefined) {
-                const view = new CompositionView();
                 const holder = create('div', { classes: ['stage-composition'] });
-                holder.style.setProperty('--ratio', `${output.width} / ${output.height}`);
-                holder.append(view.element);
                 document.body.append(holder);
-                player = { holder, view, shown: '' };
+                player = { holder, output: new OutputPicture(holder), shown: '' };
                 this.players.set(output.id, player);
             }
-            player.view.setGobos(this.video.gobos, { cue: '', song: '' });
-            player.view.setTimers(this.video.timers, timers);
-            const layers = onAir[output.id] ?? [];
-            const shown = JSON.stringify(layers);
+            // A fullscreen output has the proportions of its display
+            const display = displays.find((item) => String(item.id) === output.display) ?? displays.find((item) => item.primary);
+            const size = output.fullscreen && display !== undefined ? display : output;
+            player.holder.style.setProperty('--ratio', `${size.width} / ${size.height}`);
+            const shown = JSON.stringify(message);
             if (shown !== player.shown) {
-                player.view.show(layers, player.shown === '' ? 0 : 0.2);
+                player.output.apply(player.shown === '' ? { ...message, transition: 0, morph: 0 } : message);
                 player.shown = shown;
             }
         }
@@ -187,7 +188,7 @@ export class StageScreens {
             const picture = this.pictures.get(object.id);
             const context = (picture?.texture.image as HTMLCanvasElement | undefined)?.getContext('2d');
             if (player !== undefined && picture !== undefined && context) {
-                drawComposition(context, player.view.element, null, screen.area);
+                player.output.copy(context, screen.area);
                 picture.texture.needsUpdate = true;
                 drawn = true;
             }
@@ -198,7 +199,7 @@ export class StageScreens {
     }
 
     private remove(player: Player): void {
-        player.view.destroy();
+        player.output.destroy();
         player.holder.remove();
     }
 }

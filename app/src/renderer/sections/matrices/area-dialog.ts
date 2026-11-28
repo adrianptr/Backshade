@@ -10,6 +10,7 @@ import type { Crop, MappingPoint } from '../../../shared/video/mapping.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
+import { OutputPicture } from '../../video/output-picture.js';
 import { mappingViewBar } from '../video/mapping-view-bar.js';
 import { MappingStage } from '../video/mapping-stage.js';
 
@@ -20,11 +21,16 @@ const SMALLEST = 0.01;
 const round = (value: number): number => Math.round(value * 100000) / 100000;
 const within = (value: number, min: number, max: number): number => round(Math.max(min, Math.min(max, value)));
 
-export async function openAreaDialog(source: VideoArea, change: (area: Crop) => void, closed: () => void = () => undefined): Promise<void> {
-    const [video, compositions, timers] = await Promise.all([
+/**
+ * @param closed - Called when the dialog closes
+ * @param mapped - Show the picture as it goes out, with its videomapping (screens), not the program (matrices)
+ */
+export async function openAreaDialog(source: VideoArea, change: (area: Crop) => void, closed: () => void = () => undefined, mapped = false): Promise<void> {
+    const [video, compositions, timers, onAir] = await Promise.all([
         engine().request('video.get'),
         engine().request('video.getState'),
-        engine().request('video.getTimers')
+        engine().request('video.getTimers'),
+        engine().request('video.getOnAir')
     ]);
     const output = video.outputs.find((item) => item.id === source.output);
     if (output === undefined) {
@@ -34,10 +40,14 @@ export async function openAreaDialog(source: VideoArea, change: (area: Crop) => 
     let area = { ...source.area };
 
     const stage = new MappingStage(output.width, output.height);
-    const view = new CompositionView();
+    const message = mapped ? onAir[output.id] : undefined;
+    const picture = message === undefined ? null : new OutputPicture(stage.output);
+    const view = picture?.view ?? new CompositionView();
     view.setGobos(video.gobos, { cue: '', song: '' });
     view.setTimers(video.timers, timers);
-    stage.output.append(view.element);
+    if (picture === null) {
+        stage.output.append(view.element);
+    }
     const layers = compositions[output.id]?.program ?? [];
     const shown = source.layer === null ? layers : layers.map((layer, index) => index === source.layer ? layer : { ...layer, source: null });
 
@@ -96,7 +106,11 @@ export async function openAreaDialog(source: VideoArea, change: (area: Crop) => 
         if (restore) {
             change(source.area);
         }
-        view.destroy();
+        if (picture === null) {
+            view.destroy();
+        } else {
+            picture.destroy();
+        }
         dialog.close();
         closed();
     };
@@ -109,5 +123,9 @@ export async function openAreaDialog(source: VideoArea, change: (area: Crop) => 
     draw();
     dialog.open();
     // The size of the picture is known once the dialog is shown
-    view.show(shown, 0);
+    if (picture !== null && message !== undefined) {
+        picture.apply({ ...message, transition: 0, morph: 0 });
+    } else {
+        view.show(shown, 0);
+    }
 }

@@ -14,6 +14,8 @@ import type { LayerState } from './video.js';
 /** Composition to show */
 export interface ComposeMessage {
     layers: LayerState[];
+    /** When the source of each layer was put on, in milliseconds: videos and animated texts follow it */
+    since: number[];
     /** Transition time in seconds; zero is a cut */
     transition: number;
     /** Text gobo presets of the show, for the gobo layers */

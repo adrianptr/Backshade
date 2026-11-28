@@ -16,11 +16,14 @@ import type { GoboContext, TextGobo } from '../../shared/video/text-gobo.js';
 import { QUALITY_SIZES, type LayerSource, type LayerState } from '../../shared/video/video.js';
 import { drawGobo, imageToMask } from './gobo-renderer.js';
 import { drawTimer } from './timer-renderer.js';
+import { followClock } from './video-clock.js';
 
 interface Slot {
     holder: HTMLDivElement;
     element: HTMLElement | null;
     source: string;
+    /** When the source was put on, in milliseconds of the system clock; null to run on its own */
+    since: number | null;
 }
 
 function sourceKey(source: LayerSource | null): string {
@@ -92,18 +95,30 @@ export class CompositionView extends Component<HTMLDivElement> {
     /**
      * Shows layers, with a transition in seconds.
      */
-    show(layers: readonly LayerState[], transition: number): void {
+    show(layers: readonly LayerState[], transition: number, since: readonly number[] = []): void {
         while (this.slots.length < layers.length) {
             const holder = create('div', { classes: ['composition__layer'] });
             this.element.append(holder);
-            this.slots.push({ holder, element: null, source: '' });
+            this.slots.push({ holder, element: null, source: '', since: null });
         }
         while (this.slots.length > layers.length) {
             const slot = this.slots.pop() as Slot;
             this.release(slot.element);
             slot.holder.remove();
         }
-        layers.forEach((layer, index) => this.showLayer(this.slots[index], layer, transition));
+        layers.forEach((layer, index) => {
+            this.slots[index].since = since[index] ?? null;
+            this.showLayer(this.slots[index], layer, transition);
+        });
+    }
+
+    /** Brings the videos back to the clock of the engine */
+    sync(): void {
+        for (const { element, since } of this.slots) {
+            if (element instanceof HTMLVideoElement && since !== null) {
+                followClock(element, since);
+            }
+        }
     }
 
     private showLayer(slot: Slot, layer: LayerState, transition: number): void {
@@ -134,9 +149,9 @@ export class CompositionView extends Component<HTMLDivElement> {
         }
         const source = layer.source;
         const element = source.kind === 'input' ? this.input(source)
-            : source.kind === 'gobo' ? this.gobo(source.gobo)
+            : source.kind === 'gobo' ? this.gobo(source.gobo, slot.since)
                 : source.kind === 'timer' ? this.timer(source.timer)
-                : source.kind === 'video' ? this.video(layer)
+                : source.kind === 'video' ? this.video(layer, slot)
                     : create('img', { attributes: { src: mediaUrl(source.file), alt: '' } });
         element.classList.add('composition__media');
         element.dataset.fit = layer.fit;
@@ -190,9 +205,10 @@ export class CompositionView extends Component<HTMLDivElement> {
     }
 
     /** Canvas of a text gobo */
-    private gobo(id: string): HTMLCanvasElement {
+    private gobo(id: string, since: number | null): HTMLCanvasElement {
         const scratch = document.createElement('canvas');
-        const shownAt = performance.now();
+        // The movement starts when the source was put on, the same in every copy
+        const shownAt = performance.now() - (since === null ? 0 : Math.max(0, Date.now() - since));
         return this.animatedCanvas((canvas) => {
             const gobo = this.gobos.get(id);
             if (gobo !== undefined) {
@@ -225,13 +241,19 @@ export class CompositionView extends Component<HTMLDivElement> {
         return this.masks.get(file) ?? null;
     }
 
-    private video(layer: LayerState): HTMLVideoElement {
+    private video(layer: LayerState, slot: Slot): HTMLVideoElement {
         const video = create('video', { attributes: { src: mediaUrl((layer.source as { file: string }).file) } });
         video.muted = true;
         video.loop = layer.loop;
         video.autoplay = true;
         video.playsInline = true;
         void video.play().catch(() => undefined);
+        // At once from the right point, then kept there
+        video.addEventListener('loadedmetadata', () => {
+            if (slot.since !== null) {
+                followClock(video, slot.since);
+            }
+        });
         return video;
     }
 

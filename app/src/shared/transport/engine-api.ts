@@ -5,6 +5,7 @@
  * can come from remote clients.
  */
 
+import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
 import type { ShowStage } from '../stage/stage.js';
@@ -542,8 +543,8 @@ export interface EngineMethods {
     'video.getState': { params: undefined; result: Record<string, OutputComposition> };
     /** Videomapping surfaces of an output, saved in the show */
     'video.getMapping': { params: { id: string }; result: { mapping: OutputMapping; preset: string | null } };
-    /** Layers each output shows now, with those taken by the timeline */
-    'video.getOnAir': { params: undefined; result: Record<string, LayerState[]> };
+    /** What each output shows now, with its videomapping, as sent to its window */
+    'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };
     'video.deletePreset': { params: { id: string; preset: string }; result: undefined };
