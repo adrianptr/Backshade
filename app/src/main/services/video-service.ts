@@ -12,6 +12,7 @@ import { MAX_TIMERS, normalizeTimer, TIMER_ACTIONS, type TimerState } from '../.
 import { MAX_GOBOS, normalizeGobo } from '../../shared/video/text-gobo';
 import { TimerClock } from '../video/timer-clock';
 import type { ShowSession } from '../shows/show-session';
+import { readModel } from '../stage/custom-model-files';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
 import { optionalString, requireChoice, requireInteger, requireNumber, requireObject, requireString } from '../transport/params';
@@ -26,7 +27,8 @@ import { VideoEngine } from '../video/video-engine';
 export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>): VideoEngine {
     const videoOf = (): ShowVideo | null => session.summary() === null ? null : session.video();
     const clock = new TimerClock();
-    const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot());
+    const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot(),
+        () => session.summary() === null ? null : session.stage(), (id) => readModel(session.snapshot().folder, id));
     const timersChanged = (): Record<string, TimerState> => {
         const states = clock.snapshot();
         bus.emit('video.timersChanged', { states });
@@ -40,6 +42,9 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             engine.reset();
             engine.sync();
             bus.emit('video.changed', {});
+        } else if (part === 'stage') {
+            // The 3D surfaces follow the projectors and their objects
+            engine.refresh();
         } else if (part === 'video') {
             clock.keep(new Set(session.video().timers.map((timer) => timer.id)));
             engine.sync();

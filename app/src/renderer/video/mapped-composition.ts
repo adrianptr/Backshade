@@ -10,7 +10,7 @@ import { mappingOf, mixMapping, type OutputMapping } from '../../shared/video/ma
 import type { OutputMask } from '../../shared/video/mask.js';
 import { BlendLayer } from './blend-layer.js';
 import type { CompositionView } from './composition-view.js';
-import { MappingRenderer, type MappingScene } from './mapping-renderer.js';
+import { MappingRenderer, type MappingScene, type ThreeDrawer } from './mapping-renderer.js';
 import { MaskLayer } from './mask-layer.js';
 
 export class MappedComposition {
@@ -24,6 +24,7 @@ export class MappedComposition {
     private target = '';
     private frame = 0;
     private scene = { testPattern: false, name: '' };
+    private three: ThreeDrawer | null = null;
 
     /**
      * @param view - Composition, already in the holder
@@ -72,11 +73,20 @@ export class MappedComposition {
         }
         if (this.renderer === null) {
             this.renderer = new MappingRenderer(this.view.element);
+            this.renderer.three = this.three;
             // Under the masks
             this.holder.insertBefore(this.renderer.canvas, this.masks?.canvas ?? this.blend?.canvas ?? null);
             this.renderer.start();
         }
         this.renderer.setScene({ ...this.scene, surfaces: mapping.surfaces });
+    }
+
+    /** What draws the 3D surfaces */
+    setThree(three: ThreeDrawer): void {
+        this.three = three;
+        if (this.renderer !== null) {
+            this.renderer.three = three;
+        }
     }
 
     /** Draws the surfaces now and returns their canvas; null when the composition is shown as it is */

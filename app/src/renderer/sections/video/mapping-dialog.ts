@@ -10,6 +10,7 @@ import { Checkbox, ChoiceKeys, Dialog, Key, Label, ListItem, NumberField, Select
 import { CORNER_MARGIN, FULL_CORNERS, FULL_CROP, MAX_SURFACES, MESH_POINTS, homography, normalizeSurfaces, regularMesh, resampleMesh, unproject, type Crop, type MappingPoint, type MappingSurface, type Mesh } from '../../../shared/video/mapping.js';
 import { mappingOf, type OutputMapping } from '../../../shared/video/mapping-preset.js';
 import type { OutputComposition, ShowVideo, VideoOutputConfig } from '../../../shared/video/video.js';
+import type { StageObject } from '../../../shared/stage/stage.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
@@ -17,6 +18,7 @@ import { engine } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { MappedComposition } from '../../video/mapped-composition.js';
 import { MappingBlend } from './mapping-blend.js';
+import { projectorAdjust } from './mapping-projector.js';
 import { MappingMasks } from './mapping-masks.js';
 import { MappingPresets } from './mapping-presets.js';
 import { EMPTY_OVERLAY, MappingStage } from './mapping-stage.js';
@@ -30,17 +32,19 @@ function newCorners(index: number): MappingSurface['corners'] {
 }
 
 export async function openMappingDialog(output: VideoOutputConfig): Promise<void> {
-    const [video, compositions, timers, tests, current] = await Promise.all([
+    const [video, compositions, timers, tests, current, stage] = await Promise.all([
         engine().request('video.get'),
         engine().request('video.getState'),
         engine().request('video.getTimers'),
         engine().request('video.getTestPatterns'),
-        engine().request('video.getMapping', { id: output.id })
+        engine().request('video.getMapping', { id: output.id }),
+        engine().request('stage.get')
     ]);
-    show(video.outputs.find((item) => item.id === output.id) ?? output, current, video, compositions[output.id], timers, tests.includes(output.id));
+    show(video.outputs.find((item) => item.id === output.id) ?? output, current, video, compositions[output.id], timers, tests.includes(output.id), stage.objects);
 }
 
-function show(output: VideoOutputConfig, current: { mapping: OutputMapping; preset: string | null }, video: ShowVideo, composition: OutputComposition | undefined, timers: Record<string, TimerState>, testing: boolean): void {
+function show(output: VideoOutputConfig, current: { mapping: OutputMapping; preset: string | null }, video: ShowVideo, composition: OutputComposition | undefined, timers: Record<string, TimerState>, testing: boolean, objects: readonly StageObject[]): void {
+    const projectors = objects.filter((object) => object.projector !== null);
     const dialog = new Dialog({ title: t('mapping.title', { name: output.name }), size: 'large' });
     // The mapping on the output: a recalled preset, or the one of the show
     const masks = new MappingMasks(structuredClone(current.mapping.masks));
@@ -208,9 +212,14 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
             refresh();
             send();
         });
+        const three = surface.three === undefined ? [] : [
+            new Label({ text: t('mapping.threeHint'), size: 'small', tone: 'secondary' }),
+            ...projectors.filter((object) => object.id === surface.three?.projector).map((object) => projectorAdjust(object))
+        ];
         details.append(
             name,
             source,
+            ...three,
             grid,
             ...(surface.mesh === undefined ? [] : [meshControls(surface.mesh)]),
             new Label({ text: t('mapping.cropTitle'), size: 'small' }),
@@ -246,6 +255,32 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
         surfaces = [...surfaces, surface];
         selected = surface.id;
         handles = 'corners';
+        refresh();
+        send();
+    });
+    // Surfaces that show what a projector of the stage sees of its mapped objects
+    const mappers = projectors.filter((object) => (object.projector?.mapped.length ?? 0) > 0);
+    const addThree = new SelectField<string>({
+        label: t('mapping.addThree'),
+        options: [{ value: '', label: mappers.length === 0 ? t('mapping.noThree') : t('mapping.chooseProjector') }, ...mappers.map((object, index) => ({ value: object.id, label: t('mapping.projectorNumber', { number: index + 1, count: object.projector?.mapped.length ?? 0 }) }))],
+        value: ''
+    });
+    addThree.onChange((id) => {
+        if (id === '' || surfaces.length >= MAX_SURFACES) {
+            return;
+        }
+        const surface: MappingSurface = {
+            id: crypto.randomUUID(),
+            name: t('mapping.threeSurface', { number: surfaces.length + 1 }),
+            source: 'program',
+            corners: structuredClone(FULL_CORNERS),
+            crop: { ...FULL_CROP },
+            three: { projector: id }
+        };
+        surfaces = [...surfaces, surface];
+        selected = surface.id;
+        handles = 'corners';
+        addThree.setOptions([{ value: '', label: t('mapping.chooseProjector') }, ...mappers.map((object, index) => ({ value: object.id, label: t('mapping.projectorNumber', { number: index + 1, count: object.projector?.mapped.length ?? 0 }) }))], '');
         refresh();
         send();
     });
@@ -294,7 +329,7 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
         }
     });
 
-    const surfacePanel = new Stack({ gap: 8, children: [add, list, detailArea] });
+    const surfacePanel = new Stack({ gap: 8, children: [add, addThree, list, detailArea] });
     masks.element.element.hidden = true;
     blending.element.element.hidden = true;
     presets.element.element.hidden = true;

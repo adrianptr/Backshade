@@ -1715,6 +1715,13 @@
         "image": "Image {width} x {height} m at {distance} m",
         "noSurface": "Nothing in front of the lens",
         "tooMany": "The stage shows up to {count} projectors."
+      },
+      "mapping3d": {
+        "title": "3D mapping",
+        "objects": "Mapped objects ({count})",
+        "objectsTitle": "Objects mapped from this projector",
+        "viewpoint": "Audience viewpoint: X {x} m, height {y} m, Z {z} m",
+        "useView": "Viewpoint from this view"
       }
     },
     "library": {
@@ -1796,7 +1803,15 @@
       "fit": "Fit",
       "snapPoints": "Snap to edges and points",
       "snapGrid": "Snap to grid",
-      "gridStep": "Grid step"
+      "gridStep": "Grid step",
+      "addThree": "Add 3D surface",
+      "noThree": "No projector with mapped objects: choose them in the 3D stage",
+      "chooseProjector": "Choose a projector",
+      "projectorNumber": "Projector {number} ({count} objects)",
+      "threeSurface": "3D surface {number}",
+      "threeHint": "The 3D picture is seen on the projection and in the 3D stage; here its content is shown flat. Corners and grid bend it on top.",
+      "projector": "Projector, live adjustment (saved at once, not undone by Cancel)",
+      "heightAxis": "Height"
     }
   }
 }

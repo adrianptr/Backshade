@@ -8,7 +8,7 @@ import { LENS_PRESETS, PROJECTOR_ASPECTS, PROJECTOR_LIMITS, aspectRatio, type Pr
 import type { StageVector } from '../../shared/stage/stage.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import { currentLocale, t } from '../i18n/i18n.js';
-import { aimOf, rotationFor } from './projector-optics.js';
+import { aimOf, rotationFor } from '../../shared/stage/aim.js';
 
 export interface ProjectorState {
     projector: StageProjector;

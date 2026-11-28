@@ -12,6 +12,7 @@ import type { PatchEntry } from '../../shared/transport/engine-api.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import type { ModelInfo } from './model-library.js';
 import { projectorControls } from './projector-inspector.js';
+import { mappingControls } from './projector-mapping.js';
 import { screenControls } from './screen-inspector.js';
 import { modelName } from './stage-library-panel.js';
 
@@ -33,6 +34,9 @@ export interface InspectorState {
     outputs: readonly VideoOutputConfig[];
     /** Distance of the surface in front of a projector, null for none */
     distance: number | null;
+    /** Objects a projector can map in 3D, and the place of the camera of the view */
+    mappable: readonly StageObject[];
+    view: () => StageVector;
 }
 
 export class StageInspector extends Panel {
@@ -64,7 +68,7 @@ export class StageInspector extends Panel {
         return this.projectorChanges.subscribe(listener);
     }
 
-    show({ object, fixture, editable, hasTruss, hasStand, height, mounted, outputs, distance }: InspectorState): void {
+    show({ object, fixture, editable, hasTruss, hasStand, height, mounted, outputs, distance, mappable, view }: InspectorState): void {
         this.content.destroy();
         this.content = new Stack({ gap: 12 });
         this.area.append(this.content);
@@ -88,7 +92,11 @@ export class StageInspector extends Panel {
             return;
         }
         if (object.projector !== null) {
-            this.content.append(projectorControls({ projector: object.projector, rotation: object.rotation, distance, outputs }, (part) => this.projectorChanges.emit(part)));
+            const { projector } = object;
+            this.content.append(
+                projectorControls({ projector, rotation: object.rotation, distance, outputs }, (part) => this.projectorChanges.emit(part)),
+                mappingControls(projector, mappable, view, (part) => this.projectorChanges.emit({ projector: { ...projector, ...part } }))
+            );
             if (object.hungOn === null) {
                 this.content.append(this.key('hang', !hasTruss), this.key('mount', !hasStand));
             } else {

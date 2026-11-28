@@ -16,7 +16,10 @@ declare global {
 
 // The dates of the timers follow the language chosen in the interface (same origin, same storage)
 document.documentElement.lang = localStorage.getItem('backshade.locale') ?? navigator.language;
-const picture = new OutputPicture(document.body, ['composition--output']);
+const picture = new OutputPicture(document.body, ['composition--output'], async () => {
+    // The imported models of a 3D mapping come through the bridge of this window
+    (await import('../stage/custom-model-loader.js')).setModelReader((id) => window.backshadeVideoOutput.readModel(id));
+});
 const sampler = new PixelSampler(picture.view.element, (frames) => window.backshadeVideoOutput.sendPixels(frames));
 window.backshadeVideoOutput.onSample((requests) => sampler.set(requests));
 window.backshadeVideoOutput.onCompose((message) => picture.apply(message));

@@ -8,7 +8,7 @@ import { ChoiceKeys, Key, Label, Spacer, Stack } from '../../framework/ts/index.
 import type { CustomModel } from '../../shared/stage/custom-model.js';
 import { MAX_PROJECTORS, PROJECTOR_MODEL, newProjector } from '../../shared/stage/projector.js';
 import { isScreenModel, screenWidth, type StageScreen } from '../../shared/stage/screen.js';
-import type { StageObject } from '../../shared/stage/stage.js';
+import type { StageObject, StageVector } from '../../shared/stage/stage.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import type { PatchEntry } from '../../shared/transport/engine-api.js';
 import { showError } from '../dialogs/show-error.js';
@@ -399,6 +399,8 @@ export class StageEditor extends Stack {
         this.inspector.show({
             outputs: this.outputs,
             distance: selected === null ? null : this.projectors.distance(selected.id),
+            mappable: objects.filter((object) => object.fixture === null && object.projector === null),
+            view: () => this.view.camera.position.toArray().map((value) => Math.round(value * 100) / 100) as StageVector,
             object: selected,
             fixture: this.fixtures.find((fixture) => fixture.id === selected?.fixture) ?? null,
             editable: this.editable,

@@ -10,6 +10,7 @@ import type { Crop } from '../../shared/video/mapping.js';
 import { CompositionView } from './composition-view.js';
 import { drawComposition } from './draw-composition.js';
 import { MappedComposition } from './mapped-composition.js';
+import type { ThreeMapping } from './three-mapping.js';
 
 /** How often the videos are brought back to the clock */
 const SYNC_MS = 500;
@@ -18,12 +19,15 @@ export class OutputPicture {
     readonly view: CompositionView;
     private readonly mapping: MappedComposition;
     private readonly timer: number;
+    /** Drawing of the 3D surfaces, loaded when the first one comes */
+    private three: Promise<ThreeMapping> | null = null;
 
     /**
      * @param holder - Element with the proportions of the output, that the picture fills
      * @param classes - Classes of the composition
+     * @param before3d - Called before the 3D library is first used
      */
-    constructor(private readonly holder: HTMLElement, classes: string[] = []) {
+    constructor(private readonly holder: HTMLElement, classes: string[] = [], private readonly before3d: () => Promise<void> = () => Promise.resolve()) {
         this.view = new CompositionView(classes);
         this.view.mount(holder);
         this.mapping = new MappedComposition(this.view, holder);
@@ -31,6 +35,14 @@ export class OutputPicture {
     }
 
     apply(message: ComposeMessage): void {
+        if (Object.keys(message.scenes3d).length > 0 && this.three === null) {
+            this.three = this.before3d().then(() => import('./three-mapping.js')).then(({ ThreeMapping }) => {
+                const three = new ThreeMapping();
+                this.mapping.setThree(three);
+                return three;
+            });
+        }
+        void this.three?.then((three) => three.set(message)).catch((error: unknown) => console.error('3D mapping not drawn', error));
         this.view.setGobos(message.gobos, message.context);
         this.view.setTimers(message.timers, message.timerStates);
         this.view.show(message.layers, message.transition, message.since);
@@ -61,6 +73,7 @@ export class OutputPicture {
     destroy(): void {
         window.clearInterval(this.timer);
         this.mapping.destroy();
+        void this.three?.then((three) => three.destroy());
         this.view.destroy();
     }
 }

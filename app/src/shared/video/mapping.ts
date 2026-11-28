@@ -50,6 +50,8 @@ export interface MappingSurface {
     corners: Corners;
     crop: Crop;
     mesh?: Mesh;
+    /** 3D mapping: the surface shows what this projector of the stage sees of its mapped objects */
+    three?: { projector: string };
 }
 
 export const FULL_CORNERS: Corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -124,8 +126,10 @@ export function normalizeSurfaces(value: unknown): MappingSurface[] {
         const x = clamp(crop.x, 0, 1 - MIN_CROP, 0);
         const y = clamp(crop.y, 0, 1 - MIN_CROP, 0);
         const mesh = normalizeMesh(input.mesh);
+        const projector = (input.three as { projector?: unknown } | undefined)?.projector;
         surfaces.push({
             ...(mesh === undefined ? {} : { mesh }),
+            ...(typeof projector === 'string' && projector !== '' ? { three: { projector: projector.slice(0, 100) } } : {}),
             id: input.id,
             name: typeof input.name === 'string' ? input.name.slice(0, 60) : '',
             source: Number.isInteger(input.source) && (input.source as number) >= 0 ? input.source as number : 'program',

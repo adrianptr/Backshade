@@ -7,8 +7,16 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { UNIT_METERS, type CustomModel } from '../../shared/stage/custom-model.js';
-import { engine } from '../transport/engine.js';
 import { stageMaterial } from './stage-materials.js';
+
+type ModelReader = (id: string) => Promise<{ obj: string; mtl: string | null }>;
+
+let reader: ModelReader = async (id) => (await import('../transport/engine.js')).engine().request('stage.readModel', { id });
+
+/** For the windows without the engine connection, which read the files their own way */
+export function setModelReader(read: ModelReader): void {
+    reader = read;
+}
 
 /** Colors and opacities of the materials of a .mtl file, by name */
 function materialsOf(text: string): Map<string, THREE.MeshStandardMaterial> {
@@ -32,7 +40,7 @@ function materialsOf(text: string): Map<string, THREE.MeshStandardMaterial> {
 }
 
 export async function loadCustomModel(model: CustomModel): Promise<THREE.Group> {
-    const files = await engine().request('stage.readModel', { id: model.id });
+    const files = await reader(model.id);
     const materials = files.mtl === null ? new Map<string, THREE.MeshStandardMaterial>() : materialsOf(files.mtl);
     const content = new OBJLoader().parse(files.obj);
     content.traverse((object) => {

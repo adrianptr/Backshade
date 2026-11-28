@@ -17,6 +17,9 @@ export interface StageProjector {
     aspect: ProjectorAspect;
     /** Video output projected, empty for none */
     output: string;
+    /** Objects of the stage mapped in 3D from this projector, and the viewpoint of the audience */
+    mapped: string[];
+    viewpoint: [number, number, number];
 }
 
 export const PROJECTOR_MODEL = 'projector';
@@ -43,7 +46,7 @@ export const aspectRatio = (aspect: ProjectorAspect): number => {
 };
 
 export function newProjector(): StageProjector {
-    return { throwRatio: 1.5, shiftX: 0, shiftY: 0, lumens: 6000, aspect: '16:9', output: '' };
+    return { throwRatio: 1.5, shiftX: 0, shiftY: 0, lumens: 6000, aspect: '16:9', output: '', mapped: [], viewpoint: [0, 1.7, 12] };
 }
 
 export function normalizeProjector(value: unknown): StageProjector {
@@ -60,6 +63,11 @@ export function normalizeProjector(value: unknown): StageProjector {
         shiftY: within('shiftY'),
         lumens: within('lumens'),
         aspect: PROJECTOR_ASPECTS.includes(input.aspect as ProjectorAspect) ? input.aspect as ProjectorAspect : base.aspect,
-        output: typeof input.output === 'string' ? input.output.slice(0, 100) : ''
+        output: typeof input.output === 'string' ? input.output.slice(0, 100) : '',
+        mapped: Array.isArray(input.mapped) ? input.mapped.filter((id): id is string => typeof id === 'string' && id !== '').slice(0, 200) : [],
+        viewpoint: base.viewpoint.map((value, index) => {
+            const item = Array.isArray(input.viewpoint) ? (input.viewpoint as unknown[])[index] : undefined;
+            return typeof item === 'number' && Number.isFinite(item) ? Math.round(Math.max(-200, Math.min(200, item)) * 1000) / 1000 : value;
+        }) as [number, number, number]
     };
 }

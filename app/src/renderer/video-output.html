@@ -2,9 +2,11 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'sha256-4baXyVKBWNrAfBOL458fqX6NxYT4oapgdytghrdQz4A='">
         <title>Backshade video output</title>
         <link rel="stylesheet" href="./styles/main.css">
+        <!-- Names of the vendored 3D library, for the 3D mapping; allowed by its hash in the policy above -->
+        <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
     </head>
     <body class="video-output">
         <script type="module" src="./video-output/output-main.js"></script>
