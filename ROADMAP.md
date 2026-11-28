@@ -302,6 +302,9 @@ Several Backshade machines work on the same show at the same time, communicating
 - [ ] 15.5 Edit locks per object (fixture, scene, cue, track, mapping) to avoid conflicts between operators
 - [x] 15.6 Clock synchronization: nodes estimate the offset and the latency from the master (round trip measurement, NTP-like), so cues and timeline playback start at the same instant on every machine
 - [ ] 15.7 Local outputs: each node drives its own outputs (Art-Net, video outputs, audio devices) from the replicated state, without streaming the frames over the network
+  - [x] 15.7.1 Lights: the node computes and sends the universes it took, at the same instant as the master
+  - [ ] 15.7.2 Video outputs (and pixel mapping from them)
+  - [ ] 15.7.3 Audio player, audio tracks and external mixers
 - [x] 15.8 Media distribution: missing media files are copied from the master to the node show folder, with a check by hash
 - [ ] 15.9 Monitoring: list of connected nodes with role, latency, clock offset and status; alerts on disconnection
 - [ ] 15.10 Disconnection handling: a node that loses the master keeps its outputs on the last state and resynchronizes when it reconnects
@@ -319,7 +322,7 @@ Several Backshade machines work on the same show at the same time, communicating
   - [ ] 15.14.5 Synchronized start of cues, timeline, audio and video on all machines (clock of 15.6), with a check of the residual offset
   - [ ] 15.14.6 Hardware map editor: list of the machines with their connected devices, choice of which outputs of the show (universes, video outputs, audio outputs) each machine drives with its own devices, warnings for devices missing on their machine
   - [ ] 15.14.7 Failure of a machine: alert and quick reassignment of its hardware to another machine where the same devices are available
-  - [x] 15.14.8 "I/O" section: in a session each node takes and leaves the outputs of the show (universes, video outputs, audio player and tracks, mixers); one machine per output, freed when the machine goes away, with a notice on the master (assignment only: the signal moves with 15.7)
+  - [x] 15.14.8 "I/O" section: in a session each node takes and leaves the outputs of the show (universes, video outputs, audio player and tracks, mixers); one machine per output, freed when the machine goes away, with a notice on the master (the signal of the universes moves since 15.7.1; the others are assigned only until 15.7.2 and 15.7.3)
   - [ ] 15.14.9 Audio, video and MIDI inputs and outputs gathered in the "I/O" section
 
 ## Phase 16 - Touch and external controllers

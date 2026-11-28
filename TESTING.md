@@ -277,4 +277,6 @@ How to use it:
 - [ ] Copy errors on real machines: pulled network cable, master switched off, node disk full or folder not writable: the reason in the dialog says what happened and what to do.
 - [ ] Latency and clock difference on a wired network and on a busy Wi-Fi: values plausible and steady, the slow network notice only when it makes sense.
 - [ ] Outputs on separate computers: pulling the power or the network cable of a node frees its outputs within about 10 s and raises the notice; a spare computer takes them; the node coming back is told which ones it could not take.
+- [ ] Universes taken by a node with real fixtures and Art-Net or USB interfaces of that computer: no flicker or double signal when taking and leaving, fades and chasers in step with the master by eye, also over Wi-Fi; a long show without drift; pulled cable on the node holds the last look, and a spare computer or the master takes over.
+- [ ] Crossfades pressed one over the other with moving heads: no visible jump of pan and tilt (a jump was seen once in tests).
 - [ ] Section by section on a node: nothing offers what only the master can do without a clear message.
