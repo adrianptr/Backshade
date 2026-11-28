@@ -102,6 +102,14 @@ interface Playback {
     driven: number | null;
     /** Time the playback was paused (cues only), null while running */
     pausedAt: number | null;
+    /**
+     * Scenes, cues and light clips fading in: the output when they started,
+     * per universe, and the fade level they started at; what is not intensity
+     * moves from it
+     */
+    from: { values: Map<number, Uint8Array>; level: number } | null;
+    /** Released during its fade in: the values it had reached, index = address - 1 */
+    held: Map<number, Map<number, number>> | null;
     /** Levels written at the last update */
     written: Map<number, Array<[number, number]>>;
     /**
@@ -298,8 +306,9 @@ export class MemoryPlayer {
             if (existing !== undefined) {
                 // Turned on again during its fade out: the fade in continues from the current level
                 const level = this.level(existing, now);
+                const from = this.startOf(kind, id, level);
                 this.remove(existing);
-                this.add(kind, id, now - level * this.fadeIn(kind, id));
+                this.add(kind, id, now - level * this.fadeIn(kind, id), null, from);
             } else {
                 this.add(kind, id, now);
             }
@@ -359,7 +368,7 @@ export class MemoryPlayer {
         this.announce();
     }
 
-    private add(kind: PlaybackKind, id: string, started: number, level: number | null = null): void {
+    private add(kind: PlaybackKind, id: string, started: number, level: number | null = null, from = this.startOf(kind, id, 0)): void {
         // Timeline clips play lights only: audio and video have their own tracks
         const memory = kind === 'chaser' || kind === 'clip' ? undefined : this.find(kind, id);
         const scene = memory !== undefined && !('steps' in memory) ? memory : undefined;
@@ -381,10 +390,27 @@ export class MemoryPlayer {
             manual: null,
             driven: null,
             pausedAt: null,
+            // A fader sets its level at once: nothing fades from anywhere
+            from: level === null ? from : null,
+            held: null,
             written: new Map(),
             owned: null
         });
         this.startTimer();
+    }
+
+    /** The output of the universes of a scene about to fade in (key, cue or light clip), null otherwise */
+    private startOf(kind: PlaybackKind, id: string, level: number): Playback['from'] {
+        // The fades of a clip are on the timeline, not known here
+        if (kind === 'chaser' || (kind !== 'clip' && this.fadeIn(kind, id) <= 0)) {
+            return null;
+        }
+        const scene = this.find(kind, id);
+        if (scene === undefined || 'steps' in scene) {
+            return null;
+        }
+        const values = new Map([...this.sceneValues(scene).keys()].map((universe) => [universe, this.context.mixer.compose(universe, this.context.mapOf(universe), 1)]));
+        return { values, level };
     }
 
     /**
@@ -393,6 +419,11 @@ export class MemoryPlayer {
      */
     private release(playback: Playback, now: number): void {
         playback.releaseLevel = this.level(playback, now);
+        // Stopped half way: it goes back from where it arrived
+        playback.held = playback.releaseLevel < 1 && playback.manual === null
+            ? new Map([...playback.written].map(([universe, levels]) => [universe, new Map(levels.map(([address, value]) => [address - 1, value]))]))
+            : null;
+        playback.from = null;
         playback.released = now;
         playback.manual = null;
         this.context.media?.stop(playback.id, this.fadeOut(playback.kind, playback.id) / 1000);
@@ -488,11 +519,18 @@ export class MemoryPlayer {
                 continue;
             }
             let output: Map<number, Array<[number, number]>>;
+            if (playback.released !== null) {
+                this.takenOver(playback);
+            }
+            // Once a clip arrived, its fade out goes back to the output without it
+            if (playback.kind === 'clip' && level >= 1) {
+                playback.from = null;
+            }
             if (!('steps' in memory)) {
                 const values = this.valuesAt(memory as Scene, ((playback.pausedAt ?? now) - playback.started) / 1000);
                 // A fader moves the intensity only: the other channels are already at their values
-                const fade = level < 1 && playback.manual === null ? { source: MEMORY_SOURCE_PREFIX + playback.id, level } : null;
-                output = this.sceneOutput(values, null, 1, level * master, fade);
+                const fade = level < 1 && playback.manual === null ? this.fadeBase(playback, level) : null;
+                output = this.sceneOutput(this.held(playback, values), null, 1, level * master, fade);
             } else {
                 const result = this.chaserOutput(playback, memory as Chaser, now, level * master);
                 changed ||= result.stepChanged;
@@ -506,6 +544,9 @@ export class MemoryPlayer {
             if (playback.owned !== null) {
                 output = this.keepOwned(output, playback.owned, intensityOf);
             }
+            if (playback.kind === 'clip') {
+                output = this.leaveToLaterClips(playback, output, intensityOf);
+            }
             playback.written = output;
             this.context.mixer.replaceSource(MEMORY_SOURCE_PREFIX + playback.id, output);
         }
@@ -515,6 +556,83 @@ export class MemoryPlayer {
         if (changed) {
             this.announce();
         }
+    }
+
+    /**
+     * What the channels that are not intensity fade from or back to. Fading
+     * in, the output when the memory started, so nothing that moves meanwhile
+     * pulls it; fading out, the output without the memory.
+     */
+    private fadeBase(playback: Playback, level: number): { values: (universe: number) => ArrayLike<number>; level: number } {
+        const own = (universe: number): Uint8Array => this.context.mixer.compose(universe, this.context.mapOf(universe), 1, MEMORY_SOURCE_PREFIX + playback.id);
+        const from = playback.released === null ? playback.from : null;
+        if (from !== null) {
+            return { values: (universe) => from.values.get(universe) ?? own(universe), level: from.level < 1 ? Math.max(0, (level - from.level) / (1 - from.level)) : 1 };
+        }
+        return { values: own, level: playback.held === null ? level : level / playback.releaseLevel };
+    }
+
+    /** The values of a scene, with what it had reached where it was stopped during its fade in */
+    private held(playback: Playback, values: SceneValues): SceneValues {
+        if (playback.held === null) {
+            return values;
+        }
+        return new Map([...values].map(([universe, channels]) => {
+            const intensity = new IntensityMap(this.context.mapOf(universe));
+            const reached = playback.held?.get(universe);
+            return [universe, new Map([...channels].map(([index, value]) => [index, intensity.scaled(index) ? value : reached?.get(index) ?? value]))];
+        }));
+    }
+
+    /**
+     * A memory fading out gives up the channels that are not intensity to the
+     * memories turned on after it, for good: two of them fading on the same
+     * channel would pull each other.
+     */
+    private takenOver(playback: Playback): void {
+        if (playback.owned === null || playback.owned.size === 0) {
+            return;
+        }
+        for (const later of this.playbacks.slice(this.playbacks.indexOf(playback) + 1)) {
+            const memory = later.released === null ? this.find(later.kind, later.id) : undefined;
+            if (memory === undefined) {
+                continue;
+            }
+            for (const [universe, index] of this.channelsOf(memory)) {
+                playback.owned.get(universe)?.delete(index + 1);
+            }
+        }
+    }
+
+    /**
+     * Clips crossing on the timeline: what is not intensity is of the one
+     * started last, while it is there.
+     */
+    private leaveToLaterClips(playback: Playback, output: Map<number, Array<[number, number]>>, intensityOf: (universe: number) => IntensityMap): Map<number, Array<[number, number]>> {
+        const taken = new Set<string>();
+        for (const later of this.playbacks.slice(this.playbacks.indexOf(playback) + 1)) {
+            const memory = later.kind === 'clip' ? this.find(later.kind, later.id) : undefined;
+            if (memory !== undefined) {
+                for (const [universe, index] of this.channelsOf(memory)) {
+                    taken.add(`${universe} ${index + 1}`);
+                }
+            }
+        }
+        if (taken.size === 0) {
+            return output;
+        }
+        return new Map([...output].map(([universe, levels]) => {
+            const intensity = intensityOf(universe);
+            return [universe, levels.filter(([address]) => intensity.scaled(address - 1) || !taken.has(`${universe} ${address}`))];
+        }));
+    }
+
+    /** Channels of a scene, or of the steps of a chaser: universe and index */
+    private channelsOf(memory: Scene | Chaser): Array<[number, number]> {
+        const scenes = 'steps' in memory
+            ? memory.steps.map((id) => this.context.memories()?.scenes.find((scene) => scene.id === id)).filter((scene): scene is Scene => scene !== undefined)
+            : [memory];
+        return scenes.flatMap((scene) => [...this.sceneValues(scene)].flatMap(([universe, channels]) => [...channels.keys()].map((index): [number, number] => [universe, index])));
     }
 
     /**
@@ -592,22 +710,22 @@ export class MemoryPlayer {
 
     /**
      * Levels of a scene, or of a crossfade between two scenes.
-     * @param fade - While the memory fades: its mixer source, left out to know
-     *   what the channels that are not intensity fade from, and its level
+     * @param fade - While the memory fades: what the channels that are not
+     *   intensity fade from or back to, and the level of that movement
      */
     private sceneOutput(
         target: SceneValues,
         source: SceneValues | null,
         progress: number,
         factor: number,
-        fade: { source: string; level: number } | null = null
+        fade: { values: (universe: number) => ArrayLike<number>; level: number } | null = null
     ): Map<number, Array<[number, number]>> {
         const output = new Map<number, Array<[number, number]>>();
         const universes = new Set([...target.keys(), ...(source?.keys() ?? [])]);
         for (const universe of universes) {
             const map = this.context.mapOf(universe);
             const intensity = new IntensityMap(map);
-            const base = fade === null ? null : { values: this.context.mixer.compose(universe, map, 1, fade.source), level: fade.level };
+            const base = fade === null ? null : { values: fade.values(universe), level: fade.level };
             const levels = mixLevels(source?.get(universe) ?? null, target.get(universe) ?? new Map(), source === null ? 1 : progress, factor, intensity, base);
             if (levels.length > 0) {
                 output.set(universe, levels);
@@ -672,6 +790,8 @@ export class MemoryPlayer {
                 driven: item.driven,
                 seed: item.seed,
                 steps: item.steps,
+                from: item.from === null ? null : { level: item.from.level, values: [...item.from.values].map(([universe, frame]) => [universe, [...frame]]) },
+                held: item.held === null ? null : [...item.held].map(([universe, channels]) => [universe, [...channels]]),
                 owned: item.owned === null ? null : [...item.owned].map(([universe, addresses]) => [universe, [...addresses]])
             }))
         };
@@ -688,6 +808,8 @@ export class MemoryPlayer {
             released: item.released === null ? null : since(item.released),
             pausedAt: item.paused === null ? null : since(item.paused),
             stepStarted: since(item.stepStarted),
+            from: item.from === null ? null : { level: item.from.level, values: new Map(item.from.values.map(([universe, frame]) => [universe, Uint8Array.from(frame)])) },
+            held: item.held === null ? null : new Map(item.held.map(([universe, channels]) => [universe, new Map(channels)])),
             written: new Map(),
             owned: item.owned === null ? null : new Map(item.owned.map(([universe, addresses]) => [universe, new Set(addresses)]))
         })));

@@ -39,6 +39,8 @@ export interface PlaybackSnapshot {
     driven: number | null;
     seed: number;
     steps: number;
+    from: { level: number; values: Array<[number, number[]]> } | null;
+    held: Array<[number, Array<[number, number]>]> | null;
     owned: Array<[number, number[]]> | null;
 }
 
