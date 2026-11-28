@@ -5,15 +5,16 @@
  * master and receives its events, and keeps a copy of the show files.
  * Opening another show closes the session of a master and takes a node out
  * of it. The lights are computed by each machine for its universes
- * (main/replica); the hardware of a node stays its own.
+ * (main/replica), and so are the video outputs; the hardware of a node stays its own.
  */
 
 import path from 'node:path';
-import { app } from 'electron';
+import { app, screen } from 'electron';
 import { effectiveAccess } from '../../shared/show/operators';
 import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
 import type { ActivityMessage, SessionActivity, SessionState } from '../../shared/session/session';
 import { OUTPUT_KEY } from '../../shared/session/hardware';
+import type { VideoOutputConfig } from '../../shared/video/video';
 import type { OutputState, ShowSummary } from '../../shared/transport/engine-api';
 import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
 import { METHOD_RULES } from '../operators/method-rules';
@@ -25,8 +26,9 @@ import { readSettings, updateSettings } from '../settings/app-settings';
 import { SessionMaster } from '../session/session-master';
 import { SessionNode, type NodeState } from '../session/session-node';
 import { CommandRelay } from '../replica/command-relay';
-import { LightReplica } from '../replica/light-replica';
-import type { LightParts } from '../replica/live-parts';
+import { NodeReplica } from '../replica/node-replica';
+import type { LiveParts } from '../replica/live-parts';
+import { listDisplays } from '../video/output-window';
 import type { ShowSession } from '../shows/show-session';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
@@ -44,7 +46,8 @@ export function registerSessionService(
     session: ShowSession,
     operators: OperatorSessionInfo,
     output: OutputRuntime,
-    lights: LightParts
+    song: () => string | null,
+    parts: LiveParts
 ): { master: SessionMaster; stop: () => void } {
     const showName = (): string | null => session.summary()?.name ?? null;
     const state = (): SessionState => {
@@ -107,13 +110,24 @@ export function registerSessionService(
         },
         changed: () => {
             master.refresh();
-            const silenced = master.silenced();
-            output.engine.setUniverseFilter((universe) => !silenced.has(universe));
+            followSilenced();
             announce();
         },
         wanted: (nodeId) => relay.wanted(nodeId)
     });
-    const relay: CommandRelay = new CommandRelay(router, session, () => master, lights);
+    const relay: CommandRelay = new CommandRelay(router, session, () => master, parts, song);
+    // The outputs passed to the nodes are not driven here
+    let silenced = '';
+    const followSilenced = (): void => {
+        const keys = master.silenced();
+        const next = [...keys].sort().join();
+        if (next !== silenced) {
+            silenced = next;
+            output.engine.setUniverseFilter((universe) => !keys.has(`universe:${universe}`));
+            parts.video.setHardware((id) => !keys.has(`video:${id}`));
+            parts.video.sync();
+        }
+    };
 
     router.register('hardware.reclaim', (params, context) => {
         const key = requireString(requireObject(params), 'key');
@@ -175,11 +189,9 @@ export function registerSessionService(
 
     // Node side: the interface works on the show of the master
     let mirroring = false;
-    /** Universes this node took */
-    const taken = (joined: NodeState): Set<number> => new Set(joined.outputs
-        .filter((item) => item.operator === joined.operator.name && item.key.startsWith('universe:'))
-        .map((item) => Number(item.key.slice('universe:'.length))));
-    const followLights = (): void => {
+    /** Outputs this node took */
+    const taken = (joined: NodeState): string[] => joined.outputs.filter((item) => item.operator === joined.operator.name).map((item) => item.key);
+    const followReplica = (): void => {
         const joined = node.state;
         if (joined === null || (joined.lost && joined.ended)) {
             replica.stop();
@@ -191,7 +203,7 @@ export function registerSessionService(
     };
     const node: SessionNode = new SessionNode(
         () => {
-            followLights();
+            followReplica();
             const joined = node.state;
             if (joined !== null && !joined.lost) {
                 // Media come from the copy of this machine
@@ -201,9 +213,14 @@ export function registerSessionService(
                     mirroring = true;
                     void enter();
                 }
+            } else if (joined === null && !mirroring && session.summary() === null) {
+                setShowMediaFolder(null);
             } else if (mirroring) {
                 mirroring = false;
-                setShowMediaFolder(null);
+                // Lost with its outputs still on, it keeps the media of its copy
+                if (joined === null) {
+                    setShowMediaFolder(null);
+                }
                 bus.deliver({ type: 'event', event: 'show.changed', payload: { show: null } });
                 bus.deliver({ type: 'event', event: 'operators.changed', payload: { state: { showId: null, required: false, operator: null } } });
             }
@@ -220,9 +237,23 @@ export function registerSessionService(
         (showId) => path.join(app.getPath('documents'), 'Backshade', 'Sessions', showId),
         (savedAt) => bus.emit('session.updated', { savedAt }),
         (activity) => bus.emit('session.activity', { activity }),
-        (message) => replica.receive(message as Parameters<LightReplica['receive']>[0])
+        (message) => replica.receive(message as Parameters<NodeReplica['receive']>[0])
     );
-    const replica = new LightReplica({
+    /** The screen chosen for an output; otherwise that of the show when here, or one that is not the main one */
+    const place = (config: VideoOutputConfig): VideoOutputConfig => {
+        const displays = listDisplays();
+        const chosen = [readSettings().videoDisplays[config.id], config.display].find((id) => displays.some((display) => display.id === id));
+        return { ...config, display: chosen ?? displays.find((display) => !display.primary)?.id ?? '' };
+    };
+    const replica = new NodeReplica({
+        place,
+        missingScreen: (outputs) => {
+            const displays = listDisplays();
+            return [...outputs].some((id) => {
+                const chosen = readSettings().videoDisplays[id] ?? '';
+                return chosen !== '' && !displays.some((display) => display.id === chosen);
+            });
+        },
         createOutput: () => output.replica(),
         workstation: () => ({ enabled: readSettings().outputEnabled, artNetInterface: readSettings().artNetInterface }),
         folder: () => node.copyFolder,
@@ -241,6 +272,28 @@ export function registerSessionService(
             bus.deliver({ type: 'event', event: 'output.stateChanged', payload: { state: ownHardware(masterOutput) } });
         }
     };
+    router.register('hardware.getDisplays', () => ({ displays: listDisplays(), chosen: readSettings().videoDisplays }));
+    router.register('hardware.setDisplay', (params) => {
+        const input = requireObject(params);
+        const id = requireString(input, 'output').slice(0, 64);
+        const display = requireString(input, 'display').slice(0, 64);
+        const chosen = { ...readSettings().videoDisplays, [id]: display };
+        if (display === '') {
+            delete chosen[id];
+        }
+        updateSettings({ videoDisplays: chosen });
+        replica.screensChanged();
+        return undefined;
+    });
+    // A screen plugged or unplugged moves the windows of the node
+    for (const event of ['display-added', 'display-removed'] as const) {
+        screen.on(event as 'display-added', () => {
+            if (node.state !== null) {
+                replica.screensChanged();
+                announce();
+            }
+        });
+    }
     output.onState(() => {
         if (node.state !== null) {
             replica.hardwareChanged();

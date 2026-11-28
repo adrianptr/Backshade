@@ -6,7 +6,8 @@
  * cues put their recorded program on the outputs with their fades and, when
  * they turn off, bring back what was there before. Video clips of a timeline
  * take their layer while they play, over the program. The pixel mapping
- * samples the outputs, opening a window that is not shown for those off.
+ * samples the outputs, opening a window that is not shown for those off. In a
+ * session each machine opens the windows of its own outputs only.
  */
 
 import {
@@ -19,6 +20,7 @@ import {
 } from '../../shared/video/video';
 import { mappingOf, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
 import type { TimerState } from '../../shared/video/show-timer';
+import type { VideoSnapshot } from '../../shared/session/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
 import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
 import { OutputWindow } from './output-window';
@@ -57,6 +59,10 @@ export class VideoEngine {
      * @param onState - Called when program or preview change
      */
     private readonly timerStates: () => Record<string, TimerState>;
+    /** Outputs of this machine, and where each one goes on it */
+    private allows: (id: string) => boolean = () => true;
+    private place: (output: VideoOutputConfig) => VideoOutputConfig = (output) => output;
+    private readonly stopSampling: () => void;
 
     /**
      * @param timerStates - Live states of the timer screens
@@ -65,7 +71,27 @@ export class VideoEngine {
         this.video = video;
         this.onState = onState;
         this.timerStates = timerStates;
-        videoSamples.onChange((requests) => this.setSamples(requests));
+        this.stopSampling = videoSamples.onChange((requests) => this.setSamples(requests));
+    }
+
+    /**
+     * Chooses the outputs shown on this machine and their place on it; the
+     * windows follow at the next sync.
+     */
+    setHardware(allows: (id: string) => boolean, place: (output: VideoOutputConfig) => VideoOutputConfig = (output) => output): void {
+        this.allows = allows;
+        this.place = place;
+    }
+
+    /** Closes everything of an engine no longer used */
+    dispose(): void {
+        this.stopSampling();
+        this.reset();
+    }
+
+    /** The output is on, and shown by this machine */
+    private shows(output: VideoOutputConfig): boolean {
+        return output.enabled && this.allows(output.id);
     }
 
     /** Program and preview of every output */
@@ -96,10 +122,11 @@ export class VideoEngine {
      */
     sync(): void {
         const outputs = this.outputs();
-        const ids = new Set(outputs.filter((output) => output.enabled || this.sampled.has(output.id)).map((output) => output.id));
+        const ids = new Set(outputs.filter((output) => this.shows(output) || this.sampled.has(output.id)).map((output) => output.id));
         for (const [id, window] of this.windows) {
             // A window turned on or off is made again, shown or not
-            if (!ids.has(id) || window.shown !== outputs.find((output) => output.id === id)?.enabled) {
+            const output = outputs.find((item) => item.id === id);
+            if (!ids.has(id) || output === undefined || window.shown !== this.shows(output)) {
                 window.close();
                 this.windows.delete(id);
             }
@@ -113,16 +140,16 @@ export class VideoEngine {
             }
             let window = this.windows.get(output.id);
             if (window === undefined) {
-                window = new OutputWindow(output, output.enabled, (frames) => videoSamples.receive(output.id, frames));
+                window = new OutputWindow(this.place(output), this.shows(output), (frames) => videoSamples.receive(output.id, frames));
                 this.windows.set(output.id, window);
                 window.compose(this.message(output, this.withTimeline(output.id, state.program), 0));
             } else {
-                window.apply(output);
+                window.apply(this.place(output));
             }
             window.sample(this.samples.get(output.id) ?? []);
         }
         // Lower stack first, so the highest ends on top
-        [...outputs].filter((output) => output.enabled).sort((a, b) => a.stack - b.stack).forEach((output) => this.windows.get(output.id)?.raise());
+        [...outputs].filter((output) => this.shows(output)).sort((a, b) => a.stack - b.stack).forEach((output) => this.windows.get(output.id)?.raise());
         for (const id of [...this.runtime.keys()]) {
             if (!outputs.some((output) => output.id === id)) {
                 this.runtime.delete(id);
@@ -239,6 +266,32 @@ export class VideoEngine {
         this.tests.clear();
         this.sampled.clear();
         this.announce();
+    }
+
+    /** What is on the outputs, for a node that starts */
+    snapshot(): VideoSnapshot {
+        const now = Date.now();
+        return {
+            outputs: [...this.runtime].map(([id, { sources, ...state }]) => [id, { ...structuredClone(state), sources: sources.map(({ key, since }) => ({ key, age: now - since })) }]),
+            timeline: [...this.timeline],
+            tests: [...this.tests],
+            context: this.context
+        };
+    }
+
+    restore(snapshot: VideoSnapshot, age: number): void {
+        const now = Date.now();
+        this.runtime.clear();
+        for (const [id, { sources, ...state }] of snapshot.outputs) {
+            this.runtime.set(id, { ...state, sources: sources.map((item) => ({ key: item.key, since: now - item.age - age })) });
+        }
+        this.timeline.clear();
+        snapshot.timeline.forEach(([key, layer]) => this.timeline.set(key, layer));
+        this.tests.clear();
+        snapshot.tests.forEach((id) => this.tests.add(id));
+        this.context = snapshot.context;
+        this.sync();
+        this.refresh();
     }
 
     private outputs(): VideoOutputConfig[] {

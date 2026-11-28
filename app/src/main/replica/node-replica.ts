@@ -1,15 +1,16 @@
 /**
- * Node: runs the light engine for the universes it took. It starts from a
- * picture of the master once the copy of the show is complete, runs the
- * commands at their instant, and holds the last frames when the master is
- * lost.
+ * Node: runs the replica engine for the universes and video outputs it took.
+ * It starts from a picture of the master once the copy of the show is
+ * complete, runs the commands at their instant, and holds what is on the
+ * outputs when the master is lost.
  */
 
+import type { VideoOutputConfig } from '../../shared/video/video';
 import type { CommandMessage, DocumentMessage, OutputProblem, ReplicaMessage, SnapshotMessage, SyncMessage } from '../../shared/session/replica';
 import type { OutputEngine } from '../output/output-engine';
-import { LightEngine } from './light-engine';
+import { ReplicaEngine } from './replica-engine';
 
-export interface LightReplicaContext {
+export interface NodeReplicaContext {
     createOutput: () => OutputEngine;
     /** Workstation settings of the output now */
     workstation: () => { enabled: boolean; artNetInterface: string };
@@ -17,17 +18,22 @@ export interface LightReplicaContext {
     folder: () => string | null;
     masterTime: () => number;
     send: (message: ReplicaMessage) => void;
-    /** The universes taken cannot be sent as they should */
+    /** Where a video output goes on this machine */
+    place: (output: VideoOutputConfig) => VideoOutputConfig;
+    /** A screen chosen for a video output taken is not there */
+    missingScreen: (outputs: ReadonlySet<string>) => boolean;
+    /** The outputs taken cannot be sent as they should */
     problem: (problem: OutputProblem, detail: string) => void;
 }
 
 type MasterMessage = CommandMessage | DocumentMessage | SnapshotMessage | SyncMessage;
 
-export class LightReplica {
-    private engine: LightEngine | null = null;
+export class NodeReplica {
+    private engine: ReplicaEngine | null = null;
     private output: OutputEngine | null = null;
     private state: 'off' | 'wanted' | 'on' | 'frozen' = 'off';
     private universes: ReadonlySet<number> = new Set();
+    private videos: ReadonlySet<string> = new Set();
     /** Commands come while waiting for the picture */
     private waiting: CommandMessage[] = [];
     private readonly timers = new Set<NodeJS.Timeout>();
@@ -35,21 +41,28 @@ export class LightReplica {
     private settings = '';
     private told = '';
 
-    constructor(private readonly context: LightReplicaContext) {}
+    constructor(private readonly context: NodeReplicaContext) {}
 
     /**
-     * Follows what the node took.
+     * Follows what the node took, as keys of outputs.
      * @param ready - The copy of the show is complete
      */
-    update(universes: ReadonlySet<number>, ready: boolean): void {
-        this.universes = universes;
-        if (universes.size === 0) {
+    update(keys: readonly string[], ready: boolean): void {
+        const of = (kind: string): string[] => keys.filter((key) => key.startsWith(`${kind}:`)).map((key) => key.slice(kind.length + 1));
+        const videos = new Set(of('video'));
+        const changed = [...videos].sort().join() !== [...this.videos].sort().join();
+        this.universes = new Set(of('universe').map(Number));
+        this.videos = videos;
+        if (this.universes.size === 0 && videos.size === 0) {
             this.stop();
             return;
         }
         if (this.state === 'off' && ready) {
             this.state = 'wanted';
             this.context.send({ type: 'replica', state: 'wanted' });
+        }
+        if (changed) {
+            this.engine?.syncScreens();
         }
         this.check();
     }
@@ -69,10 +82,11 @@ export class LightReplica {
                 this.check();
             } else if (message.type === 'sync' && this.state === 'on' && message.at >= this.lastCommand) {
                 const age = message.playing ? (this.context.masterTime() - message.at) / 1000 : 0;
+                this.engine?.setSong(message.song);
                 this.engine?.follow(message.timeline, message.playing, message.position + age);
             }
         } catch (error) {
-            console.error('Light replica failed', error);
+            console.error('Replica failed', error);
             this.stop();
             this.tell('start', error instanceof Error ? error.message : String(error));
         }
@@ -81,12 +95,20 @@ export class LightReplica {
     /** The master is lost: what is sent stays as it is */
     freeze(): void {
         if (this.state === 'on') {
+            this.engine?.hold();
             this.output?.freeze();
             this.clearTimers();
             this.state = 'frozen';
         } else if (this.state === 'wanted') {
             this.stop();
         }
+    }
+
+    /** The screens of the machine, or those chosen, changed: the windows move */
+    screensChanged(): void {
+        this.engine?.syncScreens();
+        this.told = '';
+        this.check();
     }
 
     /** The workstation settings or the interfaces changed */
@@ -128,7 +150,7 @@ export class LightReplica {
         this.output = this.context.createOutput();
         this.settings = JSON.stringify(this.context.workstation());
         this.output.setUniverseFilter((universe) => this.universes.has(universe));
-        this.engine = new LightEngine(folder, document, this.output);
+        this.engine = new ReplicaEngine(folder, document, this.output, { allows: (id) => this.videos.has(id), place: this.context.place });
         this.engine.restore(live, Math.max(0, this.context.masterTime() - live.at));
         this.state = 'on';
         for (const command of this.waiting.splice(0)) {
@@ -164,7 +186,14 @@ export class LightReplica {
     }
 
     private check(): void {
-        if (this.output === null || this.universes.size === 0) {
+        if (this.output === null) {
+            return;
+        }
+        if (this.context.missingScreen(this.videos)) {
+            this.tell('display', '');
+            return;
+        }
+        if (this.universes.size === 0) {
             return;
         }
         const state = this.output.state();

@@ -1,9 +1,13 @@
 /**
- * Picture of the running light show, from which a node starts. Times are
+ * Picture of the running show, from which a node starts. Times are
  * given as milliseconds already passed at the instant of the picture.
  */
 
 import type { PresetDeskState } from '../console/preset-desk';
+import type { MappingPreset } from '../video/mapping-preset';
+import type { TimerState } from '../video/show-timer';
+import type { GoboContext } from '../video/text-gobo';
+import type { LayerState } from '../video/video';
 import type { MatrixEffect } from '../patch/matrix-effect';
 
 /** Sources of the DMX mixer with the order of writing: source -> universe -> [index, value, stamp] */
@@ -65,6 +69,22 @@ export interface TimelineSnapshot {
     loop: { start: number; end: number } | null;
     goMode: boolean;
     clips: string[];
+    videoTracks: Array<[string, string]>;
+}
+
+export interface VideoSnapshot {
+    outputs: Array<[string, {
+        program: LayerState[];
+        preview: LayerState[];
+        owner: { key: string; before: LayerState[] } | null;
+        recalled: MappingPreset | null;
+        transition: number;
+        /** Source of each layer and the milliseconds since it was put on */
+        sources: Array<{ key: string; age: number }>;
+    }]>;
+    timeline: Array<[string, LayerState]>;
+    tests: string[];
+    context: GoboContext;
 }
 
 export interface LiveSnapshot {
@@ -78,4 +98,6 @@ export interface LiveSnapshot {
     player: PlayerSnapshot;
     cues: CuesSnapshot;
     timeline: TimelineSnapshot;
+    video: VideoSnapshot;
+    timers: Record<string, TimerState>;
 }

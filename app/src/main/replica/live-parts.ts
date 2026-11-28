@@ -1,6 +1,6 @@
 /**
- * The parts of an engine that hold the running light show, and the picture of
- * it taken from the master and given to a node.
+ * The parts of an engine that hold the running show, and the picture of it
+ * taken from the master and given to a node.
  */
 
 import type { LiveSnapshot } from '../../shared/session/live-snapshot';
@@ -11,8 +11,10 @@ import type { PresetDesk } from '../console/preset-desk';
 import type { MatrixLive } from '../matrix/matrix-live';
 import type { OutputEngine } from '../output/output-engine';
 import type { TimelinePlayer } from '../timeline/timeline-player';
+import type { TimerClock } from '../video/timer-clock';
+import type { VideoEngine } from '../video/video-engine';
 
-export interface LightParts {
+export interface LiveParts {
     output: OutputEngine;
     desk: PresetDesk;
     groups: GroupLevels;
@@ -20,9 +22,11 @@ export interface LightParts {
     player: MemoryPlayer;
     cues: CueStack;
     timeline: TimelinePlayer;
+    video: VideoEngine;
+    timers: TimerClock;
 }
 
-export function collectLive(parts: LightParts, at: number): LiveSnapshot {
+export function collectLive(parts: LiveParts, at: number): LiveSnapshot {
     return {
         at,
         output: parts.output.levels(),
@@ -32,15 +36,19 @@ export function collectLive(parts: LightParts, at: number): LiveSnapshot {
         matrices: parts.matrices.snapshot(),
         player: parts.player.snapshot(),
         cues: parts.cues.snapshot(),
-        timeline: parts.timeline.snapshot()
+        timeline: parts.timeline.snapshot(),
+        video: parts.video.snapshot(),
+        timers: parts.timers.snapshot()
     };
 }
 
 /** @param age - Milliseconds passed since the picture */
-export function restoreLive(parts: LightParts, live: LiveSnapshot, age: number): void {
+export function restoreLive(parts: LiveParts, live: LiveSnapshot, age: number): void {
     parts.output.setGrandMaster(live.output.grandMaster);
     parts.output.setBlackout(live.output.blackout);
     parts.output.setFullOn(live.output.fullOn);
+    parts.timers.restore(live.timers, age);
+    parts.video.restore(live.video, age);
     parts.desk.restore(live.desk);
     parts.groups.restore(live.groups);
     // Before the mixer: what draws at once is then put back in its order

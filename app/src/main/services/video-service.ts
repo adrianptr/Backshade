@@ -19,11 +19,17 @@ import type { RequestRouter } from '../transport/request-router';
 import { listDisplays } from '../video/output-window';
 import { VideoEngine } from '../video/video-engine';
 
+/** What runs of the video */
+export interface VideoRuntime {
+    engine: VideoEngine;
+    timers: TimerClock;
+}
+
 /**
  * Registers the methods of the service.
- * @returns the video engine, also used by the scenes and cues
+ * @returns the video engine, also used by the scenes and cues, and its timers
  */
-export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>): VideoEngine {
+export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>): VideoRuntime {
     const videoOf = (): ShowVideo | null => session.summary() === null ? null : session.video();
     const clock = new TimerClock();
     const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot());
@@ -278,5 +284,5 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         return undefined;
     });
 
-    return engine;
+    return { engine, timers: clock };
 }

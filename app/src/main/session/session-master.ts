@@ -36,7 +36,7 @@ interface Node {
     waiting: NodeJS.Timeout | null;
     /** It said it is leaving on purpose */
     leaving: boolean;
-    /** Its light engine */
+    /** Its replica engine */
     replica: 'off' | 'wanted' | 'ready';
 }
 
@@ -58,7 +58,7 @@ export interface SessionMasterContext {
     gone: (node: string) => void;
     /** Folder of the open show, null without one */
     folder: () => string | null;
-    /** A node asks for the picture of the running show, to compute its universes */
+    /** A node asks for the picture of the running show, to compute its outputs */
     wanted: (node: string) => void;
 }
 
@@ -256,13 +256,12 @@ export class SessionMaster {
         return [...this.orphaned].filter((key) => !this.taken.has(key));
     }
 
-    /** Universes the master does not send: those computed by a node and those of the fallen ones */
-    silenced(): Set<number> {
-        const keys = [...this.orphaned, ...[...this.taken].filter(([, node]) => node.replica === 'ready').map(([key]) => key)];
-        return new Set(keys.filter((key) => key.startsWith('universe:')).map((key) => Number(key.slice('universe:'.length))));
+    /** Outputs the master does not drive: those computed by a node and those of the fallen ones */
+    silenced(): Set<string> {
+        return new Set([...this.orphaned, ...[...this.taken].filter(([, node]) => node.replica === 'ready').map(([key]) => key)]);
     }
 
-    /** Nodes with a light engine, with their latency in milliseconds */
+    /** Nodes with a replica engine, with their latency in milliseconds */
     replicas(): Array<{ id: string; latency: number }> {
         return [...this.nodes.values()].filter((node) => node.replica !== 'off' && node.connection !== null)
             .map((node) => ({ id: node.id, latency: node.latency ?? 0 }));

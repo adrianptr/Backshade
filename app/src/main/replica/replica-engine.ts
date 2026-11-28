@@ -1,11 +1,12 @@
 /**
- * A second engine for the lights only, working on a copy of a show: the same
- * services of the main one, with no window, sound, video, mixer or MIDI. A
- * node of a session runs it to compute the universes it took.
+ * A second engine for a node of a session, working on a copy of the show: the
+ * same services of the main one for lights and video, with no sound, mixer or
+ * MIDI. It computes the universes and shows the video outputs the node took.
  */
 
 import type { LiveSnapshot } from '../../shared/session/live-snapshot';
 import type { ShowDocument } from '../../shared/show/show-document';
+import type { VideoOutputConfig } from '../../shared/video/video';
 import type { AudioEngine } from '../audio/audio-engine';
 import { withStamp } from '../console/command-stamp';
 import { FixtureLibrary } from '../fixtures/fixture-library';
@@ -18,27 +19,33 @@ import { registerGroupService } from '../services/group-service';
 import { registerMatrixService } from '../services/matrix-service';
 import { registerMemoryService } from '../services/memory-service';
 import { registerTimelineService } from '../services/timeline-service';
+import { registerVideoService } from '../services/video-service';
 import { ShowSession } from '../shows/show-session';
 import { EventBus } from '../transport/event-bus';
-import { requireObject, requireNumber, optionalBoolean } from '../transport/params';
+import { requireObject, requireNumber, requireString, optionalBoolean } from '../transport/params';
 import { RequestRouter } from '../transport/request-router';
-import type { VideoEngine } from '../video/video-engine';
-import { collectLive, restoreLive, type LightParts } from './live-parts';
+import { collectLive, restoreLive, type LiveParts } from './live-parts';
 
-/** Parts that do nothing: on this machine only the lights run */
+/** Video outputs shown by this machine, and their place on it */
+export interface ReplicaScreens {
+    allows: (id: string) => boolean;
+    place: (output: VideoOutputConfig) => VideoOutputConfig;
+}
+
+/** Parts that do nothing: they are not run here */
 const silent = <T>(members: object = {}): T => new Proxy(members, {
     get: (target, name) => name in target ? (target as Record<PropertyKey, unknown>)[name] : () => undefined
 }) as T;
 
-export class LightEngine {
+export class ReplicaEngine {
     private readonly router = new RequestRouter();
+    private readonly bus = new EventBus();
     private readonly session = new ShowSession(() => undefined);
-    private readonly parts: LightParts;
+    private readonly parts: LiveParts;
+    private song: string | null = null;
 
-    constructor(folder: string, document: ShowDocument, private readonly output: OutputEngine) {
-        const bus = new EventBus();
-        const session = this.session;
-        const router = this.router;
+    constructor(folder: string, document: ShowDocument, private readonly output: OutputEngine, screens: ReplicaScreens) {
+        const { bus, session, router } = this;
         const library = new FixtureLibrary(() => session.summary()?.folder ?? null);
         session.onContentChange((part) => {
             if (part === 'all' || part === 'patch' || part === 'output') {
@@ -60,13 +67,15 @@ export class LightEngine {
         const groups = registerGroupService(router, bus, session, output, desk);
         const matrices = registerMatrixService(router, bus, session, output, desk);
         const audio = silent<AudioEngine>({ state: () => ({ item: null }), videoInputs: () => [] });
-        const video = silent<VideoEngine>({ programs: () => ({}) });
+        const video = registerVideoService(router, bus, session, () => Promise.resolve([]));
+        // Before the show opens, so no window opens for the outputs of other machines
+        video.engine.setHardware(screens.allows, screens.place);
         const mixers = silent<{ recall: () => void }>();
-        const player = registerMemoryService(router, bus, session, desk, output, matrices, audio, video, mixers);
+        const player = registerMemoryService(router, bus, session, desk, output, matrices, audio, video.engine, mixers);
         const cues = registerCueService(router, bus, session, player);
         const playback = silent<PlaybackWindow>();
-        const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output, groupLevels: groups, audio, mixers });
-        this.parts = { output, desk, groups: groups.levels, matrices, player, cues, timeline };
+        const timeline = registerTimelineService(router, bus, session, { memory: player, video: video.engine, playback, desk, output, groupLevels: groups, audio, mixers });
+        this.parts = { output, desk, groups: groups.levels, matrices, player, cues, timeline, video: video.engine, timers: video.timers };
         session.open(folder);
         session.adopt(document);
     }
@@ -86,12 +95,24 @@ export class LightEngine {
 
     /** Runs a command of the master, as of its instant */
     run(method: string, params: unknown, at: number): void {
+        if (method === 'video.setMapping') {
+            this.parts.video.clearMapping(requireString(requireObject(params), 'id'));
+            return;
+        }
         void withStamp(at, () => this.router.handle({ type: 'request', id: 0, method, params }, { transport: 'internal' }))
             .then((response) => {
                 if (!response.ok) {
                     console.warn('Replicated command refused', method, response.error);
                 }
             });
+    }
+
+    /** The song of the master, shown by the dynamic texts */
+    setSong(song: string | null): void {
+        if (song !== this.song) {
+            this.song = song;
+            this.bus.emit('audio.stateChanged', { state: { item: song } as never });
+        }
     }
 
     /** Follows the timeline of the master when it drifted away */
@@ -119,11 +140,26 @@ export class LightEngine {
         }
     }
 
+    /** Nothing moves on its own any more: what is on the outputs stays */
+    hold(): void {
+        this.parts.timeline.pause();
+        const { current, paused } = this.parts.cues.state();
+        if (current !== null && !paused) {
+            this.parts.cues.pause();
+        }
+    }
+
+    /** The windows follow the outputs taken and their screens */
+    syncScreens(): void {
+        this.parts.video.sync();
+    }
+
     dispose(): void {
         this.parts.timeline.stop();
         this.parts.cues.reset();
         this.parts.matrices.clear();
         this.parts.player.stopAll();
+        this.parts.video.dispose();
         this.output.setContent(null);
         this.session.dispose();
     }

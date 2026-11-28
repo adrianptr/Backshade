@@ -1,18 +1,18 @@
 /**
- * Master: passes the lights to the nodes that compute universes. A live
+ * Master: passes the running show to the nodes that compute outputs. A live
  * command is given an instant a little ahead, by the latency of the slowest
  * of them, sent to them and run here at that instant too; the content of the
  * show follows its changes, and a node that starts is given a picture of what
  * is going on.
  */
 
-import { LIGHT_COMMANDS, MAX_LEAD_MS, type CommandMessage, type DocumentMessage, type SnapshotMessage, type SyncMessage } from '../../shared/session/replica';
+import { REPLICA_COMMANDS, MAX_LEAD_MS, type CommandMessage, type DocumentMessage, type SnapshotMessage, type SyncMessage } from '../../shared/session/replica';
 import { withStamp } from '../console/command-stamp';
 import { sessionTime } from '../session/clock';
 import type { SessionMaster } from '../session/session-master';
 import type { ShowSession } from '../shows/show-session';
 import type { RequestRouter } from '../transport/request-router';
-import { collectLive, type LightParts } from './live-parts';
+import { collectLive, type LiveParts } from './live-parts';
 
 /** Added to the latency, so the commands arrive before their instant */
 const MARGIN_MS = 5;
@@ -23,9 +23,9 @@ export class CommandRelay {
     private stale = false;
     private readonly sync: NodeJS.Timeout;
 
-    constructor(router: RequestRouter, private readonly session: ShowSession, private readonly master: () => SessionMaster, private readonly parts: LightParts) {
+    constructor(router: RequestRouter, private readonly session: ShowSession, private readonly master: () => SessionMaster, private readonly parts: LiveParts, private readonly song: () => string | null) {
         router.setRunner((method, params, run) => {
-            const nodes = LIGHT_COMMANDS.has(method) ? this.master().replicas() : [];
+            const nodes = REPLICA_COMMANDS.has(method) ? this.master().replicas() : [];
             if (nodes.length === 0) {
                 return run();
             }
@@ -82,7 +82,7 @@ export class CommandRelay {
         const nodes = this.master().replicas();
         if (nodes.length > 0) {
             const { timeline, playing, position } = this.parts.timeline.state();
-            const message: SyncMessage = { type: 'sync', at: sessionTime(), timeline, playing, position };
+            const message: SyncMessage = { type: 'sync', at: sessionTime(), timeline, playing, position, song: this.song() };
             this.send(nodes.map((node) => node.id), message);
         }
     }

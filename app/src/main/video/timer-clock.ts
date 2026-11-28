@@ -19,6 +19,13 @@ export class TimerClock {
         return Object.fromEntries([...this.states].map(([id, state]) => [id, this.at(state, now)]));
     }
 
+    /** Takes the states of another machine, counted on its clock */
+    restore(states: Record<string, TimerState>, age: number): void {
+        const sentAt = Date.now() - age;
+        this.states.clear();
+        Object.entries(states).forEach(([id, state]) => this.states.set(id, { ...state, sentAt }));
+    }
+
     /**
      * Runs a command on a timer.
      */

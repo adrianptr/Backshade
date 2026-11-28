@@ -28,7 +28,8 @@ function defaults(): AppSettings {
         usbDmxDevices: [],
         instanceName: os.hostname().slice(0, INSTANCE_NAME_LENGTH),
         machineId: '',
-        sessionOutputs: {}
+        sessionOutputs: {},
+        videoDisplays: {}
     };
 }
 
@@ -58,6 +59,10 @@ export function readSettings(): AppSettings {
             result.sessionOutputs = Object.fromEntries(Object.entries(data.sessionOutputs)
                 .filter((entry): entry is [string, string[]] => Array.isArray(entry[1]))
                 .map(([show, keys]) => [show, keys.filter((key) => typeof key === 'string' && OUTPUT_KEY.test(key))]));
+        }
+        if (typeof data?.videoDisplays === 'object' && data.videoDisplays !== null) {
+            result.videoDisplays = Object.fromEntries(Object.entries(data.videoDisplays)
+                .filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
         }
         if (Array.isArray(data?.usbDmxDevices)) {
             result.usbDmxDevices = data.usbDmxDevices

@@ -44,6 +44,8 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'session.retryCopy': FREE,
     'hardware.take': edit('output'),
     'hardware.reclaim': edit('output'),
+    'hardware.getDisplays': FREE,
+    'hardware.setDisplay': edit('output'),
     'session.open': ADMIN,
     'session.close': ADMIN,
     'remoteView.open': FREE,

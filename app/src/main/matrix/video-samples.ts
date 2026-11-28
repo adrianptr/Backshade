@@ -20,13 +20,20 @@ interface Wanted {
 
 export class VideoSamples {
     private readonly wanted = new Map<string, Wanted>();
-    private listener: (requests: Map<string, SampleRequest[]>) => void = () => undefined;
+    /** Engines that sample, the last one at work */
+    private readonly listeners: Array<(requests: Map<string, SampleRequest[]>) => void> = [];
     private timer: NodeJS.Timeout | null = null;
     private pending = false;
 
-    /** Called when the areas to sample change, by output */
-    onChange(listener: (requests: Map<string, SampleRequest[]>) => void): void {
-        this.listener = listener;
+    /**
+     * Called when the areas to sample change, by output. Only the last
+     * registered is called; the function returned gives back the one before.
+     */
+    onChange(listener: (requests: Map<string, SampleRequest[]>) => void): () => void {
+        this.listeners.push(listener);
+        return () => {
+            this.listeners.splice(this.listeners.indexOf(listener), 1);
+        };
     }
 
     /** Latest pixels of an area (red, green, blue by rows), null while none came */
@@ -84,7 +91,7 @@ export class VideoSamples {
             for (const { output, request } of this.wanted.values()) {
                 requests.set(output, [...(requests.get(output) ?? []), request]);
             }
-            this.listener(requests);
+            this.listeners.at(-1)?.(requests);
         });
     }
 }

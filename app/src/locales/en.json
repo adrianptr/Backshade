@@ -1894,7 +1894,7 @@
     },
     "machineOutputs": {
       "title": "Outputs of the machines",
-      "hint": "In a session each machine takes its outputs; those nobody took are the master's. An output must be left before another machine takes it. For now only the universes move to the machine that took them.",
+      "hint": "In a session each machine takes its outputs; those nobody took are the master's. An output must be left before another machine takes it. Universes and video outputs pass to the machine that took them; for now audio and mixers stay on the master.",
       "take": "Take",
       "leave": "Leave",
       "here": "This machine",
@@ -1915,12 +1915,18 @@
       "reclaim": "Take back",
       "problemTitle": "Output problem",
       "problems": {
-        "start": "The lights of this machine could not start. The universes taken here are not sent.",
+        "start": "The outputs of this machine could not start. Those taken here are not driven.",
         "off": "The output of this workstation is off: the universes taken here are not sent. Turn it on in the I/O section.",
         "no-network": "No network to send Art-Net: check the cable and the network interface in the I/O section.",
         "network": "Art-Net cannot be sent from this machine.",
-        "usb": "A USB DMX interface of a universe taken here does not work."
-      }
+        "usb": "A USB DMX interface of a universe taken here does not work.",
+        "display": "A screen chosen for a video output taken here is not connected: it is shown on another one."
+      },
+      "screenLabel": "Screen of this machine",
+      "screenAuto": "Automatic",
+      "screen": "{name} ({width} x {height})",
+      "screenMissing": "Chosen screen, not connected",
+      "off": "{place} (off in the show)"
     }
   }
 }

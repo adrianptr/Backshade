@@ -1894,7 +1894,7 @@
     },
     "machineOutputs": {
       "title": "Uscite delle macchine",
-      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda. Per ora solo gli universi passano davvero alla macchina che li prende.",
+      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda. Universi e uscite video passano alla macchina che li prende; per ora audio e mixer restano sul master.",
       "take": "Prendi",
       "leave": "Lascia",
       "here": "Questa macchina",
@@ -1915,12 +1915,18 @@
       "reclaim": "Riprendi",
       "problemTitle": "Problema di uscita",
       "problems": {
-        "start": "Le luci di questa macchina non sono partite. Gli universi presi qui non vengono inviati.",
+        "start": "Le uscite di questa macchina non sono partite. Quelle prese qui non vengono pilotate.",
         "off": "L'uscita di questa postazione è spenta: gli universi presi qui non vengono inviati. Accendila nella sezione I/O.",
         "no-network": "Nessuna rete su cui inviare Art-Net: controlla il cavo e la scheda di rete nella sezione I/O.",
         "network": "Art-Net non può essere inviato da questa macchina.",
-        "usb": "Un'interfaccia USB DMX di un universo preso qui non funziona."
-      }
+        "usb": "Un'interfaccia USB DMX di un universo preso qui non funziona.",
+        "display": "Uno schermo scelto per un'uscita video presa qui non è collegato: l'uscita compare su un altro."
+      },
+      "screenLabel": "Schermo di questa macchina",
+      "screenAuto": "Automatico",
+      "screen": "{name} ({width} x {height})",
+      "screenMissing": "Schermo scelto, non collegato",
+      "off": "{place} (spenta nello show)"
     }
   }
 }

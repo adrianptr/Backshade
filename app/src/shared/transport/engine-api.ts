@@ -208,6 +208,8 @@ export interface AppSettings {
     machineId: string;
     /** As a node: the outputs taken for each show, to take them again */
     sessionOutputs: Record<string, string[]>;
+    /** As a node: the screen of this computer chosen for each video output taken */
+    videoDisplays: Record<string, string>;
 }
 
 /** Serial port of the computer, for the choice of a USB DMX interface */
@@ -564,6 +566,10 @@ export interface EngineMethods {
     /** Node: the outputs it had for the show could not all be taken again */
     /** Master: takes back an output of a fallen node (needs the I/O section editable) */
     'hardware.reclaim': { params: { key: string }; result: undefined };
+    /** Node: its screens, and those chosen for the video outputs */
+    'hardware.getDisplays': { params: undefined; result: { displays: VideoDisplay[]; chosen: Record<string, string> } };
+    /** Node: chooses its screen for a video output, empty for the automatic one (needs the I/O section editable) */
+    'hardware.setDisplay': { params: { output: string; display: string }; result: undefined };
     'session.leave': { params: undefined; result: SessionState };
     /** Node: tries again a copy of the show that failed */
     'session.retryCopy': { params: undefined; result: SessionState };

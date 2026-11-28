@@ -287,7 +287,7 @@ export class TimelinePlayer {
     }
 
     snapshot(): TimelineSnapshot {
-        return { timeline: this.timelineId, playing: this.playing, position: this.position(), loop: this.loop, goMode: this.goMode, clips: [...this.lightClips] };
+        return { timeline: this.timelineId, playing: this.playing, position: this.position(), loop: this.loop, goMode: this.goMode, clips: [...this.lightClips], videoTracks: [...this.videoTracks] };
     }
 
     /** Takes the place of another player, its light clips already on the outputs */
@@ -302,6 +302,8 @@ export class TimelinePlayer {
         this.lastPosition = this.basePosition;
         this.lightClips.clear();
         snapshot.clips.forEach((id) => this.lightClips.add(id));
+        this.videoTracks.clear();
+        snapshot.videoTracks.forEach(([track, place]) => this.videoTracks.set(track, place));
         if (this.playing) {
             this.timer = setInterval(() => this.tick(), TICK_MS);
         }
