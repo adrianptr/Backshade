@@ -1855,11 +1855,38 @@
       },
       "progressTitle": "Copy of the show",
       "progressPreparing": "The master is listing the files...",
-      "progressRetrying": "Interrupted: automatic attempt {attempt} of {total}",
-      "progressFailed": "The copy could not be completed.",
+      "progressRetrying": "Trying again by itself: attempt {attempt} of {total}",
       "progressFile": "File: {file}",
       "progressBytes": "{done} MB of {total} MB",
-      "retry": "Try again"
+      "retry": "Try again",
+      "problems": {
+        "disk-full": "The disk is full",
+        "no-permission": "No permission to write the copy",
+        "disk-error": "The disk gave an error",
+        "unreachable": "The master does not answer",
+        "refused": "The master did not give the file",
+        "stalled": "The transfer stopped: no data arrives",
+        "interrupted": "The connection was cut during the transfer",
+        "changed": "The file received is not the one announced",
+        "unknown": "Unexpected error"
+      },
+      "advice": {
+        "disk-full": "Free some space on the disk of {folder}, then try again.",
+        "no-permission": "Check that this user can write in {folder}, then try again.",
+        "disk-error": "Check the disk of {folder}, then try again.",
+        "unreachable": "Check that the master is on and on the same network, and that no firewall blocks it, then try again.",
+        "refused": "The file may have been removed or locked on the master: check it and save the show there, then try again.",
+        "stalled": "Check the network (cable or Wi-Fi) and the master, then try again.",
+        "interrupted": "Check the network (cable or Wi-Fi), then try again.",
+        "changed": "The file may be changing on the master: wait for it to finish, then try again.",
+        "unknown": "Try again; if it happens again, report the detail below."
+      },
+      "diskSpace": "Needed {needed} MB, free {free} MB.",
+      "progressFailed": "The copy stopped.",
+      "keptFiles": "What was already received is kept.",
+      "problemListing": "While the master was listing the files",
+      "problemDetail": "Detail: {detail}",
+      "progressGivenUp": "After {total} attempts the copy stopped."
     }
   }
 }

@@ -42,3 +42,14 @@
         content: '';
     }
 }
+
+// Why the copy of a node stopped: it must not be missed
+.copy-problem {
+    padding: space(12) space(16);
+    border: 2px solid color('armed');
+    border-radius: $radius-panel;
+
+    > :first-child {
+        color: color('armed');
+    }
+}

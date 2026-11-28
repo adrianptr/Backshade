@@ -1855,11 +1855,38 @@
       },
       "progressTitle": "Copia dello show",
       "progressPreparing": "Il master sta elencando i file...",
-      "progressRetrying": "Interrotta: tentativo automatico {attempt} di {total}",
-      "progressFailed": "Non è stato possibile completare la copia.",
+      "progressRetrying": "Nuovo tentativo automatico: {attempt} di {total}",
       "progressFile": "File: {file}",
       "progressBytes": "{done} MB di {total} MB",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "problems": {
+        "disk-full": "Il disco è pieno",
+        "no-permission": "Manca il permesso di scrivere la copia",
+        "disk-error": "Il disco ha dato un errore",
+        "unreachable": "Il master non risponde",
+        "refused": "Il master non ha consegnato il file",
+        "stalled": "Il trasferimento si è fermato: non arrivano dati",
+        "interrupted": "La connessione si è interrotta durante il trasferimento",
+        "changed": "Il file ricevuto non è quello annunciato",
+        "unknown": "Errore imprevisto"
+      },
+      "advice": {
+        "disk-full": "Libera spazio sul disco di {folder}, poi riprova.",
+        "no-permission": "Controlla che questo utente possa scrivere in {folder}, poi riprova.",
+        "disk-error": "Controlla il disco di {folder}, poi riprova.",
+        "unreachable": "Controlla che il master sia acceso e sulla stessa rete, e che nessun firewall lo blocchi, poi riprova.",
+        "refused": "Il file può essere stato rimosso o bloccato sul master: controllalo e salva lo show là, poi riprova.",
+        "stalled": "Controlla la rete (cavo o Wi-Fi) e il master, poi riprova.",
+        "interrupted": "Controlla la rete (cavo o Wi-Fi), poi riprova.",
+        "changed": "Il file può essere ancora in modifica sul master: aspetta che finisca, poi riprova.",
+        "unknown": "Riprova; se succede ancora, segnala il dettaglio qui sotto."
+      },
+      "diskSpace": "Servono {needed} MB, liberi {free} MB.",
+      "progressFailed": "La copia si è fermata.",
+      "keptFiles": "Quello già ricevuto resta.",
+      "problemListing": "Mentre il master elencava i file",
+      "problemDetail": "Dettaglio: {detail}",
+      "progressGivenUp": "Dopo {total} tentativi la copia si è fermata."
     }
   }
 }

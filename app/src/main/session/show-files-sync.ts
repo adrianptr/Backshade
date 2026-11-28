@@ -6,8 +6,8 @@
  * (decided by the human: versions by timestamp).
  */
 
+import type { CopyProblem, CopyProblemKind } from '../../shared/session/session';
 import { createHash } from 'node:crypto';
-import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -113,8 +113,72 @@ export interface CopyProgress {
     file: string;
 }
 
+/** Not enough room on the disk for what is to be taken */
+export class DiskFullError extends Error {
+    constructor(readonly needed: number, readonly free: number) {
+        super('Not enough room for the copy');
+    }
+}
+
+/** A failure of the transfer whose reason is known */
+export class TransferError extends Error {
+    constructor(readonly kind: 'refused' | 'stalled' | 'interrupted' | 'changed', message: string) {
+        super(message);
+    }
+}
+
+const DISK_CODES: Readonly<Record<string, CopyProblemKind>> = {
+    ENOSPC: 'disk-full', EDQUOT: 'disk-full',
+    EACCES: 'no-permission', EPERM: 'no-permission', EROFS: 'no-permission',
+    EIO: 'disk-error', EFBIG: 'disk-error', ENODEV: 'disk-error', ENXIO: 'disk-error', ENOTDIR: 'disk-error', ENAMETOOLONG: 'disk-error', EMFILE: 'disk-error'
+};
+
+/** Why a copy stopped, as told to the operator */
+export function copyProblem(error: unknown, folder: string, file: string): CopyProblem {
+    const problem = (kind: CopyProblemKind, detail: string): CopyProblem => ({ kind, folder, file, detail });
+    if (error instanceof DiskFullError) {
+        return { ...problem('disk-full', ''), needed: error.needed, free: error.free };
+    }
+    if (error instanceof TransferError) {
+        return problem(error.kind, error.message);
+    }
+    const { code, message, cause } = (error ?? {}) as NodeJS.ErrnoException & { cause?: NodeJS.ErrnoException };
+    if (code !== undefined && code in DISK_CODES) {
+        return problem(DISK_CODES[code], code);
+    }
+    // The network, as fetch reports it
+    const network = cause?.code ?? cause?.message ?? message ?? '';
+    if (message === 'fetch failed') {
+        return problem('unreachable', network);
+    }
+    return message === 'terminated' || /ECONNRESET|EPIPE|ERR_STREAM|UND_ERR/.test(`${code} ${cause?.code}`)
+        ? problem('interrupted', network)
+        : problem('unknown', code ?? message ?? String(error));
+}
+
 /** Content of a file of the master, from a byte on */
 export type Download = (name: string, from: number) => Promise<{ body: ReadableStream<Uint8Array>; from: number }>;
+
+/** Pieces of a transfer; a long silence interrupts it */
+async function* chunks(body: ReadableStream<Uint8Array>, taken: (bytes: number) => void): AsyncGenerator<Uint8Array> {
+    const reader = body.getReader();
+    try {
+        for (;;) {
+            let timer: NodeJS.Timeout | undefined;
+            const stalled = new Promise<never>((_, reject) => {
+                timer = setTimeout(() => reject(new TransferError('stalled', `No data for ${STALL_MS / 1000} s`)), STALL_MS);
+            });
+            const { done, value } = await Promise.race([reader.read(), stalled]).finally(() => clearTimeout(timer));
+            if (done) {
+                return;
+            }
+            yield value;
+            taken(value.length);
+        }
+    } finally {
+        void reader.cancel().catch(() => undefined);
+    }
+}
 
 /** Writes a file of the master beside its place, continuing what an interruption left */
 async function take(download: Download, file: SharedFile, part: string, taken: (bytes: number) => void): Promise<void> {
@@ -123,36 +187,16 @@ async function take(download: Download, file: SharedFile, part: string, taken: (
     const { body, from } = start === 0 && have === file.size && file.size > 0 ? { body: null, from: have } : await download(file.path, start);
     taken(from);
     if (body !== null) {
-        const out = fs.createWriteStream(part, { flags: from > 0 ? 'a' : 'w' });
-        const reader = body.getReader();
-        try {
-            for (;;) {
-                let timer: NodeJS.Timeout | undefined;
-                const stalled = new Promise<never>((_, reject) => {
-                    timer = setTimeout(() => reject(new Error('Transfer stalled')), STALL_MS);
-                });
-                const { done, value } = await Promise.race([reader.read(), stalled]).finally(() => clearTimeout(timer));
-                if (done) {
-                    break;
-                }
-                if (!out.write(value)) {
-                    await once(out, 'drain');
-                }
-                taken(value.length);
-            }
-        } finally {
-            void reader.cancel().catch(() => undefined);
-            out.end();
-            await once(out, 'close');
-        }
+        // A pipeline reports the errors of the disk as well as those of the network
+        await pipeline(chunks(body, taken), fs.createWriteStream(part, { flags: from > 0 ? 'a' : 'w' }));
     }
     if (fs.statSync(part).size < file.size) {
         // Kept: the next attempt goes on from here
-        throw new Error('Transfer interrupted');
+        throw new TransferError('interrupted', 'The transfer ended before the whole file');
     }
     if (await hashOf(part) !== file.hash) {
         fs.rmSync(part, { force: true });
-        throw new Error('The file changed while it was taken');
+        throw new TransferError('changed', 'The content is not the one announced by the master');
     }
 }
 
@@ -186,6 +230,15 @@ export async function updateCopy(folder: string, manifest: ShowManifest, downloa
     const state: CopyProgress = { done: 0, total: wanted.length, bytesDone: 0, bytesTotal: wanted.reduce((sum, file) => sum + file.size, 0), file: '' };
     const changed: string[] = [];
     progress({ ...state });
+    // Told before starting, rather than when the disk fills up half way
+    const { bavail, bsize } = await fs.promises.statfs(folder);
+    const needed = state.bytesTotal - wanted.reduce((sum, file) => {
+        const part = insideFolder(folder, `${file.path}.part-${file.hash.slice(0, 16)}`);
+        return sum + (part !== null && fs.existsSync(part) ? fs.statSync(part).size : 0);
+    }, 0);
+    if (needed > bavail * bsize) {
+        throw new DiskFullError(needed, bavail * bsize);
+    }
     // What was taken before an interruption of this same update counts as changed
     const present = new Set(manifest.files.map((file) => file.path));
     for (const file of wanted) {
@@ -194,6 +247,8 @@ export async function updateCopy(folder: string, manifest: ShowManifest, downloa
         fs.mkdirSync(path.dirname(target), { recursive: true });
         dropOtherParts(target, part);
         state.file = file.path;
+        // Told before asking for it, so a refusal names the right file
+        progress({ ...state });
         // A file already in place from an interrupted update is not taken again
         if (fs.existsSync(target) && fs.statSync(target).size === file.size && await hashOf(target) === file.hash) {
             state.bytesDone += file.size;

@@ -5,9 +5,9 @@
  */
 
 import type { OperatorProfile } from '../../shared/show/operators';
-import { COPY_RETRIES, type CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ActivityMessage, SessionActivity } from '../../shared/session/session';
+import { COPY_RETRIES, CONNECTION_PROBLEMS, type CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ActivityMessage, SessionActivity } from '../../shared/session/session';
 import type { EventMessage, ResponseMessage } from '../../shared/transport/protocol';
-import { updateCopy, type CopyProgress, type ShowManifest } from './show-files-sync';
+import { copyProblem, TransferError, updateCopy, type CopyProgress, type ShowManifest } from './show-files-sync';
 
 const JOIN_MS = 8 * 1000;
 /** Wait before an automatic attempt of the copy, and time between two reports of its progress */
@@ -98,7 +98,7 @@ export class SessionNode {
         const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
         this.base = `http://${host}`;
         this.token = answer.token;
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false } };
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
         const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(answer.token)}`);
         this.socket = socket;
         socket.addEventListener('message', (event) => this.receive(socket, String(event.data)));
@@ -165,7 +165,7 @@ export class SessionNode {
     /** Tries the copy again after its automatic attempts failed */
     retry(): void {
         if (this.current?.copy.failed === true) {
-            this.setCopy({ failed: false, attempt: 0, active: true });
+            this.setCopy({ failed: false, problem: null, attempt: 0, active: true });
             void this.sync();
         }
     }
@@ -191,16 +191,20 @@ export class SessionNode {
         const token = this.token;
         const still = (): boolean => this.current !== null && this.token === token && !this.current.lost;
         for (let attempt = 0; still(); attempt++) {
-            this.setCopy({ active: true, attempt, failed: false, file: '', done: 0, total: 0, bytesDone: 0, bytesTotal: 0 }, token);
+            // The reason of the last interruption stays on screen while trying again
+            this.setCopy({ active: true, attempt, failed: false, ...(attempt === 0 ? { problem: null } : {}), file: '', done: 0, total: 0, bytesDone: 0, bytesTotal: 0 }, token);
             try {
                 await this.copyOnce(token);
                 break;
             } catch (error) {
                 console.warn('Copy of the show interrupted', error);
-                if (attempt >= COPY_RETRIES) {
-                    this.setCopy({ active: false, failed: true }, token);
+                const problem = copyProblem(error, this.current === null ? '' : this.folder(this.current.showId), this.current?.copy.file ?? '');
+                // Only the connection may come back by itself
+                if (attempt >= COPY_RETRIES || !CONNECTION_PROBLEMS.includes(problem.kind)) {
+                    this.setCopy({ active: false, failed: true, problem }, token);
                     break;
                 }
+                this.setCopy({ problem }, token);
                 await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
             }
         }
@@ -219,27 +223,36 @@ export class SessionNode {
         const get = async (route: string, headers: Record<string, string> = {}): Promise<Response> => {
             const response = await fetch(`${this.base}/api/session/${route}`, { headers: { ...headers, 'x-session-token': token } });
             if (!response.ok || response.body === null) {
-                throw new Error(`Session file not given: ${response.status}`);
+                throw new TransferError('refused', `The master answered ${response.status}`);
             }
             return response;
         };
         const manifest = await (await get('manifest')).json() as ShowManifest;
         let told = 0;
-        let last: CopyProgress | null = null;
-        const files = await updateCopy(this.folder(state.showId), manifest, async (name, from) => {
-            const response = await get(`file?path=${encodeURIComponent(name)}`, from > 0 ? { range: `bytes=${from}-` } : {});
-            return { body: response.body as ReadableStream<Uint8Array>, from: response.status === 206 ? from : 0 };
-        }, (progress) => {
-            // Leaving the session stops the copy
-            if (this.token !== token || this.current === null) {
-                throw new Error('Session left');
+        let last = null as CopyProgress | null;
+        let files: string[];
+        try {
+            files = await updateCopy(this.folder(state.showId), manifest, async (name, from) => {
+                const response = await get(`file?path=${encodeURIComponent(name)}`, from > 0 ? { range: `bytes=${from}-` } : {});
+                return { body: response.body as ReadableStream<Uint8Array>, from: response.status === 206 ? from : 0 };
+            }, (progress) => {
+                // Leaving the session stops the copy
+                if (this.token !== token || this.current === null) {
+                    throw new Error('Session left');
+                }
+                const another = last?.file !== progress.file;
+                last = progress;
+                if (another || Date.now() - told > PROGRESS_MS) {
+                    told = Date.now();
+                    this.setCopy(progress, token);
+                }
+            });
+        } finally {
+            // The numbers of the end are shown, also when it stops with an error
+            if (last !== null) {
+                this.setCopy(last, token);
             }
-            last = progress;
-            if (Date.now() - told > PROGRESS_MS) {
-                told = Date.now();
-                this.setCopy(progress, token);
-            }
-        });
+        }
         const joining = this.current?.copy.joining === true;
         this.setCopy({ ...(last ?? {}), savedAt: manifest.savedAt, active: false, joining: false, attempt: 0 }, token);
         // Only what changed while this machine was off: later changes are told as they are made
