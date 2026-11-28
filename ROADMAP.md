@@ -286,6 +286,7 @@ Mapping of the video outputs on real surfaces: screens, projection surfaces, sce
 - [x] 14.6 Mapping editor: live editing from the Video section, test patterns with grid, colors and numbers, snap and zoom
 - [x] 14.7 Mapping presets saved in `show.json`, recallable from cues and from the timeline (Phase 8)
 - [x] 14.8 Rear projection (requested by the human on 2026-11-28): mirrored video outputs; tulle in the 3D stage
+- [x] 14.9 Video projectors in the 3D stage (requested by the human on 2026-11-28): they carry the video output, light a projection screen on a rectangle of it (several per screen, with mapping, masks and edge blending), ask to mirror or turn the output when they pass behind or upside down, and show their rectangular cones on request, as a placement guide
 
 ## Phase 15 - Multi-device
 
