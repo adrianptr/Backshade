@@ -306,8 +306,8 @@ Several Backshade machines work on the same show at the same time, communicating
   - [x] 15.7.2 Video outputs (and pixel mapping from them), with the screen of each chosen on the node
   - [x] 15.7.3 Audio player, audio tracks and external mixers, with the audio device of each chosen on the node
 - [x] 15.8 Media distribution: missing media files are copied from the master to the node show folder, with a check by hash
-- [ ] 15.9 Monitoring: list of connected nodes with role, latency, clock offset and status; alerts on disconnection
-- [ ] 15.10 Disconnection handling: a node that loses the master keeps its outputs on the last state and resynchronizes when it reconnects
+- [x] 15.9 Monitoring: list of connected nodes with role, latency, clock offset and status; alerts on disconnection
+- [ ] 15.10 Disconnection handling: a node that loses the master goes on running the show with its outputs and resynchronizes when it reconnects (open: what happens with a master started again)
 - [ ] 15.11 Backup master that takes over if the master stops (to be evaluated)
 - [x] 15.12 Access protection: a node is joined with the PIN of an operator, no session PIN (decided by the human on 2026-11-28); an operator is on one machine at a time
 - [ ] 15.13 Master-slave mode:
