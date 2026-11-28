@@ -57,11 +57,11 @@ export function registerSessionService(
         const joined = node.state;
         const machine = machineIdentity().id;
         if (joined !== null) {
-            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy, clock: joined.clock, outputs: joined.outputs, free: joined.free, away: [] };
+            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, ended: joined.ended, refused: joined.refused, copy: joined.copy, clock: joined.clock, outputs: joined.outputs, free: joined.free, away: [] };
         }
         return master.isOpen
-            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null, clock: null, outputs: master.outputs(), free: master.free(), away: master.away() }
-            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null, clock: null, outputs: [], free: [], away: [] };
+            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, ended: false, refused: null, copy: null, clock: null, outputs: master.outputs(), free: master.free(), away: master.away() }
+            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, ended: false, refused: null, copy: null, clock: null, outputs: [], free: [], away: [] };
     };
     const announce = (): void => bus.emit('session.changed', { state: state() });
 
@@ -201,8 +201,8 @@ export function registerSessionService(
         if (joined === null || (joined.lost && joined.ended)) {
             replica.stop();
         } else if (joined.lost) {
-            replica.freeze();
-        } else {
+            replica.alone();
+        } else if (!joined.rejoining) {
             replica.update(taken(joined), joined.copy.savedAt !== '' && !joined.copy.joining);
         }
     };
@@ -242,7 +242,8 @@ export function registerSessionService(
         (showId) => path.join(app.getPath('documents'), 'Backshade', 'Sessions', showId),
         (savedAt) => bus.emit('session.updated', { savedAt }),
         (activity) => bus.emit('session.activity', { activity }),
-        (message) => replica.receive(message as Parameters<NodeReplica['receive']>[0])
+        (message) => replica.receive(message as Parameters<NodeReplica['receive']>[0]),
+        async (show) => (await new Discovery(() => '', () => null).search()).find((instance) => instance.session === show) ?? null
     );
     /** The screen chosen for an output; otherwise that of the show when here, or one that is not the main one */
     const place = (config: VideoOutputConfig): VideoOutputConfig => {
@@ -371,6 +372,7 @@ export function registerSessionService(
             bus.deliver({ type: 'event', event: 'operators.changed', payload: { state: nodeOperator() } });
             await takeAgain();
         }
+        node.rejoined();
     };
     router.setForwarder((method, params, id, context) => {
         if (node.state === null || node.state.lost || context.transport === 'internal' || context.transport === 'node') {
@@ -501,7 +503,8 @@ export function registerSessionService(
         stop: () => {
             clearTimeout(filesTimer ?? undefined);
             node.leave(false);
-            master.close();
+            // Quitting is not closing the session: the nodes go on by themselves
+            master.close(true);
             relay.stop();
         }
     };

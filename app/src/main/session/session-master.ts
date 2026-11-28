@@ -22,6 +22,9 @@ import { listFiles, type ShowManifest } from './show-files-sync';
 /** Time a machine has to connect after joining */
 const CONNECT_MS = 15 * 1000;
 const MAX_NODES = 32;
+/** Close codes: the node is put out of the session, or the master goes away */
+const PUT_OUT = 4001;
+const GOING_AWAY = 1001;
 
 interface Node {
     id: string;
@@ -32,6 +35,7 @@ interface Node {
     connection: WebSocketConnection | null;
     /** One way delay the node measured, null until then */
     latency: number | null;
+    offset: number;
     /** Ends a join that never connected */
     waiting: NodeJS.Timeout | null;
     /** It said it is leaving on purpose */
@@ -84,11 +88,12 @@ export class SessionMaster {
         this.context.changed();
     }
 
-    close(): void {
+    /** @param quitting - The program is closing: the nodes lose the master, they are not put out */
+    close(quitting = false): void {
         this.opened = false;
         for (const node of [...this.nodes.values()]) {
             node.leaving = true;
-            this.remove(node);
+            this.remove(node, quitting ? GOING_AWAY : PUT_OUT);
         }
         this.lost.clear();
         this.orphaned.clear();
@@ -107,7 +112,7 @@ export class SessionMaster {
         return [
             { ...this.context.machine(), operator: name(this.context.masterOperator()), master: true },
             ...[...this.nodes.values()].filter((node) => node.connection !== null)
-                .map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false, ...(node.latency === null ? {} : { latency: node.latency }) }))
+                .map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false, ...(node.latency === null ? {} : { latency: node.latency, offset: node.offset }), ...(node.replica === 'off' ? {} : { replica: node.replica }) }))
         ];
     }
 
@@ -146,7 +151,7 @@ export class SessionMaster {
         if (this.nodes.size >= MAX_NODES) {
             return { error: 'no-session' };
         }
-        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, leaving: false, replica: 'off' };
+        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, offset: 0, leaving: false, replica: 'off' };
         node.waiting = setTimeout(() => this.remove(node), CONNECT_MS);
         this.nodes.set(machine.id, node);
         return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) } };
@@ -280,6 +285,7 @@ export class SessionMaster {
         }
         if (state === 'wanted') {
             node.replica = 'wanted';
+            this.context.changed();
             this.context.wanted(node.id);
         } else if (state === 'ready' && node.replica === 'wanted') {
             node.replica = 'ready';
@@ -339,9 +345,11 @@ export class SessionMaster {
                 node.connection?.send(JSON.stringify({ type: 'clock', sent: Number(message.sent), received, answered: sessionTime() }));
             } else if (message.type === 'clock-report' && Number.isFinite(message.latency)) {
                 const latency = Math.round(Math.max(0, message.latency));
+                const offset = Math.round(Number(message.offset) || 0);
                 // Told only when it changes enough to matter, not at every measure
-                if (node.latency === null || Math.abs(latency - node.latency) >= 2) {
+                if (node.latency === null || Math.abs(latency - node.latency) >= 2 || Math.abs(offset - node.offset) >= 5) {
                     node.latency = latency;
+                    node.offset = offset;
                     this.context.changed();
                 }
             }
@@ -369,14 +377,14 @@ export class SessionMaster {
         this.broadcast(JSON.stringify(message));
     }
 
-    private remove(node: Node): void {
+    private remove(node: Node, code = PUT_OUT): void {
         if (this.nodes.get(node.id) === node) {
             this.nodes.delete(node.id);
         }
         if (node.waiting !== null) {
             clearTimeout(node.waiting);
         }
-        node.connection?.close(4001);
+        node.connection?.close(code);
         this.release(node);
     }
 }

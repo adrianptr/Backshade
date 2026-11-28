@@ -18,12 +18,16 @@ export interface SessionMachine {
     master: boolean;
     /** One way delay to the master in milliseconds, absent on the master and until measured */
     latency?: number;
+    /** Master time minus its time, in milliseconds; as the latency */
+    offset?: number;
+    /** A node computing outputs: preparing them, or ready */
+    replica?: 'wanted' | 'ready';
 }
 
-/** Latency beyond which the network is told as slow, in milliseconds */
 /** Sent by a node that leaves on purpose, so nobody is warned about it */
 export const LEAVING = '{"type":"leaving"}';
 
+/** Latency beyond which the network is told as slow, in milliseconds */
 export const SLOW_LATENCY = 30;
 
 /** Clock of a node against the master's */
@@ -37,7 +41,7 @@ export interface ClockState {
 /** Exchange of the clocks: the node asks, the master answers, the node reports */
 export type ClockMessage =
     | { type: 'clock'; sent: number; received?: number; answered?: number }
-    | { type: 'clock-report'; latency: number };
+    | { type: 'clock-report'; latency: number; offset: number };
 
 /** Session as one machine sees it */
 export interface SessionState {
@@ -52,6 +56,10 @@ export interface SessionState {
     operator: OperatorProfile | null;
     /** Node: the master went away or closed the session */
     lost: boolean;
+    /** Node, lost: the master closed the session, so it is not joined again */
+    ended: boolean;
+    /** Node, lost: why joining again was refused and given up, null while it tries */
+    refused: JoinError | null;
     /** Node: state of its copy of the show */
     copy: CopyState | null;
     /** Node: its clock against the master's, null until measured */

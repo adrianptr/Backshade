@@ -1,7 +1,9 @@
 /**
  * The node side of a session: joins a master with the PIN of an operator and
- * keeps the connection, told who else is there. Uses the WebSocket of
- * Node.js, no dependency.
+ * keeps the connection, told who else is there. A connection lost is joined
+ * again by itself, with the same operator, until the machine leaves or the
+ * master refuses; the PIN is kept in memory only for that. Uses the WebSocket
+ * of Node.js, no dependency.
  */
 
 import type { OperatorProfile } from '../../shared/show/operators';
@@ -16,6 +18,9 @@ import { copyProblem, TransferError, updateCopy, type CopyProgress, type ShowMan
 const JOIN_MS = 8 * 1000;
 /** Time between two measures of the clock */
 const CLOCK_MS = 2000;
+/** Without anything from the master for this long the connection is lost, and joined again after this */
+const SILENT_MS = 8 * 1000;
+const REJOIN_MS = 3000;
 /** Wait before an automatic attempt of the copy, and time between two reports of its progress */
 const RETRY_MS = 3000;
 const PROGRESS_MS = 200;
@@ -34,9 +39,24 @@ export interface NodeState {
     free: string[];
     /** The master put this machine out, or closed the session */
     ended: boolean;
+    /** Why joining again was given up */
+    refused: JoinError | null;
+    /** Joined again: the outputs of before are being taken */
+    rejoining: boolean;
+}
+
+/** Who joined which master, to join it again */
+interface Credentials {
+    address: string;
+    port: number;
+    machine: { id: string; name: string };
+    pin: string;
+    operator: string;
 }
 
 export type NodeJoin = { joined: true } | { choices: Array<{ id: string; name: string }> } | { error: JoinError | 'unreachable' };
+
+const hostOf = (address: string, port: number): string => `${address.includes(':') ? `[${address}]` : address}:${port}`;
 
 export class SessionNode {
     private socket: WebSocket | null = null;
@@ -49,6 +69,9 @@ export class SessionNode {
     private again = false;
     private estimate = new ClockEstimate();
     private clockTimer: NodeJS.Timeout | null = null;
+    private credentials: Credentials | null = null;
+    private rejoinTimer: NodeJS.Timeout | null = null;
+    private lastReceived = 0;
 
     /**
      * @param changed - The state of the node changed
@@ -56,7 +79,8 @@ export class SessionNode {
      * @param folder - Folder of the copy of a show
      * @param updated - Joining, the show had changed since the copy
      * @param activity - Another machine changed the show
-     * @param replica - A message for the light engine of this node
+     * @param replica - A message for the replica of this node
+     * @param find - Address of the master of a session with this name, searched on the network
      */
     constructor(
         private readonly changed: () => void,
@@ -64,7 +88,8 @@ export class SessionNode {
         private readonly folder: (showId: string) => string,
         private readonly updated: (savedAt: string) => void,
         private readonly activity: (activity: SessionActivity) => void,
-        private readonly replica: (message: unknown) => void
+        private readonly replica: (message: unknown) => void,
+        private readonly find: (show: string) => Promise<{ address: string; port: number } | null>
     ) {}
 
     send(message: object): void {
@@ -94,7 +119,15 @@ export class SessionNode {
         for (let index = 0; index < 5; index++) {
             setTimeout(ask, index * 100);
         }
-        this.clockTimer = setInterval(ask, CLOCK_MS);
+        this.lastReceived = sessionTime();
+        this.clockTimer = setInterval(() => {
+            // A cable pulled does not close the connection by itself
+            if (this.socket === socket && sessionTime() - this.lastReceived > SILENT_MS) {
+                this.drop(socket, false);
+                socket.close();
+            }
+            ask();
+        }, CLOCK_MS);
     }
 
     private stopClock(): void {
@@ -108,7 +141,7 @@ export class SessionNode {
         }
         this.estimate.add(message.sent, message.received, message.answered, back);
         const clock = { latency: Math.round(this.estimate.latency), offset: Math.round(this.estimate.offset) };
-        socket.send(JSON.stringify({ type: 'clock-report', latency: this.estimate.latency }));
+        socket.send(JSON.stringify({ type: 'clock-report', latency: this.estimate.latency, offset: this.estimate.offset }));
         const before = this.current.clock;
         if (before === null || Math.abs(before.latency - clock.latency) >= 2 || Math.abs(before.offset - clock.offset) >= 5) {
             this.current = { ...this.current, clock };
@@ -136,57 +169,134 @@ export class SessionNode {
     }
 
     async join(address: string, port: number, machine: { id: string; name: string }, pin: string, operator: string | undefined): Promise<NodeJoin> {
-        const host = `${address.includes(':') ? `[${address}]` : address}:${port}`;
-        let answer: JoinAnswer;
+        const answer = await this.ask({ address, port, machine, pin, operator });
+        if ('error' in answer || 'choices' in answer) {
+            return answer;
+        }
+        this.leave();
+        this.credentials = { address, port, machine, pin, operator: answer.operator.id };
+        // The show identifier names a folder: nothing but letters, digits and dashes
+        const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], free: [], ended: false, refused: null, rejoining: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
+        this.connect(address, port, answer.token);
+        this.changed();
+        return { joined: true };
+    }
+
+    private async ask({ address, port, machine, pin, operator }: Omit<Credentials, 'operator'> & { operator: string | undefined }): Promise<JoinAnswer | { error: 'unreachable' }> {
         try {
-            const response = await fetch(`http://${host}/api/session/join`, {
+            const response = await fetch(`http://${hostOf(address, port)}/api/session/join`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ machine, pin, operator }),
                 signal: AbortSignal.timeout(JOIN_MS)
             });
-            answer = await response.json() as JoinAnswer;
+            return await response.json() as JoinAnswer;
         } catch {
             return { error: 'unreachable' };
         }
-        if ('error' in answer || 'choices' in answer) {
-            return answer;
-        }
-        this.leave();
-        // The show identifier names a folder: nothing but letters, digits and dashes
-        const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
+    }
+
+    private connect(address: string, port: number, token: string): void {
+        const host = hostOf(address, port);
         this.base = `http://${host}`;
-        this.token = answer.token;
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], free: [], ended: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
-        const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(answer.token)}`);
+        this.token = token;
+        const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(token)}`);
         this.socket = socket;
+        const waiting = setTimeout(() => {
+            if (this.socket === socket && socket.readyState !== WebSocket.OPEN) {
+                this.drop(socket, false);
+                socket.close();
+            }
+        }, JOIN_MS);
         socket.addEventListener('message', (event) => this.receive(socket, String(event.data)));
         socket.addEventListener('open', () => {
+            clearTimeout(waiting);
             if (this.socket === socket && this.current !== null) {
                 this.current = { ...this.current, connected: true };
+                this.changed();
+                this.startClock(socket);
+                void this.sync();
             }
-            this.changed();
-            this.startClock(socket);
-            void this.sync();
         });
         socket.addEventListener('close', (event) => {
-            if (this.socket === socket) {
-                this.stopClock();
-            }
-            this.failPending();
-            if (this.socket === socket && this.current !== null) {
-                this.socket = null;
-                this.current = { ...this.current, machines: [], lost: true, connected: false, ended: event.code === SESSION_ENDED };
-                this.changed();
-            }
+            clearTimeout(waiting);
+            this.drop(socket, event.code === SESSION_ENDED);
         });
+    }
+
+    /** The connection is gone: joined again by itself unless the master ended it */
+    private drop(socket: WebSocket, ended: boolean): void {
+        if (this.socket !== socket) {
+            return;
+        }
+        this.stopClock();
+        this.socket = null;
+        this.failPending();
+        if (this.current !== null) {
+            this.current = { ...this.current, machines: [], lost: true, connected: false, rejoining: false, ended };
+            this.changed();
+            if (!ended) {
+                this.rejoinLater();
+            }
+        }
+    }
+
+    private rejoinLater(): void {
+        clearTimeout(this.rejoinTimer ?? undefined);
+        this.rejoinTimer = setTimeout(() => void this.rejoin(), REJOIN_MS);
+    }
+
+    private async rejoin(): Promise<void> {
+        const credentials = this.credentials;
+        const waiting = (): boolean => this.credentials === credentials && this.current?.lost === true;
+        if (credentials === null || !waiting()) {
+            return;
+        }
+        let answer = await this.ask(credentials);
+        // The master may have got another address
+        if ('error' in answer && answer.error === 'unreachable' && waiting()) {
+            const found = await this.find(this.current?.show ?? '').catch(() => null);
+            if (found !== null && waiting()) {
+                Object.assign(credentials, found);
+                answer = await this.ask(credentials);
+            }
+        }
+        if (!waiting() || this.current === null) {
+            return;
+        }
+        if ('error' in answer) {
+            if (answer.error === 'wrong-pin' || answer.error === 'operator-busy') {
+                this.current = { ...this.current, refused: answer.error };
+                this.changed();
+            } else {
+                this.rejoinLater();
+            }
+            return;
+        }
+        // Another show under the same name is not the one of this session
+        if ('choices' in answer || String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) !== this.current.showId) {
+            this.rejoinLater();
+            return;
+        }
+        this.current = { ...this.current, operator: answer.operator, lost: false, connected: false, refused: null, rejoining: true, outputs: [], free: [] };
+        this.connect(credentials.address, credentials.port, answer.token);
         this.changed();
-        return { joined: true };
+    }
+
+    /** The outputs of before were asked again: the node goes on */
+    rejoined(): void {
+        if (this.current?.rejoining === true) {
+            this.current = { ...this.current, rejoining: false };
+            this.changed();
+        }
     }
 
     /** @param onPurpose - False when the app quits: the master warns about its outputs */
     leave(onPurpose = true): void {
         this.stopClock();
+        clearTimeout(this.rejoinTimer ?? undefined);
+        this.credentials = null;
         const socket = this.socket;
         this.socket = null;
         this.current = null;
@@ -203,6 +313,7 @@ export class SessionNode {
         if (this.socket !== socket || this.current === null) {
             return;
         }
+        this.lastReceived = back;
         let message: { type?: unknown };
         try {
             message = JSON.parse(text) as typeof message;

@@ -40,8 +40,6 @@ export class AudioEngine {
     private readonly audio: () => ShowAudio | null;
     private readonly onState: (state: AudioPlayback) => void;
     private current: Voice | null = null;
-    /** Off on a node that lost its master: what plays ends, nothing follows */
-    private follows = true;
     private lastState = 0;
     private deviceRequest = 0;
     private readonly deviceAnswers = new Map<number, (devices: AudioDevice[]) => void>();
@@ -166,19 +164,35 @@ export class AudioEngine {
     restore(snapshot: AudioSnapshot | null, age: number): void {
         const item = this.audio()?.items.find((entry) => entry.id === snapshot?.item);
         if (snapshot === null || item === undefined) {
+            this.stop();
+            return;
+        }
+        const position = snapshot.position + (snapshot.paused ? 0 : age / 1000);
+        const voice = this.current;
+        // Already playing there, as on a node back after losing the master: it goes on
+        if (voice !== null && voice.item.id === item.id && voice.paused === snapshot.paused && this.near(voice, position)) {
+            voice.scene = snapshot.scene;
+            voice.level = snapshot.level;
+            this.window.send({ type: 'volume', voice: voice.id, volume: voice.item.volume * voice.level, ramp: 0.05 });
             return;
         }
         this.stop(0);
-        const position = snapshot.position + (snapshot.paused ? 0 : age / 1000);
         this.current = { id: randomUUID(), item, scene: snapshot.scene, level: snapshot.level, paused: snapshot.paused, position, duration: 0, positionAt: Date.now() };
         this.send(this.current, 0, true);
         this.announce();
     }
 
-    /** Nothing starts by itself any more */
-    stopFollowing(): void {
-        this.follows = false;
+    /** The voice is within half a second of a position, round the loop of a looping item */
+    private near(voice: Voice, position: number): boolean {
+        let apart = Math.abs(voice.position + (voice.paused ? 0 : (Date.now() - voice.positionAt) / 1000) - position);
+        const length = (voice.item.end ?? voice.duration) - voice.item.start;
+        if (voice.item.loop && length > 0) {
+            apart %= length;
+            apart = Math.min(apart, length - apart);
+        }
+        return apart < 0.5;
     }
+
 
     /**
      * Stops the item playing, with its fade out or the given one.
@@ -277,7 +291,7 @@ export class AudioEngine {
                     this.current = null;
                     const items = this.audio()?.items ?? [];
                     const next = items[items.findIndex((item) => item.id === ended.item.id) + 1];
-                    if (status.type === 'ended' && this.follows && ended.scene === null && this.audio()?.autoAdvance === true && next !== undefined) {
+                    if (status.type === 'ended' && ended.scene === null && this.audio()?.autoAdvance === true && next !== undefined) {
                         this.play(next.id);
                     } else {
                         this.announce();

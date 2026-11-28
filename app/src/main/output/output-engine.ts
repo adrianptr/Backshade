@@ -45,8 +45,6 @@ export class OutputEngine {
     private broadcasts: string[] = [];
     /** Universes this machine sends: in a session some are of other machines */
     private allows: (universe: number) => boolean = () => true;
-    /** Frames held still, for a node that lost its master */
-    private frozen: Map<number, Uint8Array> | null = null;
 
     constructor(socket: ArtNetSocket, usb: UsbDmxManager, workstation: { enabled: boolean; artNetInterface: string }) {
         this.socket = socket;
@@ -91,11 +89,6 @@ export class OutputEngine {
     /** Chooses the universes sent by this machine */
     setUniverseFilter(allows: (universe: number) => boolean): void {
         this.allows = allows;
-    }
-
-    /** Goes on sending what is sent now, whatever happens to the sources */
-    freeze(): void {
-        this.frozen = new Map(this.universes().map((universe) => [universe, this.frame(universe)]));
     }
 
     levels(): { grandMaster: number; blackout: boolean; fullOn: boolean } {
@@ -214,7 +207,7 @@ export class OutputEngine {
             if (!this.allows(universe)) {
                 continue;
             }
-            const frame = this.frozen?.get(universe) ?? this.frame(universe);
+            const frame = this.frame(universe);
             this.usb.send(universe, frame);
             if (!artNet.has(universe)) {
                 continue;

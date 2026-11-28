@@ -50,7 +50,7 @@ export class SessionPanel extends Panel {
         if (state.role === 'node') {
             this.content.append(
                 new Label({ text: t('session.joined', { show: state.show, operator: state.operator?.name ?? '' }), weight: 'medium' }),
-                ...(state.lost ? [new Label({ text: t('session.lost'), tone: 'accent' })] : this.machines(state)),
+                ...(state.lost ? [new Label({ text: t(state.ended ? 'session.lost' : 'session.lostShort'), tone: 'accent' })] : this.machines(state)),
                 ...(state.copy === null ? [] : [note(this.copyText(state.copy))]),
                 ...(state.clock === null || state.lost ? [] : [note(t('session.clock', { latency: state.clock.latency, offset: state.clock.offset }))]),
                 key(t('session.leave'), () => request('session.leave'))

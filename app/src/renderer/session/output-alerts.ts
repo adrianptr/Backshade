@@ -1,5 +1,6 @@
 /**
- * Warnings about the outputs of a session. On the master, a node that went
+ * Warnings about the outputs of a session. A node that lost its master is
+ * told by a notice that stays while it tries to join it again. On the master, a node that went
  * away holding outputs is told by a notice that stays until its operator is
  * back, saying which outputs are free and who took them over. On a node, a
  * dialog tells the outputs it had that it could not take again, or that what
@@ -17,8 +18,25 @@ const cards = new Map<string, AlertCard>();
 let latest: SessionState | null = null;
 let dock: HTMLElement = document.body;
 
+/** Node: the connection with the master is lost */
+let own: AlertCard | null = null;
+
+function connection(state: SessionState): void {
+    if (state.role !== 'node' || !state.lost || state.ended) {
+        own?.remove();
+        own = null;
+        return;
+    }
+    own ??= createAlertCard({ minimizeLabel: t('machineOutputs.minimize'), dock });
+    own.update(
+        t('session.lostTitle'),
+        t(state.refused === null ? 'session.lostTrying' : state.refused === 'operator-busy' ? 'session.lostBusy' : 'session.lostPin')
+    );
+}
+
 async function follow(state: SessionState): Promise<void> {
     latest = state;
+    connection(state);
     const names = state.away.length === 0 ? new Map<string, string>() : await outputNames();
     // A newer state arrived while the names were read
     if (latest !== state) {

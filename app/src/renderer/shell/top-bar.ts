@@ -14,6 +14,7 @@ import { SETTINGS_SECTION, START_SECTION } from '../sections/section-definitions
 import { BlackoutKey } from './blackout-key.js';
 import { BrandBlock } from './brand-block.js';
 import { FullScreenKey } from './fullscreen-key.js';
+import { MachinesKey } from './machines-key.js';
 import { MidiKey } from './midi-key.js';
 import { OperatorKey } from './operator-key.js';
 import { StageKey } from './stage-key.js';
@@ -54,6 +55,7 @@ export class TopBar extends Panel {
                 this.tempo,
                 this.alerts,
                 new BlackoutKey(),
+                new MachinesKey(),
                 new MidiKey(),
                 new StageKey(),
                 new OperatorKey(),

@@ -134,22 +134,6 @@ export class ReplicaEngine {
         }
     }
 
-    /**
-     * Nothing moves on its own any more: what is on the outputs stays. What
-     * is heard goes on to its end (decided by the human).
-     * @param sound - This machine plays something, so the timeline goes on
-     */
-    hold(sound: boolean): void {
-        this.parts.audio.stopFollowing();
-        if (!sound) {
-            this.parts.timeline.pause();
-        }
-        const { current, paused } = this.parts.cues.state();
-        if (current !== null && !paused) {
-            this.parts.cues.pause();
-        }
-    }
-
     /** The windows follow the outputs taken and their screens */
     syncScreens(): void {
         this.parts.video.sync();

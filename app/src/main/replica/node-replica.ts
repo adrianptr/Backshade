@@ -1,8 +1,10 @@
 /**
  * Node: runs the replica engine for the outputs it took.
  * It starts from a picture of the master once the copy of the show is
- * complete, runs the commands at their instant, and holds what is on the
- * outputs when the master is lost, while what is heard goes on.
+ * complete, and runs the commands at their instant. When the master is lost,
+ * lights, video and sound go on by themselves (decided by the human). Joined
+ * again, the same engine takes the picture of now: windows stay open and what
+ * already plays at the right place goes on.
  */
 
 import type { VideoOutputConfig } from '../../shared/video/video';
@@ -37,7 +39,7 @@ type MasterMessage = CommandMessage | DocumentMessage | SnapshotMessage | SyncMe
 export class NodeReplica {
     private engine: ReplicaEngine | null = null;
     private output: OutputEngine | null = null;
-    private state: 'off' | 'wanted' | 'on' | 'frozen' = 'off';
+    private state: 'off' | 'wanted' | 'on' | 'alone' | 'resuming' = 'off';
     private universes: ReadonlySet<number> = new Set();
     private videos: ReadonlySet<string> = new Set();
     /** Everything taken, as keys of outputs */
@@ -67,8 +69,8 @@ export class NodeReplica {
             this.stop();
             return;
         }
-        if (this.state === 'off' && ready) {
-            this.state = 'wanted';
+        if ((this.state === 'off' || this.state === 'alone') && ready) {
+            this.state = this.state === 'off' ? 'wanted' : 'resuming';
             this.context.send({ type: 'replica', state: 'wanted' });
         }
         if (changed) {
@@ -83,13 +85,15 @@ export class NodeReplica {
     receive(message: MasterMessage): void {
         try {
             if (message.type === 'command') {
-                if (this.state === 'wanted') {
+                if (this.state === 'wanted' || this.state === 'resuming') {
                     this.waiting.push(message);
                 } else if (this.state === 'on') {
                     this.schedule(message);
                 }
             } else if (message.type === 'snapshot' && this.state === 'wanted') {
                 this.start(message);
+            } else if (message.type === 'snapshot' && this.state === 'resuming') {
+                this.resume(message);
             } else if (message.type === 'document' && this.state === 'on') {
                 this.engine?.adopt(message.document);
                 this.check();
@@ -104,13 +108,13 @@ export class NodeReplica {
         }
     }
 
-    /** The master is lost: what is sent stays as it is */
-    freeze(): void {
+    /** The master is lost: the show goes on from where it is, with what it has */
+    alone(): void {
         if (this.state === 'on') {
-            this.engine?.hold([...this.keys].some((key) => this.isSound(key)));
-            this.output?.freeze();
-            this.clearTimers();
-            this.state = 'frozen';
+            this.state = 'alone';
+        } else if (this.state === 'resuming') {
+            this.waiting = [];
+            this.state = 'alone';
         } else if (this.state === 'wanted') {
             this.stop();
         }
@@ -176,9 +180,23 @@ export class NodeReplica {
             bus: (bus, device) => ({ device: this.context.device(bus, device), audible: this.keys.has(bus) })
         });
         this.engine.restore(live, Math.max(0, this.context.masterTime() - live.at));
+        this.run(live.at);
+    }
+
+    /** Back after losing the master: what it shows now takes the place of what was held */
+    private resume({ document, live }: SnapshotMessage): void {
+        this.engine?.adopt(document);
+        this.engine?.restore(live, Math.max(0, this.context.masterTime() - live.at));
+        this.engine?.syncScreens();
+        this.engine?.syncSound();
+        this.run(live.at);
+    }
+
+    /** Goes on from the picture of an instant */
+    private run(since: number): void {
         this.state = 'on';
         for (const command of this.waiting.splice(0)) {
-            if (command.at > live.at) {
+            if (command.at > since) {
                 this.schedule(command);
             }
         }
