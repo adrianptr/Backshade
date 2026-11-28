@@ -8,6 +8,7 @@ import { isScreenModel } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
 import { loadModel, modelKey, type ModelInfo } from './model-library.js';
 import { screenMesh } from './stage-screen-mesh.js';
+import { projectorMesh } from './stage-projector-mesh.js';
 
 interface Entry {
     model: string;
@@ -63,7 +64,9 @@ export class StageScene {
                 entry.node.userData.stageId = object.id;
                 this.entries.set(object.id, entry);
                 this.root.add(entry.node);
-                if (screen !== null && isScreenModel(object.model)) {
+                if (object.projector !== null) {
+                    entry.node.add(projectorMesh());
+                } else if (screen !== null && isScreenModel(object.model)) {
                     entry.node.add(screenMesh(screen, object.model));
                 } else {
                     loading.push(this.fill(entry));

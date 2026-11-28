@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { fetchJson } from '../../framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
+import { PROJECTOR_MODEL } from '../../shared/stage/projector.js';
 import { SCREEN_MODELS, newScreen, screenWidth } from '../../shared/stage/screen.js';
 import { loadCustomModel } from './custom-model-loader.js';
 import { stageMaterial } from './stage-materials.js';
@@ -51,7 +52,9 @@ export interface ModelInfo {
 
 export async function listModels(): Promise<ModelInfo[]> {
     // Screens have no file: their shape is made from their modules
-    return [...await fetchJson(`${FOLDER}/models.json`) as ModelInfo[], ...SCREEN_MODELS.map((id): ModelInfo => ({ id, category: 'screens', file: '', width: screenWidth(newScreen(id)) }))];
+    return [...await fetchJson(`${FOLDER}/models.json`) as ModelInfo[], ...SCREEN_MODELS.map((id): ModelInfo => ({ id, category: 'screens', file: '', width: screenWidth(newScreen(id)) })),
+        // Hung by its top, standing on its bottom
+        { id: PROJECTOR_MODEL, category: 'screens', file: '', width: 0.5, hang: 0.22, mount: 0 }];
 }
 
 const loaded = new Map<string, Promise<THREE.Group>>();

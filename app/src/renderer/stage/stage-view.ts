@@ -155,6 +155,17 @@ export class StageView extends Component<HTMLDivElement> {
         this.draw();
     }
 
+    /** Draws the depth of some objects as a camera sees them, for the shadows of the projectors */
+    drawDepth(target: THREE.WebGLRenderTarget, content: THREE.Object3D, camera: THREE.Camera): void {
+        const shadows = this.renderer.shadowMap.autoUpdate;
+        this.renderer.shadowMap.autoUpdate = false;
+        this.renderer.setRenderTarget(target);
+        this.renderer.clear();
+        this.renderer.render(content, camera);
+        this.renderer.setRenderTarget(null);
+        this.renderer.shadowMap.autoUpdate = shadows;
+    }
+
     /** Pixels drawn for each pixel of the screen, up to the density of the screen */
     setPixelRatio(limit: number): void {
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, limit));

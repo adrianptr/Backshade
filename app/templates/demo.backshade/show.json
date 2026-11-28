@@ -4606,13 +4606,13 @@
         "id": "demo-projection-screen",
         "model": "projection-screen",
         "position": [
-          5.4,
+          8,
           0.8,
           -0.6
         ],
         "rotation": [
           0,
-          -30,
+          -15,
           0
         ],
         "fixture": null,
@@ -4624,14 +4624,59 @@
           "moduleWidth": 1,
           "moduleHeight": 1,
           "curve": 0,
-          "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+          "output": "",
           "area": {
-            "x": 0.74,
-            "y": 0.16,
-            "width": 0.22,
-            "height": 0.68
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
           }
         }
+      },
+      {
+        "fixture": null,
+        "screen": null,
+        "projector": null,
+        "id": "demo-projector-stand",
+        "model": "windup-stand",
+        "position": [
+          7.15,
+          0,
+          2.59
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "hungOn": null,
+        "height": 1.7
+      },
+      {
+        "fixture": null,
+        "screen": null,
+        "projector": {
+          "throwRatio": 1.5,
+          "shiftX": 0,
+          "shiftY": 0,
+          "lumens": 5000,
+          "aspect": "16:9",
+          "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988"
+        },
+        "id": "demo-projector",
+        "model": "projector",
+        "position": [
+          7.15,
+          1.7,
+          2.59
+        ],
+        "rotation": [
+          0,
+          -15,
+          0
+        ],
+        "hungOn": "demo-projector-stand",
+        "height": null
       }
     ],
     "models": [

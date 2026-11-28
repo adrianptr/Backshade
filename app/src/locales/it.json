@@ -1535,7 +1535,7 @@
         "musicians": "Musicisti",
         "elements": "Elementi di scena",
         "custom": "Modelli importati",
-        "screens": "Schermi e ledwall"
+        "screens": "Schermi e proiettori"
       },
       "models": {
         "truss-05m": "Traliccio, 0,5 m",
@@ -1608,7 +1608,8 @@
         "case-large": "Flight case con ruote",
         "dj-booth": "Consolle DJ",
         "led-wall": "Ledwall",
-        "projection-screen": "Schermo da proiezione"
+        "projection-screen": "Schermo da proiezione",
+        "projector": "Videoproiettore"
       },
       "fixtures": "Fari del patch",
       "noFixtures": "Nessun faro da posare",
@@ -1695,6 +1696,25 @@
         "moduleHeight": "Altezza modulo",
         "size": "Misura: {width} x {height} m",
         "curve": "Curvatura (arco)"
+      },
+      "projector": {
+        "lens": "Ottica",
+        "lenses": {
+          "short": "Corta ({ratio})",
+          "standard": "Standard ({ratio})",
+          "long": "Lunga ({ratio})",
+          "custom": "Personalizzata"
+        },
+        "throwRatio": "Rapporto di tiro",
+        "shiftX": "Shift laterale",
+        "shiftY": "Shift in alto",
+        "lumens": "Luminosità (lumen)",
+        "aspect": "Formato immagine",
+        "pan": "Pan",
+        "tilt": "Tilt",
+        "image": "Immagine {width} x {height} m a {distance} m",
+        "noSurface": "Niente davanti all'ottica",
+        "tooMany": "Il palco mostra al massimo {count} proiettori."
       }
     },
     "library": {

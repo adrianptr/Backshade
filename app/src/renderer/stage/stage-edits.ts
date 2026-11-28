@@ -28,7 +28,7 @@ export function freeSpot(objects: readonly StageObject[], near: { x: number; z: 
 }
 
 export function newObject(model: string, position: StageVector, fixture: string | null = null): StageObject {
-    return { id: crypto.randomUUID(), model, position, rotation: [0, 0, 0], fixture, hungOn: null, height: null, screen: null };
+    return { id: crypto.randomUUID(), model, position, rotation: [0, 0, 0], fixture, hungOn: null, height: null, screen: null, projector: null };
 }
 
 /** Removes an object; what hung from it stays where it is */

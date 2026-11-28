@@ -1535,7 +1535,7 @@
         "musicians": "Musicians",
         "elements": "Stage elements",
         "custom": "Imported models",
-        "screens": "Screens and LED walls"
+        "screens": "Screens and projectors"
       },
       "models": {
         "truss-05m": "Truss, 0.5 m",
@@ -1608,7 +1608,8 @@
         "case-large": "Flight case on wheels",
         "dj-booth": "DJ booth",
         "led-wall": "LED wall",
-        "projection-screen": "Projection screen"
+        "projection-screen": "Projection screen",
+        "projector": "Video projector"
       },
       "fixtures": "Patch fixtures",
       "noFixtures": "No fixtures left to place",
@@ -1695,6 +1696,25 @@
         "moduleHeight": "Module height",
         "size": "Size: {width} x {height} m",
         "curve": "Curve (arc)"
+      },
+      "projector": {
+        "lens": "Lens",
+        "lenses": {
+          "short": "Short throw ({ratio})",
+          "standard": "Standard ({ratio})",
+          "long": "Long throw ({ratio})",
+          "custom": "Custom"
+        },
+        "throwRatio": "Throw ratio",
+        "shiftX": "Shift sideways",
+        "shiftY": "Shift up",
+        "lumens": "Brightness (lumens)",
+        "aspect": "Image shape",
+        "pan": "Pan",
+        "tilt": "Tilt",
+        "image": "Image {width} x {height} m at {distance} m",
+        "noSurface": "Nothing in front of the lens",
+        "tooMany": "The stage shows up to {count} projectors."
       }
     },
     "library": {
