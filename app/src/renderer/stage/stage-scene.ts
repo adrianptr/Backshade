@@ -4,8 +4,10 @@
  */
 
 import * as THREE from 'three';
+import { isScreenModel } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
 import { loadModel, modelKey, type ModelInfo } from './model-library.js';
+import { screenMesh } from './stage-screen-mesh.js';
 
 interface Entry {
     model: string;
@@ -49,7 +51,10 @@ export class StageScene {
         for (const object of objects) {
             let entry = this.entries.get(object.id);
             const info = this.models.get(object.model);
-            const key = info === undefined ? '' : modelKey(info);
+            const screen = object.screen;
+            // A screen is made again when its modules or curve change
+            const key = screen !== null ? `${screen.columns} ${screen.rows} ${screen.moduleWidth} ${screen.moduleHeight} ${screen.curve}`
+                : info === undefined ? '' : modelKey(info);
             if (entry === undefined || entry.model !== object.model || entry.key !== key) {
                 if (entry !== undefined) {
                     this.root.remove(entry.node);
@@ -58,7 +63,11 @@ export class StageScene {
                 entry.node.userData.stageId = object.id;
                 this.entries.set(object.id, entry);
                 this.root.add(entry.node);
-                loading.push(this.fill(entry));
+                if (screen !== null && isScreenModel(object.model)) {
+                    entry.node.add(screenMesh(screen, object.model));
+                } else {
+                    loading.push(this.fill(entry));
+                }
             }
             this.place(object);
         }

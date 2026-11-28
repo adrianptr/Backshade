@@ -436,7 +436,7 @@
       "areaTitle": "Area of \"{name}\"",
       "areaMove": "Move the area",
       "areaWhole": "Whole picture",
-      "areaHint": "The matrix shows what is inside the rectangle. Drag the numbered corners, or the middle point to move it.",
+      "areaHint": "What is inside the rectangle is shown. Drag the numbered corners, or the middle point to move it.",
       "noOutputs": "No video outputs: add one in the Video section."
     },
     "groups": {
@@ -1534,7 +1534,8 @@
         "fixtures": "Fixtures",
         "musicians": "Musicians",
         "elements": "Stage elements",
-        "custom": "Imported models"
+        "custom": "Imported models",
+        "screens": "Screens and LED walls"
       },
       "models": {
         "truss-05m": "Truss, 0.5 m",
@@ -1605,7 +1606,9 @@
         "guitar-stand": "Guitar on its stand",
         "case-small": "Flight case",
         "case-large": "Flight case on wheels",
-        "dj-booth": "DJ booth"
+        "dj-booth": "DJ booth",
+        "led-wall": "LED wall",
+        "projection-screen": "Projection screen"
       },
       "fixtures": "Patch fixtures",
       "noFixtures": "No fixtures left to place",
@@ -1684,7 +1687,15 @@
       "import": "Import",
       "fromLibrary": "Library",
       "removeFromLibrary": "Remove from the library",
-      "removeFromLibraryMessage": "The model leaves the library of this computer; the shows that use it keep their copy."
+      "removeFromLibraryMessage": "The model leaves the library of this computer; the shows that use it keep their copy.",
+      "screen": {
+        "columns": "Modules across",
+        "rows": "Modules up",
+        "moduleWidth": "Module width",
+        "moduleHeight": "Module height",
+        "size": "Size: {width} x {height} m",
+        "curve": "Curve (arc)"
+      }
     },
     "library": {
       "alsoPersonal": "Also add to the library for all the projects",

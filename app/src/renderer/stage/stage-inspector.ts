@@ -1,13 +1,16 @@
 /**
  * Panel of the selected stage object: its name, position, model for
- * fixtures, and the actions on it.
+ * fixtures, the settings of screens, and the actions on it.
  */
 
 import { Emitter, Key, Label, Panel, SelectField, Stack, type Unsubscribe } from '../../framework/ts/index.js';
+import type { StageScreen } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
+import type { VideoOutputConfig } from '../../shared/video/video.js';
 import type { PatchEntry } from '../../shared/transport/engine-api.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import type { ModelInfo } from './model-library.js';
+import { screenControls } from './screen-inspector.js';
 import { modelName } from './stage-library-panel.js';
 
 export type InspectorAction = 'hang' | 'mount' | 'detach' | 'duplicate' | 'remove';
@@ -24,11 +27,14 @@ export interface InspectorState {
     height: number | null;
     /** The object is on a stand */
     mounted: boolean;
+    /** Video outputs a screen can show */
+    outputs: readonly VideoOutputConfig[];
 }
 
 export class StageInspector extends Panel {
     private readonly actions = new Emitter<InspectorAction>();
     private readonly modelChanges = new Emitter<string>();
+    private readonly screenChanges = new Emitter<StageScreen>();
     private content = new Stack();
     private readonly area = new Stack();
 
@@ -45,7 +51,11 @@ export class StageInspector extends Panel {
         return this.modelChanges.subscribe(listener);
     }
 
-    show({ object, fixture, editable, hasTruss, hasStand, height, mounted }: InspectorState): void {
+    onScreen(listener: (screen: StageScreen) => void): Unsubscribe {
+        return this.screenChanges.subscribe(listener);
+    }
+
+    show({ object, fixture, editable, hasTruss, hasStand, height, mounted, outputs }: InspectorState): void {
         this.content.destroy();
         this.content = new Stack({ gap: 12 });
         this.area.append(this.content);
@@ -68,7 +78,13 @@ export class StageInspector extends Panel {
         if (!editable) {
             return;
         }
-        if (object.fixture !== null) {
+        if (object.screen !== null) {
+            this.content.append(
+                screenControls(object.screen, outputs, (screen) => this.screenChanges.emit(screen)),
+                object.hungOn === null ? this.key('hang', !hasTruss) : this.key('detach', false),
+                this.key('duplicate', false, 'copy')
+            );
+        } else if (object.fixture !== null) {
             const choice = new SelectField<string>({
                 label: t('stage.model'),
                 options: this.models.filter((model) => model.category === 'fixtures').map((model) => ({ value: model.id, label: modelName(model.id) })),

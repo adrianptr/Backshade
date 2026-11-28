@@ -13,7 +13,7 @@ import { customName } from './custom-models.js';
 import type { ModelCategory, ModelInfo } from './model-library.js';
 
 /** Categories added from the library; fixtures come from the patch */
-const CATEGORIES: readonly ModelCategory[] = ['truss', 'stage', 'musicians', 'elements'];
+const CATEGORIES: readonly ModelCategory[] = ['truss', 'stage', 'screens', 'musicians', 'elements'];
 
 /** Fixture shaped models that can also be placed as scenery, without DMX */
 const SCENERY: readonly string[] = ['follow-spot'];

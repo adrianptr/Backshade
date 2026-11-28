@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import { screenHeight } from '../../shared/stage/screen.js';
 import { STAGE_ANGLE, STAGE_GRID, STAGE_LIFT, STAGE_LIMIT, type StageObject, type StageVector } from '../../shared/stage/stage.js';
 import type { ModelInfo } from './model-library.js';
 
@@ -27,7 +28,7 @@ export function freeSpot(objects: readonly StageObject[], near: { x: number; z: 
 }
 
 export function newObject(model: string, position: StageVector, fixture: string | null = null): StageObject {
-    return { id: crypto.randomUUID(), model, position, rotation: [0, 0, 0], fixture, hungOn: null, height: null };
+    return { id: crypto.randomUUID(), model, position, rotation: [0, 0, 0], fixture, hungOn: null, height: null, screen: null };
 }
 
 /** Removes an object; what hung from it stays where it is */
@@ -99,7 +100,8 @@ function hooks(target: StageObject, carrier: StageObject, models: ReadonlyMap<st
     const info = models.get(carrier.model);
     const world = matrix(carrier.position, carrier.rotation);
     const local = new THREE.Vector3(...target.position).applyMatrix4(world.clone().invert());
-    const bar = models.get(target.model)?.hang;
+    // Bars of lights and screens hang their way up, by their top
+    const bar = target.screen === null ? models.get(target.model)?.hang : screenHeight(target.screen);
     // Under a rail: upside down, or for a bar of lights its way up with its top against the truss
     const under = railsOf(info).map(([from, to]): Hook => {
         const along = to.clone().sub(from);
@@ -127,9 +129,11 @@ function hooks(target: StageObject, carrier: StageObject, models: ReadonlyMap<st
     }
     // On a side of a tower: upright, facing away from it
     const height = Math.max(0.4, Math.min(info.tower - 0.4, Math.round(local.y / STAGE_GRID) * STAGE_GRID));
+    // A screen is centred at that height
+    const below = target.screen === null ? 0 : screenHeight(target.screen) / 2;
     const sides = [0, 90, 180, 270].map((degrees): Hook => {
         const angle = THREE.MathUtils.degToRad(degrees);
-        const point = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(TOWER_HALF + SIDE_ROOM).setY(height).applyMatrix4(world);
+        const point = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(TOWER_HALF + SIDE_ROOM).setY(height - below).applyMatrix4(world);
         return { carrier, placement: { position: point.toArray().map(round) as StageVector, rotation: [0, round((carrier.rotation[1] + degrees) % 360), 0] } };
     });
     return [...under, ...sides];

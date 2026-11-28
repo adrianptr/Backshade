@@ -420,7 +420,13 @@ export function planImport(
             }
             const id = randomUUID();
             stageIds.set(object.id, id);
-            stage.objects.push({ ...object, id, fixture, hungOn: object.hungOn === null ? null : stageIds.get(object.hungOn) ?? null });
+            stage.objects.push({
+                ...object,
+                id,
+                fixture,
+                hungOn: object.hungOn === null ? null : stageIds.get(object.hungOn) ?? null,
+                screen: object.screen === null ? null : { ...object.screen, output: videoIds.get(object.screen.output) ?? '' }
+            });
         }
         done();
     }

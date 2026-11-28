@@ -109,6 +109,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
 
     router.register('video.get', () => session.video());
     router.register('video.getState', () => engine.compositions());
+    router.register('video.getOnAir', () => engine.onAir());
     router.register('video.listDisplays', () => listDisplays());
     router.register('video.listInputs', () => inputs());
 

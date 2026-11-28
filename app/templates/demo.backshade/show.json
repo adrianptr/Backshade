@@ -4570,6 +4570,68 @@
         "fixture": null,
         "hungOn": null,
         "height": null
+      },
+      {
+        "id": "demo-led-wall",
+        "model": "led-wall",
+        "position": [
+          0,
+          1.6,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": "back-truss-2",
+        "height": null,
+        "screen": {
+          "columns": 8,
+          "rows": 4,
+          "moduleWidth": 0.5,
+          "moduleHeight": 0.5,
+          "curve": 30,
+          "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          }
+        }
+      },
+      {
+        "id": "demo-projection-screen",
+        "model": "projection-screen",
+        "position": [
+          5.4,
+          0.8,
+          -0.6
+        ],
+        "rotation": [
+          0,
+          -30,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null,
+        "height": null,
+        "screen": {
+          "columns": 2,
+          "rows": 2,
+          "moduleWidth": 1,
+          "moduleHeight": 1,
+          "curve": 0,
+          "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+          "area": {
+            "x": 0.5,
+            "y": 0,
+            "width": 0.5,
+            "height": 1
+          }
+        }
       }
     ],
     "models": [

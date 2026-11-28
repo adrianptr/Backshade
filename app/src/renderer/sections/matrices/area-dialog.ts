@@ -1,8 +1,7 @@
 /**
- * Area of a video output shown by a matrix: a rectangle over the program,
+ * Area of a video output shown by a matrix or by a screen of the stage: a rectangle over the program,
  * dragged by two opposite corners or moved by its middle, or typed in
- * numbers. Changes reach the matrix at once; Cancel puts back the area of
- * before.
+ * numbers. Changes are told at once; Cancel puts back the area of before.
  */
 
 import { Dialog, Key, Label, NumberField, Stack } from '../../../framework/ts/index.js';
@@ -21,7 +20,7 @@ const SMALLEST = 0.01;
 const round = (value: number): number => Math.round(value * 100000) / 100000;
 const within = (value: number, min: number, max: number): number => round(Math.max(min, Math.min(max, value)));
 
-export async function openAreaDialog(source: VideoArea, change: (area: Crop) => void): Promise<void> {
+export async function openAreaDialog(source: VideoArea, change: (area: Crop) => void, closed: () => void = () => undefined): Promise<void> {
     const [video, compositions, timers] = await Promise.all([
         engine().request('video.get'),
         engine().request('video.getState'),
@@ -99,6 +98,7 @@ export async function openAreaDialog(source: VideoArea, change: (area: Crop) => 
         }
         view.destroy();
         dialog.close();
+        closed();
     };
     const cancel = new Key({ label: t('common.cancel') });
     const apply = new Key({ label: t('common.apply'), state: 'active' });

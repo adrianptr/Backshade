@@ -74,6 +74,11 @@ export class VideoEngine {
         return result;
     }
 
+    /** What every output shows now, with the layers taken by the timeline */
+    onAir(): Record<string, LayerState[]> {
+        return Object.fromEntries(this.outputs().map((output) => [output.id, structuredClone(this.withTimeline(output.id, this.state(output).program))]));
+    }
+
     /** Program of every output, as a scene records it */
     programs(): Record<string, LayerState[]> {
         return Object.fromEntries(Object.entries(this.compositions()).map(([id, composition]) => [id, composition.program]));

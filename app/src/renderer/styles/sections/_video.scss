@@ -318,3 +318,18 @@ body.video-output .blend-layer {
     vector-effect: non-scaling-stroke;
     pointer-events: none;
 }
+
+// Compositions of the screens of the 3D stage: played out of sight
+.stage-composition {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: space(64) * 10;
+    aspect-ratio: var(--ratio, 16 / 9);
+    pointer-events: none;
+
+    > .composition {
+        position: absolute;
+        inset: 0;
+    }
+}

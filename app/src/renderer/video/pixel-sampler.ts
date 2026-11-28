@@ -5,7 +5,7 @@
  */
 
 import type { SampleFrame, SampleRequest } from '../../shared/video/video-output-protocol.js';
-import { fitScale, pictureSize, type Picture } from './picture.js';
+import { drawComposition } from './draw-composition.js';
 
 const PERIOD_MS = 33;
 
@@ -35,25 +35,7 @@ export class PixelSampler {
         this.canvas.height = height;
         const context = this.canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
         context.imageSmoothingQuality = 'high';
-        context.fillStyle = '#000';
-        context.fillRect(0, 0, width, height);
-        const ratio = this.composition.clientWidth / Math.max(1, this.composition.clientHeight);
-        const layers = [...this.composition.querySelectorAll(':scope > .composition__layer')];
-        for (const holder of layer === null ? layers : layers.slice(layer, layer + 1)) {
-            for (const picture of holder.querySelectorAll<Picture>('video, img, canvas')) {
-                const [pictureWidth, pictureHeight] = pictureSize(picture);
-                const opacity = Number(getComputedStyle(picture).opacity);
-                if (pictureWidth === 0 || pictureHeight === 0 || opacity <= 0.001) {
-                    continue;
-                }
-                // Place of the picture in the composition, then seen from the area
-                const [sx, sy] = fitScale(picture, pictureWidth / pictureHeight, ratio);
-                context.globalAlpha = opacity;
-                context.drawImage(picture,
-                    (0.5 - 0.5 / sx - area.x) / area.width * width, (0.5 - 0.5 / sy - area.y) / area.height * height,
-                    width / (sx * area.width), height / (sy * area.height));
-            }
-        }
+        drawComposition(context, this.composition, layer, area);
         const rgba = context.getImageData(0, 0, width, height).data;
         const data = new Uint8Array(width * height * 3);
         for (let pixel = 0; pixel < width * height; pixel++) {

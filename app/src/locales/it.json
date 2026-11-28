@@ -436,7 +436,7 @@
       "areaTitle": "Area di \"{name}\"",
       "areaMove": "Sposta l'area",
       "areaWhole": "Immagine intera",
-      "areaHint": "La matrice mostra ciò che sta dentro il rettangolo. Trascina gli angoli numerati, o il punto centrale per spostarlo.",
+      "areaHint": "Viene mostrato ciò che sta dentro il rettangolo. Trascina gli angoli numerati, o il punto centrale per spostarlo.",
       "noOutputs": "Nessuna uscita video: aggiungine una nella sezione Video."
     },
     "groups": {
@@ -1534,7 +1534,8 @@
         "fixtures": "Fari",
         "musicians": "Musicisti",
         "elements": "Elementi di scena",
-        "custom": "Modelli importati"
+        "custom": "Modelli importati",
+        "screens": "Schermi e ledwall"
       },
       "models": {
         "truss-05m": "Traliccio, 0,5 m",
@@ -1605,7 +1606,9 @@
         "guitar-stand": "Chitarra sul supporto",
         "case-small": "Flight case",
         "case-large": "Flight case con ruote",
-        "dj-booth": "Consolle DJ"
+        "dj-booth": "Consolle DJ",
+        "led-wall": "Ledwall",
+        "projection-screen": "Schermo da proiezione"
       },
       "fixtures": "Fari del patch",
       "noFixtures": "Nessun faro da posare",
@@ -1684,7 +1687,15 @@
       "import": "Importa",
       "fromLibrary": "Libreria",
       "removeFromLibrary": "Rimuovi dalla libreria",
-      "removeFromLibraryMessage": "Il modello esce dalla libreria di questo computer; gli show che lo usano tengono la loro copia."
+      "removeFromLibraryMessage": "Il modello esce dalla libreria di questo computer; gli show che lo usano tengono la loro copia.",
+      "screen": {
+        "columns": "Moduli in orizzontale",
+        "rows": "Moduli in verticale",
+        "moduleWidth": "Larghezza modulo",
+        "moduleHeight": "Altezza modulo",
+        "size": "Misura: {width} x {height} m",
+        "curve": "Curvatura (arco)"
+      }
     },
     "library": {
       "alsoPersonal": "Aggiungi anche alla libreria per tutti i progetti",

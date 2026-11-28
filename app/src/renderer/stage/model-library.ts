@@ -7,13 +7,14 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { fetchJson } from '../../framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
+import { SCREEN_MODELS, newScreen, screenWidth } from '../../shared/stage/screen.js';
 import { loadCustomModel } from './custom-model-loader.js';
 import { stageMaterial } from './stage-materials.js';
 
 const FOLDER = '/assets/models';
 
 /** Category of a model */
-export type ModelCategory = 'truss' | 'stage' | 'fixtures' | 'musicians' | 'elements' | 'custom';
+export type ModelCategory = 'truss' | 'stage' | 'fixtures' | 'musicians' | 'elements' | 'screens' | 'custom';
 
 /** Entry of the model list */
 export interface ModelInfo {
@@ -48,8 +49,9 @@ export interface ModelInfo {
     pivots?: { pan: [number, number, number]; tilt: [number, number, number] };
 }
 
-export function listModels(): Promise<ModelInfo[]> {
-    return fetchJson(`${FOLDER}/models.json`) as Promise<ModelInfo[]>;
+export async function listModels(): Promise<ModelInfo[]> {
+    // Screens have no file: their shape is made from their modules
+    return [...await fetchJson(`${FOLDER}/models.json`) as ModelInfo[], ...SCREEN_MODELS.map((id): ModelInfo => ({ id, category: 'screens', file: '', width: screenWidth(newScreen(id)) }))];
 }
 
 const loaded = new Map<string, Promise<THREE.Group>>();

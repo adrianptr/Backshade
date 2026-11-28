@@ -542,6 +542,8 @@ export interface EngineMethods {
     'video.getState': { params: undefined; result: Record<string, OutputComposition> };
     /** Videomapping surfaces of an output, saved in the show */
     'video.getMapping': { params: { id: string }; result: { mapping: OutputMapping; preset: string | null } };
+    /** Layers each output shows now, with those taken by the timeline */
+    'video.getOnAir': { params: undefined; result: Record<string, LayerState[]> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };
     'video.deletePreset': { params: { id: string; preset: string }; result: undefined };
