@@ -281,10 +281,10 @@ Mapping of the video outputs on real surfaces: screens, projection surfaces, sce
   - [x] 14.2.3 Masks: polygons and bezier shapes, with feather and inversion, over the whole output
   - [x] 14.2.4 Input crop: the part of the source shown on each surface
 - [x] 14.3 Edge blending between overlapping projectors: blend width, curve and gamma per edge, black level compensation
-- [ ] 14.4 3D mapping on models:
-  - [ ] 14.4.1 Mapping surfaces taken from the 3D stage models (scenery, objects, imported `.obj`)
-  - [ ] 14.4.2 Virtual projector calibrated on the real one (position, orientation, lens), so the render from its point of view matches the real projection
-  - [ ] 14.4.3 Calibration helper: matching points between the model and the real projected image
+- [x] 14.4 3D mapping on models:
+  - [x] 14.4.1 Mapping surfaces taken from the 3D stage models (scenery, objects, imported `.obj`)
+  - [x] 14.4.2 Virtual projector calibrated on the real one (position, orientation, lens), so the render from its point of view matches the real projection
+  - 14.4.3 Calibration helper by matching points: dropped (decided by the human on 2026-11-28: calibration by hand)
 - [x] 14.5 Pixel mapping of the video on LED walls and LED matrices (extends Phase 5.4): pixel area, pixel order, output on Art-Net universes or on a video output
 - [x] 14.6 Mapping editor: live editing from the Video section, test patterns with grid, colors and numbers, snap and zoom
 - [x] 14.7 Mapping presets saved in `show.json`, recallable from cues and from the timeline (Phase 8)

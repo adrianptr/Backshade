@@ -56,7 +56,7 @@ Available now:
 - LED matrices with effects, animations, image mapping and pixel mapping of the video outputs, recorded in scenes
 - Virtual console on a customizable grid for each show, with multi-touch
 - Audio player with playlist, fades and output device; video outputs on external displays with layers, inputs from cameras, preview and program, text gobos and timer screens
-- Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, edited live with test images, and presets with morph recalled by scenes and timelines
+- Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, 3D mapping on the stage models, edited live with test images, and presets with morph recalled by scenes and timelines
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode, recording of live actions and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
 - Remote control from other devices through the built-in web server, with the address as a QR code
@@ -65,7 +65,7 @@ Available now:
 
 Planned (see [ROADMAP.md](ROADMAP.md)):
 
-- 3D mapping; several synchronized machines
+- Several synchronized machines
 - Layout for phones, OSC control surfaces and installers
 
 ## Requirements

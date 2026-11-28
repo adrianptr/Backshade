@@ -944,6 +944,26 @@ Chosen by the human with polls: surfaces show the program or one layer; the edit
 - **Demo show:** two presets on the stage screen, recalled by the scenes "Warm open" and "Chorus red" and by a mapping track of the timeline.
 - **Demo show:** the stage screen has a main surface, a bent side panel showing the first layer, a rounded mask at the bottom and a narrow blending zone on its right side.
 
+### 3D mapping (14.4)
+
+Decided by the human with polls on 2026-11-28:
+
+- the picture is laid on the objects as seen from a viewpoint in the audience;
+- the virtual projector is calibrated by hand in the 3D stage while pre-programming (no matching points), then adjusted live, since reality never matches perfectly;
+- live adjustment uses the same mapping stack as for LED walls (only the output hardware differs), and a projector also has its own parameters to adjust;
+- 3D mapped objects and flat surfaces live together on an output;
+- no fine tuning function for lights: scenes are adjusted live.
+
+Status: Confirmed.
+
+Built on 2026-11-28 (Proposed details):
+
+- **Preparation in the 3D stage:** the inspector of a projector chooses the mapped objects (any object that is not a fixture or a projector, imported models included) and the viewpoint of the audience ("Viewpoint from this view"): `mapped` and `viewpoint` of the projector.
+- **Surface:** a mapping surface with `three: { projector }` ("Add 3D surface" of the mapping editor), so source, crop, corners, grid, masks, blending, presets and morph work as on flat surfaces. Its picture is what the projector sees of the mapped objects, black elsewhere, with the content laid from the viewpoint over the rectangle that frames the objects, keeping its shape and covering it, the excess cut (decided by the human); the test image is laid the same way.
+- **Rendering** (`renderer/video/three-mapping.ts`): the vendored three.js, loaded only when a 3D surface appears, in the output windows (import map and hash in `video-output.html`) and in the stage; the engine sends the projectors and objects with the composition (`scenes3d`), imported models are read through a bridge of the output window. Only the mapped objects hide each other from the projector. The mapping editor shows the content of a 3D surface flat, as the editor also runs on devices without 3D.
+- **Live adjustment:** position, pan, tilt, throw ratio and shift of the projector in the mapping editor (`stage.adjustProjector`, permission to edit video, so also from a tablet), saved in the stage at once and not undone by Cancel.
+- **Demo show:** preset "3D on the side screen" of the stage screen, mapping the side screen from the demo projector.
+
 ## Multi-device
 
 Requested by the human on 2026-11-23 (Phase 15): several machines work on the same show in real time and in sync.
