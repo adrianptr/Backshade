@@ -2,7 +2,7 @@
  * Window with the address and the QR code of this computer.
  */
 
-import { Dialog, Key } from '../../framework/ts/index.js';
+import { Dialog, Key } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { ConnectionInfo } from './connection-info.js';
 

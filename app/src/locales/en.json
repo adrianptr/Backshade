@@ -1831,11 +1831,28 @@
       "copying": "Copying the show: {done} of {total} files",
       "copyReady": "Copy of the show up to date with the save of {date}",
       "copyFailed": "The copy of the show could not be updated.",
-      "updateTitle": "The master updated the show",
-      "updateText": "Changes taken from the save of {date}:",
-      "updateShow": "Show (settings, scenes, timelines and the rest)",
-      "updateMore": "and {count} more files",
-      "updateSeen": "Seen"
+      "updateTitle": "The show was updated",
+      "updateText": "The show changed while this machine was off. You are now working on the save of {date}.",
+      "updateSeen": "Seen",
+      "fromNode": "{operator} on node \"{machine}\"",
+      "fromMaster": "{operator} on the master \"{machine}\"",
+      "changed": "Changed: {parts}",
+      "savedShow": "Saved the show",
+      "parts": {
+        "patch": "Patch",
+        "output": "Outputs",
+        "memories": "Scenes and cues",
+        "grid": "Grid",
+        "audio": "Audio",
+        "video": "Video",
+        "mixers": "Mixers",
+        "midi": "MIDI",
+        "timelines": "Timeline",
+        "operators": "Operators",
+        "stage": "3D stage",
+        "media": "Media",
+        "settings": "Show settings"
+      }
     }
   }
 }

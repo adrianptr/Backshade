@@ -4,7 +4,7 @@
  * cue starts the item, the fades of the scene are used instead.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, Stack, TextField, TimeField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import { AUDIO_NAME_MAX_LENGTH, type AudioItem } from '../../../shared/audio/audio.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';
 import { showError } from '../../dialogs/show-error.js';

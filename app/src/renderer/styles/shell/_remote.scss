@@ -1,5 +1,5 @@
 // Login of a remote client: the keypad in the middle of the screen
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .remote-login {
     display: flex;

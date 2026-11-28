@@ -4,7 +4,7 @@
  * change of another window replaces the timeline and keeps the history.
  */
 
-import { Emitter, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { Timeline } from '../../../shared/timeline/timeline.js';
 import { showError } from '../../dialogs/show-error.js';
 import { engine } from '../../transport/engine.js';

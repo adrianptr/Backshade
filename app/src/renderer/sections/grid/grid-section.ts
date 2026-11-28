@@ -5,7 +5,7 @@
  * changed and deleted. Every change is saved in the show by the engine.
  */
 
-import { Key, Label, LocalPreference, Panel, Spacer, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, LocalPreference, Panel, Spacer, Stack } from '../../../shared/framework/ts/index.js';
 import { canEdit, markEdit } from '../../show/edit-access.js';
 import { onOperatorChange } from '../../show/operator-store.js';
 import { GRID_LIMITS, WIDGET_SIZES, type GridPage, type GridWidget, type ShowGrid } from '../../../shared/grid/grid.js';

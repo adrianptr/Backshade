@@ -4,7 +4,7 @@
  * from the chasers and cues that use it.
  */
 
-import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField, TimeField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import { MIXER_PROFILES, type ShowMixer } from '../../../shared/mixers/mixers.js';
 import { MEMORY_NAME_MAX_LENGTH, type SceneSummary } from '../../../shared/console/memories.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';

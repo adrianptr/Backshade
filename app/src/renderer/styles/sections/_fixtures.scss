@@ -1,5 +1,5 @@
 // Fixture library, fixture editor, add fixtures and missing definitions dialogs
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 // Library list next to a side panel, filling the height of the dialog
 .fixture-library {

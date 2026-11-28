@@ -4,7 +4,7 @@
  * saved in the show at once.
  */
 
-import { Key, Label, ListItem, NumberField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Key, Label, ListItem, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MAX_PRESETS, MORPH_LIMITS, mappingOf, type MappingPreset, type OutputMapping } from '../../../shared/video/mapping-preset.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';

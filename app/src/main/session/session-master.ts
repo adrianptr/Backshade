@@ -165,6 +165,20 @@ export class SessionMaster {
         return [...this.nodes.values()].some((node) => node.token === token && node.connection !== null) ? this.context.folder() : null;
     }
 
+    /** Name of the machine of a node */
+    machineName(id: string): string {
+        return this.nodes.get(id)?.name ?? '';
+    }
+
+    /** Sends a text to every node but one */
+    broadcastBut(id: string | null, text: string): void {
+        for (const node of this.nodes.values()) {
+            if (node.id !== id) {
+                node.connection?.send(text);
+            }
+        }
+    }
+
     /** Sends a text to every node */
     broadcast(text: string): void {
         for (const node of this.nodes.values()) {

@@ -1,5 +1,5 @@
 // Operators: PIN keypad, read only notice of the sections, operator list in the show settings
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .pin-pad__display,
 .pin-pad__keys {

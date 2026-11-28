@@ -20,7 +20,7 @@ import {
     type MessageKey,
     type MessageParams,
     type Translate
-} from '../../framework/ts/index.js';
+} from '../../shared/framework/ts/index.js';
 
 /** Structure of the texts, derived from the reference language */
 export type Messages = typeof import('../../locales/en.json')['messages'];

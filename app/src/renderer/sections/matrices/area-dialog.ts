@@ -4,7 +4,7 @@
  * numbers. Changes are told at once; Cancel puts back the area of before.
  */
 
-import { Dialog, Key, Label, NumberField, Stack } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, Stack } from '../../../shared/framework/ts/index.js';
 import type { VideoArea } from '../../../shared/patch/matrix-effect.js';
 import type { Crop, MappingPoint } from '../../../shared/video/mapping.js';
 import { t } from '../../i18n/i18n.js';

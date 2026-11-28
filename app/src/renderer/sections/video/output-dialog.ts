@@ -4,7 +4,7 @@
  * an existing output can be removed.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MAX_VIDEO_LAYERS, type VideoOutputConfig } from '../../../shared/video/video.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';

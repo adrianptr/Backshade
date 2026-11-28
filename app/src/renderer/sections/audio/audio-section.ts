@@ -19,7 +19,7 @@ import {
     create,
     formatDuration,
     makeSortable
-} from '../../../framework/ts/index.js';
+} from '../../../shared/framework/ts/index.js';
 import type { AudioPlayback, ShowAudio } from '../../../shared/audio/audio.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';

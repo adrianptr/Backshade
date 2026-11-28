@@ -4,7 +4,7 @@
  * the progress and can stop it.
  */
 
-import { Component, create, Dialog, Key, Label } from '../../framework/ts/index.js';
+import { Component, create, Dialog, Key, Label } from '../../shared/framework/ts/index.js';
 import { errorMessage } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 

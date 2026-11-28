@@ -4,7 +4,7 @@
  * bar of the armed state, so it is visible from anywhere.
  */
 
-import { Key } from '../../framework/ts/index.js';
+import { Key } from '../../shared/framework/ts/index.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { markMidi } from '../midi/midi-target.js';

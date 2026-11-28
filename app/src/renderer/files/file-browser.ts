@@ -6,7 +6,7 @@
  * are shown only to who may do them.
  */
 
-import { Emitter, icon, Key, Label, ListItem, Stack, type IconName, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, icon, Key, Label, ListItem, Stack, type IconName, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { FileEntry, FileRoot, FolderContent } from '../../shared/files/file-entry.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';

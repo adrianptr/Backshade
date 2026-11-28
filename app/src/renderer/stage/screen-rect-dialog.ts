@@ -5,7 +5,7 @@
  * shape of the image of the projector.
  */
 
-import { Dialog, Key, Label, NumberField, Stack } from '../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, Stack } from '../../shared/framework/ts/index.js';
 import { aspectRatio, coveredRect, type StageProjector } from '../../shared/stage/projector.js';
 import type { Crop, MappingPoint } from '../../shared/video/mapping.js';
 import { t } from '../i18n/i18n.js';

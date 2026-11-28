@@ -3,7 +3,7 @@
  * every profile, adding and changing operators.
  */
 
-import { Key, Label, Panel, Spacer, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, Panel, Spacer, Stack } from '../../../shared/framework/ts/index.js';
 import { effectiveAccess, OPERATOR_SECTIONS, type OperatorProfile } from '../../../shared/show/operators.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';

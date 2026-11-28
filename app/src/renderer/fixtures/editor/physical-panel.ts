@@ -3,7 +3,7 @@
  * and is not saved, and the dimmer curve.
  */
 
-import { CurveEditor, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { CurveEditor, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import {
     BEAM_ANGLE_LIMITS,
     FIXTURE_NAME_MAX_LENGTH,

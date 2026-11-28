@@ -9,7 +9,7 @@
  * Mappings are made with MIDI learn (the MIDI key of the top bar).
  */
 
-import { ChoiceKeys, Key, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import type { MemoriesSummary } from '../../../shared/console/memories.js';
 import { MIDI_ENCODINGS, type MidiEncoding, type MidiMapping, type MidiMonitorEntry, type MidiState, type MidiTarget, type MscSettings, type MtcSettings } from '../../../shared/midi/midi.js';
 import { GUIDED_PROFILES, mackieMappings } from '../../../shared/midi/midi-profiles.js';

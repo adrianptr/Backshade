@@ -5,7 +5,7 @@
  * change it, dragged to move it and resized from its corner.
  */
 
-import { Component, Emitter, create, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Component, Emitter, create, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { GridPage, GridWidget } from '../../../shared/grid/grid.js';
 import { t } from '../../i18n/i18n.js';
 import type { GridStore } from './grid-store.js';

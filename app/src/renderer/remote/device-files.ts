@@ -4,7 +4,7 @@
  * reach the files of that device.
  */
 
-import { create } from '../../framework/ts/index.js';
+import { create } from '../../shared/framework/ts/index.js';
 import { MEDIA_EXTENSIONS } from '../../shared/show/media-kinds.js';
 
 /** Media files, as accepted by a file field */

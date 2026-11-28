@@ -5,7 +5,7 @@
  * message of a controller is tied to it.
  */
 
-import type { Component } from '../../framework/ts/index.js';
+import type { Component } from '../../shared/framework/ts/index.js';
 import type { MidiMode, MidiTarget } from '../../shared/midi/midi.js';
 
 /** Attributes of the controls that can be mapped */

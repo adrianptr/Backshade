@@ -3,7 +3,7 @@
  * personal library, for all the shows; it starts unchecked.
  */
 
-import { Checkbox, Dialog, Key, Label, Stack } from '../../framework/ts/index.js';
+import { Checkbox, Dialog, Key, Label, Stack } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 
 export function libraryCheckbox(): Checkbox {

@@ -4,7 +4,7 @@
  * channels; the strip only shows values and reports the user's moves.
  */
 
-import { ChannelDisplay, Emitter, Fader, Stack, type ChannelColor, type Unsubscribe } from '../../../framework/ts/index.js';
+import { ChannelDisplay, Emitter, Fader, Stack, type ChannelColor, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { AttributeChannel } from '../../../shared/console/fixture-attributes.js';
 import { ATTRIBUTE_GROUPS, type AttributeGroup } from '../../../shared/fixtures/fixture-definition.js';
 import { attributeLabel } from '../../fixtures/fixture-text.js';

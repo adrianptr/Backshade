@@ -4,7 +4,7 @@
  * first free address and number are suggested whenever the choice changes.
  */
 
-import { Dialog, Key, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { findFreeAddress, findFreeNumber } from '../../../shared/patch/address-map.js';
 import { MAX_FIXTURE_NUMBER, MAX_FIXTURES_PER_ADD, MAX_UNIVERSE } from '../../../shared/patch/patch.js';

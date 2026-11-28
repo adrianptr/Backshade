@@ -3,7 +3,7 @@
  * keys, any other one by number) and the grid of its 512 channels.
  */
 
-import { Key, Label, NumberField, Panel, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, NumberField, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import { MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import { t } from '../../i18n/i18n.js';
 import { openAddFixtures } from './add-fixtures-dialog.js';

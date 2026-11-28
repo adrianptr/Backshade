@@ -4,7 +4,7 @@
  * live state.
  */
 
-import { Component, create } from '../../../../framework/ts/index.js';
+import { Component, create } from '../../../../shared/framework/ts/index.js';
 import type { GridWidget } from '../../../../shared/grid/grid.js';
 import type { GridStore } from '../grid-store.js';
 import { linkName } from '../widget-links.js';

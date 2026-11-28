@@ -4,7 +4,7 @@
  * ranges, or null if cancelled.
  */
 
-import { Dialog, ImageView, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, ImageView, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { DMX_MAX, FIXTURE_NAME_MAX_LENGTH, PRISM_FACETS, type CapabilityKind, type FixtureCapability } from '../../../shared/fixtures/fixture-definition.js';
 import { showError } from '../../dialogs/show-error.js';
 import { pickFiles } from '../../files/file-dialogs.js';

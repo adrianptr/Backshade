@@ -4,7 +4,7 @@
  * turn the image of the video output of the projector.
  */
 
-import { Checkbox, Dialog, Key, Label } from '../../framework/ts/index.js';
+import { Checkbox, Dialog, Key, Label } from '../../shared/framework/ts/index.js';
 import type { StageObject } from '../../shared/stage/stage.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import { showError } from '../dialogs/show-error.js';

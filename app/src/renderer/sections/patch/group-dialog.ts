@@ -4,7 +4,7 @@
  * order they are pressed), with delete.
  */
 
-import { Dialog, Key, Label, ListItem, NumberField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, ListItem, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MAX_GROUP_NUMBER, type FixtureGroup } from '../../../shared/patch/groups.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { askChoice } from '../../dialogs/ask-choice.js';

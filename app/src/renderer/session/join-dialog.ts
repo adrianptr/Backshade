@@ -3,7 +3,7 @@
  * then the PIN of an operator of that show.
  */
 
-import { Dialog, Key, Label, ListItem, Stack, TextField, type Component } from '../../framework/ts/index.js';
+import { Dialog, Key, Label, ListItem, Stack, TextField, type Component } from '../../shared/framework/ts/index.js';
 import type { DiscoveredInstance } from '../../shared/remote/instance.js';
 import { PinPad } from '../dialogs/pin-pad.js';
 import { errorMessage, showError } from '../dialogs/show-error.js';

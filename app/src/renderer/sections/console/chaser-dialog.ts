@@ -5,7 +5,7 @@
  * changes the chasers that use it; steps are reordered by dragging them.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, Panel, SelectField, Spacer, Stack, TextField, makeSortable } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, Panel, SelectField, Spacer, Stack, TextField, makeSortable } from '../../../shared/framework/ts/index.js';
 import {
     BPM_LIMITS,
     DEFAULT_BPM,

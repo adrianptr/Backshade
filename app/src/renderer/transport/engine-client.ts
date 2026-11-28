@@ -3,7 +3,7 @@
  * of the contract in shared/transport/engine-api.ts.
  */
 
-import type { Unsubscribe } from '../../framework/ts/index.js';
+import type { Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { EngineEvent, EngineEvents, EngineMethod, EngineMethods } from '../../shared/transport/engine-api.js';
 import type { TransportChannel } from './transport-channel.js';
 

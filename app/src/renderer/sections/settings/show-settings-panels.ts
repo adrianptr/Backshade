@@ -4,7 +4,7 @@
  * and becomes an unsaved change of the show.
  */
 
-import { ChoiceKeys, Label, Panel, Stack, TextArea, TextField, TimeField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Label, Panel, Stack, TextArea, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import { FADE_LIMITS, type ShowSettings, type TimecodeRate } from '../../../shared/show/show-settings.js';
 import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';

@@ -7,7 +7,7 @@
  * The list updates with the fixtures.changed event.
  */
 
-import { Dialog, Key, Label, Panel, Stack } from '../../framework/ts/index.js';
+import { Dialog, Key, Label, Panel, Stack } from '../../shared/framework/ts/index.js';
 import type { FixtureSummary } from '../../shared/transport/engine-api.js';
 import { askChoice } from '../dialogs/ask-choice.js';
 import { askImportToLibrary } from '../dialogs/library-choice.js';

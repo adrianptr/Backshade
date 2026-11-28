@@ -4,7 +4,7 @@
  * Returns the channel keys, or null if cancelled.
  */
 
-import { Dialog, Key, Label, ListItem, Panel, Spacer, Stack, makeSortable } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, ListItem, Panel, Spacer, Stack, makeSortable } from '../../../shared/framework/ts/index.js';
 import type { FixtureChannel } from '../../../shared/fixtures/fixture-definition.js';
 import { t } from '../../i18n/i18n.js';
 import { attributeLabel } from '../fixture-text.js';

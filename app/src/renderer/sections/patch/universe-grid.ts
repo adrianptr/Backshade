@@ -6,7 +6,7 @@
  * fixture, pressing a free cell adds fixtures from that address.
  */
 
-import { CHANNEL_COLORS, Component, Emitter, channelColorClass, create, delegate, type Unsubscribe } from '../../../framework/ts/index.js';
+import { CHANNEL_COLORS, Component, Emitter, channelColorClass, create, delegate, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { lastAddress } from '../../../shared/patch/address-map.js';
 import { t } from '../../i18n/i18n.js';

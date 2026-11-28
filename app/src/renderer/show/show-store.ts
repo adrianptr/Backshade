@@ -3,7 +3,7 @@
  * received from the engine, updated by the show.changed event.
  */
 
-import { Emitter, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { ShowSummary } from '../../shared/transport/engine-api.js';
 import { engine } from '../transport/engine.js';
 

@@ -4,7 +4,7 @@
  * Every action goes to the engine; the widgets show what the engine sends back.
  */
 
-import { formatDuration } from '../../../framework/ts/index.js';
+import { formatDuration } from '../../../shared/framework/ts/index.js';
 import { formatCueNumber } from '../../../shared/console/memories.js';
 import { IDLE_TIMER, timerDisplay } from '../../../shared/video/show-timer.js';
 import type { WidgetLink } from '../../../shared/grid/grid.js';

@@ -4,7 +4,7 @@
  * output.stateChanged event, so every window and remote client agrees.
  */
 
-import { Emitter, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { OutputState } from '../../shared/transport/engine-api.js';
 import { engine } from '../transport/engine.js';
 

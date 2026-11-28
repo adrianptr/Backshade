@@ -3,7 +3,7 @@
  * versions, with the key to close the window.
  */
 
-import { ExternalLink, ImageView, Key, Label, Stack } from '../../framework/ts/index.js';
+import { ExternalLink, ImageView, Key, Label, Stack } from '../../shared/framework/ts/index.js';
 import type { AppInfo } from '../../shared/transport/engine-api.js';
 import { t } from '../i18n/i18n.js';
 import { CreditLink } from '../shell/credit-link.js';

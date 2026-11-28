@@ -5,7 +5,7 @@
  * with the class "touch-mode" of the document.
  */
 
-import { LocalPreference } from '../../framework/ts/index.js';
+import { LocalPreference } from '../../shared/framework/ts/index.js';
 
 /** Choice of the touch mode */
 export type TouchModeChoice = 'auto' | 'on' | 'off';

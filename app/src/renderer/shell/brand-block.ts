@@ -2,7 +2,7 @@
  * Brand in the top bar: logo, application name and show name.
  */
 
-import { ImageView, Label, Stack } from '../../framework/ts/index.js';
+import { ImageView, Label, Stack } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 
 const LOGO_SRC = '/assets/images/backshade-icon.png';

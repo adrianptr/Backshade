@@ -1,5 +1,5 @@
 // Internal file manager: places on the left, path and entries on the right
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .file-dialog .dialog__body {
     flex: 1 1 auto;

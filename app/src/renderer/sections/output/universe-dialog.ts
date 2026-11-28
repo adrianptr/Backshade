@@ -4,7 +4,7 @@
  * ArtPoll search. Applying saves the destination in the show.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, ListItem, NumberField, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, ListItem, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import {
     formatPortAddress,
     isIpv4,

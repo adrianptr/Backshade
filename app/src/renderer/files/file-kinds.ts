@@ -2,7 +2,7 @@
  * Icon and name of every kind of file of the file manager.
  */
 
-import type { IconName } from '../../framework/ts/index.js';
+import type { IconName } from '../../shared/framework/ts/index.js';
 import type { FileKind } from '../../shared/files/file-entry.js';
 import type { TextKey } from '../i18n/i18n.js';
 

@@ -7,7 +7,7 @@
  * (Phase 8).
  */
 
-import { Panel, ReadoutDisplay, Spacer, Stack } from '../../framework/ts/index.js';
+import { Panel, ReadoutDisplay, Spacer, Stack } from '../../shared/framework/ts/index.js';
 import type { ShowSummary } from '../../shared/transport/engine-api.js';
 import { t } from '../i18n/i18n.js';
 import { SETTINGS_SECTION, START_SECTION } from '../sections/section-definitions.js';

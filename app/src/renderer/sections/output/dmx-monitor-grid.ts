@@ -5,7 +5,7 @@
  * whose value changed are updated.
  */
 
-import { CHANNEL_COLORS, Component, channelColorClass, create } from '../../../framework/ts/index.js';
+import { CHANNEL_COLORS, Component, channelColorClass, create } from '../../../shared/framework/ts/index.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { t } from '../../i18n/i18n.js';

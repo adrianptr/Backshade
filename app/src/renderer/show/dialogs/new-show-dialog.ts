@@ -4,7 +4,7 @@
  * Returns the chosen data, or null if the user cancels.
  */
 
-import { Dialog, Key, Label, ListItem, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, ListItem, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import type { TemplateInfo } from '../../../shared/transport/engine-api.js';
 import { AdminFields, type AdminChoice } from '../../dialogs/admin-fields.js';
 import { t } from '../../i18n/i18n.js';

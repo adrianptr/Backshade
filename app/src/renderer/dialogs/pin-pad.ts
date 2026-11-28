@@ -3,7 +3,7 @@
  * usable with the keyboard. It tells the PIN when its 4 digits are typed.
  */
 
-import { Emitter, Key, Label, ReadoutDisplay, Stack, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, Key, Label, ReadoutDisplay, Stack, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import { PIN_LENGTH } from '../../shared/show/operators.js';
 import { t } from '../i18n/i18n.js';
 

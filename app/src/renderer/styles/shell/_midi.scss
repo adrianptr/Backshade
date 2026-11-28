@@ -1,5 +1,5 @@
 // MIDI learn outlines and the mappings of the show settings
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 // MIDI learn: controls that MIDI can drive are outlined, the mapped ones with a solid line, the chosen one in red
 .midi-learn [data-midi] {

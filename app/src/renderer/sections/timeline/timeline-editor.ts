@@ -14,7 +14,7 @@
  * click. Every change goes through the session, so it can be undone.
  */
 
-import { CHANNEL_COLORS, Component, Emitter, LONG_PRESS_MS, channelColorClass, create, makeSortable, onLongPress, type SortableDrop, type Unsubscribe } from '../../../framework/ts/index.js';
+import { CHANNEL_COLORS, Component, Emitter, LONG_PRESS_MS, channelColorClass, create, makeSortable, onLongPress, type SortableDrop, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { Clip, Marker, Timeline, Track } from '../../../shared/timeline/timeline.js';
 import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';

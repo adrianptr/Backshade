@@ -3,7 +3,7 @@
  * Pressing the row activates the entry; the key selects it.
  */
 
-import { Component, create, icon, Label, ListItem, SquareKey, Stack, type Unsubscribe } from '../../framework/ts/index.js';
+import { Component, create, icon, Label, ListItem, SquareKey, Stack, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { FileEntry } from '../../shared/files/file-entry.js';
 import { t } from '../i18n/i18n.js';
 import { fileDate, fileSize } from './file-format.js';

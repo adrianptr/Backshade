@@ -5,7 +5,7 @@
  * editing controls (marked with markEdit) are inert and dimmed.
  */
 
-import { Component, create, icon } from '../../framework/ts/index.js';
+import { Component, create, icon } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { ALL_SECTIONS, type SectionId } from '../sections/section-definitions.js';
 import { EDIT_ATTRIBUTE } from '../show/edit-access.js';

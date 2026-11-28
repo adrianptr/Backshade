@@ -4,7 +4,7 @@
  * only the master and the workstation settings are shown.
  */
 
-import { Stack } from '../../../framework/ts/index.js';
+import { Stack } from '../../../shared/framework/ts/index.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';
 import { currentShow, onShowChange } from '../../show/show-store.js';

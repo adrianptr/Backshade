@@ -4,7 +4,7 @@
  * checks again.
  */
 
-import { Component, create, Label, Panel, Stack } from '../../framework/ts/index.js';
+import { Component, create, Label, Panel, Stack } from '../../shared/framework/ts/index.js';
 import { PinPad } from '../dialogs/pin-pad.js';
 import { t, type TextKey } from '../i18n/i18n.js';
 

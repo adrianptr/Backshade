@@ -3,7 +3,7 @@
  * of the dragged points.
  */
 
-import { Checkbox, Key, SelectField, Stack } from '../../../framework/ts/index.js';
+import { Checkbox, Key, SelectField, Stack } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { GRID_STEPS, saveSnap } from './mapping-snap.js';
 import type { MappingStage } from './mapping-stage.js';

@@ -5,7 +5,7 @@
  * a change is an unsaved change of the show.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MIXER_MODELS, MIXER_PROFILES, NUMBER_PLACEHOLDER, newMixer, type MixerModel, type ShowMixer } from '../../../shared/mixers/mixers.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';

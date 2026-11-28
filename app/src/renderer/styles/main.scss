@@ -1,7 +1,7 @@
 // Main stylesheet of the interface: collects the framework and the app styles
 
-@use 'framework/scss/base';
-@use 'framework/scss/components';
+@use 'shared/framework/scss/base';
+@use 'shared/framework/scss/components';
 @use 'shell/app-shell';
 @use 'shell/top-bar';
 @use 'shell/status-bar';

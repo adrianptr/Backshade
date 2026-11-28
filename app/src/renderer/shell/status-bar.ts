@@ -3,7 +3,7 @@
  * working sections in the middle, Aptec Studio credit on the right.
  */
 
-import { Component, Label, create } from '../../framework/ts/index.js';
+import { Component, Label, create } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { CreditLink } from './credit-link.js';
 import { SectionTabBar } from './section-tab-bar.js';

@@ -4,7 +4,7 @@
  * so every window shows the same position.
  */
 
-import { Fader, Knob, Label, type RangeControl } from '../../../../framework/ts/index.js';
+import { Fader, Knob, Label, type RangeControl } from '../../../../shared/framework/ts/index.js';
 import type { GridWidget } from '../../../../shared/grid/grid.js';
 import { bindControlValue } from '../../../preferences/control-values.js';
 import type { GridStore } from '../grid-store.js';

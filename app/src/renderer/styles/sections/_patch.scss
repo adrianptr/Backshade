@@ -1,5 +1,5 @@
 // Patch section: one table per universe
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 // Columns: type icon, number, name, fixture, mode, addresses, channels, problem
 $patch-columns: space(24) space(48) minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2fr) space(64) minmax(0, 3fr);

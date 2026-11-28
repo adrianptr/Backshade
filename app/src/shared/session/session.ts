@@ -53,12 +53,22 @@ export type JoinAnswer =
 
 export type JoinError = 'no-session' | 'wrong-pin' | 'pin-locked' | 'operator-busy';
 
-/** An update of the show taken from the master */
-export interface ShowUpdate {
-    /** Date of the save of the master */
-    savedAt: string;
-    /** Files of the show folder that changed or were removed */
-    files: string[];
+/** Changes made by an operator, told to the other machines of the session */
+export interface SessionActivity {
+    operator: string;
+    /** Name of the machine of the operator */
+    machine: string;
+    master: boolean;
+    /** Parts of the show changed */
+    parts: string[];
+    /** The show was saved */
+    saved: boolean;
+}
+
+/** Message of the changes of an operator, sent by the master to its nodes */
+export interface ActivityMessage {
+    type: 'activity';
+    activity: SessionActivity;
 }
 
 /** Message that tells the nodes the files of the show changed */

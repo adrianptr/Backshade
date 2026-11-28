@@ -4,7 +4,7 @@
  * marked and can be removed from the list.
  */
 
-import { icon, Key, Label, ListItem, Panel, Stack, type Component } from '../../framework/ts/index.js';
+import { icon, Key, Label, ListItem, Panel, Stack, type Component } from '../../shared/framework/ts/index.js';
 import type { RecentShow } from '../../shared/transport/engine-api.js';
 import { formatDateTime } from '../i18n/format-date.js';
 import { t } from '../i18n/i18n.js';

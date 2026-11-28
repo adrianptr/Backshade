@@ -14,7 +14,7 @@ import {
     SquareKey,
     Stack,
     type Unsubscribe
-} from '../../../framework/ts/index.js';
+} from '../../../shared/framework/ts/index.js';
 import type { ChannelLabel } from '../../../shared/console/preset-desk.js';
 import { t } from '../../i18n/i18n.js';
 import { bindControlValue } from '../../preferences/control-values.js';

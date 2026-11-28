@@ -3,7 +3,7 @@
  * and the size of a module.
  */
 
-import { Dialog, Key, Label, NumberField, Stack } from '../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, Stack } from '../../shared/framework/ts/index.js';
 import { SCREEN_LIMITS, newScreen, screenHeight, screenWidth, type ScreenModel, type StageScreen } from '../../shared/stage/screen.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import { modelName } from './stage-library-panel.js';

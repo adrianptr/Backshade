@@ -5,7 +5,7 @@
  * opened stay open on this computer.
  */
 
-import { Emitter, Key, Label, ListItem, LocalPreference, Panel, Stack, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, Key, Label, ListItem, LocalPreference, Panel, Stack, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
 import type { PatchEntry } from '../../shared/transport/engine-api.js';
 import { t } from '../i18n/i18n.js';

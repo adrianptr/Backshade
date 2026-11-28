@@ -9,7 +9,7 @@
  * video output windows and by the preview and program of the Video section.
  */
 
-import { Component, create } from '../../framework/ts/index.js';
+import { Component, create } from '../../shared/framework/ts/index.js';
 import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol.js';
 import { IDLE_TIMER, type ShowTimer, type TimerState } from '../../shared/video/show-timer.js';
 import type { GoboContext, TextGobo } from '../../shared/video/text-gobo.js';

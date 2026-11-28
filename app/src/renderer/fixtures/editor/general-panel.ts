@@ -2,7 +2,7 @@
  * Fixture editor: manufacturer, model and category.
  */
 
-import { Panel, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Panel, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { FIXTURE_NAME_MAX_LENGTH, type FixtureCategory } from '../../../shared/fixtures/fixture-definition.js';
 import { t } from '../../i18n/i18n.js';
 import { categoryOptions } from '../fixture-text.js';

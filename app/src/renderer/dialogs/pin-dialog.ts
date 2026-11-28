@@ -5,7 +5,7 @@
  * closing the show.
  */
 
-import { Dialog, Key, Stack } from '../../framework/ts/index.js';
+import { Dialog, Key, Stack } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { closeShow } from '../show/show-commands.js';
 import { engine } from '../transport/engine.js';

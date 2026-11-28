@@ -5,7 +5,7 @@
  * a moment after the last one.
  */
 
-import { ChoiceKeys, Key, Label, NumberField, Panel, SelectField, Stack, TextField, TimeField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, NumberField, Panel, SelectField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import { EFFECT_FONTS } from '../../../shared/patch/matrix-effect.js';
 import { defaultTimer, TIMER_MODES, type ShowTimer, type TimerAction, type TimerMode, type TimerState } from '../../../shared/video/show-timer.js';
 import { askChoice } from '../../dialogs/ask-choice.js';

@@ -8,7 +8,7 @@
  * same channels move with the panel.
  */
 
-import { ColorWheel, Label, Panel, Stack, type Rgb } from '../../../framework/ts/index.js';
+import { ColorWheel, Label, Panel, Stack, type Rgb } from '../../../shared/framework/ts/index.js';
 import { attributeLevels, attributeValue, type AttributeChannel, type AttributeLayout } from '../../../shared/console/fixture-attributes.js';
 import type { FixtureAttribute } from '../../../shared/fixtures/fixture-definition.js';
 import { showError } from '../../dialogs/show-error.js';

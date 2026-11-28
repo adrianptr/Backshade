@@ -2,7 +2,7 @@
  * Texts of the cue list of the simple console.
  */
 
-import { formatDuration } from '../../../framework/ts/index.js';
+import { formatDuration } from '../../../shared/framework/ts/index.js';
 import { formatCueNumber, type Cue, type SceneSummary } from '../../../shared/console/memories.js';
 import { t } from '../../i18n/i18n.js';
 

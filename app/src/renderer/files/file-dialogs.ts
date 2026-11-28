@@ -4,7 +4,7 @@
  * and browse the files. They return null (or nothing) when cancelled.
  */
 
-import { Dialog, Key, TextField } from '../../framework/ts/index.js';
+import { Dialog, Key, TextField } from '../../shared/framework/ts/index.js';
 import type { FileEntry } from '../../shared/files/file-entry.js';
 import { askChoice } from '../dialogs/ask-choice.js';
 import { t } from '../i18n/i18n.js';

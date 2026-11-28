@@ -3,7 +3,7 @@
  * there in go mode); the marker can be deleted.
  */
 
-import { ChoiceKeys, Dialog, Key, Stack, TextField, TimeField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import type { Marker, Timeline } from '../../../shared/timeline/timeline.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';

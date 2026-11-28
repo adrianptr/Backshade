@@ -2,7 +2,7 @@
  * Save as dialog: new name and folder of the show.
  */
 
-import { Dialog, Key, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, TextField } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { FolderPicker } from './folder-picker.js';
 

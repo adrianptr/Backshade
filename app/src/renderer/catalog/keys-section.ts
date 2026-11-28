@@ -3,7 +3,7 @@
  * A click changes the state, to try the variants.
  */
 
-import { FunctionKey, Key, Label, Panel, SquareKey, Stack, type KeyState } from '../../framework/ts/index.js';
+import { FunctionKey, Key, Label, Panel, SquareKey, Stack, type KeyState } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 
 export class KeysSection extends Panel {

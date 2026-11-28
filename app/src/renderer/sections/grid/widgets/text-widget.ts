@@ -4,7 +4,7 @@
  * level of a scene, master, group or channel) on a display.
  */
 
-import { create } from '../../../../framework/ts/index.js';
+import { create } from '../../../../shared/framework/ts/index.js';
 import type { GridWidget } from '../../../../shared/grid/grid.js';
 import { t } from '../../../i18n/i18n.js';
 import type { GridStore } from '../grid-store.js';

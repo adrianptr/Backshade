@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { Emitter, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { FixtureDefinition } from '../../shared/fixtures/fixture-definition.js';
 import { laserLight, ledLight, type EffectBeam, type LaserLight, type LedLight } from '../../shared/stage/effect-light.js';
 import { fixtureLight, type FixtureLight } from '../../shared/stage/fixture-light.js';

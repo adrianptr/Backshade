@@ -3,7 +3,7 @@
  * code that other devices of the network use to reach this computer.
  */
 
-import { Label, Panel } from '../../../framework/ts/index.js';
+import { Label, Panel } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { ConnectionInfo } from '../../remote/connection-info.js';
 

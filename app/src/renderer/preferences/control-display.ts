@@ -4,7 +4,7 @@
  * applied immediately to every open window of the interface.
  */
 
-import { Emitter, LocalPreference, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, LocalPreference, type Unsubscribe } from '../../shared/framework/ts/index.js';
 
 /** How a control value is shown */
 export type ValueDisplayMode = 'percent' | 'dmx';

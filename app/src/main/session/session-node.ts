@@ -5,7 +5,7 @@
  */
 
 import type { OperatorProfile } from '../../shared/show/operators';
-import type { CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ShowUpdate } from '../../shared/session/session';
+import type { CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ActivityMessage, SessionActivity } from '../../shared/session/session';
 import type { EventMessage, ResponseMessage } from '../../shared/transport/protocol';
 import { updateCopy, type ShowManifest } from './show-files-sync';
 
@@ -18,6 +18,8 @@ export interface NodeState {
     operator: OperatorProfile;
     machines: SessionMachine[];
     lost: boolean;
+    /** The connection is open: requests can go to the master */
+    connected: boolean;
 }
 
 export type NodeJoin = { joined: true } | { choices: Array<{ id: string; name: string }> } | { error: JoinError | 'unreachable' };
@@ -31,18 +33,22 @@ export class SessionNode {
     private token = '';
     private syncing = false;
     private again = false;
+    /** The copy has not been brought up to date since joining */
+    private first = false;
 
     /**
      * @param changed - The state of the node changed
      * @param event - An event of the master
      * @param folder - Folder of the copy of a show
-     * @param updated - The master updated the show
+     * @param updated - Joining, the show had changed since the copy
+     * @param activity - Another machine changed the show
      */
     constructor(
         private readonly changed: () => void,
         private readonly event: (message: EventMessage) => void,
         private readonly folder: (showId: string) => string,
-        private readonly updated: (update: ShowUpdate) => void
+        private readonly updated: (savedAt: string) => void,
+        private readonly activity: (activity: SessionActivity) => void
     ) {}
 
     /** Folder of the copy of the show of the session, null out of one */
@@ -90,12 +96,16 @@ export class SessionNode {
         // The show identifier names a folder: nothing but letters, digits and dashes
         const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
         this.base = `http://${host}`;
+        this.first = true;
         this.token = answer.token;
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, copy: { done: 0, total: 0, savedAt: '', failed: false } };
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, copy: { done: 0, total: 0, savedAt: '', failed: false } };
         const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(answer.token)}`);
         this.socket = socket;
         socket.addEventListener('message', (event) => this.receive(socket, String(event.data)));
         socket.addEventListener('open', () => {
+            if (this.socket === socket && this.current !== null) {
+                this.current = { ...this.current, connected: true };
+            }
             this.changed();
             void this.sync();
         });
@@ -103,7 +113,7 @@ export class SessionNode {
             this.failPending();
             if (this.socket === socket && this.current !== null) {
                 this.socket = null;
-                this.current = { ...this.current, machines: [], lost: true };
+                this.current = { ...this.current, machines: [], lost: true, connected: false };
                 this.changed();
             }
         });
@@ -134,6 +144,8 @@ export class SessionNode {
             const { show, machines } = message as SessionMessage;
             this.current = { ...this.current, show: String(show), machines };
             this.changed();
+        } else if (message.type === 'activity') {
+            this.activity((message as ActivityMessage).activity);
         } else if (message.type === 'files') {
             void this.sync();
         } else if (message.type === 'event') {
@@ -179,9 +191,11 @@ export class SessionNode {
                     async (name) => (await get(`file?path=${encodeURIComponent(name)}`)).body as ReadableStream,
                     (done, total) => copy({ done, total, failed: false }));
                 copy({ savedAt: manifest.savedAt, failed: false });
-                if (files.length > 0 && this.token === token) {
-                    this.updated({ savedAt: manifest.savedAt, files });
+                // Only what changed while this machine was off: later changes are told as they are made
+                if (this.first && files.length > 0 && this.token === token) {
+                    this.updated(manifest.savedAt);
                 }
+                this.first = false;
             } catch (error) {
                 console.warn('Copy of the show not updated', error);
                 copy({ failed: true });

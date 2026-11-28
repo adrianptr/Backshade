@@ -1,5 +1,5 @@
 // Audio section: transport and playlist
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .audio-transport__progress {
     flex: 1 1 space(64) * 4;

@@ -4,7 +4,7 @@
  * dialog that adds fixtures to the patch.
  */
 
-import { Component, Emitter, Label, ListItem, SelectField, Stack, TextField, create, icon, type Unsubscribe } from '../../framework/ts/index.js';
+import { Component, Emitter, Label, ListItem, SelectField, Stack, TextField, create, icon, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { FixtureCategory } from '../../shared/fixtures/fixture-definition.js';
 import type { FixtureSummary } from '../../shared/transport/engine-api.js';
 import { t } from '../i18n/i18n.js';

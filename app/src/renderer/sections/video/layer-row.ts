@@ -5,7 +5,7 @@
  * program or the preview of the output.
  */
 
-import { ChoiceKeys, Label, LinearSlider, SelectField, Stack } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Label, LinearSlider, SelectField, Stack } from '../../../shared/framework/ts/index.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import type { ShowTimer } from '../../../shared/video/show-timer.js';
 import type { TextGobo } from '../../../shared/video/text-gobo.js';

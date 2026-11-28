@@ -5,7 +5,7 @@
  * row B continues row A, for 24 consecutive channels.
  */
 
-import { ChoiceKeys, Key, Label, NumberField, Panel, ReadoutDisplay, Spacer, Stack } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, NumberField, Panel, ReadoutDisplay, Spacer, Stack } from '../../../shared/framework/ts/index.js';
 import { FADERS_PER_ROW, bankSize, type ChannelLabel, type PresetDeskState, type PresetMode, type PresetRow } from '../../../shared/console/preset-desk.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { MAX_UNIVERSE } from '../../../shared/patch/patch.js';

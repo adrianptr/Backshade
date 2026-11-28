@@ -3,7 +3,7 @@
  * network interface) and of the show (frame rate), with the output status.
  */
 
-import { ChoiceKeys, Label, NumberField, Panel, SelectField, Stack, type SelectOption } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Label, NumberField, Panel, SelectField, Stack, type SelectOption } from '../../../shared/framework/ts/index.js';
 import { FRAME_RATE } from '../../../shared/output/output-config.js';
 import type { NetworkInterfaceInfo, OutputState } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';

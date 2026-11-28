@@ -5,7 +5,7 @@
  * administrators when the show has operators).
  */
 
-import { Key, Stack, type Component } from '../../../framework/ts/index.js';
+import { Key, Stack, type Component } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { canManageShow, onOperatorChange } from '../../show/operator-store.js';
 import { currentShow, onShowChange } from '../../show/show-store.js';

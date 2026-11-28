@@ -3,7 +3,7 @@
  * color wheel, connected to displays to show the chosen values.
  */
 
-import { ColorWheel, formatDuration, Label, Panel, rgbToHex, Stack, TimeField } from '../../framework/ts/index.js';
+import { ColorWheel, formatDuration, Label, Panel, rgbToHex, Stack, TimeField } from '../../shared/framework/ts/index.js';
 import { colorWheelLabels, timePickerLabels } from '../i18n/control-labels.js';
 import { t } from '../i18n/i18n.js';
 

@@ -3,7 +3,7 @@
  * timeline can be deleted.
  */
 
-import { Dialog, Key, NumberField, Stack, TextField, TimeField } from '../../../framework/ts/index.js';
+import { Dialog, Key, NumberField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import { TIMELINE_LIMITS, type Timeline } from '../../../shared/timeline/timeline.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';

@@ -6,7 +6,7 @@
  * and the requested section opens as soon as the operator can see it.
  */
 
-import { Emitter, LocalPreference, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, LocalPreference, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import { DEFAULT_SECTION, isMainSectionId, type SectionId } from '../sections/section-definitions.js';
 import { firstVisibleSection, followOperators, isSectionVisible, onOperatorChange } from '../show/operator-store.js';
 

@@ -5,7 +5,7 @@
  */
 
 import { MIXER_PROFILES } from '../../../shared/mixers/mixers.js';
-import { Dialog, Key, Label, LinearSlider, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, LinearSlider, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { SHOW_MEDIA_ROUTE } from '../../../shared/audio/playback-protocol.js';
 import type { Clip, ClipSource, Track } from '../../../shared/timeline/timeline.js';
 import { LAYER_FITS, type LayerFit, type LayerSource } from '../../../shared/video/video.js';

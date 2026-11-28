@@ -3,7 +3,7 @@
  * the projection screen it lights and the rectangle of it that it covers.
  */
 
-import { Key, Label, SelectField, Stack } from '../../framework/ts/index.js';
+import { Key, Label, SelectField, Stack } from '../../shared/framework/ts/index.js';
 import { MAX_SCREEN_PROJECTORS, PROJECTOR_ASPECTS, coveredRect, type ProjectorAspect, type StageProjector } from '../../shared/stage/projector.js';
 import { screenHeight, screenWidth } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';

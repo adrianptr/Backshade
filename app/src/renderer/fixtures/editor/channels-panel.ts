@@ -4,7 +4,7 @@
  * value ranges and whether the blackout stops it. The rows are rebuilt when the structure changes.
  */
 
-import { Key, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Key, Label, NumberField, Panel, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { DMX_MAX, FIXTURE_NAME_MAX_LENGTH, type FixtureAttribute, type FixtureChannel } from '../../../shared/fixtures/fixture-definition.js';
 import { t, type TextKey } from '../../i18n/i18n.js';
 import { attributeOptions } from '../fixture-text.js';

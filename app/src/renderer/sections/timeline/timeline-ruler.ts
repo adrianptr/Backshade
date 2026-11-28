@@ -6,7 +6,7 @@
  * a long press does what the double click does.
  */
 
-import { Component, Emitter, create, onLongPress, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Component, Emitter, create, onLongPress, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import { beatLength, type Timeline } from '../../../shared/timeline/timeline.js';
 import { snapTime } from './timeline-time.js';
 

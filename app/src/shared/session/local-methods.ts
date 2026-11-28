@@ -15,8 +15,9 @@ export function isLocalMethod(method: string): boolean {
 }
 
 /**
- * What a node cannot ask the master: opening, saving and closing its show,
- * managing the operators, and everything that takes files of the node.
+ * What a node cannot ask the master: opening and closing its show, managing
+ * the operators, and everything that takes files of the node. Saving saves
+ * the show on the master, for the operators who can edit something.
  */
 export function isRefusedToNodes(method: string): boolean {
     const area = method.split('.')[0];
@@ -24,7 +25,7 @@ export function isRefusedToNodes(method: string): boolean {
         return true;
     }
     if (area === 'show') {
-        return method !== 'show.getCurrent';
+        return method !== 'show.getCurrent' && method !== 'show.save';
     }
     if (area === 'operators') {
         return method !== 'operators.list';

@@ -3,7 +3,7 @@
  * About window.
  */
 
-import { Key, Label, Panel, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { engine, isRemote } from '../../transport/engine.js';
 

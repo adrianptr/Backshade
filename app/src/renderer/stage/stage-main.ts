@@ -2,7 +2,7 @@
  * Entry of the 3D stage window.
  */
 
-import { Label } from '../../framework/ts/index.js';
+import { Label } from '../../shared/framework/ts/index.js';
 import { initI18n, t } from '../i18n/i18n.js';
 import { initTouchMode } from '../preferences/touch-mode.js';
 import { followOperators } from '../show/operator-store.js';

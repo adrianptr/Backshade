@@ -4,7 +4,7 @@
  * the start page, when a show opens it restores the last working section.
  */
 
-import { onShortcut, Stack } from '../../framework/ts/index.js';
+import { onShortcut, Stack } from '../../shared/framework/ts/index.js';
 import type { ShowSummary } from '../../shared/transport/engine-api.js';
 import { t } from '../i18n/i18n.js';
 import { confirmWindowClose, newShow, openShow, saveShow, saveShowAs } from '../show/show-commands.js';

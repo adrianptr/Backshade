@@ -3,7 +3,7 @@
  * universe and connection; pressing a row changes the interface.
  */
 
-import { Key, Label, ListItem, Panel, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, ListItem, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import type { OutputState, UsbDmxDeviceState } from '../../../shared/transport/engine-api.js';
 import { t, type TextKey } from '../../i18n/i18n.js';
 import { canEdit, markEdit } from '../../show/edit-access.js';

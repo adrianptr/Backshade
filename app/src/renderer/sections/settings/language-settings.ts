@@ -4,7 +4,7 @@
  * and updates when the engine reports a pack added or removed.
  */
 
-import { Key, Label, Panel, Stack, type LanguageInfo } from '../../../framework/ts/index.js';
+import { Key, Label, Panel, Stack, type LanguageInfo } from '../../../shared/framework/ts/index.js';
 import { availableLocales, changeLocale, currentLocale, refreshLocales, t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 

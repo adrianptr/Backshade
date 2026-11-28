@@ -1,5 +1,5 @@
 /**
- * Channel colors, equal to $channels in framework/scss/tokens/_colors.scss.
+ * Channel colors, equal to $channels in shared/framework/scss/tokens/_colors.scss.
  * Each color matches the CSS class channel-color--<name>.
  */
 export const CHANNEL_COLORS = [

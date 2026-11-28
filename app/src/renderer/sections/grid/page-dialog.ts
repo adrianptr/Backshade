@@ -3,7 +3,7 @@
  * page can be deleted. Widgets that no longer fit are moved inside.
  */
 
-import { Dialog, Key, NumberField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { GRID_LIMITS, type GridPage } from '../../../shared/grid/grid.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { t } from '../../i18n/i18n.js';

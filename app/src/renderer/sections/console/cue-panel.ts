@@ -6,7 +6,7 @@
  * dialog; dragging it moves it in the list. Cues are added from the scenes of the show.
  */
 
-import { Key, Label, ListItem, Panel, SelectField, Stack, ValueDisplay, makeSortable } from '../../../framework/ts/index.js';
+import { Key, Label, ListItem, Panel, SelectField, Stack, ValueDisplay, makeSortable } from '../../../shared/framework/ts/index.js';
 import { canEdit, markEdit } from '../../show/edit-access.js';
 import { markMidi } from '../../midi/midi-target.js';
 import type { CueStackState } from '../../../shared/console/cue-stack.js';

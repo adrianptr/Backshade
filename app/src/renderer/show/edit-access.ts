@@ -7,7 +7,7 @@
  * ask canEdit.
  */
 
-import type { Component } from '../../framework/ts/index.js';
+import type { Component } from '../../shared/framework/ts/index.js';
 import type { SectionId } from '../sections/section-definitions.js';
 import { sectionAccess } from './operator-store.js';
 

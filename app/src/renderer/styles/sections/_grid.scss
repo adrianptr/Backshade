@@ -1,5 +1,5 @@
 // Grid section: virtual console with square cells sized to the width
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .grid-page {
     display: grid;

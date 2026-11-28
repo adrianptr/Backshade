@@ -2,7 +2,7 @@
  * Generates the icon sprite and the list of valid icon names.
  * Reads the SVG files in assets/icons/lucide (one per icon) and produces:
  * - dist/web/assets/icons.svg: sprite with one <symbol> per icon;
- * - src/framework/ts/icons/icon-names.ts: icon names as a TypeScript type.
+ * - src/shared/framework/ts/icons/icon-names.ts: icon names as a TypeScript type.
  */
 
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import path from 'node:path';
 const appDir = path.join(import.meta.dirname, '..');
 const sourceDir = path.join(appDir, 'assets', 'icons', 'lucide');
 const spriteFile = path.join(appDir, 'dist', 'web', 'assets', 'icons.svg');
-const namesFile = path.join(appDir, 'src', 'framework', 'ts', 'icons', 'icon-names.ts');
+const namesFile = path.join(appDir, 'src', 'shared', 'framework', 'ts', 'icons', 'icon-names.ts');
 
 const VIEW_BOX = '0 0 24 24';
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

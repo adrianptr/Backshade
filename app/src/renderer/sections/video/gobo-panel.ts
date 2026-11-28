@@ -17,7 +17,7 @@ import {
     TextArea,
     TextField,
     TimeField
-} from '../../../framework/ts/index.js';
+} from '../../../shared/framework/ts/index.js';
 import { EFFECT_FONTS } from '../../../shared/patch/matrix-effect.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import {

@@ -2,7 +2,7 @@
  * Navigation keys between sections: the key of the open section is active.
  */
 
-import { Key, Stack } from '../../framework/ts/index.js';
+import { Key, Stack } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import type { SectionDefinition, SectionId } from '../sections/section-definitions.js';
 import type { SectionNavigation } from './section-navigation.js';

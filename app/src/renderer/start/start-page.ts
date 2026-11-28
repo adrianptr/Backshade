@@ -3,7 +3,7 @@
  * computer on the left, recent shows on the right.
  */
 
-import { Stack } from '../../framework/ts/index.js';
+import { Stack } from '../../shared/framework/ts/index.js';
 import { showError } from '../dialogs/show-error.js';
 import { engine } from '../transport/engine.js';
 import { CurrentShowPanel } from './current-show-panel.js';

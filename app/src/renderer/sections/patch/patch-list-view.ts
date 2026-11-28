@@ -3,7 +3,7 @@
  * and the parts of the LED matrices.
  */
 
-import { Stack } from '../../../framework/ts/index.js';
+import { Stack } from '../../../shared/framework/ts/index.js';
 import { openRow } from './open-row.js';
 import type { PatchRow } from './patch-rows.js';
 import { UniverseTable } from './universe-table.js';

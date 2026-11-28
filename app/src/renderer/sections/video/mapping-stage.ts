@@ -7,7 +7,7 @@
  * and dragged points snap.
  */
 
-import { Component, create, trackPointerDrag } from '../../../framework/ts/index.js';
+import { Component, create, trackPointerDrag } from '../../../shared/framework/ts/index.js';
 import type { MappingPoint } from '../../../shared/video/mapping.js';
 import { loadSnap, snapPoint, type SnapSettings } from './mapping-snap.js';
 import { MappingZoom } from './mapping-zoom.js';

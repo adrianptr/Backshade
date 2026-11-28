@@ -3,7 +3,7 @@
  * returns the entered values, or null if cancelled.
  */
 
-import { Dialog, Key, TextField } from '../../framework/ts/index.js';
+import { Dialog, Key, TextField } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 
 /** Requested field */

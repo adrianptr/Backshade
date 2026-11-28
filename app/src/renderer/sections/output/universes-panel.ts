@@ -4,7 +4,7 @@
  * A universe without fixtures can be added to send it anyway.
  */
 
-import { Dialog, Key, Label, ListItem, NumberField, Panel, Stack } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, ListItem, NumberField, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import { formatPortAddress, outputUniverse, type OutputUniverse, type ShowOutput } from '../../../shared/output/output-config.js';
 import { MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';

@@ -4,7 +4,7 @@
  * is shown to administrators, and only with a show open.
  */
 
-import { HoldKey } from '../../framework/ts/index.js';
+import { HoldKey } from '../../shared/framework/ts/index.js';
 import type { MidiState } from '../../shared/midi/midi.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';

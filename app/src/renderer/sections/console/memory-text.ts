@@ -2,7 +2,7 @@
  * Texts of the memories of the simple console.
  */
 
-import type { SelectOption } from '../../../framework/ts/index.js';
+import type { SelectOption } from '../../../shared/framework/ts/index.js';
 import { CHASER_DIRECTIONS, type ChaserDirection, type MemoryKind } from '../../../shared/console/memories.js';
 import { t } from '../../i18n/i18n.js';
 

@@ -3,7 +3,7 @@
  * states, to develop them and compare them with docs/design.
  */
 
-import { Label, Stack } from '../../framework/ts/index.js';
+import { Label, Stack } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { ControlsSection } from './controls-section.js';
 import { DisplaysSection } from './displays-section.js';

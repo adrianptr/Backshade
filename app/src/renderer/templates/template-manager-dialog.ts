@@ -4,7 +4,7 @@
  * The list updates with the templates.changed event.
  */
 
-import { Dialog, Key, Label, Panel, Spacer, Stack } from '../../framework/ts/index.js';
+import { Dialog, Key, Label, Panel, Spacer, Stack } from '../../shared/framework/ts/index.js';
 import type { TemplateInfo } from '../../shared/transport/engine-api.js';
 import { askChoice } from '../dialogs/ask-choice.js';
 import { askText } from '../dialogs/ask-text.js';

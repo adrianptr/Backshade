@@ -5,7 +5,7 @@
  * section reads its state anew.
  */
 
-import { Dialog, Label } from '../../framework/ts/index.js';
+import { Dialog, Label } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { useChannel } from '../transport/engine.js';
 import { createWebSocketChannel } from '../transport/websocket-channel.js';

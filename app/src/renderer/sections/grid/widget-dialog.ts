@@ -4,7 +4,7 @@
  * an existing widget can be deleted.
  */
 
-import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField, type SelectOption } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField, type SelectOption } from '../../../shared/framework/ts/index.js';
 import {
     AUDIO_ACTIONS,
     CUE_ACTIONS,

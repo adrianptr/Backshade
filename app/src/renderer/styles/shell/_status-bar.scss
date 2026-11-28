@@ -1,5 +1,5 @@
 // Status bar: status text, section tabs in the middle, credit with the wordmark
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .status-bar {
     display: grid;

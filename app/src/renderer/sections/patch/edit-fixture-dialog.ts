@@ -4,7 +4,7 @@
  * cannot be changed.
  */
 
-import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { MAX_FIXTURE_NUMBER, MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import type { FixtureModeSummary, PatchEntry } from '../../../shared/transport/engine-api.js';

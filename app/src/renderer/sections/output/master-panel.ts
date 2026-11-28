@@ -4,7 +4,7 @@
  * same level.
  */
 
-import { Fader, Label, LIGHT_SCALE, Panel, RangeInput, Stack } from '../../../framework/ts/index.js';
+import { Fader, Label, LIGHT_SCALE, Panel, RangeInput, Stack } from '../../../shared/framework/ts/index.js';
 import { markMidi } from '../../midi/midi-target.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';

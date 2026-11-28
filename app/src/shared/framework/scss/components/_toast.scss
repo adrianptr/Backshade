@@ -1,0 +1,40 @@
+// Notices at the top centre, over dialogs too: flat, with a strong accent edge
+@use '../tokens' as *;
+
+.toast-host {
+    position: fixed;
+    z-index: 200;
+    top: space(12);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: space(8);
+    width: 520px;
+    max-width: calc(100% - #{space(24)});
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    flex-direction: column;
+    gap: space(4);
+    padding: space(12) space(16);
+    border: 2px solid color('accent');
+    border-radius: $radius-panel;
+    background: color('panel');
+    text-align: center;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.toast__title {
+    font-size: $font-size-large;
+    font-weight: $font-weight-medium;
+    color: color('accent');
+}
+
+.toast__text {
+    color: color('text');
+}

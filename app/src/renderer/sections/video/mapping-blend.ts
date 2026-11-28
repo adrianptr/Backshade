@@ -3,7 +3,7 @@
  * of its zone, the curve and the gamma, and the black level compensation.
  */
 
-import { ChoiceKeys, Label, NumberField, Stack } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Label, NumberField, Stack } from '../../../shared/framework/ts/index.js';
 import { BLEND_EDGES, BLEND_LIMITS, type BlendEdge, type BlendEdgeName, type OutputBlend } from '../../../shared/video/blend.js';
 import { t } from '../../i18n/i18n.js';
 

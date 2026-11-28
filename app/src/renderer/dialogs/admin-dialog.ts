@@ -4,7 +4,7 @@
  * the only other way out is closing the show.
  */
 
-import { Dialog, Key } from '../../framework/ts/index.js';
+import { Dialog, Key } from '../../shared/framework/ts/index.js';
 import { uniformAccess } from '../../shared/show/operators.js';
 import { t } from '../i18n/i18n.js';
 import { closeShow } from '../show/show-commands.js';

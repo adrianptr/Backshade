@@ -4,7 +4,7 @@
  * Cancel brings back the color it had.
  */
 
-import { ColorWheel, Component, Dialog, Emitter, Key, create, hexToRgb, rgbToHex, type Unsubscribe } from '../../../framework/ts/index.js';
+import { ColorWheel, Component, Dialog, Emitter, Key, create, hexToRgb, rgbToHex, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import { colorWheelLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
 

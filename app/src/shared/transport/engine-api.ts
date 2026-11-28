@@ -5,7 +5,7 @@
  * can come from remote clients.
  */
 
-import type { SessionState, ShowUpdate } from '../session/session.js';
+import type { SessionActivity, SessionState } from '../session/session.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
@@ -762,8 +762,10 @@ export interface EngineEvents {
     'audio.stateChanged': { state: AudioPlayback };
     /** The video outputs of the open show have changed */
     'session.changed': { state: SessionState };
-    /** Node: the master updated the show */
-    'session.updated': { update: ShowUpdate };
+    /** Node: joining, the show had changed since its copy */
+    'session.updated': { savedAt: string };
+    /** Another machine of the session changed the show */
+    'session.activity': { activity: SessionActivity };
     'video.changed': Record<string, never>;
     /** MIDI ports or learn changed */
     'midi.stateChanged': { state: MidiState };

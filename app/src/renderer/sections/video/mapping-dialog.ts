@@ -6,7 +6,7 @@
  * and are not undone by Cancel.
  */
 
-import { Checkbox, ChoiceKeys, Dialog, Key, Label, ListItem, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Checkbox, ChoiceKeys, Dialog, Key, Label, ListItem, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { CORNER_MARGIN, FULL_CORNERS, FULL_CROP, MAX_SURFACES, MESH_POINTS, homography, normalizeSurfaces, regularMesh, resampleMesh, unproject, type Crop, type MappingPoint, type MappingSurface, type Mesh } from '../../../shared/video/mapping.js';
 import { mappingOf, type OutputMapping } from '../../../shared/video/mapping-preset.js';
 import type { OutputComposition, ShowVideo, VideoOutputConfig } from '../../../shared/video/video.js';

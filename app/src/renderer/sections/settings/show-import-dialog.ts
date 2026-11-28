@@ -6,7 +6,7 @@
  * takes a place already used offers add, replace or skip.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, Spacer, Stack, type Component } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, Spacer, Stack, type Component } from '../../../shared/framework/ts/index.js';
 import {
     IMPORT_CATEGORIES,
     IMPORT_KIND_CATEGORY,

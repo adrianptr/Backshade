@@ -5,7 +5,7 @@
  * administrator) no working section is shown.
  */
 
-import { Emitter, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import { effectiveAccess, type OperatorSection, type OperatorState, type SectionAccess } from '../../shared/show/operators.js';
 import { MAIN_SECTIONS, type SectionId } from '../sections/section-definitions.js';
 import { engine } from '../transport/engine.js';

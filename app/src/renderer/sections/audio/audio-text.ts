@@ -2,7 +2,7 @@
  * Texts of the audio player: times of an item.
  */
 
-import { formatDuration } from '../../../framework/ts/index.js';
+import { formatDuration } from '../../../shared/framework/ts/index.js';
 import type { AudioItem } from '../../../shared/audio/audio.js';
 import { t } from '../../i18n/i18n.js';
 

@@ -4,7 +4,7 @@
  * of the administrator of a show without operators.
  */
 
-import { Label, Stack, TextField } from '../../framework/ts/index.js';
+import { Label, Stack, TextField } from '../../shared/framework/ts/index.js';
 import { isValidPin, OPERATOR_NAME_LENGTH, PIN_LENGTH } from '../../shared/show/operators.js';
 import { t } from '../i18n/i18n.js';
 

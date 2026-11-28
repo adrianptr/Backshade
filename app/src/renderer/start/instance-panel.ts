@@ -4,7 +4,7 @@
  * QR code.
  */
 
-import { Key, Label, Panel, Stack } from '../../framework/ts/index.js';
+import { Key, Label, Panel, Stack } from '../../shared/framework/ts/index.js';
 import { INSTANCE_NAME_LENGTH } from '../../shared/remote/instance.js';
 import { askText } from '../dialogs/ask-text.js';
 import { showError } from '../dialogs/show-error.js';

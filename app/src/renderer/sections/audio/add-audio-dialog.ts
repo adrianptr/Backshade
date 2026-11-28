@@ -3,7 +3,7 @@
  * pressed to choose it; files are added in the order chosen.
  */
 
-import { Dialog, Key, Label, Stack } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, Stack } from '../../../shared/framework/ts/index.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';

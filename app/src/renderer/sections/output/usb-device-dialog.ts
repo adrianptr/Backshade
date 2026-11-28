@@ -4,7 +4,7 @@
  * workstation, so the changes are saved at once and are not show changes.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, type SelectOption } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, type SelectOption } from '../../../shared/framework/ts/index.js';
 import { USB_DMX_TYPES, type UsbDmxDevice, type UsbDmxType } from '../../../shared/output/usb-dmx.js';
 import { MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import type { SerialPortInfo } from '../../../shared/transport/engine-api.js';

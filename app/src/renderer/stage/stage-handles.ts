@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { Emitter, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import { STAGE_ANGLE, STAGE_GRID, STAGE_LIFT, type StageVector } from '../../shared/stage/stage.js';
 import type { StageScene } from './stage-scene.js';
 import type { StageView } from './stage-view.js';

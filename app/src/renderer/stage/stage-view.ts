@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Component, create } from '../../framework/ts/index.js';
+import { Component, create } from '../../shared/framework/ts/index.js';
 import { STAGE_GRID } from '../../shared/stage/stage.js';
 
 /** Camera view */

@@ -16,6 +16,8 @@ export interface RequestContext {
     transport: 'ipc' | 'remote' | 'internal' | 'node';
     /** Operator of a node */
     operatorId?: string;
+    /** Machine of a node */
+    node?: string;
 }
 
 /**
@@ -33,10 +35,18 @@ export type MethodHandler<M extends EngineMethod> = (
 /** Takes a request elsewhere (a node sends it to the master); null to run it here */
 export type RequestForwarder = (method: string, params: unknown, id: number, context: RequestContext) => Promise<ResponseMessage> | null;
 
+/** Watches a request that runs here; what it returns is called when it ends */
+export type RequestWatcher = (method: EngineMethod, context: RequestContext) => (ok: boolean) => void;
+
 export class RequestRouter {
     private readonly handlers = new Map<string, MethodHandler<EngineMethod>>();
     private guard: RequestGuard | null = null;
     private forwarder: RequestForwarder | null = null;
+    private watcher: RequestWatcher | null = null;
+
+    setWatcher(watcher: RequestWatcher): void {
+        this.watcher = watcher;
+    }
 
     setForwarder(forwarder: RequestForwarder): void {
         this.forwarder = forwarder;
@@ -83,11 +93,15 @@ export class RequestRouter {
             };
         }
 
+        let done: ((ok: boolean) => void) | null = null;
         try {
             this.guard?.(message.method as EngineMethod, context);
+            done = this.watcher?.(message.method as EngineMethod, context) ?? null;
             const result = await handler(message.params, context);
+            done?.(true);
             return { type: 'response', id: message.id, ok: true, result };
         } catch (error) {
+            done?.(false);
             if (error instanceof EngineError) {
                 return { type: 'response', id: message.id, ok: false, error: { code: error.code, message: error.message } };
             }

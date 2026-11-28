@@ -3,7 +3,7 @@
  * validation problems and summaries of definitions.
  */
 
-import type { SelectGroup, SelectOption } from '../../framework/ts/index.js';
+import type { SelectGroup, SelectOption } from '../../shared/framework/ts/index.js';
 import {
     ATTRIBUTE_GROUPS,
     CAPABILITY_KINDS,

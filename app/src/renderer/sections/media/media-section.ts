@@ -3,7 +3,7 @@
  * into the media/ folder of the show. It updates with the media.changed event.
  */
 
-import { icon, Key, Label, Panel, Spacer, Stack, type Component, type IconName } from '../../../framework/ts/index.js';
+import { icon, Key, Label, Panel, Spacer, Stack, type Component, type IconName } from '../../../shared/framework/ts/index.js';
 import type { MediaKind } from '../../../shared/show/media-kinds.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import { askChoice } from '../../dialogs/ask-choice.js';

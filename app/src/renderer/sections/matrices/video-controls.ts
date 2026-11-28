@@ -3,7 +3,7 @@
  * output, the whole program or one layer, and the area of the picture.
  */
 
-import { Key, Label, SelectField, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, SelectField, Stack } from '../../../shared/framework/ts/index.js';
 import type { VideoArea } from '../../../shared/patch/matrix-effect.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';

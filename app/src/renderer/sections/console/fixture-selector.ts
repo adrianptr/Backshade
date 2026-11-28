@@ -8,7 +8,7 @@
  * a new group.
  */
 
-import { Emitter, Key, Label, Stack, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Emitter, Key, Label, Stack, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { FixtureGroup } from '../../../shared/patch/groups.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { askText } from '../../dialogs/ask-text.js';

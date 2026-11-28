@@ -4,7 +4,7 @@
  * (scenes and chasers), the live cues and the attributes panel.
  */
 
-import { Stack } from '../../../framework/ts/index.js';
+import { Stack } from '../../../shared/framework/ts/index.js';
 import { AttributesPanel } from './attributes-panel.js';
 import { CuePanel } from './cue-panel.js';
 import { DeskControls } from './desk-controls.js';

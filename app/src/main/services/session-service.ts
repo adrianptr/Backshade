@@ -9,10 +9,12 @@
 
 import path from 'node:path';
 import { app } from 'electron';
+import { effectiveAccess } from '../../shared/show/operators';
 import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
-import type { SessionState } from '../../shared/session/session';
+import type { ActivityMessage, SessionActivity, SessionState } from '../../shared/session/session';
 import type { ShowSummary } from '../../shared/transport/engine-api';
 import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
+import { METHOD_RULES } from '../operators/method-rules';
 import { Discovery } from '../network/discovery';
 import { setShowMediaFolder } from '../protocol/show-media-route';
 import { HeldControls } from '../remote/held-controls';
@@ -64,8 +66,14 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             controls = new HeldControls();
             held.set(nodeId, controls);
         }
+        // Saving is an edit: only who can edit something saves the show of the master
+        const operator = session.operators().find((item) => item.id === operatorId);
+        if (message.method === 'show.save' && (operator === undefined || !Object.values(effectiveAccess(operator)).includes('edit'))) {
+            const refused: ResponseMessage = { type: 'response', id: message.id, ok: false, error: { code: 'operator-not-allowed', message: 'This operator cannot edit' } };
+            return JSON.stringify(refused);
+        }
         controls.follow(message.method, message.params);
-        return JSON.stringify(await router.handle(message, { transport: 'node', operatorId }));
+        return JSON.stringify(await router.handle(message, { transport: 'node', operatorId, node: nodeId }));
     };
     const master: SessionMaster = new SessionMaster({
         show: showName,
@@ -89,6 +97,43 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         }
     });
 
+    // Who changes the show is told to the other machines
+    const watching = new Set<Set<string>>();
+    router.setWatcher((method, context) => {
+        const rule = METHOD_RULES[method];
+        const changes = rule?.kind === 'edit' || rule?.kind === 'admin' || method === 'show.save' || method === 'show.rename' || method === 'show.updateSettings';
+        if (!master.isOpen || context.transport === 'internal' || !changes) {
+            return () => undefined;
+        }
+        const parts = new Set<string>();
+        watching.add(parts);
+        return (ok) => {
+            watching.delete(parts);
+            if (ok && (method === 'show.rename' || method === 'show.updateSettings')) {
+                parts.add('settings');
+            }
+            const saved = method === 'show.save';
+            const operator = context.transport === 'node' ? session.operators().find((item) => item.id === context.operatorId) : operators.current()?.operator;
+            if (!ok || operator === undefined || (!saved && parts.size === 0)) {
+                return;
+            }
+            const activity: SessionActivity = {
+                operator: operator.name,
+                machine: context.node === undefined ? machineIdentity().name : master.machineName(context.node),
+                master: context.node === undefined,
+                parts: [...parts],
+                saved
+            };
+            const message: ActivityMessage = { type: 'activity', activity };
+            master.broadcastBut(context.node ?? null, JSON.stringify(message));
+            // The master is told of what the nodes do
+            if (context.node !== undefined) {
+                bus.emit('session.activity', { activity });
+            }
+        };
+    });
+    const changed = (part: string): void => watching.forEach((parts) => parts.add(part));
+
     // Node side: the interface works on the show of the master
     let mirroring = false;
     const node = new SessionNode(
@@ -97,7 +142,8 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             if (joined !== null && !joined.lost) {
                 // Media come from the copy of this machine
                 setShowMediaFolder(node.copyFolder);
-                if (!mirroring) {
+                // The show is asked once the connection can carry the request
+                if (!mirroring && joined.connected) {
                     mirroring = true;
                     void enter();
                 }
@@ -115,7 +161,8 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             }
         },
         (showId) => path.join(app.getPath('documents'), 'Backshade', 'Sessions', showId),
-        (update) => bus.emit('session.updated', { update })
+        (savedAt) => bus.emit('session.updated', { savedAt }),
+        (activity) => bus.emit('session.activity', { activity })
     );
     // While mirroring, the events of this engine about a show would hide the master's
     bus.setGate((event) => node.state === null || isLocalEvent(event));
@@ -156,6 +203,9 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
     let dirty = false;
 
     session.onContentChange((part) => {
+        if (part !== 'all') {
+            changed(part);
+        }
         if (part === 'all') {
             // Another show, or none: the session was of the one before
             master.close();
@@ -185,6 +235,7 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             }
             dirty = next;
         } else if (message.event === 'media.changed') {
+            changed('media');
             filesChanged();
         }
     });

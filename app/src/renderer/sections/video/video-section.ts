@@ -6,7 +6,7 @@
  * time, on this output or on all.
  */
 
-import { Key, Label, NumberField, Panel, Spacer, Stack, makeSortable } from '../../../framework/ts/index.js';
+import { Key, Label, NumberField, Panel, Spacer, Stack, makeSortable } from '../../../shared/framework/ts/index.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
 import type { GoboContext } from '../../../shared/video/text-gobo.js';

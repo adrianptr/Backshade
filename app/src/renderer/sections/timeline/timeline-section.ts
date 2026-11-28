@@ -9,7 +9,7 @@
  * playhead, Home goes to the start.
  */
 
-import { Key, Label, Panel, ReadoutDisplay, SelectField, Spacer, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, Panel, ReadoutDisplay, SelectField, Spacer, Stack } from '../../../shared/framework/ts/index.js';
 import { canEdit, markEdit } from '../../show/edit-access.js';
 import { markMidi } from '../../midi/midi-target.js';
 import { barPosition, newTrack, TRACK_KINDS, type Timeline, type TimelineState, type TrackKind } from '../../../shared/timeline/timeline.js';

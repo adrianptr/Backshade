@@ -1831,11 +1831,28 @@
       "copying": "Copia dello show: {done} di {total} file",
       "copyReady": "Copia dello show aggiornata al salvataggio del {date}",
       "copyFailed": "Non è stato possibile aggiornare la copia dello show.",
-      "updateTitle": "Il master ha aggiornato lo show",
-      "updateText": "Modifiche ricevute dal salvataggio del {date}:",
-      "updateShow": "Show (impostazioni, scene, timeline e il resto)",
-      "updateMore": "e altri {count} file",
-      "updateSeen": "Ho visto"
+      "updateTitle": "Lo show è stato aggiornato",
+      "updateText": "Lo show è cambiato mentre questa macchina era spenta. Ora lavori sul salvataggio del {date}.",
+      "updateSeen": "Ho visto",
+      "fromNode": "{operator} sul nodo \"{machine}\"",
+      "fromMaster": "{operator} sul master \"{machine}\"",
+      "changed": "Ha modificato: {parts}",
+      "savedShow": "Ha salvato lo show",
+      "parts": {
+        "patch": "Patch",
+        "output": "Uscite",
+        "memories": "Scene e cue",
+        "grid": "Griglia",
+        "audio": "Audio",
+        "video": "Video",
+        "mixers": "Mixer",
+        "midi": "MIDI",
+        "timelines": "Timeline",
+        "operators": "Operatori",
+        "stage": "Palco 3D",
+        "media": "Media",
+        "settings": "Impostazioni dello show"
+      }
     }
   }
 }

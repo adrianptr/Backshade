@@ -4,7 +4,7 @@
  * only the address, never the PIN.
  */
 
-import { ChoiceKeys, Label, QrView, Stack } from '../../framework/ts/index.js';
+import { ChoiceKeys, Label, QrView, Stack } from '../../shared/framework/ts/index.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { engine } from '../transport/engine.js';

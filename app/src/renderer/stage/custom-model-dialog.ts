@@ -4,7 +4,7 @@
  * the personal library. An existing model can also be removed.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, Stack, TextField } from '../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, Stack, TextField } from '../../shared/framework/ts/index.js';
 import { MODEL_AXES, MODEL_UNITS, modelDimensions, type CustomModel, type ModelAxis, type ModelUnit } from '../../shared/stage/custom-model.js';
 import { askChoice } from '../dialogs/ask-choice.js';
 import { libraryCheckbox } from '../dialogs/library-choice.js';

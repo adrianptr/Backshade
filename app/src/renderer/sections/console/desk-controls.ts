@@ -5,7 +5,7 @@
  * every window shows the same positions.
  */
 
-import { Fader, Key, Label, LIGHT_SCALE, Panel, RangeInput, Stack } from '../../../framework/ts/index.js';
+import { Fader, Key, Label, LIGHT_SCALE, Panel, RangeInput, Stack } from '../../../shared/framework/ts/index.js';
 import { markMidi } from '../../midi/midi-target.js';
 import type { PresetDeskState, PresetMaster } from '../../../shared/console/preset-desk.js';
 import { showError } from '../../dialogs/show-error.js';

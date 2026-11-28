@@ -2,7 +2,7 @@
  * Import from another show, in the show settings: opens the import dialog.
  */
 
-import { Key, Label, Panel, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { openShowImportDialog } from './show-import-dialog.js';
 

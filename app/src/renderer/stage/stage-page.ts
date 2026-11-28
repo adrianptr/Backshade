@@ -3,7 +3,7 @@
  * operator sees the stage, otherwise why it is not shown.
  */
 
-import { Label, Stack } from '../../framework/ts/index.js';
+import { Label, Stack } from '../../shared/framework/ts/index.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { accessTo, isLocked, onOperatorChange } from '../show/operator-store.js';

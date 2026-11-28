@@ -1,5 +1,5 @@
 // Main structure: it fills the whole window, only the central area scrolls
-@use 'framework/scss/tokens' as *;
+@use 'shared/framework/scss/tokens' as *;
 
 .app-shell {
     height: 100%;

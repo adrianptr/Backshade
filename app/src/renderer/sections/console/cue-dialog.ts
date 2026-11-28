@@ -3,7 +3,7 @@
  * of the scene) and follow time (empty for a manual Go), or deletes it.
  */
 
-import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { CUE_NOTE_MAX_LENGTH, CUE_NUMBER_LIMITS, type Cue, type SceneSummary } from '../../../shared/console/memories.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';
 import { showError } from '../../dialogs/show-error.js';

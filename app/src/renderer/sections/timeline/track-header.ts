@@ -4,7 +4,7 @@
  * the settings of the track; dragging the header moves the track.
  */
 
-import { Component, Emitter, SquareKey, create, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Component, Emitter, SquareKey, create, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { Track } from '../../../shared/timeline/timeline.js';
 import { t } from '../../i18n/i18n.js';
 

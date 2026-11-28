@@ -4,7 +4,7 @@
  * the scenes of the console, the cues and the mixer tracks of the timelines.
  */
 
-import { Key, Label, ListItem, Panel, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, ListItem, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import type { ShowMixer } from '../../../shared/mixers/mixers.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t, type TextKey } from '../../i18n/i18n.js';

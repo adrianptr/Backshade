@@ -2,7 +2,7 @@
  * Catalog section with the displays: digits, channel and value.
  */
 
-import { ChannelDisplay, Panel, ReadoutDisplay, Stack, ValueDisplay } from '../../framework/ts/index.js';
+import { ChannelDisplay, Panel, ReadoutDisplay, Stack, ValueDisplay } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 
 export class DisplaysSection extends Panel {

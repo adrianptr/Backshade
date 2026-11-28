@@ -4,7 +4,7 @@
  * active while what it controls is on.
  */
 
-import { Key } from '../../../../framework/ts/index.js';
+import { Key } from '../../../../shared/framework/ts/index.js';
 import type { GridWidget } from '../../../../shared/grid/grid.js';
 import type { GridStore } from '../grid-store.js';
 import { isMomentary, linkActive, pressLink } from '../widget-links.js';

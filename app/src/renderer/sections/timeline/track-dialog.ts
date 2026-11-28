@@ -4,7 +4,7 @@
  * the track can be deleted (a folder gives its tracks to its own parent).
  */
 
-import { Dialog, Key, LinearSlider, NumberField, SelectField, Stack, TextField, Label } from '../../../framework/ts/index.js';
+import { Dialog, Key, LinearSlider, NumberField, SelectField, Stack, TextField, Label } from '../../../shared/framework/ts/index.js';
 import { MAX_VIDEO_LAYERS } from '../../../shared/video/video.js';
 import { TRACK_HEIGHT, type AutomationTarget, type Timeline, type Track } from '../../../shared/timeline/timeline.js';
 import { t } from '../../i18n/i18n.js';

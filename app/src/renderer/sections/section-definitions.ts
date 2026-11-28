@@ -4,7 +4,7 @@
  * that creates its content, called only when the section is opened.
  */
 
-import type { Component, IconName } from '../../framework/ts/index.js';
+import type { Component, IconName } from '../../shared/framework/ts/index.js';
 import type { TextKey } from '../i18n/i18n.js';
 import { StartPage } from '../start/start-page.js';
 import { AudioSection } from './audio/audio-section.js';

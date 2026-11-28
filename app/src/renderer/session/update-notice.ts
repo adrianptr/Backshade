@@ -1,44 +1,51 @@
 /**
- * Notice on a node that the master updated the show: after joining, when it
- * changed while the node was off, and at every save while it is in. The
- * operator only takes note (decided by the human).
+ * Notices of the changes made in a session. Joining a node whose copy was
+ * behind, a dialog tells that the show changed while it was off, to be taken
+ * note of. While in, a notice at the top tells which operator, on which
+ * machine, changed what (both decided by the human).
  */
 
-import { Dialog, Key, Label, Stack, type Unsubscribe } from '../../framework/ts/index.js';
-import type { ShowUpdate } from '../../shared/session/session.js';
+import { Dialog, Key, Label, hasToast, showToast, type Unsubscribe } from '../../shared/framework/ts/index.js';
+import type { SessionActivity } from '../../shared/session/session.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import { engine } from '../transport/engine.js';
 
-/** Files named in the notice, the others only counted */
-const NAMED = 6;
+/** Changes told in the notice of each operator while it is on the page */
+const pending = new Map<string, { parts: Set<string>; saved: boolean }>();
 
-let open: Dialog | null = null;
-
-function show({ savedAt, files }: ShowUpdate): void {
-    // A newer update takes the place of one not read yet
-    open?.close();
+function joined(savedAt: string): void {
     const dialog = new Dialog({ title: t('session.updateTitle') });
-    open = dialog;
-    const date = new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(savedAt));
-    const names = files.map((file) => file === 'show.json' ? t('session.updateShow') : file.split('/').pop() ?? file);
-    dialog.append(
-        new Label({ text: t('session.updateText', { date }) }),
-        new Stack({ gap: 4, children: names.slice(0, NAMED).map((name) => new Label({ text: name, size: 'small', tone: 'secondary' })) }),
-        ...(names.length > NAMED ? [new Label({ text: t('session.updateMore', { count: names.length - NAMED }), size: 'small', tone: 'secondary' })] : [])
-    );
-    const close = (): void => {
-        dialog.close();
-        if (open === dialog) {
-            open = null;
-        }
-    };
+    const date = new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(savedAt));
+    dialog.append(new Label({ text: t('session.updateText', { date }) }));
     const seen = new Key({ label: t('session.updateSeen'), state: 'active' });
-    seen.onPress(close);
+    seen.onPress(() => dialog.close());
     dialog.addActions(seen);
-    dialog.onCancel(close);
+    dialog.onCancel(() => dialog.close());
     dialog.open();
 }
 
+function activity({ operator, machine, master, parts, saved }: SessionActivity): void {
+    const key = `${operator} ${machine}`;
+    let told = pending.get(key);
+    // A notice gone starts anew
+    if (told === undefined || !hasToast(key)) {
+        told = { parts: new Set(), saved: false };
+        pending.set(key, told);
+    }
+    parts.forEach((part) => told.parts.add(part));
+    told.saved ||= saved;
+    const areas = [...told.parts].map((part) => t(`session.parts.${part}` as 'session.parts.patch')).join(', ');
+    const what = [
+        ...(areas === '' ? [] : [t('session.changed', { parts: areas })]),
+        ...(told.saved ? [t('session.savedShow')] : [])
+    ].join('. ');
+    showToast(key, t(master ? 'session.fromMaster' : 'session.fromNode', { operator, machine }), what);
+}
+
 export function startUpdateNotice(): Unsubscribe {
-    return engine().on('session.updated', ({ update }) => show(update));
+    const stop = [
+        engine().on('session.updated', ({ savedAt }) => joined(savedAt)),
+        engine().on('session.activity', ({ activity: item }) => activity(item))
+    ];
+    return () => stop.forEach((unsubscribe) => unsubscribe());
 }

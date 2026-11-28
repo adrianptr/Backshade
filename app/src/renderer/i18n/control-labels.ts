@@ -3,7 +3,7 @@
  * (time picker, color wheel).
  */
 
-import type { ColorWheelLabels, TimePickerLabels } from '../../framework/ts/index.js';
+import type { ColorWheelLabels, TimePickerLabels } from '../../shared/framework/ts/index.js';
 import { t } from './i18n.js';
 
 /**

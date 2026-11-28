@@ -4,7 +4,7 @@
  * operator who entered cannot be deleted.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import {
     OPERATOR_NAME_LENGTH,
     OPERATOR_SECTIONS,

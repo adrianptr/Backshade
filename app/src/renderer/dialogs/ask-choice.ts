@@ -3,7 +3,7 @@
  * choice made, or null if the dialog is cancelled with Esc.
  */
 
-import { Dialog, Key, Label } from '../../framework/ts/index.js';
+import { Dialog, Key, Label } from '../../shared/framework/ts/index.js';
 
 /** Choice offered to the user */
 export interface Choice<T extends string> {

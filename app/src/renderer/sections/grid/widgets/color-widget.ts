@@ -3,7 +3,7 @@
  * wheel; the red, green and blue channels of the group follow it live.
  */
 
-import { hexToRgb } from '../../../../framework/ts/index.js';
+import { hexToRgb } from '../../../../shared/framework/ts/index.js';
 import type { GridWidget } from '../../../../shared/grid/grid.js';
 import { ColorSwatch } from '../../matrices/color-swatch.js';
 import { setGroupAttributes } from '../group-attributes.js';

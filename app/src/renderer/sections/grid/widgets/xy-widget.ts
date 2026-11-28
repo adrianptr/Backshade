@@ -2,7 +2,7 @@
  * XY pad of the grid: pan (x) and tilt (y) of the fixtures of a group.
  */
 
-import { XyPad } from '../../../../framework/ts/index.js';
+import { XyPad } from '../../../../shared/framework/ts/index.js';
 import type { GridWidget } from '../../../../shared/grid/grid.js';
 import { setGroupAttributes } from '../group-attributes.js';
 import type { GridStore } from '../grid-store.js';

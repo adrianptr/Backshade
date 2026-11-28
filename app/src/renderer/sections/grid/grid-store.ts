@@ -5,7 +5,7 @@
  * tells the widgets when something changes.
  */
 
-import { Emitter, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { PresetDeskState } from '../../../shared/console/preset-desk.js';
 import type { AudioPlayback, ShowAudio } from '../../../shared/audio/audio.js';
 import type { ShowTimer, TimerState } from '../../../shared/video/show-timer.js';

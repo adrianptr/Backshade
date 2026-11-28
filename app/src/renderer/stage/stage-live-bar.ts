@@ -3,7 +3,7 @@
  * beams, strobe and shadows, and the frames really drawn.
  */
 
-import { Emitter, Key, Label, SelectField, Stack, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, Key, Label, SelectField, Stack, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { FRAME_RATES, HAZE_LEVELS, QUALITY_CHOICES, saveLiveSettings, type LiveSettings, type QualityLevel } from './stage-live-settings.js';
 

@@ -3,7 +3,7 @@
  * in the timecode rate of the show, moved on with the clock of this window.
  */
 
-import type { ReadoutDisplay, Unsubscribe } from '../../framework/ts/index.js';
+import type { ReadoutDisplay, Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { TimelineState } from '../../shared/timeline/timeline.js';
 import { frameRate, timecode } from '../sections/timeline/timeline-time.js';
 import { engine } from '../transport/engine.js';

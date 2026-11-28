@@ -4,7 +4,7 @@
  * The unit (0 to 255 or percent) is remembered per device.
  */
 
-import { ChoiceKeys, Key, Label, LocalPreference, Panel, Stack } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, LocalPreference, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';

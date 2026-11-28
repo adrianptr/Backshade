@@ -5,7 +5,7 @@
  * is remembered per device. It updates with the patch.changed event.
  */
 
-import { Key, Label, LocalPreference, Panel, Spacer, Stack, type Component } from '../../../framework/ts/index.js';
+import { Key, Label, LocalPreference, Panel, Spacer, Stack, type Component } from '../../../shared/framework/ts/index.js';
 import { markEdit } from '../../show/edit-access.js';
 import type { MatrixEntry } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';

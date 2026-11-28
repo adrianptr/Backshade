@@ -3,7 +3,7 @@
  * the key to leave. The view of the other instance fills the window below.
  */
 
-import { Component, create, Key, Label, Spacer, Stack } from '../../framework/ts/index.js';
+import { Component, create, Key, Label, Spacer, Stack } from '../../shared/framework/ts/index.js';
 import type { DiscoveredInstance } from '../../shared/remote/instance.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';

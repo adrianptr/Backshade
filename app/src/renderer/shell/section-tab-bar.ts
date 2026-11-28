@@ -4,7 +4,7 @@
  * active; without an open show the tabs are disabled.
  */
 
-import { TabBar } from '../../framework/ts/index.js';
+import { TabBar } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { isMainSectionId, MAIN_SECTIONS, type SectionId } from '../sections/section-definitions.js';
 import { isSectionVisible, onOperatorChange } from '../show/operator-store.js';

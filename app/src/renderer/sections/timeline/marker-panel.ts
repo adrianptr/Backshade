@@ -7,7 +7,7 @@
  * with the armed bar.
  */
 
-import { Emitter, Key, Label, ListItem, Panel, Stack, ValueDisplay, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Emitter, Key, Label, ListItem, Panel, Stack, ValueDisplay, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import type { Marker, Timeline } from '../../../shared/timeline/timeline.js';
 import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';

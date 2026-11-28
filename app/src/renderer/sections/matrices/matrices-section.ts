@@ -4,7 +4,7 @@
  * its live effect. Matrices are added and changed in the Patch section.
  */
 
-import { Key, Label, Panel, Stack } from '../../../framework/ts/index.js';
+import { Key, Label, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import type { MatrixEffect } from '../../../shared/patch/matrix-effect.js';
 import type { MatrixEntry } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';

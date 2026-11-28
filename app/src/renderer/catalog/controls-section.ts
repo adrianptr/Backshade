@@ -17,7 +17,7 @@ import {
     ValueDisplay,
     type ChannelColor,
     type FaderTick
-} from '../../framework/ts/index.js';
+} from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { bindControlValue } from '../preferences/control-values.js';
 

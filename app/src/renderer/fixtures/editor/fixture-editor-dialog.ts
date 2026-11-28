@@ -5,7 +5,7 @@
  * listed; closing with unsaved changes asks first.
  */
 
-import { Dialog, Key, Stack } from '../../../framework/ts/index.js';
+import { Dialog, Key, Stack } from '../../../shared/framework/ts/index.js';
 import type { FixtureDefinition } from '../../../shared/fixtures/fixture-definition.js';
 import { validateFixture } from '../../../shared/fixtures/validate-fixture.js';
 import { askChoice } from '../../dialogs/ask-choice.js';

@@ -5,7 +5,7 @@
  * editor panels can be rebuilt. Name and value edits do not notify.
  */
 
-import { Emitter, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import {
     FIXTURE_FORMAT_VERSION,
     type FixtureCapability,

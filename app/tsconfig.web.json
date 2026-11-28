@@ -15,7 +15,6 @@
   },
   "include": [
     "src/renderer/**/*.ts",
-    "src/framework/ts/**/*.ts",
     "src/shared/**/*.ts"
   ]
 }

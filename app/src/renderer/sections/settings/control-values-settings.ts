@@ -3,7 +3,7 @@
  * separately for faders and knobs and saved on this device.
  */
 
-import { ChoiceKeys, Label, Panel, Stack } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Label, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { displayMode, setDisplayMode, type ControlKind, type ValueDisplayMode } from '../../preferences/control-display.js';
 

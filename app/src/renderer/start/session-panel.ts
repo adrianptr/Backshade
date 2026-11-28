@@ -3,7 +3,7 @@
  * open, joining one without a show, and the machines in it.
  */
 
-import { Key, Label, Panel, Stack } from '../../framework/ts/index.js';
+import { Key, Label, Panel, Stack } from '../../shared/framework/ts/index.js';
 import type { CopyState, SessionState } from '../../shared/session/session.js';
 import { showError } from '../dialogs/show-error.js';
 import { currentLocale, t } from '../i18n/i18n.js';

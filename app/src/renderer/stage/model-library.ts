@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { fetchJson } from '../../framework/ts/index.js';
+import { fetchJson } from '../../shared/framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
 import { SCREEN_MODELS, newScreen, screenWidth } from '../../shared/stage/screen.js';
 import { loadCustomModel } from './custom-model-loader.js';

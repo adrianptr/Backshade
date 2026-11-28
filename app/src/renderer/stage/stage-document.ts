@@ -4,7 +4,7 @@
  * change of the show.
  */
 
-import { Emitter, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
 import type { StageObject } from '../../shared/stage/stage.js';
 import { showError } from '../dialogs/show-error.js';

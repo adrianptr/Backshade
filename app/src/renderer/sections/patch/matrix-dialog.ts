@@ -5,7 +5,7 @@
  * the matrix continues by itself on the next universes.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { findFreeAddress, findFreeNumber } from '../../../shared/patch/address-map.js';
 import {

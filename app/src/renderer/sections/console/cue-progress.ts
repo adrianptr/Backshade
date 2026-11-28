@@ -4,7 +4,7 @@
  * clock of this window, so it needs no event while it runs.
  */
 
-import { Component, create, Label, Stack, formatDuration } from '../../../framework/ts/index.js';
+import { Component, create, Label, Stack, formatDuration } from '../../../shared/framework/ts/index.js';
 import type { CueTiming } from '../../../shared/console/cue-stack.js';
 
 export class CueProgress extends Stack {

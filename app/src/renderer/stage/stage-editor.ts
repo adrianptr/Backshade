@@ -4,7 +4,7 @@
  * patch and the access of the operator.
  */
 
-import { ChoiceKeys, Key, Label, Spacer, Stack } from '../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, Spacer, Stack } from '../../shared/framework/ts/index.js';
 import type { CustomModel } from '../../shared/stage/custom-model.js';
 import { PROJECTOR_MODEL, newProjector } from '../../shared/stage/projector.js';
 import { isScreenModel, screenWidth, type StageScreen } from '../../shared/stage/screen.js';

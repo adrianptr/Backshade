@@ -4,7 +4,7 @@
  * that follows the shared tempo shows the tempo of the timeline playing.
  */
 
-import type { ReadoutDisplay, Unsubscribe } from '../../framework/ts/index.js';
+import type { ReadoutDisplay, Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { MemoriesState, MemoriesSummary } from '../../shared/console/memories.js';
 import type { Timeline, TimelineState } from '../../shared/timeline/timeline.js';
 import { engine } from '../transport/engine.js';

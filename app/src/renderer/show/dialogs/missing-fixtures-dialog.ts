@@ -5,7 +5,7 @@
  * each import, and the dialog closes when nothing is missing.
  */
 
-import { Dialog, Key, Label, Panel, Stack } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, Panel, Stack } from '../../../shared/framework/ts/index.js';
 import type { MissingFixture } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';
 import { importFixtures, openFixtureLibrary } from '../../fixtures/fixture-library-dialog.js';

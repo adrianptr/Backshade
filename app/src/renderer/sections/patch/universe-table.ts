@@ -4,7 +4,7 @@
  * Pressing a row opens the fixture.
  */
 
-import { Component, Emitter, Label, ListItem, Panel, Stack, icon, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Component, Emitter, Label, ListItem, Panel, Stack, icon, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { categoryIcon } from '../../fixtures/fixture-icons.js';
 import { categoryLabel } from '../../fixtures/fixture-text.js';

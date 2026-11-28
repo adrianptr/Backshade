@@ -4,7 +4,7 @@
  * the travel, so a 16-bit channel can be placed precisely.
  */
 
-import { Emitter, JogWheel, Stack, ValueDisplay, type Unsubscribe } from '../../../framework/ts/index.js';
+import { Emitter, JogWheel, Stack, ValueDisplay, type Unsubscribe } from '../../../shared/framework/ts/index.js';
 import { t } from '../../i18n/i18n.js';
 import { formatControlValue } from '../../preferences/control-values.js';
 

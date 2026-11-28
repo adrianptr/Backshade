@@ -7,7 +7,7 @@
  * tempo row acts on the selected chaser: speed, tap and current step.
  */
 
-import { ChoiceKeys, Key, Label, NumberField, Panel, Spacer, Stack } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, NumberField, Panel, Spacer, Stack } from '../../../shared/framework/ts/index.js';
 import { canEdit, markEdit } from '../../show/edit-access.js';
 import { markMidi, unmarkMidi } from '../../midi/midi-target.js';
 import {

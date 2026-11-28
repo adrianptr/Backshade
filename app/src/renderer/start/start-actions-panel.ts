@@ -3,7 +3,7 @@
  * control of another instance (not inside a remote client).
  */
 
-import { Key, Panel } from '../../framework/ts/index.js';
+import { Key, Panel } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { importShow, newShow, openShow } from '../show/show-commands.js';
 import { openDiscoverDialog } from '../remote/discover-dialog.js';

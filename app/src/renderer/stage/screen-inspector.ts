@@ -3,7 +3,7 @@
  * output and area of a LED wall, the fabric of a projection screen.
  */
 
-import { Key, Label, NumberField, SelectField, Stack } from '../../framework/ts/index.js';
+import { Key, Label, NumberField, SelectField, Stack } from '../../shared/framework/ts/index.js';
 import { SCREEN_FABRICS, SCREEN_LIMITS, type ScreenFabric, type StageScreen } from '../../shared/stage/screen.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import { showError } from '../dialogs/show-error.js';

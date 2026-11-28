@@ -3,7 +3,7 @@
  * fixtures, the settings of screens, and the actions on it.
  */
 
-import { Emitter, Key, Label, Panel, SelectField, Stack, type Unsubscribe } from '../../framework/ts/index.js';
+import { Emitter, Key, Label, Panel, SelectField, Stack, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { StageScreen } from '../../shared/stage/screen.js';
 import type { StageProjector } from '../../shared/stage/projector.js';
 import type { StageObject } from '../../shared/stage/stage.js';

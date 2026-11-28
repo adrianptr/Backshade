@@ -3,7 +3,7 @@
  * and binding of a control, its typed value field and an optional display.
  */
 
-import type { RangeControl, RangeInput, RangeInputRange, Unsubscribe } from '../../framework/ts/index.js';
+import type { RangeControl, RangeInput, RangeInputRange, Unsubscribe } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { displayMode, onDisplayModeChange, type ControlKind } from './control-display.js';
 

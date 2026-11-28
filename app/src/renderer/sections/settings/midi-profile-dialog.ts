@@ -6,7 +6,7 @@
  * control can be skipped; closing the dialog stops the setup.
  */
 
-import { Dialog, Key, Label, Stack } from '../../../framework/ts/index.js';
+import { Dialog, Key, Label, Stack } from '../../../shared/framework/ts/index.js';
 import type { MidiTarget } from '../../../shared/midi/midi.js';
 import type { GuidedProfile, ProfileStep } from '../../../shared/midi/midi-profiles.js';
 import { showError } from '../../dialogs/show-error.js';

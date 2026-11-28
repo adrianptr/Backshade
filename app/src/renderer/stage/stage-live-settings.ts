@@ -3,7 +3,7 @@
  * second, beams, strobe and shadows.
  */
 
-import { LocalPreference } from '../../framework/ts/index.js';
+import { LocalPreference } from '../../shared/framework/ts/index.js';
 
 export const HAZE_LEVELS = ['none', 'light', 'medium', 'heavy'] as const;
 export const QUALITY_LEVELS = ['low', 'medium', 'high'] as const;

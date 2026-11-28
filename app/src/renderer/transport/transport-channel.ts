@@ -3,7 +3,7 @@
  * IPC in the Electron window, WebSocket in remote clients (Phase 10).
  */
 
-import type { Unsubscribe } from '../../framework/ts/index.js';
+import type { Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { EventMessage, RequestMessage, ResponseMessage } from '../../shared/transport/protocol.js';
 
 export interface TransportChannel {

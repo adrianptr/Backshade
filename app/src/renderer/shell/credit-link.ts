@@ -2,7 +2,7 @@
  * Aptec Studio credit: "A product by" followed by the wordmark, linked to the website.
  */
 
-import { ExternalLink, ImageView, Label } from '../../framework/ts/index.js';
+import { ExternalLink, ImageView, Label } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 
 const WEBSITE_URL = 'https://www.aptecstudio.com';

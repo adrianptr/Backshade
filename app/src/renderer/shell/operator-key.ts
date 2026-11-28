@@ -4,7 +4,7 @@
  * remote client it only shows who: the operator is changed on the computer.
  */
 
-import { Key } from '../../framework/ts/index.js';
+import { Key } from '../../shared/framework/ts/index.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { onOperatorChange, operatorState } from '../show/operator-store.js';

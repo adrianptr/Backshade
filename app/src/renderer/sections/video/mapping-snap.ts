@@ -4,7 +4,7 @@
  * and to a grid with a step in pixels. The choice is kept on this device.
  */
 
-import { LocalPreference } from '../../../framework/ts/index.js';
+import { LocalPreference } from '../../../shared/framework/ts/index.js';
 import type { MappingPoint } from '../../../shared/video/mapping.js';
 
 export const GRID_STEPS = [10, 20, 40, 80, 160] as const;

@@ -5,7 +5,7 @@
  * record key of the console stores the effect in a scene.
  */
 
-import { ChoiceKeys, Key, Label, LinearSlider, NumberField, Panel, SelectField, Stack, TextField } from '../../../framework/ts/index.js';
+import { ChoiceKeys, Key, Label, LinearSlider, NumberField, Panel, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import {
     ANIMATION_EFFECTS,
     BASIC_EFFECTS,

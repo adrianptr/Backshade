@@ -2,7 +2,7 @@
  * Icon of each fixture category, from the Lucide line icons.
  */
 
-import type { IconName } from '../../framework/ts/index.js';
+import type { IconName } from '../../shared/framework/ts/index.js';
 import type { FixtureCategory } from '../../shared/fixtures/fixture-definition.js';
 
 const CATEGORY_ICONS: Readonly<Record<FixtureCategory, IconName>> = {
