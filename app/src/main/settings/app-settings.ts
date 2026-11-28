@@ -4,6 +4,7 @@
  */
 
 import os from 'node:os';
+import { OUTPUT_KEY } from '../../shared/session/hardware';
 import path from 'node:path';
 import { app } from 'electron';
 import { INSTANCE_NAME_LENGTH } from '../../shared/remote/instance';
@@ -26,7 +27,8 @@ function defaults(): AppSettings {
         outputEnabled: true,
         usbDmxDevices: [],
         instanceName: os.hostname().slice(0, INSTANCE_NAME_LENGTH),
-        machineId: ''
+        machineId: '',
+        sessionOutputs: {}
     };
 }
 
@@ -51,6 +53,11 @@ export function readSettings(): AppSettings {
         }
         if (typeof data?.machineId === 'string') {
             result.machineId = data.machineId;
+        }
+        if (typeof data?.sessionOutputs === 'object' && data.sessionOutputs !== null) {
+            result.sessionOutputs = Object.fromEntries(Object.entries(data.sessionOutputs)
+                .filter((entry): entry is [string, string[]] => Array.isArray(entry[1]))
+                .map(([show, keys]) => [show, keys.filter((key) => typeof key === 'string' && OUTPUT_KEY.test(key))]));
         }
         if (Array.isArray(data?.usbDmxDevices)) {
             result.usbDmxDevices = data.usbDmxDevices

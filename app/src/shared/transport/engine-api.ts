@@ -205,6 +205,8 @@ export interface AppSettings {
     instanceName: string;
     /** Identifier of this computer in the sessions, empty until first needed */
     machineId: string;
+    /** As a node: the outputs taken for each show, to take them again */
+    sessionOutputs: Record<string, string[]>;
 }
 
 /** Serial port of the computer, for the choice of a USB DMX interface */
@@ -556,6 +558,9 @@ export interface EngineMethods {
     'session.search': { params: undefined; result: DiscoveredInstance[] };
     /** Joins a session with the PIN of an operator; several operators with it are offered */
     'session.join': { params: { address: string; port: number; pin: string; operator?: string }; result: { choices: Array<{ id: string; name: string }> } };
+    /** Node: takes or leaves an output of the show (needs the I/O section editable) */
+    'hardware.take': { params: { key: string; take: boolean }; result: undefined };
+    /** Node: the outputs it had for the show could not all be taken again */
     'session.leave': { params: undefined; result: SessionState };
     /** Node: tries again a copy of the show that failed */
     'session.retryCopy': { params: undefined; result: SessionState };
@@ -766,6 +771,8 @@ export interface EngineEvents {
     'session.changed': { state: SessionState };
     /** Node: joining, the show had changed since its copy */
     'session.updated': { savedAt: string };
+    /** Node: outputs it had for the show that could not be taken again */
+    'session.outputsRefused': { keys: string[] };
     /** Another machine of the session changed the show */
     'session.activity': { activity: SessionActivity };
     'video.changed': Record<string, never>;

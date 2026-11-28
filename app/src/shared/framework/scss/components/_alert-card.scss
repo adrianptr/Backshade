@@ -1,0 +1,41 @@
+// Persistent serious notices, in the column of the toasts: flat, strong edge
+@use '../tokens' as *;
+
+.alert-card {
+    display: flex;
+    flex-direction: column;
+    gap: space(8);
+    padding: space(12) space(16);
+    border: 2px solid color('armed');
+    border-radius: $radius-panel;
+    background: color('panel');
+    text-align: left;
+    pointer-events: auto;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// The key of a reduced notice: red icon, over the red bar of an armed key
+.alert-key {
+    color: color('armed');
+}
+
+.alert-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(16);
+}
+
+.alert-card__title {
+    font-size: $font-size-large;
+    font-weight: $font-weight-medium;
+    color: color('armed');
+}
+
+.alert-card__text {
+    color: color('text');
+    white-space: pre-line;
+}

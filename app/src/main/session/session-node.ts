@@ -7,6 +7,8 @@
 import type { OperatorProfile } from '../../shared/show/operators';
 import { COPY_RETRIES, CONNECTION_PROBLEMS, type CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ActivityMessage, SessionActivity, ClockMessage, ClockState } from '../../shared/session/session';
 import type { EventMessage, ResponseMessage } from '../../shared/transport/protocol';
+import type { HeldOutput } from '../../shared/session/hardware';
+import { LEAVING } from '../../shared/session/session';
 import { ClockEstimate, sessionTime } from './clock';
 import { copyProblem, TransferError, updateCopy, type CopyProgress, type ShowManifest } from './show-files-sync';
 
@@ -27,6 +29,7 @@ export interface NodeState {
     /** The connection is open: requests can go to the master */
     connected: boolean;
     clock: ClockState | null;
+    outputs: HeldOutput[];
 }
 
 export type NodeJoin = { joined: true } | { choices: Array<{ id: string; name: string }> } | { error: JoinError | 'unreachable' };
@@ -142,7 +145,7 @@ export class SessionNode {
         const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
         this.base = `http://${host}`;
         this.token = answer.token;
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
         const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(answer.token)}`);
         this.socket = socket;
         socket.addEventListener('message', (event) => this.receive(socket, String(event.data)));
@@ -169,11 +172,15 @@ export class SessionNode {
         return { joined: true };
     }
 
-    leave(): void {
+    /** @param onPurpose - False when the app quits: the master warns about its outputs */
+    leave(onPurpose = true): void {
         this.stopClock();
         const socket = this.socket;
         this.socket = null;
         this.current = null;
+        if (onPurpose && socket?.readyState === WebSocket.OPEN) {
+            socket.send(LEAVING);
+        }
         socket?.close();
         this.failPending();
         this.changed();
@@ -191,8 +198,8 @@ export class SessionNode {
             return;
         }
         if (message.type === 'session' && Array.isArray((message as SessionMessage).machines)) {
-            const { show, machines } = message as SessionMessage;
-            this.current = { ...this.current, show: String(show), machines };
+            const { show, machines, outputs } = message as SessionMessage;
+            this.current = { ...this.current, show: String(show), machines, outputs: Array.isArray(outputs) ? outputs : [] };
             this.changed();
         } else if (message.type === 'activity') {
             this.activity((message as ActivityMessage).activity);

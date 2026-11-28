@@ -42,6 +42,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'session.join': FREE,
     'session.leave': FREE,
     'session.retryCopy': FREE,
+    'hardware.take': edit('output'),
     'session.open': ADMIN,
     'session.close': ADMIN,
     'remoteView.open': FREE,

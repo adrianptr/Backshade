@@ -46,6 +46,7 @@ export { applyTranslations, type TranslateKey } from './i18n/apply-translations.
 
 // Notices
 export { showToast, hasToast } from './feedback/toast.js';
+export { createAlertCard, type AlertCard } from './feedback/alert-card.js';
 export { ProgressBar } from './feedback/progress-bar.js';
 
 // Structure and text

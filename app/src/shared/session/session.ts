@@ -4,6 +4,7 @@
  * interface.
  */
 
+import type { HeldOutput, LostNode } from './hardware.js';
 import type { OperatorProfile } from '../show/operators.js';
 
 /** A machine of a session */
@@ -20,6 +21,9 @@ export interface SessionMachine {
 }
 
 /** Latency beyond which the network is told as slow, in milliseconds */
+/** Sent by a node that leaves on purpose, so nobody is warned about it */
+export const LEAVING = '{"type":"leaving"}';
+
 export const SLOW_LATENCY = 30;
 
 /** Clock of a node against the master's */
@@ -52,6 +56,10 @@ export interface SessionState {
     copy: CopyState | null;
     /** Node: its clock against the master's, null until measured */
     clock: ClockState | null;
+    /** Outputs taken by the nodes */
+    outputs: HeldOutput[];
+    /** Master: nodes that went away holding outputs */
+    away: LostNode[];
 }
 
 /** Copy of the show of the master kept by a node */
@@ -145,4 +153,5 @@ export interface SessionMessage {
     type: 'session';
     show: string;
     machines: SessionMachine[];
+    outputs: HeldOutput[];
 }

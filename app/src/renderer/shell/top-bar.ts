@@ -29,6 +29,8 @@ export class TopBar extends Panel {
     readonly brand: BrandBlock;
     readonly timecode: ReadoutDisplay;
     readonly tempo: ReadoutDisplay;
+    /** Keys of the reduced serious notices */
+    readonly alerts = new Stack({ direction: 'row', gap: 8, classes: ['top-bar__alerts'] });
 
     constructor(navigation: SectionNavigation) {
         super({ classes: ['top-bar'] });
@@ -50,6 +52,7 @@ export class TopBar extends Panel {
                 new Spacer(),
                 this.timecode,
                 this.tempo,
+                this.alerts,
                 new BlackoutKey(),
                 new MidiKey(),
                 new StageKey(),

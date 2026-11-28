@@ -1,7 +1,8 @@
 /**
- * Output section: grand master and blackout, Art-Net settings, Art-Net
- * destinations of the universes, USB DMX interfaces and DMX monitor. Without an open show
- * only the master and the workstation settings are shown.
+ * I/O section: grand master and blackout, Art-Net settings, Art-Net
+ * destinations of the universes, USB DMX interfaces, mixers and DMX monitor;
+ * in a session, which machine has each output. Without an open show only the
+ * master and the workstation settings are shown.
  */
 
 import { Stack } from '../../../shared/framework/ts/index.js';
@@ -9,6 +10,7 @@ import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';
 import { currentShow, onShowChange } from '../../show/show-store.js';
 import { engine } from '../../transport/engine.js';
+import { MachineOutputsPanel } from './machine-outputs-panel.js';
 import { MasterPanel } from './master-panel.js';
 import { MonitorPanel } from './monitor-panel.js';
 import { NetworkPanel } from './network-panel.js';
@@ -20,11 +22,12 @@ export class OutputSection extends Stack {
     private readonly network = new NetworkPanel();
     private readonly universes = new UniversesPanel();
     private readonly monitor = new MonitorPanel();
+    private readonly machines = new MachineOutputsPanel();
 
     constructor() {
         super({ gap: 12, classes: ['output-section'] });
         this.append(
-            new Stack({ direction: 'row', gap: 12, align: 'stretch', children: [new MasterPanel(), new Stack({ gap: 12, classes: ['output-section__main'], children: [this.network, this.universes, new UsbPanel(), new MixersPanel()] })] }),
+            new Stack({ direction: 'row', gap: 12, align: 'stretch', children: [new MasterPanel(), new Stack({ gap: 12, classes: ['output-section__main'], children: [this.machines, this.network, this.universes, new UsbPanel(), new MixersPanel()] })] }),
             this.monitor
         );
 
@@ -42,6 +45,7 @@ export class OutputSection extends Stack {
         if (!open) {
             return;
         }
+        void this.machines.load();
         let entries: PatchEntry[];
         try {
             const [patch, output] = await Promise.all([engine().request('patch.get'), engine().request('output.getConfig')]);

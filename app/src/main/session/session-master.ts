@@ -2,12 +2,14 @@
  * The master side of a session: the machines that joined, each with the PIN
  * of an operator of the open show. An operator is on one machine at a time
  * (decided by the human), the master included. A node stays while its
- * connection is open and its operator keeps the same PIN.
+ * connection is open and its operator keeps the same PIN; the outputs it
+ * took are free as soon as it goes away.
  */
 
 import { randomBytes } from 'node:crypto';
 import { effectiveAccess, isValidPin, operatorProfile, type ShowOperator } from '../../shared/show/operators';
-import type { ClockMessage, JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
+import type { HeldOutput, LostNode } from '../../shared/session/hardware';
+import { LEAVING, type ClockMessage, type JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
 import { sessionTime } from './clock';
 import { matchesPin } from '../operators/operator-pin';
 import { PinLock } from '../remote/pin-lock';
@@ -29,6 +31,8 @@ interface Node {
     latency: number | null;
     /** Ends a join that never connected */
     waiting: NodeJS.Timeout | null;
+    /** It said it is leaving on purpose */
+    leaving: boolean;
 }
 
 export interface SessionMasterContext {
@@ -53,6 +57,10 @@ export interface SessionMasterContext {
 
 export class SessionMaster {
     private readonly nodes = new Map<string, Node>();
+    /** Outputs taken, by key: the node holding each one */
+    private readonly taken = new Map<string, Node>();
+    /** Nodes that went away holding outputs, by operator */
+    private readonly lost = new Map<string, LostNode>();
     private readonly pins = new PinLock();
     private opened = false;
 
@@ -70,8 +78,10 @@ export class SessionMaster {
     close(): void {
         this.opened = false;
         for (const node of [...this.nodes.values()]) {
+            node.leaving = true;
             this.remove(node);
         }
+        this.lost.clear();
         this.context.changed();
     }
 
@@ -126,7 +136,7 @@ export class SessionMaster {
         if (this.nodes.size >= MAX_NODES) {
             return { error: 'no-session' };
         }
-        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null };
+        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, leaving: false };
         node.waiting = setTimeout(() => this.remove(node), CONNECT_MS);
         this.nodes.set(machine.id, node);
         return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) } };
@@ -143,8 +153,12 @@ export class SessionMaster {
             node.waiting = null;
         }
         node.connection = connection;
+        // The operator is back, maybe on another machine
+        this.lost.delete(node.operatorId);
         connection.onMessage((text) => {
-            if (!this.clock(node, text, sessionTime())) {
+            if (text === LEAVING) {
+                node.leaving = true;
+            } else if (!this.clock(node, text, sessionTime())) {
                 void this.context.request(text, node.operatorId, node.id).then((response) => {
                     if (response !== null) {
                         connection.send(response);
@@ -154,6 +168,7 @@ export class SessionMaster {
         });
         connection.onClose(() => {
             this.context.gone(node.id);
+            this.release(node);
             if (this.nodes.get(node.id) === node) {
                 this.nodes.delete(node.id);
                 this.context.changed();
@@ -171,6 +186,57 @@ export class SessionMaster {
     /** Show folder for a node connected with its token, null otherwise */
     folderFor(token: string): string | null {
         return [...this.nodes.values()].some((node) => node.token === token && node.connection !== null) ? this.context.folder() : null;
+    }
+
+    /**
+     * A node takes or leaves an output.
+     * @returns false when another node holds it
+     */
+    assign(nodeId: string, key: string, take: boolean): boolean {
+        const node = this.nodes.get(nodeId);
+        if (node === undefined) {
+            return false;
+        }
+        const holder = this.taken.get(key);
+        if (holder !== undefined && holder !== node) {
+            return false;
+        }
+        if (take) {
+            this.taken.set(key, node);
+        } else {
+            this.taken.delete(key);
+        }
+        this.context.changed();
+        return true;
+    }
+
+    /** Frees the outputs of a node going away, and remembers it unless it left on purpose */
+    private release(node: Node): void {
+        const outputs = [...this.taken].filter(([, holder]) => holder === node).map(([key]) => key);
+        if (outputs.length === 0) {
+            return;
+        }
+        for (const key of outputs) {
+            this.taken.delete(key);
+        }
+        if (!node.leaving) {
+            const operator = this.context.operators().find((item) => item.id === node.operatorId);
+            if (operator !== undefined) {
+                this.lost.set(operator.id, { operator: operator.name, machine: node.name, outputs });
+            }
+        }
+        this.context.changed();
+    }
+
+    /** Outputs taken, with who holds them */
+    outputs(): HeldOutput[] {
+        const operators = this.context.operators();
+        return [...this.taken].map(([key, node]) => ({ key, operator: operators.find((item) => item.id === node.operatorId)?.name ?? '', machine: node.name }));
+    }
+
+    /** Nodes that went away with outputs and whose operator is not back */
+    away(): LostNode[] {
+        return [...this.lost.values()];
     }
 
     /** Name of the machine of a node */
@@ -225,7 +291,13 @@ export class SessionMaster {
                 this.remove(node);
             }
         }
-        const message: SessionMessage = { type: 'session', show: this.context.show() ?? '', machines: this.machines() };
+        // Nobody waits for a deleted operator, or for one who entered on the master
+        for (const id of this.lost.keys()) {
+            if (id === this.context.masterOperator() || !operators.some((operator) => operator.id === id)) {
+                this.lost.delete(id);
+            }
+        }
+        const message: SessionMessage = { type: 'session', show: this.context.show() ?? '', machines: this.machines(), outputs: this.outputs() };
         this.broadcast(JSON.stringify(message));
     }
 
@@ -237,5 +309,6 @@ export class SessionMaster {
             clearTimeout(node.waiting);
         }
         node.connection?.close(4001);
+        this.release(node);
     }
 }

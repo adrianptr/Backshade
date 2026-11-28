@@ -42,6 +42,7 @@ const MESSAGES: Record<string, TextKey> = {
     'unreachable': 'errors.unreachable',
     'show-open': 'errors.showOpen',
     'master-only': 'errors.masterOnly',
+    'output-taken': 'errors.outputTaken',
     'pin-locked': 'errors.pinLocked',
     'invalid-pin': 'errors.invalidPin',
     'pin-in-use': 'errors.pinInUse',

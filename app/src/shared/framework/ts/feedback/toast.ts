@@ -16,6 +16,15 @@ interface Shown {
 let host: HTMLDivElement | null = null;
 const shown = new Map<string, Shown>();
 
+/** Column of the notices at the top centre, made when first needed */
+export function noticeHost(): HTMLDivElement {
+    if (host === null) {
+        host = create('div', { classes: ['toast-host'], attributes: { role: 'status', 'aria-live': 'polite' } });
+        document.body.append(host);
+    }
+    return host;
+}
+
 function remove(key: string): void {
     const item = shown.get(key);
     if (item !== undefined) {
@@ -29,15 +38,11 @@ function remove(key: string): void {
 export const hasToast = (key: string): boolean => shown.has(key);
 
 export function showToast(key: string, title: string, text: string): void {
-    if (host === null) {
-        host = create('div', { classes: ['toast-host'], attributes: { role: 'status', 'aria-live': 'polite' } });
-        document.body.append(host);
-    }
     let item = shown.get(key);
     if (item === undefined) {
         const element = create('div', { classes: ['toast'] });
         element.addEventListener('click', () => remove(key));
-        host.append(element);
+        noticeHost().append(element);
         item = { element, timer: 0 };
         shown.set(key, item);
     }

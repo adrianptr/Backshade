@@ -31,7 +31,7 @@
       "stage": "3D stage",
       "settings": "Settings",
       "placeholder": "This section will arrive in a next version.",
-      "output": "Output"
+      "output": "I/O"
     },
     "start": {
       "title": "Start",
@@ -175,7 +175,8 @@
       "noSession": "There is no session open on that machine.",
       "unreachable": "The machine does not answer.",
       "showOpen": "Close the show before joining a session.",
-      "masterOnly": "This can only be done on the master."
+      "masterOnly": "This can only be done on the master.",
+      "outputTaken": "Another machine holds this output."
     },
     "settings": {
       "language": "Language",
@@ -1890,6 +1891,27 @@
       "latency": "latency {value} ms",
       "slow": "Slow network: the machines may start a little apart.",
       "clock": "Latency to the master {latency} ms, clock difference {offset} ms"
+    },
+    "machineOutputs": {
+      "title": "Outputs of the machines",
+      "hint": "In a session each machine takes its outputs; those nobody took are the master's. An output must be left before another machine takes it.",
+      "take": "Take",
+      "leave": "Leave",
+      "here": "This machine",
+      "heldBy": "{operator} on {machine}",
+      "master": "Master",
+      "free": "Free",
+      "video": "Video: {name}",
+      "player": "Audio player",
+      "track": "Audio track: {timeline} - {track}",
+      "mixer": "Mixer: {name}",
+      "lostTitle": "Machine disconnected: {machine}",
+      "lostText": "{operator} is no longer connected. Its outputs are free for another machine.",
+      "lostFree": "{name}: free",
+      "lostTaken": "{name}: taken by {operator} on {machine}",
+      "minimize": "Minimize",
+      "refusedTitle": "Outputs not taken again",
+      "refusedText": "This machine had these outputs, but it could not take them: another machine may have them now."
     }
   }
 }

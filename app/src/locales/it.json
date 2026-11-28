@@ -31,7 +31,7 @@
       "stage": "Palco 3D",
       "settings": "Impostazioni",
       "placeholder": "Questa sezione arriverà in una prossima versione.",
-      "output": "Uscite"
+      "output": "I/O"
     },
     "start": {
       "title": "Start",
@@ -175,7 +175,8 @@
       "noSession": "Su quella macchina non c'è una sessione aperta.",
       "unreachable": "La macchina non risponde.",
       "showOpen": "Chiudi lo show prima di unirti a una sessione.",
-      "masterOnly": "Questa operazione si fa solo sul master."
+      "masterOnly": "Questa operazione si fa solo sul master.",
+      "outputTaken": "Questa uscita è di un'altra macchina."
     },
     "settings": {
       "language": "Lingua",
@@ -1890,6 +1891,27 @@
       "latency": "latenza {value} ms",
       "slow": "Rete lenta: le macchine possono partire leggermente sfasate.",
       "clock": "Latenza verso il master {latency} ms, differenza di orologio {offset} ms"
+    },
+    "machineOutputs": {
+      "title": "Uscite delle macchine",
+      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda.",
+      "take": "Prendi",
+      "leave": "Lascia",
+      "here": "Questa macchina",
+      "heldBy": "{operator} su {machine}",
+      "master": "Master",
+      "free": "Libera",
+      "video": "Video: {name}",
+      "player": "Lettore audio",
+      "track": "Traccia audio: {timeline} - {track}",
+      "mixer": "Mixer: {name}",
+      "lostTitle": "Macchina scollegata: {machine}",
+      "lostText": "{operator} non è più collegato. Le sue uscite sono libere per un'altra macchina.",
+      "lostFree": "{name}: libera",
+      "lostTaken": "{name}: presa da {operator} su {machine}",
+      "minimize": "Riduci",
+      "refusedTitle": "Uscite non riprese",
+      "refusedText": "Questa macchina aveva queste uscite, ma non è riuscita a riprenderle: forse ora le ha un'altra macchina."
     }
   }
 }

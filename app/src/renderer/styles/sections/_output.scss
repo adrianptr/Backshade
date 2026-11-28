@@ -123,3 +123,10 @@
     color: color('display-text');
     font-weight: $font-weight-medium;
 }
+
+// Outputs of the session: name, machine and the key to take or leave it
+.machine-table__row {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) space(64);
+    min-height: space(32);
+    padding: space(4) space(12);
+}

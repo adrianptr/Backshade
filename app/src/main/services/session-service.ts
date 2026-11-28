@@ -12,6 +12,7 @@ import { app } from 'electron';
 import { effectiveAccess } from '../../shared/show/operators';
 import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
 import type { ActivityMessage, SessionActivity, SessionState } from '../../shared/session/session';
+import { OUTPUT_KEY } from '../../shared/session/hardware';
 import type { ShowSummary } from '../../shared/transport/engine-api';
 import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
 import { METHOD_RULES } from '../operators/method-rules';
@@ -19,6 +20,7 @@ import { Discovery } from '../network/discovery';
 import { setShowMediaFolder } from '../protocol/show-media-route';
 import { HeldControls } from '../remote/held-controls';
 import { machineIdentity } from '../session/machine';
+import { readSettings, updateSettings } from '../settings/app-settings';
 import { SessionMaster } from '../session/session-master';
 import { SessionNode } from '../session/session-node';
 import type { ShowSession } from '../shows/show-session';
@@ -37,11 +39,11 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         const joined = node.state;
         const machine = machineIdentity().id;
         if (joined !== null) {
-            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy, clock: joined.clock };
+            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy, clock: joined.clock, outputs: joined.outputs, away: [] };
         }
         return master.isOpen
-            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null, clock: null }
-            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null, clock: null };
+            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null, clock: null, outputs: master.outputs(), away: master.away() }
+            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null, clock: null, outputs: [], away: [] };
     };
     const announce = (): void => bus.emit('session.changed', { state: state() });
 
@@ -95,6 +97,18 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             master.refresh();
             announce();
         }
+    });
+
+    router.register('hardware.take', (params, context) => {
+        const input = requireObject(params);
+        const key = requireString(input, 'key');
+        if (context.transport !== 'node' || context.node === undefined || !OUTPUT_KEY.test(key)) {
+            throw new EngineError('invalid-params', 'Only a node takes the outputs of the show');
+        }
+        if (!master.assign(context.node, key, input.take === true)) {
+            throw new EngineError('output-taken', 'Another machine holds this output');
+        }
+        return undefined;
     });
 
     // Who changes the show is told to the other machines
@@ -167,6 +181,27 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
     // While mirroring, the events of this engine about a show would hide the master's
     bus.setGate((event) => node.state === null || isLocalEvent(event));
 
+    /** The outputs this machine had for the show, kept in its settings */
+    const remember = (keys: string[]): void => {
+        const show = node.state?.showId;
+        if (show !== undefined) {
+            updateSettings({ sessionOutputs: { ...readSettings().sessionOutputs, [show]: keys } });
+        }
+    };
+    /** Takes again the outputs of before; those that cannot be taken are told */
+    const takeAgain = async (): Promise<void> => {
+        const refused: string[] = [];
+        for (const key of readSettings().sessionOutputs[node.state?.showId ?? ''] ?? []) {
+            const answer = await node.request('hardware.take', { key, take: true }, 0);
+            if (!answer.ok) {
+                refused.push(key);
+            }
+        }
+        if (refused.length > 0) {
+            bus.emit('session.outputsRefused', { keys: refused });
+        }
+    };
+
     const nodeOperator = (): unknown => ({ showId: node.state?.showId ?? null, required: true, operator: node.state?.operator ?? null });
     /** Shows the interface the show of the master */
     const enter = async (): Promise<void> => {
@@ -174,6 +209,7 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         if (answer.ok && node.state !== null) {
             bus.deliver({ type: 'event', event: 'show.changed', payload: { show: answer.result as ShowSummary } });
             bus.deliver({ type: 'event', event: 'operators.changed', payload: { state: nodeOperator() } });
+            await takeAgain();
         }
     };
     router.setForwarder((method, params, id, context) => {
@@ -188,6 +224,17 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         if (method === 'operators.logout') {
             node.leave();
             return answer(undefined);
+        }
+        if (method === 'hardware.take') {
+            return node.request(method, params, id).then((response) => {
+                const input = params as { key?: unknown; take?: unknown };
+                if (response.ok && typeof input?.key === 'string') {
+                    const show = node.state?.showId ?? '';
+                    const kept = (readSettings().sessionOutputs[show] ?? []).filter((key) => key !== input.key);
+                    remember(input.take === true ? [...kept, input.key] : kept);
+                }
+                return response;
+            });
         }
         return isLocalMethod(method) ? null : node.request(method, params, id);
     });
@@ -284,7 +331,7 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         master,
         stop: () => {
             clearTimeout(filesTimer ?? undefined);
-            node.leave();
+            node.leave(false);
             master.close();
         }
     };
