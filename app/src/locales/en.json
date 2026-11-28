@@ -391,7 +391,8 @@
         "pulse": "Pulse",
         "plasma": "Plasma",
         "chase": "Chase",
-        "image": "Image"
+        "image": "Image",
+        "video": "Video"
       },
       "color": "Color {number}",
       "text": "Text",
@@ -409,7 +410,8 @@
         "gradient": "Size",
         "fire": "Size",
         "pulse": "Size",
-        "image": "Size"
+        "image": "Size",
+        "video": "Size"
       },
       "direction": "Direction",
       "directions": {
@@ -429,7 +431,13 @@
         "stretch": "Stretch"
       },
       "chooseImage": "Choose an image",
-      "noImages": "No images in the show media: import them in the Media section."
+      "noImages": "No images in the show media: import them in the Media section.",
+      "chooseArea": "Choose area",
+      "areaTitle": "Area of \"{name}\"",
+      "areaMove": "Move the area",
+      "areaWhole": "Whole picture",
+      "areaHint": "The matrix shows what is inside the rectangle. Drag the numbered corners, or the middle point to move it.",
+      "noOutputs": "No video outputs: add one in the Video section."
     },
     "groups": {
       "title": "Groups",

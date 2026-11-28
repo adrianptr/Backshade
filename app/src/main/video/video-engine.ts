@@ -5,7 +5,8 @@
  * preview to program with a transition, as on a vision mixer. Scenes and
  * cues put their recorded program on the outputs with their fades and, when
  * they turn off, bring back what was there before. Video clips of a timeline
- * take their layer while they play, over the program.
+ * take their layer while they play, over the program. The pixel mapping
+ * samples the outputs, opening a window that is not shown for those off.
  */
 
 import {
@@ -19,8 +20,9 @@ import {
 import { mappingOf, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
 import type { TimerState } from '../../shared/video/show-timer';
 import type { GoboContext } from '../../shared/video/text-gobo';
-import type { ComposeMessage } from '../../shared/video/video-output-protocol';
+import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
 import { OutputWindow } from './output-window';
+import { videoSamples } from '../matrix/video-samples';
 
 interface OutputRuntime {
     program: LayerState[];
@@ -38,6 +40,10 @@ export class VideoEngine {
     private readonly windows = new Map<string, OutputWindow>();
     /** Outputs showing their test image */
     private readonly tests = new Set<string>();
+    /** Areas sampled for the pixel mapping, by output */
+    private samples = new Map<string, SampleRequest[]>();
+    /** Outputs sampled since the show is open: their hidden window stays, so videos go on */
+    private readonly sampled = new Set<string>();
     private context: GoboContext = { cue: '', song: '' };
     /** Layers taken by the timeline: "output:index" -> layer */
     private readonly timeline = new Map<string, LayerState>();
@@ -55,6 +61,7 @@ export class VideoEngine {
         this.video = video;
         this.onState = onState;
         this.timerStates = timerStates;
+        videoSamples.onChange((requests) => this.setSamples(requests));
     }
 
     /** Program and preview of every output */
@@ -77,9 +84,10 @@ export class VideoEngine {
      */
     sync(): void {
         const outputs = this.outputs();
-        const ids = new Set(outputs.filter((output) => output.enabled).map((output) => output.id));
+        const ids = new Set(outputs.filter((output) => output.enabled || this.sampled.has(output.id)).map((output) => output.id));
         for (const [id, window] of this.windows) {
-            if (!ids.has(id)) {
+            // A window turned on or off is made again, shown or not
+            if (!ids.has(id) || window.shown !== outputs.find((output) => output.id === id)?.enabled) {
                 window.close();
                 this.windows.delete(id);
             }
@@ -88,17 +96,18 @@ export class VideoEngine {
             const state = this.state(output);
             state.program = normalizeLayers(state.program, output.layers);
             state.preview = normalizeLayers(state.preview, output.layers);
-            if (!output.enabled) {
+            if (!ids.has(output.id)) {
                 continue;
             }
             let window = this.windows.get(output.id);
             if (window === undefined) {
-                window = new OutputWindow(output);
+                window = new OutputWindow(output, output.enabled, (frames) => videoSamples.receive(output.id, frames));
                 this.windows.set(output.id, window);
                 window.compose(this.message(output, this.withTimeline(output.id, state.program), 0));
             } else {
                 window.apply(output);
             }
+            window.sample(this.samples.get(output.id) ?? []);
         }
         // Lower stack first, so the highest ends on top
         [...outputs].filter((output) => output.enabled).sort((a, b) => a.stack - b.stack).forEach((output) => this.windows.get(output.id)?.raise());
@@ -108,6 +117,23 @@ export class VideoEngine {
             }
         }
         this.announce();
+    }
+
+    private setSamples(requests: Map<string, SampleRequest[]>): void {
+        this.samples = requests;
+        const known = this.outputs();
+        let opened = false;
+        for (const id of requests.keys()) {
+            if (!this.sampled.has(id) && known.some((output) => output.id === id)) {
+                this.sampled.add(id);
+                opened = true;
+            }
+        }
+        if (opened) {
+            this.sync();
+        } else {
+            this.windows.forEach((window, id) => window.sample(requests.get(id) ?? []));
+        }
     }
 
     /**
@@ -199,6 +225,7 @@ export class VideoEngine {
         this.runtime.clear();
         this.timeline.clear();
         this.tests.clear();
+        this.sampled.clear();
         this.announce();
     }
 

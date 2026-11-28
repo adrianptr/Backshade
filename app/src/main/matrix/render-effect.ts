@@ -11,6 +11,7 @@ import { drawChase, drawGradient, drawPulse, drawScroll, drawSolid } from './eff
 import type { EffectDrawer, EffectFrame } from './effects/effect-tools';
 import { drawImage } from './effects/image-effect';
 import { drawText } from './effects/text-effect';
+import { drawVideo } from './effects/video-effect';
 
 const DRAWERS: Readonly<Record<MatrixEffectKind, EffectDrawer>> = {
     solid: drawSolid,
@@ -18,6 +19,7 @@ const DRAWERS: Readonly<Record<MatrixEffectKind, EffectDrawer>> = {
     scroll: drawScroll,
     text: drawText,
     image: drawImage,
+    video: drawVideo,
     rainbow: drawRainbow,
     wave: drawWave,
     sparkle: drawSparkle,

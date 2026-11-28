@@ -1,7 +1,7 @@
 /**
  * Live effect of the chosen matrix: the kind (off, basic effects, preset
  * animations) and the parameters the kind uses, colors, speed, size,
- * direction, angle and text. Every change reaches the output at once; the
+ * direction, angle, text, image and video area. Every change reaches the output at once; the
  * record key of the console stores the effect in a scene.
  */
 
@@ -27,6 +27,7 @@ import { engine } from '../../transport/engine.js';
 import { ColorSwatch } from './color-swatch.js';
 import { sampleImage } from './image-sampler.js';
 import { renderTextMask } from './text-mask.js';
+import { videoControls } from './video-controls.js';
 
 export class EffectPanel extends Panel {
     private readonly matrix: MatrixEntry;
@@ -118,6 +119,9 @@ export class EffectPanel extends Panel {
         }
         if (spec.image) {
             parts.push(this.imageControls(effect));
+        }
+        if (spec.video) {
+            parts.push(videoControls(effect.video, (video) => this.change((current) => ({ ...current, video }))));
         }
         if (spec.speed) {
             parts.push(this.slider(t('matrices.speed'), effect.speed, (value) => this.change((current) => ({ ...current, speed: value }))));

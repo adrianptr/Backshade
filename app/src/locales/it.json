@@ -391,7 +391,8 @@
         "pulse": "Pulsazione",
         "plasma": "Plasma",
         "chase": "Inseguimento",
-        "image": "Immagine"
+        "image": "Immagine",
+        "video": "Video"
       },
       "color": "Colore {number}",
       "text": "Testo",
@@ -409,7 +410,8 @@
         "gradient": "Dimensione",
         "fire": "Dimensione",
         "pulse": "Dimensione",
-        "image": "Dimensione"
+        "image": "Dimensione",
+        "video": "Dimensione"
       },
       "direction": "Direzione",
       "directions": {
@@ -429,7 +431,13 @@
         "stretch": "Allunga"
       },
       "chooseImage": "Scegli un'immagine",
-      "noImages": "Nessuna immagine nei Media dello show: importale nella sezione Media."
+      "noImages": "Nessuna immagine nei Media dello show: importale nella sezione Media.",
+      "chooseArea": "Scegli area",
+      "areaTitle": "Area di \"{name}\"",
+      "areaMove": "Sposta l'area",
+      "areaWhole": "Immagine intera",
+      "areaHint": "La matrice mostra ciò che sta dentro il rettangolo. Trascina gli angoli numerati, o il punto centrale per spostarlo.",
+      "noOutputs": "Nessuna uscita video: aggiungine una nella sezione Video."
     },
     "groups": {
       "title": "Gruppi",

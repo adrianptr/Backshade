@@ -1,11 +1,12 @@
 /**
  * Window of a video output: on the chosen display, fullscreen or at a
  * position and size, without frame. It shows the composition sent by the
- * engine; the last one is sent again when the page is ready.
+ * engine; the last one is sent again when the page is ready. An output that
+ * is off but sampled by the pixel mapping has a window that is never shown.
  */
 
 import { BrowserWindow, screen, type Display } from 'electron';
-import { VIDEO_OUTPUT_CHANNEL, type ComposeMessage } from '../../shared/video/video-output-protocol';
+import { VIDEO_OUTPUT_CHANNEL, VIDEO_PIXELS_CHANNEL, VIDEO_SAMPLE_CHANNEL, type ComposeMessage, type SampleRequest } from '../../shared/video/video-output-protocol';
 import type { VideoOutputConfig, VideoDisplay } from '../../shared/video/video';
 import { VIDEO_OUTPUT_PRELOAD_FILE } from '../paths';
 import * as appProtocol from '../protocol/app-protocol';
@@ -34,8 +35,13 @@ export class OutputWindow {
     private readonly window: BrowserWindow;
     private ready = false;
     private last: ComposeMessage | null = null;
+    private samples: SampleRequest[] = [];
 
-    constructor(config: VideoOutputConfig) {
+    /**
+     * @param shown - The output is on; otherwise it only gives pixels
+     * @param pixels - Called with the frames of the sampled areas
+     */
+    constructor(config: VideoOutputConfig, readonly shown: boolean, pixels: (frames: unknown) => void) {
         this.window = new BrowserWindow({
             show: false,
             frame: false,
@@ -51,15 +57,27 @@ export class OutputWindow {
                 backgroundThrottling: false
             }
         });
+        this.window.webContents.ipc.on(VIDEO_PIXELS_CHANNEL, (_event, frames: unknown) => pixels(frames));
         this.window.webContents.on('did-finish-load', () => {
             this.ready = true;
+            this.sample(this.samples);
             if (this.last !== null) {
                 this.compose(this.last);
             }
         });
         this.apply(config);
         void this.window.loadURL(appProtocol.pageUrl(PAGE));
-        this.window.showInactive();
+        if (shown) {
+            this.window.showInactive();
+        }
+    }
+
+    /** Areas to sample for the pixel mapping */
+    sample(requests: SampleRequest[]): void {
+        this.samples = requests;
+        if (this.ready && !this.window.isDestroyed()) {
+            this.window.webContents.send(VIDEO_SAMPLE_CHANNEL, requests);
+        }
     }
 
     /**
@@ -68,6 +86,11 @@ export class OutputWindow {
     apply(config: VideoOutputConfig): void {
         const bounds = displayOf(config.display).bounds;
         this.window.setTitle(config.name);
+        if (!this.shown) {
+            // Never on screen: only the proportions of the output matter
+            this.window.setContentSize(640, Math.max(64, Math.round(640 * (config.fullscreen ? bounds.height / bounds.width : config.height / config.width))));
+            return;
+        }
         if (config.fullscreen) {
             this.window.setFullScreen(false);
             this.window.setBounds(bounds);

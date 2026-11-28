@@ -326,7 +326,11 @@ export function planImport(
         }
         sceneIds.set(scene.id, spot.id);
         const matrices = Object.fromEntries(Object.entries(scene.matrices).flatMap(([id, effect]) => patchIds.has(id)
-            ? [[patchIds.get(id)!, { ...effect, media: effect.media === '' ? '' : mapFile(effect.media) }]]
+            ? [[patchIds.get(id)!, {
+                ...effect,
+                media: effect.media === '' ? '' : mapFile(effect.media),
+                video: effect.video === null ? null : { ...effect.video, output: videoIds.get(effect.video.output) ?? '' }
+            }]]
             : []));
         const sceneVideo = Object.fromEntries(Object.entries(scene.video).flatMap(([id, layers]) => videoIds.has(id) ? [[videoIds.get(id)!, layers.map(moveLayer)]] : []));
         memories.scenes.push({

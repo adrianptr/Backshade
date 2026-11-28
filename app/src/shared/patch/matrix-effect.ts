@@ -2,18 +2,20 @@
  * Effects of the LED matrices: what a matrix shows, set live in the
  * Matrices section, recorded in scenes and played by the engine frame by
  * frame. Basic effects (solid color, gradient, scroll, text, image from
- * the show media) and preset animations whose colors can be chosen. Every effect uses the same flat
+ * the show media, area of a video output) and preset animations whose colors can be chosen. Every effect uses the same flat
  * set of parameters; each kind reads only the ones it needs (see
  * EFFECT_SPECS). Shared between engine and interface.
  */
 
+import type { Crop } from '../video/mapping.js';
+
 /** Kind of effect */
 export type MatrixEffectKind =
-    | 'solid' | 'gradient' | 'scroll' | 'text' | 'image'
+    | 'solid' | 'gradient' | 'scroll' | 'text' | 'image' | 'video'
     | 'rainbow' | 'wave' | 'sparkle' | 'fire' | 'pulse' | 'plasma' | 'chase';
 
 /** Basic effects, in presentation order */
-export const BASIC_EFFECTS: readonly MatrixEffectKind[] = ['solid', 'gradient', 'scroll', 'text', 'image'];
+export const BASIC_EFFECTS: readonly MatrixEffectKind[] = ['solid', 'gradient', 'scroll', 'text', 'image', 'video'];
 
 /** Preset animations, in presentation order */
 export const ANIMATION_EFFECTS: readonly MatrixEffectKind[] = ['rainbow', 'wave', 'sparkle', 'fire', 'pulse', 'plasma', 'chase'];
@@ -50,6 +52,15 @@ export interface PixelImage {
     data: string;
 }
 
+/** Area of a video output shown by the video effect (pixel mapping) */
+export interface VideoArea {
+    output: string;
+    /** Layer sampled, from 0; null for the whole program */
+    layer: number | null;
+    /** Part of the picture, in parts of its size */
+    area: Crop;
+}
+
 /** Longest text of a text effect, and widest text image */
 export const EFFECT_TEXT_MAX_LENGTH = 200;
 export const TEXT_MASK_MAX_WIDTH = 8192;
@@ -74,6 +85,8 @@ export interface MatrixEffect {
     media: string;
     fit: ImageFit;
     image: PixelImage | null;
+    /** Video effect: what it shows */
+    video: VideoArea | null;
 }
 
 /** Parameters used by a kind of effect */
@@ -86,10 +99,11 @@ export interface EffectSpec {
     size: boolean;
     text: boolean;
     image: boolean;
+    video: boolean;
 }
 
-const spec = (colors: string[], speed: boolean, direction: boolean, size: boolean, angle = false, text = false, image = false): EffectSpec =>
-    ({ colors, speed, direction, angle, size, text, image });
+const spec = (colors: string[], speed: boolean, direction: boolean, size: boolean, angle = false, text = false, image = false, video = false): EffectSpec =>
+    ({ colors, speed, direction, angle, size, text, image, video });
 
 /** Parameters of every kind of effect */
 export const EFFECT_SPECS: Readonly<Record<MatrixEffectKind, EffectSpec>> = {
@@ -98,6 +112,7 @@ export const EFFECT_SPECS: Readonly<Record<MatrixEffectKind, EffectSpec>> = {
     scroll: spec(['#e8b420', '#000000'], true, true, true),
     text: spec(['#ffffff', '#000000'], true, true, true, false, true),
     image: spec([], true, true, false, false, false, true),
+    video: spec([], false, false, false, false, false, false, true),
     rainbow: spec([], true, true, true),
     wave: spec(['#3a5bd9', '#39c6e6'], true, true, true),
     sparkle: spec(['#ffffff', '#000000'], true, false, true),
@@ -127,7 +142,8 @@ export function defaultEffect(kind: MatrixEffectKind): MatrixEffect {
         mask: null,
         media: '',
         fit: 'fill',
-        image: null
+        image: null,
+        video: null
     };
 }
 
@@ -143,6 +159,23 @@ function readImage(value: unknown): PixelImage | null {
         && Number.isInteger(image.height) && (image.height as number) >= 1 && (image.height as number) <= 512
         && typeof image.data === 'string' && /^[A-Za-z0-9+/]*={0,2}$/.test(image.data);
     return valid ? { width: image.width as number, height: image.height as number, data: image.data as string } : null;
+}
+
+function readVideoArea(value: unknown): VideoArea | null {
+    const input = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<keyof VideoArea, unknown>>;
+    if (typeof input.output !== 'string' || input.output === '') {
+        return null;
+    }
+    const area = (typeof input.area === 'object' && input.area !== null ? input.area : {}) as Partial<Record<keyof Crop, unknown>>;
+    const within = (item: unknown, min: number, max: number, fallback: number): number =>
+        typeof item === 'number' && Number.isFinite(item) ? Math.min(max, Math.max(min, item)) : fallback;
+    const x = within(area.x, 0, 0.99, 0);
+    const y = within(area.y, 0, 0.99, 0);
+    return {
+        output: input.output.slice(0, 100),
+        layer: Number.isInteger(input.layer) && (input.layer as number) >= 0 && (input.layer as number) < 8 ? input.layer as number : null,
+        area: { x, y, width: within(area.width, 0.01, 1 - x, 1 - x), height: within(area.height, 0.01, 1 - y, 1 - y) }
+    };
 }
 
 function readMask(value: unknown): TextMask | null {
@@ -180,7 +213,8 @@ export function normalizeMatrixEffect(value: unknown): MatrixEffect | null {
         mask: kind === 'text' ? readMask(input.mask) : null,
         media: typeof input.media === 'string' && input.media.length <= 500 ? input.media : '',
         fit: IMAGE_FITS.includes(input.fit as ImageFit) ? input.fit as ImageFit : 'fill',
-        image: kind === 'image' ? readImage(input.image) : null
+        image: kind === 'image' ? readImage(input.image) : null,
+        video: kind === 'video' ? readVideoArea(input.video) : null
     };
 }
 

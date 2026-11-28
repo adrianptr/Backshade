@@ -1849,6 +1849,68 @@
         },
         "mixer": null,
         "mapping": {}
+      },
+      {
+        "id": "demo-scene-video-wall",
+        "slot": 9,
+        "name": "Video wall",
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "levels": [],
+        "matrices": {
+          "b69837c7-b2fb-4d14-844c-f3978326a4c3": {
+            "kind": "video",
+            "colors": [],
+            "speed": 0.4,
+            "direction": "right",
+            "angle": 0,
+            "size": 0.5,
+            "text": "",
+            "font": "sans-serif",
+            "mask": null,
+            "media": "",
+            "fit": "fill",
+            "image": null,
+            "video": {
+              "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+              "layer": null,
+              "area": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          }
+        },
+        "audio": null,
+        "video": {
+          "4a84ad64-16f1-4a8e-925a-36b515cc6988": [
+            {
+              "source": {
+                "kind": "video",
+                "file": "color-loop.webm"
+              },
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            },
+            {
+              "source": null,
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            },
+            {
+              "source": null,
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            }
+          ]
+        },
+        "mixer": null,
+        "mapping": {}
       }
     ],
     "chasers": [

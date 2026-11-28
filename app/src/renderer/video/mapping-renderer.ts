@@ -6,11 +6,10 @@
  * out of sight.
  */
 
+import { fitScale, pictureSize, type Picture } from './picture.js';
 import { FULL_CROP, homography, meshPoint, type Corners, type Crop, type MappingSurface, type Mesh } from '../../shared/video/mapping.js';
 import { createMappingProgram, type MappingProgram } from './mapping-shader.js';
 import { testCard } from './mapping-test-card.js';
-
-type Picture = HTMLVideoElement | HTMLImageElement | HTMLCanvasElement;
 
 /** Pieces of each side of a bent surface; a flat one is a single piece */
 const PIECES = 48;
@@ -44,14 +43,6 @@ interface Texture {
     /** The picture does not change: it is sent to the card once */
     still: boolean;
     sent: boolean;
-}
-
-/** Size of a picture, zero while it is not ready */
-function sizeOf(picture: Picture): [number, number] {
-    if (picture instanceof HTMLVideoElement) {
-        return picture.readyState >= 2 ? [picture.videoWidth, picture.videoHeight] : [0, 0];
-    }
-    return picture instanceof HTMLImageElement ? [picture.complete ? picture.naturalWidth : 0, picture.naturalHeight] : [picture.width, picture.height];
 }
 
 export class MappingRenderer {
@@ -142,13 +133,13 @@ export class MappingRenderer {
             const shown = surface.source === 'program' ? layers : layers.slice(surface.source, surface.source + 1);
             for (const layer of shown) {
                 for (const picture of layer.querySelectorAll<Picture>('video, img, canvas')) {
-                    const [pictureWidth, pictureHeight] = sizeOf(picture);
+                    const [pictureWidth, pictureHeight] = pictureSize(picture);
                     const opacity = Number(getComputedStyle(picture).opacity);
                     if (pictureWidth === 0 || pictureHeight === 0 || opacity <= 0.001) {
                         continue;
                     }
                     seen.add(picture);
-                    this.paint(picture, surface.crop, this.fitOf(picture, pictureWidth / pictureHeight, width / height), opacity, picture instanceof HTMLImageElement);
+                    this.paint(picture, surface.crop, fitScale(picture, pictureWidth / pictureHeight, width / height), opacity, picture instanceof HTMLImageElement);
                 }
             }
         });
@@ -158,18 +149,6 @@ export class MappingRenderer {
                 this.textures.delete(picture);
             }
         }
-    }
-
-    /** Scale from composition to picture coordinates, as the fit of the layer asks */
-    private fitOf(picture: Picture, pictureRatio: number, outputRatio: number): [number, number] {
-        const mode = picture.dataset.fit;
-        // Texts and timers are drawn at the size of the composition
-        if (picture instanceof HTMLCanvasElement || mode === 'stretch') {
-            return [1, 1];
-        }
-        const wider = pictureRatio > outputRatio;
-        const cover = mode !== 'fit';
-        return wider === cover ? [outputRatio / pictureRatio, 1] : [1, pictureRatio / outputRatio];
     }
 
     private place(corners: Corners): boolean {

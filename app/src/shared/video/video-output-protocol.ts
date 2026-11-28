@@ -1,10 +1,11 @@
 /**
  * Messages from the engine to the video output windows: the layers to
- * show, the time of the transition to them and their videomapping.
+ * show, the time of the transition to them and their videomapping; and the
+ * areas sampled for the pixel mapping, with their pixels back.
  */
 
 import type { OutputBlend } from './blend.js';
-import type { MappingSurface } from './mapping.js';
+import type { Crop, MappingSurface } from './mapping.js';
 import type { OutputMask } from './mask.js';
 import type { ShowTimer, TimerState } from './show-timer.js';
 import type { GoboContext, TextGobo } from './text-gobo.js';
@@ -34,10 +35,33 @@ export interface ComposeMessage {
     name: string;
 }
 
+/** Area of the composition to sample for the pixel mapping */
+export interface SampleRequest {
+    key: string;
+    /** Layer sampled, null for the whole program */
+    layer: number | null;
+    area: Crop;
+    /** Pixels of the matrix */
+    width: number;
+    height: number;
+}
+
+/** Pixels of an area: red, green and blue by rows */
+export interface SampleFrame {
+    key: string;
+    data: Uint8Array;
+}
+
+/** IPC channels of the areas to sample and of their pixels */
+export const VIDEO_SAMPLE_CHANNEL = 'backshade:video-sample';
+export const VIDEO_PIXELS_CHANNEL = 'backshade:video-pixels';
+
 /** IPC channel of the video output windows */
 export const VIDEO_OUTPUT_CHANNEL = 'backshade:video-output';
 
 /** Bridge exposed by the preload to a video output window */
 export interface VideoOutputBridge {
     onCompose(listener: (message: ComposeMessage) => void): void;
+    onSample(listener: (requests: SampleRequest[]) => void): void;
+    sendPixels(frames: SampleFrame[]): void;
 }

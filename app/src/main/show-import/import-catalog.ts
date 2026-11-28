@@ -165,6 +165,10 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
             if (effect.media !== '') {
                 mediaKey(effect.media).forEach((key) => requires.add(key));
             }
+            const sampled = effect.video?.output;
+            if (from.video.outputs.some((item) => item.id === sampled)) {
+                requires.add(importKey('videoOutput', sampled as string));
+            }
         }
         if (scene.audio !== null && from.audio.items.some((item) => item.id === scene.audio)) {
             requires.add(importKey('audioItem', scene.audio));
