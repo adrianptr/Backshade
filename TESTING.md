@@ -272,5 +272,5 @@ How to use it:
 
 - [ ] Two or more computers on the same network: the session is found by the search and by typing the address; firewalls of Windows and macOS let it through.
 - [ ] Joining with an operator PIN; refused for an operator already on another machine; closing the session and losing the network are shown on the nodes.
-- [ ] Mirroring on two computers: faders, memories, cues and timeline follow without visible delay on a busy network; large videos copied the first time and only changes afterwards; the copy updated after the master changed the show while the node was off. The update notice appears in both cases, once per save.
+- [ ] Mirroring on two computers: faders, memories, cues and timeline follow without visible delay on a busy network; large videos copied the first time and only changes afterwards; the copy updated after the master changed the show while the node was off. The dialog on rejoining and the notices of the others' changes are readable and not too frequent with several operators editing; saving from a node writes the show on the master.
 - [ ] Section by section on a node: nothing offers what only the master can do without a clear message.

@@ -100,7 +100,7 @@ Bundled in the repository:
 
 Built inside the project, without external libraries:
 
-- the internal TypeScript and SCSS frameworks in `app/src/framework`, used instead of UI libraries;
+- the internal TypeScript and SCSS frameworks in `app/src/shared/framework`, used instead of UI libraries;
 - the ZIP reader and writer used by the `.bshow` and `.btemplate` archives, on Node.js `zlib`.
 
 ## Build and run

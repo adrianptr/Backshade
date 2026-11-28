@@ -107,7 +107,7 @@ Built in the first block of Phase 2 (2026-11-23).
 - **Framework additions:** `TextField`, `TextArea`, `NumberField` (accepts comma or point as decimal separator, clamps to its limits), `ChoiceKeys`, `Dialog` (modal, Esc to cancel, focus kept inside), `ListItem`, `onShortcut`, `Key.setDisabled`; the base styles make the `hidden` attribute always win over component `display` rules and set `color-scheme: dark` for native controls.
 - **Framework additions of Phase 3:** `SelectField` (native select styled as the text fields, with groups), compact `TextField` without a label (`ariaLabel`) and its `onChange` on confirmation, `Dialog` size `large` for editors, `TabBar` (flat tabs, 48 px high), `ChoiceKeys` without a label and with a `value` getter, `ListItem` `classes`, labels keep line breaks, palette color `warning` for functional indicators.
 - **Desktop-only methods:** `requireDesktop()` (`src/main/transport/require-desktop.ts`) is the single guard used by every service.
-- **Scrollbars** (`framework/scss/base/_scrollbar.scss`, requested by the human on 2026-11-23): themed like the console, 8 px (`space(8)`), transparent track, thumb in the key grey with the key border and a lighter tone on hover and drag, no arrow buttons; browsers without the webkit selectors get `scrollbar-color` with the same colors.
+- **Scrollbars** (`shared/framework/scss/base/_scrollbar.scss`, requested by the human on 2026-11-23): themed like the console, 8 px (`space(8)`), transparent track, thumb in the key grey with the key border and a lighter tone on hover and drag, no arrow buttons; browsers without the webkit selectors get `scrollbar-color` with the same colors.
 - **Value input controls** (requested by the human on 2026-11-23), to be used everywhere:
   - **durations:** always a `TimeField`, a key showing the time ("2.5 s", "1:15.0") that opens the time picker: large readout, `JogWheel` turned by dragging around its center (one turn is 10 s, 1 s in fine mode), mouse wheel and arrow keys, step keys (-1, -0.1, +0.1, +1 s), zero key and direct entry of the seconds;
   - **RGB colors:** always a `ColorWheel`: hue around the wheel (red at the top, clockwise), saturation from the center, brightness on a `LinearSlider`, plus R, G, B (0 to 255) and hex fields;
@@ -215,7 +215,7 @@ Built on 2026-11-28.
 Built on 2026-11-28.
 
 - **Where:** the Application settings (Remote control panel) and an "Address and QR code" key of the "This computer" panel of the start page (`ConnectionInfo`). With several networks the address is chosen, 192.168 and 10 first. The code holds only `http://address:port`, never the PIN. (Proposed places)
-- **Generator:** internal, in the framework (`framework/ts/qr/`: Reed-Solomon, codewords, matrix, `QrView` as SVG): byte mode, error correction M, versions 1 to 6 (up to 106 bytes). (Confirmed internal; Proposed limits)
+- **Generator:** internal, in the framework (`shared/framework/ts/qr/`: Reed-Solomon, codewords, matrix, `QrView` as SVG): byte mode, error correction M, versions 1 to 6 (up to 106 bytes). (Confirmed internal; Proposed limits)
 - **Checks:** known answers of the standard (Reed-Solomon, format strings), zero syndromes of every block and reading the symbol back for lengths up to 106 bytes. No independent decoder was available on the development machine: the human read the code with a phone on 2026-11-28, which gave the address. (Confirmed)
 
 ## Show operators
@@ -510,14 +510,14 @@ Shared files (`AGENTS.md`, `ROADMAP.md`, `MEMORY.md`, `README.md`, `LICENSE`, `.
 ```
 app/
   src/
-    framework/
-      ts/        # internal TypeScript framework (DOM, events, base components)
-      scss/      # internal SCSS framework (tokens, base, components)
     main/        # Electron main process, engine, web server
     preload/     # secure IPC bridge between main and interface
     renderer/    # web interface: pages, app code and app styles
     locales/     # interface texts, one JSON file per language
-    shared/      # shared constants and models
+    shared/      # shared constants and models, compiled for engine and interface
+      framework/   # internal frameworks, compiled for the interface only
+        ts/        # internal TypeScript framework (DOM, events, base components)
+        scss/      # internal SCSS framework (tokens, base, components)
   scripts/       # build scripts (TypeScript run by Node)
   dist/          # compiled output, not committed
     node/        # main process and preload
@@ -530,7 +530,9 @@ app/
   build/         # packaging resources
 ```
 
-- The two internal frameworks live **only** in `src/framework/ts` and `src/framework/scss` (requested by the human on 2026-11-23): framework code is never scattered in other folders, and application code never lives inside `src/framework`.
+The frameworks moved from `src/framework` to `src/shared/framework` on 2026-11-28 (requested by the human, with the change of `AGENTS.md`). The rest of `src/shared` runs in engine and interface and has no DOM: `tsconfig.node.json` leaves the framework out. (Confirmed)
+
+- The two internal frameworks live **only** in `src/shared/framework/ts` and `src/shared/framework/scss` (requested by the human on 2026-11-23): framework code is never scattered in other folders, and application code never lives inside `src/framework`.
 - `dist/` is generated by `npm run build` and ignored by git; `npm start` builds before launching.
 - `npm run catalog` opens the component catalog (`renderer/catalog.html`, sections in `renderer/catalog/`) instead of the main page, to develop the components and compare them with `docs/design`. The `--catalog` option is ignored in packaged builds.
 - The interface is served from `dist/web` through the internal `app://backshade/` protocol instead of `file://`, so native ES modules and the Content Security Policy work; the same folder will be served by the remote web server.
@@ -566,7 +568,7 @@ TypeScript replaces JavaScript in the whole project (decided by the human on 202
   - `tsconfig.node.json`: main process and `preload`, compiled to CommonJS in `dist/node` (`module: nodenext`);
   - `tsconfig.web.json`: interface and TypeScript framework, compiled to native ES modules in `dist/web`, with DOM types and no Node types;
   - `tsconfig.scripts.json`: type check only for the build scripts in `scripts/`, written as `.mts` and run directly by Node (type stripping, Node 22.18 or later).
-- Imports in the interface use the `.js` extension (for example `'../framework/ts/index.js'`), so the browser resolves them without a bundler.
+- Imports in the interface use the `.js` extension (for example `'../shared/framework/ts/index.js'`), so the browser resolves them without a bundler.
 - Vendored libraries (Lucide, three.js) are used as distributed.
 - 4-space indentation, single quotes, mandatory semicolons, opening brace on the same line.
 - Single responsibility (requested by the human on 2026-11-23): each file is a component with one specific task. Different contexts or roles (for example engine logic and interface, transport and rendering, data model and view) are never mixed in the same file. A file that grows to cover more than one task is split.
@@ -588,7 +590,7 @@ Status: Confirmed (2026-11-23).
 
 Requested by the human on 2026-11-26: every element that can be reordered is moved by drag and drop, with mouse, pen or touch, never with up and down keys.
 
-- Framework `makeSortable` (`framework/ts/list/sortable.ts`, styles `components/_sortable.scss`): the item follows the pointer, the other items move aside with an animation to show where it will land, the dragged item settles in its place before the list is rebuilt; the list scrolls near its edges; with the mouse the drag starts after 4 px, with touch after a press of 250 ms (a finger that moves first scrolls the page). Animations are off with the reduced motion preference.
+- Framework `makeSortable` (`shared/framework/ts/list/sortable.ts`, styles `components/_sortable.scss`): the item follows the pointer, the other items move aside with an animation to show where it will land, the dragged item settles in its place before the list is rebuilt; the list scrolls near its edges; with the mouse the drag starts after 4 px, with touch after a press of 250 ms (a finger that moves first scrolls the page). Animations are off with the reduced motion preference.
 - Items that accept others (timeline folders) receive the dragged item when the pointer is over their middle (dashed outline); near their top or bottom edge the item goes before or after them.
 - Fields and keys inside an item do not start a drag, unless they are marked `data-sortable-handle` (the name of a track header, the rows of the cue list); an optional handle selector limits the drag to a part of the item (the track headers, so dragging on the lanes stays for the clips).
 - Used by: timeline tracks (also into and out of folders), chaser steps, audio playlist (`audio.moveItem` to a place), channels of a fixture mode, cue list (`cues.move`: the cue takes a number between its neighbours with one decimal digit, or every cue is numbered again when there is no room), video layers of program and preview (`video.moveLayer`).
@@ -617,7 +619,7 @@ Status: Confirmed (2026-11-23).
 
 ### Internal TypeScript framework
 
-Replaces jQuery (2026-11-23). It lives in `app/src/framework/ts`, exposes its public modules through `index.ts` and contains only reusable code with no application logic.
+Replaces jQuery (2026-11-23). It lives in `app/src/shared/framework/ts`, exposes its public modules through `index.ts` and contains only reusable code with no application logic.
 
 - `dom/query.ts`: element selection (`query`, `queryAll`).
 - `dom/create.ts`: element creation with classes, attributes, text and children (`create`); text is always inserted as text, never as HTML.
@@ -640,9 +642,9 @@ Status: Confirmed (2026-11-23).
 
 SCSS replaces Tailwind CSS in `/app` (2026-11-23). Compiled with Dart Sass (`sass` package) using the module system (`@use` and `@forward`, never `@import`), with `src` as the load path.
 
-- `app/src/framework/scss/tokens/`: design tokens that generate no CSS: spacing (`space(n)`, raises an error outside the scale), colors (`color(name)`), typography (`$font-*`), radius (`$radius-*`); collected by `tokens/_index.scss`.
-- `app/src/framework/scss/base/`: reset and document styles; generates CSS and is included once.
-- `app/src/framework/scss/components/`: one partial per component (BEM class names, for example `.key`, `.key--active`, `.key__led`), collected by `components/_index.scss`. Material colors of the realistic controls (knob and fader cap) are local variables of their partial, taken from the reference renderings.
+- `app/src/shared/framework/scss/tokens/`: design tokens that generate no CSS: spacing (`space(n)`, raises an error outside the scale), colors (`color(name)`), typography (`$font-*`), radius (`$radius-*`); collected by `tokens/_index.scss`.
+- `app/src/shared/framework/scss/base/`: reset and document styles; generates CSS and is included once.
+- `app/src/shared/framework/scss/components/`: one partial per component (BEM class names, for example `.key`, `.key--active`, `.key__led`), collected by `components/_index.scss`. Material colors of the realistic controls (knob and fader cap) are local variables of their partial, taken from the reference renderings.
 - Knobs are drawn concentric: knurled ring, smooth cap and indicator share the same center (corrected on 2026-11-23 at the human's request; the cap was offset upward).
 - Dynamic values (fader position, knob angle, level) are passed to CSS through custom properties set with the CSSOM (`style.setProperty`), which the Content Security Policy allows; inline `style` attributes are never used.
 - Application styles live in `app/src/renderer/styles/` and use the framework; `main.scss` is the single entry point.
@@ -745,7 +747,7 @@ Status: Proposed.
 - Single library: **Lucide**, line icons only, uniform stroke width.
 - Never emoji or emoticons.
 - Sources: one SVG file per icon in `app/assets/icons/lucide/`, copied unchanged from `lucide-static` 1.78.0, with the Lucide `LICENSE`. Only the icons used by the interface are kept (decided by the human on 2026-11-23).
-- Build: `scripts/build-icons.mts` generates the sprite `dist/web/assets/icons.svg` (one `<symbol>` per icon, served at `/assets/icons.svg`) and the type `IconName` in `src/framework/ts/icons/icon-names.ts`, so a wrong icon name is a compile error.
+- Build: `scripts/build-icons.mts` generates the sprite `dist/web/assets/icons.svg` (one `<symbol>` per icon, served at `/assets/icons.svg`) and the type `IconName` in `src/shared/framework/ts/icons/icon-names.ts`, so a wrong icon name is a compile error.
 - Rendering: `icon(name)` creates an `<svg class="icon">` that references the sprite; stroke and color come from `.icon` in the SCSS framework (stroke width 2, `currentColor`), sizes `space(16)` and `space(24)` (`.icon--large`).
 
 Status: Confirmed.
@@ -999,9 +1001,9 @@ Status: Confirmed.
 
 ### Mirror of the show (15.4, 15.8, 15.13.1, 15.13.2, 2026-11-28)
 
-- **The interface of a node works on the master:** requests of the show go to the master over the session connection and its events come back; the computer, its windows, files and settings stay local (`shared/session/local-methods.ts`). The master runs them with the permissions of the operator of the node and releases what the node held when it goes away. Opening, saving and closing the show, managing operators, imports and uploads are master only; leaving as operator leaves the session; the start page of a node hides new, open and recent shows. This replaces, for the interface, the idea of replicating the state in the node's engine; the node's engine will receive it for its own outputs (15.7). (Proposed)
+- **The interface of a node works on the master:** requests of the show go to the master over the session connection and its events come back; the computer, its windows, files and settings stay local (`shared/session/local-methods.ts`). The master runs them with the permissions of the operator of the node and releases what the node held when it goes away. Opening and closing the show, managing operators, imports and uploads are master only; saving from a node saves the show on the master, for operators who can edit something (decided by the human); leaving as operator leaves the session; the start page of a node hides new, open and recent shows and keeps the Save key. This replaces, for the interface, the idea of replicating the state in the node's engine; the node's engine will receive it for its own outputs (15.7). (Proposed)
 - **Copy kept with versions** (decided by the human: a copy that stays, versioned by timestamp, as the master may change while nodes are off): `Documents/Backshade/Sessions/<show id>/` with `session-index.json` (date of the save of the master, size and hash of every file). On joining and after every save or media change of the master only the files that differ are taken and checked by hash; replaced and removed files go to `history/<date of the copy before>/`, the last 10 kept. The media of the node come from the copy. Unsaved changes of the master are seen live but are not in the copy. (Confirmed copy and timestamps, Proposed rest)
-- **Update notice** (requested by the human on 2026-11-28): a node shows a dialog when it takes an update of the master, both on joining (changes made while it was off) and while in; the operator only takes note. An update is a save of the master or a change of its media (not the unsaved edits, already seen live); the first copy of a show gives no notice. A newer notice replaces one not read. (Confirmed dialog, Proposed meaning of update)
+- **Notices** (decided by the human on 2026-11-28, replacing a dialog at every save): joining with a copy behind, a generic dialog says the show changed while the machine was off; the operator only takes note (not for the first copy). While in, a notice at the top centre (framework `feedback/toast.ts`) tells which operator, on which machine, changed which parts of the show and when it was saved: one per operator and machine, gathering the changes while it is on the page (7 s). It is shown on every machine of the session but the one that made the change, the master included. Playing the show gives no notice. (Confirmed dialog and toast, Proposed rest)
 - **Not yet:** the node drives no output of its own (hardware map, next block).
 
 ## Touch and external controllers
@@ -1107,7 +1109,7 @@ Backshade is multilingual and modular (decided by the human on 2026-11-23). Tran
 - **Missing texts:** a text missing from the active language is taken from English, so partial packs work.
 - **Choice of the language:** saved **per device** (`localStorage`, key `backshade.locale`), so each workstation and each remote client can use its own language. Without a saved choice, the system language is used if available (also matching the base language, for example `it-IT` -> `it`), otherwise English.
 - **Changing language:** `changeLocale(code)` saves the choice and reloads the interface, so every component is rebuilt with the new texts.
-- The generic mechanism is in the TypeScript framework (`src/framework/ts/i18n/`); the application part is `src/renderer/i18n/i18n.ts` (`initI18n()`, `t()`, `availableLocales()`, `currentLocale()`, `changeLocale()`).
+- The generic mechanism is in the TypeScript framework (`src/shared/framework/ts/i18n/`); the application part is `src/renderer/i18n/i18n.ts` (`initI18n()`, `t()`, `availableLocales()`, `currentLocale()`, `changeLocale()`).
 - Placeholders use braces: `"Connected to {target}"` with `t('status.connected', { target })`.
 - Texts are always inserted as text, never as HTML, and follow the typography rules: no uppercase-only text.
 

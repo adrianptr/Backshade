@@ -29,7 +29,7 @@ Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Ph
   - [x] Brand: Backshade is a product of Aptec Studio
   - [x] Official Backshade logo and derived icons in `docs/logo`
   - [x] 3D stage with three.js (see Phase 13)
-  - [x] TypeScript and SCSS with internal frameworks in `app/src/framework/ts` and `app/src/framework/scss` (replace JavaScript, jQuery and Tailwind)
+  - [x] TypeScript and SCSS with internal frameworks in `app/src/shared/framework/ts` and `app/src/shared/framework/scss` (replace JavaScript, jQuery and Tailwind)
 - [x] 0.7 Design draft revised as a hybrid with the hardware skeuomorphism reference (superseded)
 - [x] 0.8 New design direction defined (dark theme, flat panels, realistic controls)
 - [x] 0.9 Design draft redone and reference renderings published in `docs/design`
@@ -38,7 +38,7 @@ Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Ph
 
 - [x] 1.1 `/app` folder with `package.json`, Electron, start scripts
 - [x] 1.2 Main process, secure `preload`, main window
-- [x] 1.3 TypeScript and SCSS build pipeline, base of the internal frameworks (`app/src/framework/ts`, `app/src/framework/scss`)
+- [x] 1.3 TypeScript and SCSS build pipeline, base of the internal frameworks (`app/src/shared/framework/ts`, `app/src/shared/framework/scss`)
 - [x] 1.3.1 Lucide icons as individual SVG files, with the sprite and the icon names generated at build
 - [x] 1.4 Design system: spacing tokens, palette, typography, base skeuomorphic components (panel, key, fader, knob, display), with the component catalog
   - [x] 1.4.1 Value input controls: time field with a time picker and jog wheel, color wheel for RGB values, typed values for faders and knobs

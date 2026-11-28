@@ -72,7 +72,7 @@ This file defines the rules every AI agent must follow when working on the **Bac
 
 **Backshade** is a programming console for live shows, cross-platform (Windows, Linux, macOS), built on Electron with a web interface.
 
-- **Technologies:** HTML, **TypeScript**, **SCSS**, with an internal TypeScript framework and an internal SCSS framework that live only in `app/src/framework/ts` and `app/src/framework/scss`.
+- **Technologies:** HTML, **TypeScript**, **SCSS**, with an internal TypeScript framework and an internal SCSS framework that live only in `app/src/shared/framework/ts` and `app/src/shared/framework/scss`.
 - **Repository layout:** the Electron application lives in `/app`; the static bilingual website (English and Italian) lives in `/landing` and is built with Astro, TypeScript and Tailwind CSS.
 - **License:** GPL-3.0.
 - **Guiding principle:** the software must be simple.
