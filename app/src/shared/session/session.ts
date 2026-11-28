@@ -58,6 +58,8 @@ export interface SessionState {
     clock: ClockState | null;
     /** Outputs taken by the nodes */
     outputs: HeldOutput[];
+    /** Outputs of fallen nodes, driven by nobody */
+    free: string[];
     /** Master: nodes that went away holding outputs */
     away: LostNode[];
 }
@@ -154,4 +156,5 @@ export interface SessionMessage {
     show: string;
     machines: SessionMachine[];
     outputs: HeldOutput[];
+    free: string[];
 }

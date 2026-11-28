@@ -15,6 +15,7 @@
  * output engine.
  */
 
+import type { DeskSnapshot } from '../../shared/session/live-snapshot';
 import { UNIVERSE_SIZE } from '../../shared/fixtures/fixture-definition';
 import { masterBLevel, type PresetDeskState, type PresetLevels, type PresetMaster, type PresetMode, type PresetRow } from '../../shared/console/preset-desk';
 import type { UniverseMap } from '../output/channel-map';
@@ -163,6 +164,25 @@ export class PresetDesk {
      */
     refresh(): void {
         this.apply();
+    }
+
+    snapshot(): DeskSnapshot {
+        return {
+            state: this.getState(),
+            levels: [...this.levels].map(([universe, rows]) => ({ universe, a: [...rows.a], b: [...rows.b], touched: [...rows.touched], lastRow: [...rows.lastRow] })),
+            flashes: [...this.flashes]
+        };
+    }
+
+    /** The mixer is restored apart: nothing is written here */
+    restore(snapshot: DeskSnapshot): void {
+        this.state = { ...snapshot.state, masters: { ...snapshot.state.masters } };
+        this.levels.clear();
+        for (const item of snapshot.levels) {
+            this.levels.set(item.universe, { a: Uint8Array.from(item.a), b: Uint8Array.from(item.b), touched: Uint8Array.from(item.touched), lastRow: Uint8Array.from(item.lastRow) });
+        }
+        this.flashes.clear();
+        snapshot.flashes.forEach((key) => this.flashes.add(key));
     }
 
     /**

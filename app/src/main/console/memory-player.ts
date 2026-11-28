@@ -19,6 +19,8 @@ import type { Chaser, MemoriesState, MemoryKind, Scene, SharedTempo, ShowMemorie
 import type { PatchedMatrix } from '../../shared/patch/matrix';
 import { renderMatrixEffect } from '../matrix/render-effect';
 import type { DmxMixer } from '../output/dmx-mixer';
+import type { PlayerSnapshot } from '../../shared/session/live-snapshot';
+import { seeded, seedFor } from './command-stamp';
 import { nextStep, type SequencePosition } from './chaser-sequence';
 import { IntensityMap, mixLevels, type ChannelValues } from './intensity-map';
 import type { UniverseMapLookup } from './preset-desk';
@@ -91,6 +93,9 @@ interface Playback {
     /** Chasers following the shared tempo: last whole beat seen, null before the first */
     beat: number | null;
     stepStarted: number;
+    /** Chance of a random chaser: its seed and the steps drawn */
+    seed: number;
+    steps: number;
     /** Level set by a fader, 0 to 1, null when the fades decide */
     manual: number | null;
     /** Level set by a timeline clip, as a fade of every channel; null for other playbacks */
@@ -370,6 +375,8 @@ export class MemoryPlayer {
             position: { step: 0, heading: 1 },
             previous: null,
             stepStarted: this.now(),
+            seed: seedFor(id),
+            steps: 0,
             beat: null,
             manual: null,
             driven: null,
@@ -548,7 +555,7 @@ export class MemoryPlayer {
             const passed = playback.beat === null ? 0 : beat - playback.beat;
             // A jump of the playhead (backwards or far) moves one step only
             for (let index = 0; index < (passed < 0 || passed > 4 ? 1 : passed) && playback.released === null; index++) {
-                const next = nextStep(chaser.direction, playback.position, scenes.length);
+                const next = nextStep(chaser.direction, playback.position, scenes.length, () => seeded(playback.seed, playback.steps++));
                 if (next === null) {
                     return { output: new Map(), stepChanged: true, finished: true };
                 }
@@ -566,7 +573,7 @@ export class MemoryPlayer {
             playback.stepStarted = now - stepMs;
         }
         while (playback.released === null && now - playback.stepStarted >= stepMs) {
-            const next = nextStep(chaser.direction, playback.position, scenes.length);
+            const next = nextStep(chaser.direction, playback.position, scenes.length, () => seeded(playback.seed, playback.steps++));
             if (next === null) {
                 return { output: new Map(), stepChanged: true, finished: true };
             }
@@ -644,6 +651,50 @@ export class MemoryPlayer {
             this.values.set(scene, values);
         }
         return values;
+    }
+
+    snapshot(): PlayerSnapshot {
+        const now = this.now();
+        return {
+            selected: this.selected,
+            playbacks: this.playbacks.map((item) => ({
+                kind: item.kind,
+                id: item.id,
+                started: now - item.started,
+                released: item.released === null ? null : now - item.released,
+                paused: item.pausedAt === null ? null : now - item.pausedAt,
+                stepStarted: now - item.stepStarted,
+                releaseLevel: item.releaseLevel,
+                position: { ...item.position },
+                previous: item.previous,
+                beat: item.beat,
+                manual: item.manual,
+                driven: item.driven,
+                seed: item.seed,
+                steps: item.steps,
+                owned: item.owned === null ? null : [...item.owned].map(([universe, addresses]) => [universe, [...addresses]])
+            }))
+        };
+    }
+
+    /** Takes the playbacks of another machine as they are, without starting their media */
+    restore(snapshot: PlayerSnapshot, age: number): void {
+        const now = this.now();
+        const since = (value: number): number => now - value - age;
+        this.selected = snapshot.selected;
+        this.playbacks.splice(0, this.playbacks.length, ...snapshot.playbacks.map((item): Playback => ({
+            ...item,
+            started: since(item.started),
+            released: item.released === null ? null : since(item.released),
+            pausedAt: item.paused === null ? null : since(item.paused),
+            stepStarted: since(item.stepStarted),
+            written: new Map(),
+            owned: item.owned === null ? null : new Map(item.owned.map(([universe, addresses]) => [universe, new Set(addresses)]))
+        })));
+        if (this.playbacks.length > 0) {
+            this.startTimer();
+        }
+        this.update();
     }
 
     private startTimer(): void {

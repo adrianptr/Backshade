@@ -3,11 +3,14 @@
  * of an operator of the open show. An operator is on one machine at a time
  * (decided by the human), the master included. A node stays while its
  * connection is open and its operator keeps the same PIN; the outputs it
- * took are free as soon as it goes away.
+ * took are free as soon as it goes away. Those of a node that fell are driven
+ * by nobody until another takes them (decided by the human), the master
+ * included, which may take them back by hand.
  */
 
 import { randomBytes } from 'node:crypto';
 import { effectiveAccess, isValidPin, operatorProfile, type ShowOperator } from '../../shared/show/operators';
+import type { ReplicaMessage } from '../../shared/session/replica';
 import type { HeldOutput, LostNode } from '../../shared/session/hardware';
 import { LEAVING, type ClockMessage, type JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
 import { sessionTime } from './clock';
@@ -33,6 +36,8 @@ interface Node {
     waiting: NodeJS.Timeout | null;
     /** It said it is leaving on purpose */
     leaving: boolean;
+    /** Its light engine */
+    replica: 'off' | 'wanted' | 'ready';
 }
 
 export interface SessionMasterContext {
@@ -53,6 +58,8 @@ export interface SessionMasterContext {
     gone: (node: string) => void;
     /** Folder of the open show, null without one */
     folder: () => string | null;
+    /** A node asks for the picture of the running show, to compute its universes */
+    wanted: (node: string) => void;
 }
 
 export class SessionMaster {
@@ -61,6 +68,8 @@ export class SessionMaster {
     private readonly taken = new Map<string, Node>();
     /** Nodes that went away holding outputs, by operator */
     private readonly lost = new Map<string, LostNode>();
+    /** Outputs of the fallen nodes, driven by nobody */
+    private readonly orphaned = new Set<string>();
     private readonly pins = new PinLock();
     private opened = false;
 
@@ -82,6 +91,7 @@ export class SessionMaster {
             this.remove(node);
         }
         this.lost.clear();
+        this.orphaned.clear();
         this.context.changed();
     }
 
@@ -136,7 +146,7 @@ export class SessionMaster {
         if (this.nodes.size >= MAX_NODES) {
             return { error: 'no-session' };
         }
-        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, leaving: false };
+        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null, leaving: false, replica: 'off' };
         node.waiting = setTimeout(() => this.remove(node), CONNECT_MS);
         this.nodes.set(machine.id, node);
         return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) } };
@@ -158,6 +168,8 @@ export class SessionMaster {
         connection.onMessage((text) => {
             if (text === LEAVING) {
                 node.leaving = true;
+            } else if (text.startsWith('{"type":"replica"')) {
+                this.replica(node, text);
             } else if (!this.clock(node, text, sessionTime())) {
                 void this.context.request(text, node.operatorId, node.id).then((response) => {
                     if (response !== null) {
@@ -203,6 +215,9 @@ export class SessionMaster {
         }
         if (take) {
             this.taken.set(key, node);
+            if (node.replica === 'ready') {
+                this.orphaned.delete(key);
+            }
         } else {
             this.taken.delete(key);
         }
@@ -220,12 +235,66 @@ export class SessionMaster {
             this.taken.delete(key);
         }
         if (!node.leaving) {
+            outputs.forEach((key) => this.orphaned.add(key));
             const operator = this.context.operators().find((item) => item.id === node.operatorId);
             if (operator !== undefined) {
                 this.lost.set(operator.id, { operator: operator.name, machine: node.name, outputs });
             }
         }
         this.context.changed();
+    }
+
+    /** The master takes back an output of a fallen node */
+    reclaim(key: string): void {
+        if (this.orphaned.delete(key)) {
+            this.context.changed();
+        }
+    }
+
+    /** Outputs of the fallen nodes nobody holds */
+    free(): string[] {
+        return [...this.orphaned].filter((key) => !this.taken.has(key));
+    }
+
+    /** Universes the master does not send: those computed by a node and those of the fallen ones */
+    silenced(): Set<number> {
+        const keys = [...this.orphaned, ...[...this.taken].filter(([, node]) => node.replica === 'ready').map(([key]) => key)];
+        return new Set(keys.filter((key) => key.startsWith('universe:')).map((key) => Number(key.slice('universe:'.length))));
+    }
+
+    /** Nodes with a light engine, with their latency in milliseconds */
+    replicas(): Array<{ id: string; latency: number }> {
+        return [...this.nodes.values()].filter((node) => node.replica !== 'off' && node.connection !== null)
+            .map((node) => ({ id: node.id, latency: node.latency ?? 0 }));
+    }
+
+    sendTo(id: string, text: string): void {
+        this.nodes.get(id)?.connection?.send(text);
+    }
+
+    private replica(node: Node, text: string): void {
+        let state: unknown;
+        try {
+            state = (JSON.parse(text) as Partial<ReplicaMessage>).state;
+        } catch {
+            return;
+        }
+        if (state === 'wanted') {
+            node.replica = 'wanted';
+            this.context.wanted(node.id);
+        } else if (state === 'ready' && node.replica === 'wanted') {
+            node.replica = 'ready';
+            // From now on the node sends them, so they are not left still any more
+            for (const [key, holder] of this.taken) {
+                if (holder === node) {
+                    this.orphaned.delete(key);
+                }
+            }
+            this.context.changed();
+        } else if (state === 'stopped') {
+            node.replica = 'off';
+            this.context.changed();
+        }
     }
 
     /** Outputs taken, with who holds them */
@@ -297,7 +366,7 @@ export class SessionMaster {
                 this.lost.delete(id);
             }
         }
-        const message: SessionMessage = { type: 'session', show: this.context.show() ?? '', machines: this.machines(), outputs: this.outputs() };
+        const message: SessionMessage = { type: 'session', show: this.context.show() ?? '', machines: this.machines(), outputs: this.outputs(), free: this.free() };
         this.broadcast(JSON.stringify(message));
     }
 

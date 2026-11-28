@@ -6,6 +6,7 @@
  * per second while at least one is on.
  */
 
+import type { LiveSnapshot } from '../../shared/session/live-snapshot';
 import type { PatchedMatrix } from '../../shared/patch/matrix';
 import type { MatrixEffect } from '../../shared/patch/matrix-effect';
 import type { DmxMixer } from '../output/dmx-mixer';
@@ -78,6 +79,20 @@ export class MatrixLive {
             if (!ids.has(id)) {
                 this.live.delete(id);
             }
+        }
+        this.update();
+    }
+
+    snapshot(): LiveSnapshot['matrices'] {
+        const now = this.now();
+        return [...this.live].map(([id, item]) => ({ id, effect: structuredClone(item.effect), running: now - item.started }));
+    }
+
+    restore(snapshot: LiveSnapshot['matrices'], age: number): void {
+        const now = this.now();
+        this.live.clear();
+        for (const item of snapshot) {
+            this.live.set(item.id, { effect: item.effect, started: now - item.running - age });
         }
         this.update();
     }

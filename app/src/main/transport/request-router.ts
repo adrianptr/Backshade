@@ -38,11 +38,20 @@ export type RequestForwarder = (method: string, params: unknown, id: number, con
 /** Watches a request that runs here; what it returns is called when it ends */
 export type RequestWatcher = (method: EngineMethod, context: RequestContext) => (ok: boolean) => void;
 
+/** Runs a handler, maybe later or telling others */
+export type RequestRunner = (method: EngineMethod, params: unknown, run: () => unknown) => unknown;
+
 export class RequestRouter {
     private readonly handlers = new Map<string, MethodHandler<EngineMethod>>();
     private guard: RequestGuard | null = null;
     private forwarder: RequestForwarder | null = null;
     private watcher: RequestWatcher | null = null;
+
+    private runner: RequestRunner | null = null;
+
+    setRunner(runner: RequestRunner): void {
+        this.runner = runner;
+    }
 
     setWatcher(watcher: RequestWatcher): void {
         this.watcher = watcher;
@@ -97,7 +106,8 @@ export class RequestRouter {
         try {
             this.guard?.(message.method as EngineMethod, context);
             done = this.watcher?.(message.method as EngineMethod, context) ?? null;
-            const result = await handler(message.params, context);
+            const run = (): ReturnType<MethodHandler<EngineMethod>> => handler(message.params, context);
+            const result = await (this.runner === null ? run() : this.runner(message.method as EngineMethod, message.params, run) as ReturnType<typeof run>);
             done?.(true);
             return { type: 'response', id: message.id, ok: true, result };
         } catch (error) {

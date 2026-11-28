@@ -42,6 +42,10 @@ function requireUniverse(value: number): number {
 /** Output started by the service */
 export interface OutputRuntime {
     engine: OutputEngine;
+    /** Another output engine on the same hardware, for the replica of a node */
+    replica(): OutputEngine;
+    /** Told when the hardware or the workstation settings change */
+    onState(listener: () => void): void;
     /** Stops the output, to call when the application quits */
     dispose(): void;
 }
@@ -57,7 +61,9 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
     const usb = new UsbDmxManager(() => announce());
     const engine = new OutputEngine(socket, usb, { enabled: settings.outputEnabled, artNetInterface: settings.artNetInterface });
 
+    const listeners: Array<() => void> = [];
     const stateChanged = (): ReturnType<OutputEngine['state']> => {
+        listeners.forEach((listener) => listener());
         const state = engine.state();
         bus.emit('output.stateChanged', { state });
         return state;
@@ -219,6 +225,13 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
     follow();
     return {
         engine,
+        replica: () => {
+            const settings = readSettings();
+            return new OutputEngine(socket, usb, { enabled: settings.outputEnabled, artNetInterface: settings.artNetInterface });
+        },
+        onState: (listener) => {
+            listeners.push(listener);
+        },
         dispose: () => {
             engine.dispose();
             socket.close();

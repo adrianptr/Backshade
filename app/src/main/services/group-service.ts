@@ -20,6 +20,8 @@ export type GroupLevelSetter = (id: string, level: number) => void;
 export interface GroupLevelAccess {
     set: GroupLevelSetter;
     get: () => Record<string, number>;
+    /** The levels themselves, for the sessions */
+    levels: GroupLevels;
 }
 
 /**
@@ -70,6 +72,7 @@ export function registerGroupService(router: RequestRouter, bus: EventBus, sessi
     });
 
     return {
+        levels: groups,
         set: (id, level) => {
             if (session.summary() !== null && session.patch().groups.some((group) => group.id === id)) {
                 groups.set(id, level);

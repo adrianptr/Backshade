@@ -6,6 +6,7 @@
  * HTP with the desk and the memories, like the submasters of a desk.
  */
 
+import type { GroupsSnapshot } from '../../shared/session/live-snapshot';
 import type { ShowPatch } from '../../shared/patch/patch';
 import type { DmxMixer } from '../output/dmx-mixer';
 import type { UniverseMapLookup } from './preset-desk';
@@ -75,6 +76,17 @@ export class GroupLevels {
         this.levels.clear();
         this.flashed.clear();
         this.apply();
+    }
+
+    snapshot(): GroupsSnapshot {
+        return { levels: [...this.levels], flashed: [...this.flashed] };
+    }
+
+    restore(snapshot: GroupsSnapshot): void {
+        this.levels.clear();
+        snapshot.levels.forEach(([id, level]) => this.levels.set(id, level));
+        this.flashed.clear();
+        snapshot.flashed.forEach(([id, level]) => this.flashed.set(id, level));
     }
 
     private apply(): void {

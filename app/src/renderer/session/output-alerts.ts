@@ -2,10 +2,12 @@
  * Warnings about the outputs of a session. On the master, a node that went
  * away holding outputs is told by a notice that stays until its operator is
  * back, saying which outputs are free and who took them over. On a node, a
- * dialog tells the outputs it had that it could not take again.
+ * dialog tells the outputs it had that it could not take again, or that what
+ * it took cannot be sent as it should.
  */
 
 import { Dialog, Key, Label, createAlertCard, type AlertCard, type Unsubscribe } from '../../shared/framework/ts/index.js';
+import type { OutputProblem } from '../../shared/session/replica.js';
 import type { SessionState } from '../../shared/session/session.js';
 import { t } from '../i18n/i18n.js';
 import { engine } from '../transport/engine.js';
@@ -63,11 +65,26 @@ async function refused(keys: string[]): Promise<void> {
 }
 
 /** @param reducedDock - Where the keys of the reduced notices go */
+/** Node: the universes taken cannot be sent as they should */
+function problem(kind: OutputProblem, detail: string): void {
+    const dialog = new Dialog({ title: t('machineOutputs.problemTitle') });
+    dialog.append(
+        new Label({ text: t(`machineOutputs.problems.${kind}` as 'machineOutputs.problems.off') }),
+        ...(detail === '' ? [] : [new Label({ text: detail, tone: 'secondary', size: 'small' })])
+    );
+    const seen = new Key({ label: t('session.updateSeen'), state: 'active' });
+    seen.onPress(() => dialog.close());
+    dialog.addActions(seen);
+    dialog.onCancel(() => dialog.close());
+    dialog.open();
+}
+
 export function startOutputAlerts(reducedDock: HTMLElement): Unsubscribe {
     dock = reducedDock;
     const stop = [
         engine().on('session.changed', ({ state }) => void follow(state)),
-        engine().on('session.outputsRefused', ({ keys }) => void refused(keys))
+        engine().on('session.outputsRefused', ({ keys }) => void refused(keys)),
+        engine().on('session.outputProblem', (event) => problem(event.problem, event.detail))
     ];
     void engine().request('session.getState').then(follow).catch(() => undefined);
     return () => stop.forEach((unsubscribe) => unsubscribe());

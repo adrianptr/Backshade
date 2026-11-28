@@ -71,7 +71,7 @@ export function startEngine(): void {
     const live = registerMatrixService(router, bus, session, output.engine, desk);
     const mixers = registerMixerService(router, bus, session, playback);
     const player = registerMemoryService(router, bus, session, desk, output.engine, live, audio, video, mixers);
-    registerCueService(router, bus, session, player);
+    const cues = registerCueService(router, bus, session, player);
     const timelinePlayer = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, audio, mixers });
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timelinePlayer);
@@ -84,7 +84,9 @@ export function startEngine(): void {
     startCloseGuard(bus, session);
 
     attachIpcTransport(router, bus);
-    const sessions = registerSessionService(router, bus, session, operators);
+    const sessions = registerSessionService(router, bus, session, operators, output, {
+        output: output.engine, desk, groups: groupLevels.levels, matrices: live, player, cues, timeline: timelinePlayer
+    });
     const remoteAccess = registerRemoteService(router, bus, operators, registerUploadService(router, bus, session), sessions.master, () => session.summary()?.name ?? null);
     registerRemoteViewService(router);
     registerStageService(router, bus, session);

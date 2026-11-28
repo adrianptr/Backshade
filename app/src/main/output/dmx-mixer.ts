@@ -7,6 +7,7 @@
  * are closed, the channels marked for the blackout (lasers) go to 0 too.
  */
 
+import type { MixerSnapshot } from '../../shared/session/live-snapshot';
 import { UNIVERSE_SIZE } from '../../shared/fixtures/fixture-definition';
 import type { UniverseMap } from './channel-map';
 
@@ -100,6 +101,26 @@ export class DmxMixer {
      */
     clearSource(source: string): void {
         this.sources.delete(source);
+    }
+
+    /** Every level with its order of writing */
+    snapshot(): MixerSnapshot {
+        return {
+            stamp: this.stamp,
+            sources: [...this.sources].map(([source, universes]) => [source, [...universes].map(([universe, channels]) => [
+                universe, [...channels].map(([index, level]): [number, number, number] => [index, level.value, level.stamp])
+            ])])
+        };
+    }
+
+    restore(snapshot: MixerSnapshot): void {
+        this.stamp = snapshot.stamp;
+        this.sources.clear();
+        for (const [source, universes] of snapshot.sources) {
+            this.sources.set(source, new Map(universes.map(([universe, channels]) => [
+                universe, new Map(channels.map(([index, value, stamp]) => [index, { value, stamp }]))
+            ])));
+        }
     }
 
     /**

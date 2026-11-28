@@ -4,7 +4,8 @@
  * mirrors the master: its interface sends the requests of the show to the
  * master and receives its events, and keeps a copy of the show files.
  * Opening another show closes the session of a master and takes a node out
- * of it.
+ * of it. The lights are computed by each machine for its universes
+ * (main/replica); the hardware of a node stays its own.
  */
 
 import path from 'node:path';
@@ -13,7 +14,7 @@ import { effectiveAccess } from '../../shared/show/operators';
 import { isLocalEvent, isLocalMethod, isRefusedToNodes } from '../../shared/session/local-methods';
 import type { ActivityMessage, SessionActivity, SessionState } from '../../shared/session/session';
 import { OUTPUT_KEY } from '../../shared/session/hardware';
-import type { ShowSummary } from '../../shared/transport/engine-api';
+import type { OutputState, ShowSummary } from '../../shared/transport/engine-api';
 import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
 import { METHOD_RULES } from '../operators/method-rules';
 import { Discovery } from '../network/discovery';
@@ -22,28 +23,39 @@ import { HeldControls } from '../remote/held-controls';
 import { machineIdentity } from '../session/machine';
 import { readSettings, updateSettings } from '../settings/app-settings';
 import { SessionMaster } from '../session/session-master';
-import { SessionNode } from '../session/session-node';
+import { SessionNode, type NodeState } from '../session/session-node';
+import { CommandRelay } from '../replica/command-relay';
+import { LightReplica } from '../replica/light-replica';
+import type { LightParts } from '../replica/live-parts';
 import type { ShowSession } from '../shows/show-session';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
 import { optionalString, requireInteger, requireObject, requireString } from '../transport/params';
 import type { RequestRouter } from '../transport/request-router';
 import type { OperatorSessionInfo } from './operator-service';
+import type { OutputRuntime } from './output-service';
 
 /** Pause after the last change of the files before the nodes are told */
 const FILES_MS = 800;
 
-export function registerSessionService(router: RequestRouter, bus: EventBus, session: ShowSession, operators: OperatorSessionInfo): { master: SessionMaster; stop: () => void } {
+export function registerSessionService(
+    router: RequestRouter,
+    bus: EventBus,
+    session: ShowSession,
+    operators: OperatorSessionInfo,
+    output: OutputRuntime,
+    lights: LightParts
+): { master: SessionMaster; stop: () => void } {
     const showName = (): string | null => session.summary()?.name ?? null;
     const state = (): SessionState => {
         const joined = node.state;
         const machine = machineIdentity().id;
         if (joined !== null) {
-            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy, clock: joined.clock, outputs: joined.outputs, away: [] };
+            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy, clock: joined.clock, outputs: joined.outputs, free: joined.free, away: [] };
         }
         return master.isOpen
-            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null, clock: null, outputs: master.outputs(), away: master.away() }
-            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null, clock: null, outputs: [], away: [] };
+            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null, clock: null, outputs: master.outputs(), free: master.free(), away: master.away() }
+            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null, clock: null, outputs: [], free: [], away: [] };
     };
     const announce = (): void => bus.emit('session.changed', { state: state() });
 
@@ -95,8 +107,21 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         },
         changed: () => {
             master.refresh();
+            const silenced = master.silenced();
+            output.engine.setUniverseFilter((universe) => !silenced.has(universe));
             announce();
+        },
+        wanted: (nodeId) => relay.wanted(nodeId)
+    });
+    const relay: CommandRelay = new CommandRelay(router, session, () => master, lights);
+
+    router.register('hardware.reclaim', (params, context) => {
+        const key = requireString(requireObject(params), 'key');
+        if (context.transport === 'node') {
+            throw new EngineError('master-only', 'Only on the master');
         }
+        master.reclaim(key);
+        return undefined;
     });
 
     router.register('hardware.take', (params, context) => {
@@ -150,8 +175,23 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
 
     // Node side: the interface works on the show of the master
     let mirroring = false;
-    const node = new SessionNode(
+    /** Universes this node took */
+    const taken = (joined: NodeState): Set<number> => new Set(joined.outputs
+        .filter((item) => item.operator === joined.operator.name && item.key.startsWith('universe:'))
+        .map((item) => Number(item.key.slice('universe:'.length))));
+    const followLights = (): void => {
+        const joined = node.state;
+        if (joined === null || (joined.lost && joined.ended)) {
+            replica.stop();
+        } else if (joined.lost) {
+            replica.freeze();
+        } else {
+            replica.update(taken(joined), joined.copy.savedAt !== '' && !joined.copy.joining);
+        }
+    };
+    const node: SessionNode = new SessionNode(
         () => {
+            followLights();
             const joined = node.state;
             if (joined !== null && !joined.lost) {
                 // Media come from the copy of this machine
@@ -170,14 +210,43 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             announce();
         },
         (message: EventMessage) => {
-            if (!isLocalEvent(message.event) && message.event !== 'operators.changed') {
+            if (message.event === 'output.stateChanged') {
+                masterOutput = (message.payload as { state: OutputState }).state;
+                deliverOutput();
+            } else if (!isLocalEvent(message.event) && message.event !== 'operators.changed') {
                 bus.deliver(message);
             }
         },
         (showId) => path.join(app.getPath('documents'), 'Backshade', 'Sessions', showId),
         (savedAt) => bus.emit('session.updated', { savedAt }),
-        (activity) => bus.emit('session.activity', { activity })
+        (activity) => bus.emit('session.activity', { activity }),
+        (message) => replica.receive(message as Parameters<LightReplica['receive']>[0])
     );
+    const replica = new LightReplica({
+        createOutput: () => output.replica(),
+        workstation: () => ({ enabled: readSettings().outputEnabled, artNetInterface: readSettings().artNetInterface }),
+        folder: () => node.copyFolder,
+        masterTime: () => node.masterTime(),
+        send: (message) => node.send(message),
+        problem: (problem, detail) => bus.emit('session.outputProblem', { problem, detail })
+    });
+    // The state of the output of a node: the levels of the master, its own hardware
+    let masterOutput: OutputState | null = null;
+    const ownHardware = (state: OutputState): OutputState => {
+        const own = output.engine.state();
+        return { ...state, enabled: own.enabled, artNetInterface: own.artNetInterface, canDiscover: own.canDiscover, error: own.error, usbAvailable: own.usbAvailable, usbDevices: own.usbDevices, universes: replica.sending() };
+    };
+    const deliverOutput = (): void => {
+        if (node.state !== null && masterOutput !== null) {
+            bus.deliver({ type: 'event', event: 'output.stateChanged', payload: { state: ownHardware(masterOutput) } });
+        }
+    };
+    output.onState(() => {
+        if (node.state !== null) {
+            replica.hardwareChanged();
+            deliverOutput();
+        }
+    });
     // While mirroring, the events of this engine about a show would hide the master's
     bus.setGate((event) => node.state === null || isLocalEvent(event));
 
@@ -234,6 +303,15 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
                     remember(input.take === true ? [...kept, input.key] : kept);
                 }
                 return response;
+            });
+        }
+        if (method === 'output.getState' || method === 'output.setGrandMaster' || method === 'output.setBlackout') {
+            return node.request(method, params, id).then((response): ResponseMessage => {
+                if (!response.ok) {
+                    return response;
+                }
+                masterOutput = response.result as OutputState;
+                return { ...response, result: ownHardware(masterOutput) };
             });
         }
         return isLocalMethod(method) ? null : node.request(method, params, id);
@@ -333,6 +411,7 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
             clearTimeout(filesTimer ?? undefined);
             node.leave(false);
             master.close();
+            relay.stop();
         }
     };
 }

@@ -8,7 +8,11 @@ import type { EngineEvent, EngineMethod } from '../transport/engine-api.js';
 const LOCAL_AREAS: ReadonlySet<string> = new Set(['app', 'window', 'settings', 'session', 'remote', 'remoteView', 'fs', 'locales', 'recent', 'template', 'templates']);
 
 /** Local methods of areas that otherwise belong to the show */
-const LOCAL_METHODS: ReadonlySet<string> = new Set<EngineMethod>(['stage.open']);
+const LOCAL_METHODS: ReadonlySet<string> = new Set<EngineMethod>([
+    'stage.open',
+    // The hardware of a node is its own
+    'output.setWorkstation', 'output.listInterfaces', 'output.discover', 'output.listSerialPorts', 'output.setUsbDevice', 'output.removeUsbDevice'
+]);
 
 export function isLocalMethod(method: string): boolean {
     return LOCAL_METHODS.has(method) || LOCAL_AREAS.has(method.split('.')[0]);

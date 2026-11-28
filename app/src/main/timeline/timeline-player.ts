@@ -9,6 +9,7 @@
  * armed tracks while playing with the record key on) are handled here.
  */
 
+import type { TimelineSnapshot } from '../../shared/session/live-snapshot';
 import type { SharedTempo } from '../../shared/console/memories';
 import { beatLength, clipLevel, curveValue, type Clip, type ShowTimelines, type Timeline, type TimelineState, type Track } from '../../shared/timeline/timeline';
 import type { GridMaster } from '../../shared/grid/grid';
@@ -283,6 +284,27 @@ export class TimelinePlayer {
     /** Position of the playhead, in seconds */
     position(): number {
         return this.playing ? this.basePosition + (performance.now() - this.startedAt) / 1000 : this.basePosition;
+    }
+
+    snapshot(): TimelineSnapshot {
+        return { timeline: this.timelineId, playing: this.playing, position: this.position(), loop: this.loop, goMode: this.goMode, clips: [...this.lightClips] };
+    }
+
+    /** Takes the place of another player, its light clips already on the outputs */
+    restore(snapshot: TimelineSnapshot, age: number): void {
+        this.stopTimer();
+        this.timelineId = snapshot.timeline;
+        this.playing = snapshot.playing;
+        this.loop = snapshot.loop;
+        this.goMode = snapshot.goMode;
+        this.basePosition = snapshot.position + (snapshot.playing ? age / 1000 : 0);
+        this.startedAt = performance.now();
+        this.lastPosition = this.basePosition;
+        this.lightClips.clear();
+        snapshot.clips.forEach((id) => this.lightClips.add(id));
+        if (this.playing) {
+            this.timer = setInterval(() => this.tick(), TICK_MS);
+        }
     }
 
     private tick(): void {

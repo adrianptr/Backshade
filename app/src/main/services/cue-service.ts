@@ -28,8 +28,9 @@ function optionalSeconds(input: Record<string, unknown>, field: string): number 
 
 /**
  * Registers the methods of the service.
+ * @returns the cue list, for the sessions
  */
-export function registerCueService(router: RequestRouter, bus: EventBus, session: ShowSession, player: MemoryPlayer): void {
+export function registerCueService(router: RequestRouter, bus: EventBus, session: ShowSession, player: MemoryPlayer): CueStack {
     const cuesOf = (): readonly Cue[] => session.summary() === null ? [] : session.memories().cues;
     const stack = new CueStack({ player, cues: cuesOf, onState: (state) => bus.emit('cues.stateChanged', { state }) });
 
@@ -137,4 +138,6 @@ export function registerCueService(router: RequestRouter, bus: EventBus, session
         stack.setNext(requireCue(requireString(requireObject(params), 'id')).id);
         return stack.state();
     });
+
+    return stack;
 }

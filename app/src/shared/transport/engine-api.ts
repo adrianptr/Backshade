@@ -5,6 +5,7 @@
  * can come from remote clients.
  */
 
+import type { OutputProblem } from '../session/replica.js';
 import type { SessionActivity, SessionState } from '../session/session.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
@@ -561,6 +562,8 @@ export interface EngineMethods {
     /** Node: takes or leaves an output of the show (needs the I/O section editable) */
     'hardware.take': { params: { key: string; take: boolean }; result: undefined };
     /** Node: the outputs it had for the show could not all be taken again */
+    /** Master: takes back an output of a fallen node (needs the I/O section editable) */
+    'hardware.reclaim': { params: { key: string }; result: undefined };
     'session.leave': { params: undefined; result: SessionState };
     /** Node: tries again a copy of the show that failed */
     'session.retryCopy': { params: undefined; result: SessionState };
@@ -773,6 +776,8 @@ export interface EngineEvents {
     'session.updated': { savedAt: string };
     /** Node: outputs it had for the show that could not be taken again */
     'session.outputsRefused': { keys: string[] };
+    /** Node: the universes it took cannot be sent as they should */
+    'session.outputProblem': { problem: OutputProblem; detail: string };
     /** Another machine of the session changed the show */
     'session.activity': { activity: SessionActivity };
     'video.changed': Record<string, never>;

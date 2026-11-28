@@ -1,7 +1,8 @@
 /**
  * I/O section, in a session: which machine has each output of the show. A
  * node takes and leaves them; those nobody took are the master's, and an
- * output taken must be left before another machine takes it.
+ * output taken must be left before another machine takes it. Those of a node
+ * that fell are driven by nobody until taken, or taken back by the master.
  */
 
 import { Key, Label, Panel, Stack } from '../../../shared/framework/ts/index.js';
@@ -56,7 +57,7 @@ export class MachineOutputsPanel extends Panel {
     private row(state: SessionState, key: string, name: string): Stack {
         const holder = state.outputs.find((item) => item.key === key);
         const own = state.role === 'node' && holder !== undefined && holder.operator === state.operator?.name;
-        const lost = state.away.some((item) => item.outputs.includes(key));
+        const lost = holder === undefined && state.free.includes(key);
         const place = holder !== undefined
             ? own ? t('machineOutputs.here') : t('machineOutputs.heldBy', { operator: holder.operator, machine: holder.machine })
             : lost ? t('machineOutputs.free') : t('machineOutputs.master');
@@ -68,6 +69,10 @@ export class MachineOutputsPanel extends Panel {
         if (state.role === 'node' && !state.lost && (holder === undefined || own) && canEdit('output')) {
             const press = new Key({ label: t(own ? 'machineOutputs.leave' : 'machineOutputs.take'), ...(own ? { state: 'active' as const } : {}) });
             press.onPress(() => void engine().request('hardware.take', { key, take: !own }).catch(showError));
+            row.append(press);
+        } else if (state.role === 'master' && lost && canEdit('output')) {
+            const press = new Key({ label: t('machineOutputs.reclaim') });
+            press.onPress(() => void engine().request('hardware.reclaim', { key }).catch(showError));
             row.append(press);
         }
         return row;

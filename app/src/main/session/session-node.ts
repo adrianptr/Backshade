@@ -9,6 +9,7 @@ import { COPY_RETRIES, CONNECTION_PROBLEMS, type CopyState, JoinAnswer, JoinErro
 import type { EventMessage, ResponseMessage } from '../../shared/transport/protocol';
 import type { HeldOutput } from '../../shared/session/hardware';
 import { LEAVING } from '../../shared/session/session';
+import { SESSION_ENDED } from '../remote/remote-clients';
 import { ClockEstimate, sessionTime } from './clock';
 import { copyProblem, TransferError, updateCopy, type CopyProgress, type ShowManifest } from './show-files-sync';
 
@@ -30,6 +31,9 @@ export interface NodeState {
     connected: boolean;
     clock: ClockState | null;
     outputs: HeldOutput[];
+    free: string[];
+    /** The master put this machine out, or closed the session */
+    ended: boolean;
 }
 
 export type NodeJoin = { joined: true } | { choices: Array<{ id: string; name: string }> } | { error: JoinError | 'unreachable' };
@@ -52,14 +56,22 @@ export class SessionNode {
      * @param folder - Folder of the copy of a show
      * @param updated - Joining, the show had changed since the copy
      * @param activity - Another machine changed the show
+     * @param replica - A message for the light engine of this node
      */
     constructor(
         private readonly changed: () => void,
         private readonly event: (message: EventMessage) => void,
         private readonly folder: (showId: string) => string,
         private readonly updated: (savedAt: string) => void,
-        private readonly activity: (activity: SessionActivity) => void
+        private readonly activity: (activity: SessionActivity) => void,
+        private readonly replica: (message: unknown) => void
     ) {}
+
+    send(message: object): void {
+        if (this.socket?.readyState === WebSocket.OPEN) {
+            this.socket.send(JSON.stringify(message));
+        }
+    }
 
     /** Folder of the copy of the show of the session, null out of one */
     get copyFolder(): string | null {
@@ -145,7 +157,7 @@ export class SessionNode {
         const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
         this.base = `http://${host}`;
         this.token = answer.token;
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, outputs: [], free: [], ended: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
         const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(answer.token)}`);
         this.socket = socket;
         socket.addEventListener('message', (event) => this.receive(socket, String(event.data)));
@@ -157,14 +169,14 @@ export class SessionNode {
             this.startClock(socket);
             void this.sync();
         });
-        socket.addEventListener('close', () => {
+        socket.addEventListener('close', (event) => {
             if (this.socket === socket) {
                 this.stopClock();
             }
             this.failPending();
             if (this.socket === socket && this.current !== null) {
                 this.socket = null;
-                this.current = { ...this.current, machines: [], lost: true, connected: false };
+                this.current = { ...this.current, machines: [], lost: true, connected: false, ended: event.code === SESSION_ENDED };
                 this.changed();
             }
         });
@@ -198,9 +210,11 @@ export class SessionNode {
             return;
         }
         if (message.type === 'session' && Array.isArray((message as SessionMessage).machines)) {
-            const { show, machines, outputs } = message as SessionMessage;
-            this.current = { ...this.current, show: String(show), machines, outputs: Array.isArray(outputs) ? outputs : [] };
+            const { show, machines, outputs, free } = message as SessionMessage;
+            this.current = { ...this.current, show: String(show), machines, outputs: Array.isArray(outputs) ? outputs : [], free: Array.isArray(free) ? free : [] };
             this.changed();
+        } else if (message.type === 'command' || message.type === 'document' || message.type === 'snapshot' || message.type === 'sync') {
+            this.replica(message);
         } else if (message.type === 'activity') {
             this.activity((message as ActivityMessage).activity);
         } else if (message.type === 'clock') {

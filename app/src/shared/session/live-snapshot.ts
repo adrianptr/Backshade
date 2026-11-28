@@ -1,0 +1,79 @@
+/**
+ * Picture of the running light show, from which a node starts. Times are
+ * given as milliseconds already passed at the instant of the picture.
+ */
+
+import type { PresetDeskState } from '../console/preset-desk';
+import type { MatrixEffect } from '../patch/matrix-effect';
+
+/** Sources of the DMX mixer with the order of writing: source -> universe -> [index, value, stamp] */
+export interface MixerSnapshot {
+    stamp: number;
+    sources: Array<[string, Array<[number, Array<[number, number, number]>]>]>;
+}
+
+export interface DeskSnapshot {
+    state: PresetDeskState;
+    levels: Array<{ universe: number; a: number[]; b: number[]; touched: number[]; lastRow: number[] }>;
+    flashes: string[];
+}
+
+export interface GroupsSnapshot {
+    levels: Array<[string, number]>;
+    flashed: Array<[string, number]>;
+}
+
+export interface PlaybackSnapshot {
+    kind: 'scene' | 'chaser' | 'cue' | 'clip';
+    id: string;
+    /** Milliseconds since it started, since it was released and since its step started */
+    started: number;
+    released: number | null;
+    paused: number | null;
+    stepStarted: number;
+    releaseLevel: number;
+    position: { step: number; heading: 1 | -1 };
+    previous: number | null;
+    beat: number | null;
+    manual: number | null;
+    driven: number | null;
+    seed: number;
+    steps: number;
+    owned: Array<[number, number[]]> | null;
+}
+
+export interface PlayerSnapshot {
+    selected: string | null;
+    playbacks: PlaybackSnapshot[];
+}
+
+export interface CuesSnapshot {
+    current: string | null;
+    next: string | null;
+    paused: boolean;
+    /** Milliseconds since the pause started and since the Go */
+    pausedFor: number;
+    wentFor: number;
+}
+
+export interface TimelineSnapshot {
+    timeline: string | null;
+    playing: boolean;
+    position: number;
+    loop: { start: number; end: number } | null;
+    goMode: boolean;
+    clips: string[];
+}
+
+export interface LiveSnapshot {
+    /** Instant of the picture, in session time */
+    at: number;
+    output: { grandMaster: number; blackout: boolean; fullOn: boolean };
+    mixer: MixerSnapshot;
+    desk: DeskSnapshot;
+    groups: GroupsSnapshot;
+    matrices: Array<{ id: string; effect: MatrixEffect; running: number }>;
+    player: PlayerSnapshot;
+    cues: CuesSnapshot;
+    timeline: TimelineSnapshot;
+}

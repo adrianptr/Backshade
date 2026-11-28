@@ -7,6 +7,7 @@
  */
 
 import type { CueStackState, CueTiming } from '../../shared/console/cue-stack';
+import type { CuesSnapshot } from '../../shared/session/live-snapshot';
 import type { Cue } from '../../shared/console/memories';
 import type { MemoryPlayer } from './memory-player';
 
@@ -146,6 +147,21 @@ export class CueStack {
         this.paused = false;
         this.clearTimers();
         this.announce();
+    }
+
+    snapshot(): CuesSnapshot {
+        const now = this.now();
+        return { current: this.current, next: this.chosenNext, paused: this.paused, pausedFor: this.paused ? now - this.pausedAt : 0, wentFor: now - this.wentAt };
+    }
+
+    restore(snapshot: CuesSnapshot, age: number): void {
+        const now = this.now();
+        this.current = snapshot.current;
+        this.chosenNext = snapshot.next;
+        this.paused = snapshot.paused;
+        this.pausedAt = now - snapshot.pausedFor - age;
+        this.wentAt = now - snapshot.wentFor - age;
+        this.schedule();
     }
 
     private play(id: string): void {

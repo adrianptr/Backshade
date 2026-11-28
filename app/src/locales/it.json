@@ -1894,13 +1894,13 @@
     },
     "machineOutputs": {
       "title": "Uscite delle macchine",
-      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda.",
+      "hint": "In una sessione ogni macchina prende le sue uscite; quelle che nessuno ha preso sono del master. Un'uscita va lasciata prima che un'altra macchina la prenda. Per ora solo gli universi passano davvero alla macchina che li prende.",
       "take": "Prendi",
       "leave": "Lascia",
       "here": "Questa macchina",
       "heldBy": "{operator} su {machine}",
       "master": "Master",
-      "free": "Libera",
+      "free": "Libera, ferma",
       "video": "Video: {name}",
       "player": "Lettore audio",
       "track": "Traccia audio: {timeline} - {track}",
@@ -1911,7 +1911,16 @@
       "lostTaken": "{name}: presa da {operator} su {machine}",
       "minimize": "Riduci",
       "refusedTitle": "Uscite non riprese",
-      "refusedText": "Questa macchina aveva queste uscite, ma non è riuscita a riprenderle: forse ora le ha un'altra macchina."
+      "refusedText": "Questa macchina aveva queste uscite, ma non è riuscita a riprenderle: forse ora le ha un'altra macchina.",
+      "reclaim": "Riprendi",
+      "problemTitle": "Problema di uscita",
+      "problems": {
+        "start": "Le luci di questa macchina non sono partite. Gli universi presi qui non vengono inviati.",
+        "off": "L'uscita di questa postazione è spenta: gli universi presi qui non vengono inviati. Accendila nella sezione I/O.",
+        "no-network": "Nessuna rete su cui inviare Art-Net: controlla il cavo e la scheda di rete nella sezione I/O.",
+        "network": "Art-Net non può essere inviato da questa macchina.",
+        "usb": "Un'interfaccia USB DMX di un universo preso qui non funziona."
+      }
     }
   }
 }
