@@ -7,7 +7,8 @@
 
 import { randomBytes } from 'node:crypto';
 import { effectiveAccess, isValidPin, operatorProfile, type ShowOperator } from '../../shared/show/operators';
-import type { JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
+import type { ClockMessage, JoinAnswer, SessionMachine, SessionMessage } from '../../shared/session/session';
+import { sessionTime } from './clock';
 import { matchesPin } from '../operators/operator-pin';
 import { PinLock } from '../remote/pin-lock';
 import type { WebSocketConnection } from '../remote/websocket';
@@ -24,6 +25,8 @@ interface Node {
     pinHash: string;
     token: string;
     connection: WebSocketConnection | null;
+    /** One way delay the node measured, null until then */
+    latency: number | null;
     /** Ends a join that never connected */
     waiting: NodeJS.Timeout | null;
 }
@@ -83,7 +86,8 @@ export class SessionMaster {
         const name = (id: string | null): string | null => operators.find((operator) => operator.id === id)?.name ?? null;
         return [
             { ...this.context.machine(), operator: name(this.context.masterOperator()), master: true },
-            ...[...this.nodes.values()].filter((node) => node.connection !== null).map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false }))
+            ...[...this.nodes.values()].filter((node) => node.connection !== null)
+                .map((node) => ({ id: node.id, name: node.name, operator: name(node.operatorId), master: false, ...(node.latency === null ? {} : { latency: node.latency }) }))
         ];
     }
 
@@ -122,7 +126,7 @@ export class SessionMaster {
         if (this.nodes.size >= MAX_NODES) {
             return { error: 'no-session' };
         }
-        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null };
+        const node: Node = { ...machine, operatorId: operator.id, pinHash: operator.pinHash, token: randomBytes(32).toString('hex'), connection: null, waiting: null, latency: null };
         node.waiting = setTimeout(() => this.remove(node), CONNECT_MS);
         this.nodes.set(machine.id, node);
         return { token: node.token, show: this.context.show() ?? '', showId: this.context.showId() ?? '', operator: { ...operatorProfile(operator), access: effectiveAccess(operator) } };
@@ -139,11 +143,15 @@ export class SessionMaster {
             node.waiting = null;
         }
         node.connection = connection;
-        connection.onMessage((text) => void this.context.request(text, node.operatorId, node.id).then((response) => {
-            if (response !== null) {
-                connection.send(response);
+        connection.onMessage((text) => {
+            if (!this.clock(node, text, sessionTime())) {
+                void this.context.request(text, node.operatorId, node.id).then((response) => {
+                    if (response !== null) {
+                        connection.send(response);
+                    }
+                });
             }
-        }));
+        });
         connection.onClose(() => {
             this.context.gone(node.id);
             if (this.nodes.get(node.id) === node) {
@@ -184,6 +192,29 @@ export class SessionMaster {
         for (const node of this.nodes.values()) {
             node.connection?.send(text);
         }
+    }
+
+    /** Answers the clock questions and takes the latency reports; false for anything else */
+    private clock(node: Node, text: string, received: number): boolean {
+        if (!text.startsWith('{"type":"clock')) {
+            return false;
+        }
+        try {
+            const message = JSON.parse(text) as ClockMessage;
+            if (message.type === 'clock') {
+                node.connection?.send(JSON.stringify({ type: 'clock', sent: Number(message.sent), received, answered: sessionTime() }));
+            } else if (message.type === 'clock-report' && Number.isFinite(message.latency)) {
+                const latency = Math.round(Math.max(0, message.latency));
+                // Told only when it changes enough to matter, not at every measure
+                if (node.latency === null || Math.abs(latency - node.latency) >= 2) {
+                    node.latency = latency;
+                    this.context.changed();
+                }
+            }
+        } catch {
+            return true;
+        }
+        return true;
     }
 
     /** Drops the nodes whose operator is gone or changed PIN, and tells the others who is there */

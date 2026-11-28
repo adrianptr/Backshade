@@ -4,7 +4,7 @@
  */
 
 import { Key, Label, Panel, Stack } from '../../shared/framework/ts/index.js';
-import type { CopyState, SessionState } from '../../shared/session/session.js';
+import { SLOW_LATENCY, type CopyState, type SessionState } from '../../shared/session/session.js';
 import { showError } from '../dialogs/show-error.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import { openJoinDialog } from '../session/join-dialog.js';
@@ -52,6 +52,7 @@ export class SessionPanel extends Panel {
                 new Label({ text: t('session.joined', { show: state.show, operator: state.operator?.name ?? '' }), weight: 'medium' }),
                 ...(state.lost ? [new Label({ text: t('session.lost'), tone: 'accent' })] : this.machines(state)),
                 ...(state.copy === null ? [] : [note(this.copyText(state.copy))]),
+                ...(state.clock === null || state.lost ? [] : [note(t('session.clock', { latency: state.clock.latency, offset: state.clock.offset }))]),
                 key(t('session.leave'), () => request('session.leave'))
             );
             return;
@@ -85,12 +86,17 @@ export class SessionPanel extends Panel {
     }
 
     private machines(state: SessionState): Label[] {
-        return state.machines.map((machine) => new Label({
-            text: t(machine.master ? 'session.masterLine' : 'session.nodeLine', {
+        return state.machines.flatMap((machine) => {
+            const line = t(machine.master ? 'session.masterLine' : 'session.nodeLine', {
                 name: machine.id === state.machine ? t('session.thisMachine', { name: machine.name }) : machine.name,
                 operator: machine.operator ?? t('session.nobody')
-            }),
-            size: 'small'
-        }));
+            });
+            const slow = (machine.latency ?? 0) > SLOW_LATENCY;
+            const text = machine.latency === undefined ? line : `${line} - ${t('session.latency', { value: machine.latency })}`;
+            return [
+                new Label({ text, size: 'small' }),
+                ...(slow ? [new Label({ text: t('session.slow'), size: 'small', tone: 'accent' })] : [])
+            ];
+        });
     }
 }

@@ -37,11 +37,11 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         const joined = node.state;
         const machine = machineIdentity().id;
         if (joined !== null) {
-            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy };
+            return { role: 'node', show: joined.show, machines: joined.machines, machine, operator: joined.operator, lost: joined.lost, copy: joined.copy, clock: joined.clock };
         }
         return master.isOpen
-            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null }
-            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null };
+            ? { role: 'master', show: showName() ?? '', machines: master.machines(), machine, operator: null, lost: false, copy: null, clock: null }
+            : { role: 'none', show: '', machines: [], machine, operator: null, lost: false, copy: null, clock: null };
     };
     const announce = (): void => bus.emit('session.changed', { state: state() });
 

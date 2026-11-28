@@ -15,7 +15,25 @@ export interface SessionMachine {
     /** Operator on it, null on a master where nobody entered */
     operator: string | null;
     master: boolean;
+    /** One way delay to the master in milliseconds, absent on the master and until measured */
+    latency?: number;
 }
+
+/** Latency beyond which the network is told as slow, in milliseconds */
+export const SLOW_LATENCY = 30;
+
+/** Clock of a node against the master's */
+export interface ClockState {
+    /** One way delay, in milliseconds */
+    latency: number;
+    /** Master time minus node time, in milliseconds */
+    offset: number;
+}
+
+/** Exchange of the clocks: the node asks, the master answers, the node reports */
+export type ClockMessage =
+    | { type: 'clock'; sent: number; received?: number; answered?: number }
+    | { type: 'clock-report'; latency: number };
 
 /** Session as one machine sees it */
 export interface SessionState {
@@ -32,6 +50,8 @@ export interface SessionState {
     lost: boolean;
     /** Node: state of its copy of the show */
     copy: CopyState | null;
+    /** Node: its clock against the master's, null until measured */
+    clock: ClockState | null;
 }
 
 /** Copy of the show of the master kept by a node */

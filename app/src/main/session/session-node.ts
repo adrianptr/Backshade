@@ -5,11 +5,14 @@
  */
 
 import type { OperatorProfile } from '../../shared/show/operators';
-import { COPY_RETRIES, CONNECTION_PROBLEMS, type CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ActivityMessage, SessionActivity } from '../../shared/session/session';
+import { COPY_RETRIES, CONNECTION_PROBLEMS, type CopyState, JoinAnswer, JoinError, SessionMachine, SessionMessage, ActivityMessage, SessionActivity, ClockMessage, ClockState } from '../../shared/session/session';
 import type { EventMessage, ResponseMessage } from '../../shared/transport/protocol';
+import { ClockEstimate, sessionTime } from './clock';
 import { copyProblem, TransferError, updateCopy, type CopyProgress, type ShowManifest } from './show-files-sync';
 
 const JOIN_MS = 8 * 1000;
+/** Time between two measures of the clock */
+const CLOCK_MS = 2000;
 /** Wait before an automatic attempt of the copy, and time between two reports of its progress */
 const RETRY_MS = 3000;
 const PROGRESS_MS = 200;
@@ -23,6 +26,7 @@ export interface NodeState {
     lost: boolean;
     /** The connection is open: requests can go to the master */
     connected: boolean;
+    clock: ClockState | null;
 }
 
 export type NodeJoin = { joined: true } | { choices: Array<{ id: string; name: string }> } | { error: JoinError | 'unreachable' };
@@ -36,6 +40,8 @@ export class SessionNode {
     private token = '';
     private syncing = false;
     private again = false;
+    private estimate = new ClockEstimate();
+    private clockTimer: NodeJS.Timeout | null = null;
 
     /**
      * @param changed - The state of the node changed
@@ -55,6 +61,44 @@ export class SessionNode {
     /** Folder of the copy of the show of the session, null out of one */
     get copyFolder(): string | null {
         return this.current === null ? null : this.folder(this.current.showId);
+    }
+
+    /** Time of the master now, as this node reckons it */
+    masterTime(): number {
+        return sessionTime() + this.estimate.offset;
+    }
+
+    /** Asks the master its time now and then; a few quick questions at the start */
+    private startClock(socket: WebSocket): void {
+        this.estimate = new ClockEstimate();
+        const ask = (): void => {
+            if (this.socket === socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'clock', sent: sessionTime() }));
+            }
+        };
+        for (let index = 0; index < 5; index++) {
+            setTimeout(ask, index * 100);
+        }
+        this.clockTimer = setInterval(ask, CLOCK_MS);
+    }
+
+    private stopClock(): void {
+        clearInterval(this.clockTimer ?? undefined);
+        this.clockTimer = null;
+    }
+
+    private clockAnswer(socket: WebSocket, message: ClockMessage, back: number): void {
+        if (message.type !== 'clock' || message.received === undefined || message.answered === undefined || this.current === null) {
+            return;
+        }
+        this.estimate.add(message.sent, message.received, message.answered, back);
+        const clock = { latency: Math.round(this.estimate.latency), offset: Math.round(this.estimate.offset) };
+        socket.send(JSON.stringify({ type: 'clock-report', latency: this.estimate.latency }));
+        const before = this.current.clock;
+        if (before === null || Math.abs(before.latency - clock.latency) >= 2 || Math.abs(before.offset - clock.offset) >= 5) {
+            this.current = { ...this.current, clock };
+            this.changed();
+        }
     }
 
     /** Sends a request to the master, answered with its response */
@@ -98,7 +142,7 @@ export class SessionNode {
         const showId = String(answer.showId).replace(/[^A-Za-z0-9-]/g, '').slice(0, 64) || 'show';
         this.base = `http://${host}`;
         this.token = answer.token;
-        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
+        this.current = { show: String(answer.show), showId, operator: answer.operator, machines: [], lost: false, connected: false, clock: null, copy: { done: 0, total: 0, bytesDone: 0, bytesTotal: 0, file: '', savedAt: '', active: true, joining: true, attempt: 0, failed: false, problem: null } };
         const socket = new WebSocket(`ws://${host}/api/session/socket?token=${encodeURIComponent(answer.token)}`);
         this.socket = socket;
         socket.addEventListener('message', (event) => this.receive(socket, String(event.data)));
@@ -107,9 +151,13 @@ export class SessionNode {
                 this.current = { ...this.current, connected: true };
             }
             this.changed();
+            this.startClock(socket);
             void this.sync();
         });
         socket.addEventListener('close', () => {
+            if (this.socket === socket) {
+                this.stopClock();
+            }
             this.failPending();
             if (this.socket === socket && this.current !== null) {
                 this.socket = null;
@@ -122,6 +170,7 @@ export class SessionNode {
     }
 
     leave(): void {
+        this.stopClock();
         const socket = this.socket;
         this.socket = null;
         this.current = null;
@@ -131,6 +180,7 @@ export class SessionNode {
     }
 
     private receive(socket: WebSocket, text: string): void {
+        const back = sessionTime();
         if (this.socket !== socket || this.current === null) {
             return;
         }
@@ -146,6 +196,8 @@ export class SessionNode {
             this.changed();
         } else if (message.type === 'activity') {
             this.activity((message as ActivityMessage).activity);
+        } else if (message.type === 'clock') {
+            this.clockAnswer(socket, message as ClockMessage, back);
         } else if (message.type === 'files') {
             void this.sync();
         } else if (message.type === 'event') {

@@ -1886,7 +1886,10 @@
       "keptFiles": "Quello già ricevuto resta.",
       "problemListing": "Mentre il master elencava i file",
       "problemDetail": "Dettaglio: {detail}",
-      "progressGivenUp": "Dopo {total} tentativi la copia si è fermata."
+      "progressGivenUp": "Dopo {total} tentativi la copia si è fermata.",
+      "latency": "latenza {value} ms",
+      "slow": "Rete lenta: le macchine possono partire leggermente sfasate.",
+      "clock": "Latenza verso il master {latency} ms, differenza di orologio {offset} ms"
     }
   }
 }

@@ -1886,7 +1886,10 @@
       "keptFiles": "What was already received is kept.",
       "problemListing": "While the master was listing the files",
       "problemDetail": "Detail: {detail}",
-      "progressGivenUp": "After {total} attempts the copy stopped."
+      "progressGivenUp": "After {total} attempts the copy stopped.",
+      "latency": "latency {value} ms",
+      "slow": "Slow network: the machines may start a little apart.",
+      "clock": "Latency to the master {latency} ms, clock difference {offset} ms"
     }
   }
 }
