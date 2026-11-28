@@ -154,8 +154,12 @@ export class WebServer {
             sendStatus(response, 404);
             return;
         }
-        response.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': fs.statSync(file).size });
-        await pipeline(fs.createReadStream(file), response);
+        const { size } = fs.statSync(file);
+        // An interrupted copy goes on from where it was
+        const from = Number(/^bytes=(\d+)-$/.exec(request.headers.range ?? '')?.[1] ?? 0);
+        const start = from < size ? from : 0;
+        response.writeHead(start > 0 ? 206 : 200, { 'content-type': 'application/octet-stream', 'content-length': size - start });
+        await pipeline(fs.createReadStream(file, { start }), response);
     }
 
     /**

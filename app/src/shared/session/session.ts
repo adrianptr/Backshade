@@ -36,13 +36,28 @@ export interface SessionState {
 
 /** Copy of the show of the master kept by a node */
 export interface CopyState {
-    /** Files taken, of those to take; equal when up to date */
+    /** Files taken, of those to take */
     done: number;
     total: number;
+    /** Bytes taken, of those to take */
+    bytesDone: number;
+    bytesTotal: number;
+    /** File being taken, empty while the master lists them */
+    file: string;
     /** Date of the save of the master the copy comes from, empty before the first */
     savedAt: string;
+    /** The copy is being brought up to date */
+    active: boolean;
+    /** It is the one made on joining */
+    joining: boolean;
+    /** Automatic attempt after an interruption, 0 on the first try */
+    attempt: number;
+    /** The automatic attempts are over: only trying again by hand */
     failed: boolean;
 }
+
+/** Automatic attempts after a copy is interrupted, and the wait before each */
+export const COPY_RETRIES = 3;
 
 /** Answer of a master to a machine that asks to join */
 export type JoinAnswer =

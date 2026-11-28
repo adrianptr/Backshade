@@ -1852,7 +1852,14 @@
         "stage": "Palco 3D",
         "media": "Media",
         "settings": "Impostazioni dello show"
-      }
+      },
+      "progressTitle": "Copia dello show",
+      "progressPreparing": "Il master sta elencando i file...",
+      "progressRetrying": "Interrotta: tentativo automatico {attempt} di {total}",
+      "progressFailed": "Non è stato possibile completare la copia.",
+      "progressFile": "File: {file}",
+      "progressBytes": "{done} MB di {total} MB",
+      "retry": "Riprova"
     }
   }
 }

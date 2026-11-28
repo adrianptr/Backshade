@@ -7,10 +7,10 @@
  */
 
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { Readable } from 'node:stream';
 import { AUTOSAVE_FOLDER, HISTORY_FOLDER } from '../shows/show-files';
 
 /** Index of a copy: what it holds and from which save of the master */
@@ -47,7 +47,7 @@ export async function listFiles(folder: string): Promise<SharedFile[]> {
     const walk = async (relative: string): Promise<void> => {
         for (const entry of await fs.promises.readdir(path.join(folder, relative), { withFileTypes: true })) {
             const name = relative === '' ? entry.name : `${relative}/${entry.name}`;
-            if (entry.name.startsWith('.') || name === HISTORY_FOLDER || name === AUTOSAVE_FOLDER || name === INDEX_FILE) {
+            if (entry.name.startsWith('.') || /\.part-[0-9a-f]+$/.test(entry.name) || name === HISTORY_FOLDER || name === AUTOSAVE_FOLDER || name === INDEX_FILE) {
                 continue;
             }
             if (entry.isDirectory()) {
@@ -101,13 +101,79 @@ function prune(folder: string): void {
     }
 }
 
+/** Pause without data after which a transfer is taken as interrupted */
+const STALL_MS = 15 * 1000;
+
+/** Progress of the files to take */
+export interface CopyProgress {
+    done: number;
+    total: number;
+    bytesDone: number;
+    bytesTotal: number;
+    file: string;
+}
+
+/** Content of a file of the master, from a byte on */
+export type Download = (name: string, from: number) => Promise<{ body: ReadableStream<Uint8Array>; from: number }>;
+
+/** Writes a file of the master beside its place, continuing what an interruption left */
+async function take(download: Download, file: SharedFile, part: string, taken: (bytes: number) => void): Promise<void> {
+    const have = fs.existsSync(part) ? fs.statSync(part).size : 0;
+    const start = have < file.size ? have : 0;
+    const { body, from } = start === 0 && have === file.size && file.size > 0 ? { body: null, from: have } : await download(file.path, start);
+    taken(from);
+    if (body !== null) {
+        const out = fs.createWriteStream(part, { flags: from > 0 ? 'a' : 'w' });
+        const reader = body.getReader();
+        try {
+            for (;;) {
+                let timer: NodeJS.Timeout | undefined;
+                const stalled = new Promise<never>((_, reject) => {
+                    timer = setTimeout(() => reject(new Error('Transfer stalled')), STALL_MS);
+                });
+                const { done, value } = await Promise.race([reader.read(), stalled]).finally(() => clearTimeout(timer));
+                if (done) {
+                    break;
+                }
+                if (!out.write(value)) {
+                    await once(out, 'drain');
+                }
+                taken(value.length);
+            }
+        } finally {
+            void reader.cancel().catch(() => undefined);
+            out.end();
+            await once(out, 'close');
+        }
+    }
+    if (fs.statSync(part).size < file.size) {
+        // Kept: the next attempt goes on from here
+        throw new Error('Transfer interrupted');
+    }
+    if (await hashOf(part) !== file.hash) {
+        fs.rmSync(part, { force: true });
+        throw new Error('The file changed while it was taken');
+    }
+}
+
+/** Removes the pieces left of other versions of a file */
+function dropOtherParts(target: string, part: string): void {
+    const folder = path.dirname(target);
+    for (const name of fs.readdirSync(folder)) {
+        const other = path.join(folder, name);
+        if (name.startsWith(`${path.basename(target)}.part-`) && other !== part) {
+            fs.rmSync(other, { force: true });
+        }
+    }
+}
+
 /**
  * Brings a copy up to the manifest of the master.
  * @param download - Content of a file of the master
- * @param progress - Files taken so far, of those to take
+ * @param progress - What is being taken
  * @returns what changed since the copy before, none for the first copy
  */
-export async function updateCopy(folder: string, manifest: ShowManifest, download: (name: string) => Promise<ReadableStream>, progress: (done: number, total: number) => void): Promise<string[]> {
+export async function updateCopy(folder: string, manifest: ShowManifest, download: Download, progress: (state: CopyProgress) => void): Promise<string[]> {
     fs.mkdirSync(folder, { recursive: true });
     const before = readIndex(folder);
     const known = new Map(before?.files.map((file) => [file.path, file]));
@@ -117,35 +183,37 @@ export async function updateCopy(folder: string, manifest: ShowManifest, downloa
         const target = insideFolder(folder, file.path);
         return target !== null && (known.get(file.path)?.hash !== file.hash || !fs.existsSync(target) || fs.statSync(target).size !== file.size);
     });
-    let done = 0;
+    const state: CopyProgress = { done: 0, total: wanted.length, bytesDone: 0, bytesTotal: wanted.reduce((sum, file) => sum + file.size, 0), file: '' };
     const changed: string[] = [];
-    progress(done, wanted.length);
+    progress({ ...state });
+    // What was taken before an interruption of this same update counts as changed
+    const present = new Set(manifest.files.map((file) => file.path));
     for (const file of wanted) {
         const target = insideFolder(folder, file.path) as string;
-        const part = `${target}.part`;
+        const part = `${target}.part-${file.hash.slice(0, 16)}`;
         fs.mkdirSync(path.dirname(target), { recursive: true });
-        await pipeline(Readable.fromWeb(await download(file.path) as Parameters<typeof Readable.fromWeb>[0]), fs.createWriteStream(part));
-        if (await hashOf(part) !== file.hash) {
-            fs.rmSync(part, { force: true });
-            // Changed on the master meanwhile: the next update takes it
-            continue;
+        dropOtherParts(target, part);
+        state.file = file.path;
+        // A file already in place from an interrupted update is not taken again
+        if (fs.existsSync(target) && fs.statSync(target).size === file.size && await hashOf(target) === file.hash) {
+            state.bytesDone += file.size;
+        } else {
+            await take(download, file, part, (bytes) => {
+                state.bytesDone += bytes;
+                progress({ ...state });
+            });
+            keep(folder, file.path, version);
+            fs.renameSync(part, target);
         }
-        keep(folder, file.path, version);
-        fs.renameSync(part, target);
         changed.push(file.path);
-        progress(++done, wanted.length);
+        state.done += 1;
+        progress({ ...state });
     }
-    const present = new Set(manifest.files.map((file) => file.path));
     for (const file of before?.files.filter((item) => !present.has(item.path)) ?? []) {
         keep(folder, file.path, version);
         changed.push(file.path);
     }
-    // The index names only what was really taken
-    const taken = manifest.files.filter((file) => {
-        const target = insideFolder(folder, file.path);
-        return target !== null && fs.existsSync(target) && fs.statSync(target).size === file.size;
-    });
-    fs.writeFileSync(path.join(folder, INDEX_FILE), JSON.stringify({ ...manifest, files: taken }, null, 2));
+    fs.writeFileSync(path.join(folder, INDEX_FILE), JSON.stringify(manifest, null, 2));
     prune(folder);
     return before === null ? [] : changed;
 }

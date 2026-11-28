@@ -78,7 +78,7 @@ export class SessionPanel extends Panel {
         if (copy.failed) {
             return t('session.copyFailed');
         }
-        if (copy.done < copy.total || copy.savedAt === '') {
+        if (copy.active || copy.savedAt === '') {
             return t('session.copying', { done: copy.done, total: copy.total });
         }
         return t('session.copyReady', { date: new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(copy.savedAt)) });

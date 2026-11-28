@@ -557,6 +557,8 @@ export interface EngineMethods {
     /** Joins a session with the PIN of an operator; several operators with it are offered */
     'session.join': { params: { address: string; port: number; pin: string; operator?: string }; result: { choices: Array<{ id: string; name: string }> } };
     'session.leave': { params: undefined; result: SessionState };
+    /** Node: tries again a copy of the show that failed */
+    'session.retryCopy': { params: undefined; result: SessionState };
     'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };

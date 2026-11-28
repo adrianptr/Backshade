@@ -1,0 +1,17 @@
+// Flat progress bar
+@use '../tokens' as *;
+
+.progress-bar {
+    width: 100%;
+    height: space(8);
+    overflow: hidden;
+    border: 1px solid color('panel-border');
+    border-radius: $radius-panel;
+    background: color('surface');
+}
+
+.progress-bar__fill {
+    width: 0;
+    height: 100%;
+    background: color('accent');
+}

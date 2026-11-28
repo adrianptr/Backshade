@@ -271,6 +271,10 @@ export function registerSessionService(router: RequestRouter, bus: EventBus, ses
         }
         return { choices: 'choices' in result ? result.choices : [] };
     });
+    router.register('session.retryCopy', () => {
+        node.retry();
+        return state();
+    });
     router.register('session.leave', () => {
         node.leave();
         return state();

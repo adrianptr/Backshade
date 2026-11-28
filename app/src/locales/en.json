@@ -1852,7 +1852,14 @@
         "stage": "3D stage",
         "media": "Media",
         "settings": "Show settings"
-      }
+      },
+      "progressTitle": "Copy of the show",
+      "progressPreparing": "The master is listing the files...",
+      "progressRetrying": "Interrupted: automatic attempt {attempt} of {total}",
+      "progressFailed": "The copy could not be completed.",
+      "progressFile": "File: {file}",
+      "progressBytes": "{done} MB of {total} MB",
+      "retry": "Try again"
     }
   }
 }
