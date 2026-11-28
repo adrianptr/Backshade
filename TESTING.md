@@ -267,3 +267,10 @@ How to use it:
 - [ ] 3D screens and LED walls on the show computer: frame rate of the live view with several large screens and moving lights (on the development PC about 28 frames a second with the demo screens), videos in step with the real output also after several minutes, long videos and videos with sound-less loops, camera inputs on a screen, a tulle screen looking sensible.
 - [ ] Rear projection with a real fabric: the mirrored output reads right from the audience; a projector with its own mirror setting is left without the output option.
 - [ ] Projectors of the 3D stage against the venue: rectangles and overlap matching the real projection, the question behind or upside down matching what the real projector needs (a projector hung upside down often turns its image by itself), frame rate with several projectors on a screen.
+
+## 21. Multi-device session
+
+- [ ] Two or more computers on the same network: the session is found by the search and by typing the address; firewalls of Windows and macOS let it through.
+- [ ] Joining with an operator PIN; refused for an operator already on another machine; closing the session and losing the network are shown on the nodes.
+- [ ] Mirroring on two computers: faders, memories, cues and timeline follow without visible delay on a busy network; large videos copied the first time and only changes afterwards; the copy updated after the master changed the show while the node was off. The update notice appears in both cases, once per save.
+- [ ] Section by section on a node: nothing offers what only the master can do without a clear message.

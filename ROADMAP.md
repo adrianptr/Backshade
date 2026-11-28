@@ -295,24 +295,24 @@ Several Backshade machines work on the same show at the same time, communicating
 - **Master-slave:** the slaves follow the master entirely (state and playback), as additional operator positions or as a backup ready to take over.
 - **Distributed hardware:** the machines are synchronized and each one is dedicated to a specific task, driving only the part of the hardware connected to it (for example DMX interfaces on one machine, video outputs on another, audio interfaces on a third). Each machine manages only the hardware physically connected to it, never the hardware of another machine (decided by the human on 2026-11-27).
 
-- [ ] 15.1 Session: a machine starts as master and opens the show; other machines join as nodes on the local network
-- [ ] 15.2 Discovery of masters on the network (UDP broadcast through `dgram`) and manual connection by address
-- [ ] 15.3 Roles per node: lights, video, audio, playback only, full; a role defines which parts of the show the node edits and which outputs it drives
-- [ ] 15.4 State replication: the master is the source of truth; nodes receive the full state on join and then incremental changes; edits from a node are sent to the master, validated and broadcast to everyone
+- [x] 15.1 Session: a machine starts as master and opens the show; other machines join as nodes on the local network
+- [x] 15.2 Discovery of masters on the network (UDP broadcast through `dgram`) and manual connection by address
+- 15.3 Roles per node: dropped (decided by the human on 2026-11-28: the permissions of the operators are enough, and each machine drives its own hardware)
+- [x] 15.4 State replication: the master is the source of truth; nodes receive the full state on join and then incremental changes; edits from a node are sent to the master, validated and broadcast to everyone
 - [ ] 15.5 Edit locks per object (fixture, scene, cue, track, mapping) to avoid conflicts between operators
 - [ ] 15.6 Clock synchronization: nodes estimate the offset and the latency from the master (round trip measurement, NTP-like), so cues and timeline playback start at the same instant on every machine
 - [ ] 15.7 Local outputs: each node drives its own outputs (Art-Net, video outputs, audio devices) from the replicated state, without streaming the frames over the network
-- [ ] 15.8 Media distribution: missing media files are copied from the master to the node show folder, with a check by hash
+- [x] 15.8 Media distribution: missing media files are copied from the master to the node show folder, with a check by hash
 - [ ] 15.9 Monitoring: list of connected nodes with role, latency, clock offset and status; alerts on disconnection
 - [ ] 15.10 Disconnection handling: a node that loses the master keeps its outputs on the last state and resynchronizes when it reconnects
 - [ ] 15.11 Backup master that takes over if the master stops (to be evaluated)
-- [ ] 15.12 Access protection with a session PIN, shared with the remote web interface (Phase 10.4)
+- [x] 15.12 Access protection: a node is joined with the PIN of an operator, no session PIN (decided by the human on 2026-11-28); an operator is on one machine at a time
 - [ ] 15.13 Master-slave mode:
-  - [ ] 15.13.1 Slave machines mirror the master: same state, same playback, same cue position
-  - [ ] 15.13.2 Slave as operator position: it can show and control the show with the permissions of its role
+  - [x] 15.13.1 Slave machines mirror the master: same state, same playback, same cue position
+  - [x] 15.13.2 Slave as operator position: it can show and control the show with the permissions of its role
   - [ ] 15.13.3 Slave as backup (tracking backup): it runs the show in parallel with its outputs disabled and takes over on request or when the master stops (extends 15.11)
 - [ ] 15.14 Distributed hardware mode:
-  - [ ] 15.14.1 Stable machine identity (identifier and name), kept across sessions and restarts
+  - [x] 15.14.1 Stable machine identity (identifier and name), kept across sessions and restarts
   - [ ] 15.14.2 Hardware map saved in the show: every output and input device (DMX interfaces and Art-Net universes, video outputs and displays, audio devices, MIDI controllers, timecode inputs) is recorded with the machine it is physically connected to, as that machine reports it
   - [ ] 15.14.3 Each machine drives only the hardware physically connected to it; no machine drives or relays the hardware of another machine
   - [ ] 15.14.4 Inputs connected to any machine (MIDI controllers, timecode, touch screens) are forwarded to the master and act on the whole show

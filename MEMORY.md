@@ -976,6 +976,34 @@ Requested by the human on 2026-11-23 (Phase 15): several machines work on the sa
 
 Status: Confirmed (architecture and the two modes), Proposed (other points).
 
+### Decisions at the start of Phase 15 (2026-11-28)
+
+Decided by the human with polls:
+
+- order: first a master with a mirroring node, which is the base for the other modes;
+- a node is joined with the PIN of an operator of the show, no session PIN;
+- no roles per machine: the permissions of each operator are enough;
+- every machine has its own hardware;
+- an operator cannot be on more than one machine at a time; the only other access is remote control of the machine they are managing;
+- tests with several instances on one computer for now.
+
+Status: Confirmed.
+
+### Session and access (15.1, 15.2, 15.12, 15.14.1, 2026-11-28)
+
+- **Identity:** `machineId` in the application settings, made once, with the instance name (`main/session/machine.ts`). (Proposed)
+- **Session:** an administrator opens and closes it from the "Session" panel of the start page, with the show open; closing the show closes it. A machine without a show joins from the same panel: the search (the UDP discovery of the remote control, which now also tells the show of an open session) or an address, then the PIN keypad. (Confirmed PIN, Proposed rest)
+- **One machine per operator:** the master refuses to join with an operator entered on it or on another node, and refuses the login of an operator who is on a node (`operator-busy`). A node whose operator is deleted or changes PIN is put out. (Confirmed)
+- **Transport:** `POST /api/session/join` and a WebSocket `/api/session/socket?token=` on the web server, refused to web pages (requests with an Origin); wrong PINs lock as for the remote control (`remote/pin-lock.ts`, shared). The node uses the WebSocket of Node.js: no dependency. (Proposed)
+- **One instance per computer** in production (requested by the human on 2026-11-28; tests with several instances are allowed). Today the lock of the application is per system user (`requestSingleInstanceLock`), so two users of a computer could run one each. (Confirmed rule, Proposed note)
+
+### Mirror of the show (15.4, 15.8, 15.13.1, 15.13.2, 2026-11-28)
+
+- **The interface of a node works on the master:** requests of the show go to the master over the session connection and its events come back; the computer, its windows, files and settings stay local (`shared/session/local-methods.ts`). The master runs them with the permissions of the operator of the node and releases what the node held when it goes away. Opening, saving and closing the show, managing operators, imports and uploads are master only; leaving as operator leaves the session; the start page of a node hides new, open and recent shows. This replaces, for the interface, the idea of replicating the state in the node's engine; the node's engine will receive it for its own outputs (15.7). (Proposed)
+- **Copy kept with versions** (decided by the human: a copy that stays, versioned by timestamp, as the master may change while nodes are off): `Documents/Backshade/Sessions/<show id>/` with `session-index.json` (date of the save of the master, size and hash of every file). On joining and after every save or media change of the master only the files that differ are taken and checked by hash; replaced and removed files go to `history/<date of the copy before>/`, the last 10 kept. The media of the node come from the copy. Unsaved changes of the master are seen live but are not in the copy. (Confirmed copy and timestamps, Proposed rest)
+- **Update notice** (requested by the human on 2026-11-28): a node shows a dialog when it takes an update of the master, both on joining (changes made while it was off) and while in; the operator only takes note. An update is a save of the master or a change of its media (not the unsaved edits, already seen live); the first copy of a show gives no notice. A newer notice replaces one not read. (Confirmed dialog, Proposed meaning of update)
+- **Not yet:** the node drives no output of its own (hardware map, next block).
+
 ## Touch and external controllers
 
 Requested by the human on 2026-11-23 (Phase 16). These are requirements for **every** component, also before Phase 16:
