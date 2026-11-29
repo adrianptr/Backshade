@@ -33,7 +33,7 @@ export class OutputPicture {
         this.view.setGobos(message.gobos, message.context);
         this.view.setTimers(message.timers, message.timerStates);
         this.view.show(message.layers, message.transition, message.since);
-        this.mapping.apply({ surfaces: message.surfaces, masks: message.masks, blend: message.blend, testPattern: message.testPattern, mirror: message.mirror, rotate: message.rotate, name: message.name }, message.morph);
+        this.mapping.apply({ grid: message.grid, masks: message.masks, blend: message.blend, testPattern: message.testPattern, mirror: message.mirror, rotate: message.rotate, name: message.name });
     }
 
     /** Copies the picture as it goes out on a whole canvas */

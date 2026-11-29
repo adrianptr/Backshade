@@ -58,7 +58,7 @@ Available now:
 - LED matrices with effects, animations, image mapping and pixel mapping of the video outputs, recorded in scenes
 - Virtual console on a customizable grid for each show, with multi-touch
 - Audio player with playlist, fades and output device; video outputs on external displays with layers, inputs from cameras, preview and program, text gobos and timer screens
-- Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, edited live with test images, and presets with morph recalled by scenes and timelines; mirrored or turned outputs
+- Videomapping of the projectors: a grid starting as a rectangle with added vertices, rounded corners and inner points that warp the picture, masks with curve shapes and edge blending, edited live with a test image; mirrored or turned outputs
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
 - Remote control from browsers on other devices through the built-in web server, with the address as a QR code: projects, patch and play, still video previews, no access to the hardware of the computer

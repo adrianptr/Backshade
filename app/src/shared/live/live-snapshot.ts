@@ -4,7 +4,6 @@
  */
 
 import type { PresetDeskState } from '../console/preset-desk';
-import type { MappingPreset } from '../video/mapping-preset';
 import type { TimerState } from '../video/show-timer';
 import type { GoboContext } from '../video/text-gobo';
 import type { LayerState } from '../video/video';
@@ -86,7 +85,6 @@ export interface VideoSnapshot {
         program: LayerState[];
         preview: LayerState[];
         owner: { key: string; before: LayerState[] } | null;
-        recalled: MappingPreset | null;
         transition: number;
         /** Source of each layer and the milliseconds since it was put on */
         sources: Array<{ key: string; age: number }>;

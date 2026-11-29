@@ -1,36 +1,31 @@
 /**
- * WebGL program of the videomapping: a surface is the unit square, bent by
- * its mesh and moved onto its corners with a perspective transform, showing
- * a part of a picture laid in the composition as the layers do (fill, fit or
- * stretch). Every vertex says where it is on the flat surface, for the
- * picture, and where the mesh takes it.
+ * WebGL program of the videomapping: every vertex says which place of the
+ * picture it holds and where the grid of the projector takes it on the
+ * output. The picture is laid in the composition as the layers are (fill,
+ * fit or stretch).
  */
 
 const VERTEX = `#version 300 es
-uniform mat3 corners;
 in vec2 point;
 in vec2 bent;
 out vec2 surface;
 void main() {
     surface = point;
-    vec3 place = corners * vec3(bent, 1.0);
-    // The weight of the perspective keeps the picture straight inside the shape
-    gl_Position = vec4(place.x * 2.0 - place.z, place.z - place.y * 2.0, 0.0, place.z);
+    gl_Position = vec4(bent.x * 2.0 - 1.0, 1.0 - bent.y * 2.0, 0.0, 1.0);
 }
 `;
 
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D picture;
-uniform vec4 crop;
 uniform vec2 fit;
 uniform float opacity;
 uniform vec2 flip;
 in vec2 surface;
 out vec4 color;
 void main() {
-    // Mirrored or turned within the surface, whose shape stays where it is
-    vec2 composition = crop.xy + mix(surface, 1.0 - surface, flip) * crop.zw;
+    // Mirrored or turned within the shape, which stays where it is
+    vec2 composition = mix(surface, 1.0 - surface, flip);
     vec2 at = (composition - 0.5) * fit + 0.5;
     if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) {
         discard;
@@ -42,12 +37,10 @@ void main() {
 
 export interface MappingProgram {
     program: WebGLProgram;
-    corners: WebGLUniformLocation | null;
-    crop: WebGLUniformLocation | null;
     fit: WebGLUniformLocation | null;
     opacity: WebGLUniformLocation | null;
     flip: WebGLUniformLocation | null;
-    /** Filled by the renderer: for every vertex, the point and where the mesh takes it */
+    /** Filled by the renderer: for every vertex, the point and where the grid takes it */
     vertices: WebGLBuffer;
 }
 
@@ -81,8 +74,6 @@ export function createMappingProgram(gl: WebGL2RenderingContext): MappingProgram
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     return {
         program,
-        corners: gl.getUniformLocation(program, 'corners'),
-        crop: gl.getUniformLocation(program, 'crop'),
         fit: gl.getUniformLocation(program, 'fit'),
         opacity: gl.getUniformLocation(program, 'opacity'),
         flip: gl.getUniformLocation(program, 'flip'),

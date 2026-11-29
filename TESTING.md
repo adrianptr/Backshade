@@ -277,13 +277,13 @@ How to use it:
 
 - [ ] Kinds of output: a projector has the mapping key; changed to screen or LED wall it shows the program unmapped and, back to projector, finds its mapping; a virtual output opens no window, is not in the hardware map, takes layers, Take and scenes, and feeds the pixel mapping of a real LED wall at its resolution.
 - [ ] A project saved before the kinds opens with its mapped outputs as projectors and the others as screens, on the same screens as before.
-- [ ] On a real projector: surfaces and corners line up with the real shapes; arrow keys move by one pixel; editing from a phone or tablet.
-- [ ] Videos on several surfaces stay smooth at the output resolution on the show computer, also with transitions, timers and text gobos.
-- [ ] Video inputs (cameras) mapped on a surface.
-- [ ] Mesh warp on a real curved or irregular surface: 4 x 4 and finer grids are enough; dragging points with a finger on a tablet.
+- [ ] On a real projector: corners, added vertices, rounded corners and inner points line up with the real shapes; arrow keys move by one pixel; editing from a phone or tablet.
+- [ ] Videos through a warped grid stay smooth at the output resolution on the project computer, also with transitions, timers and text gobos; dragging a point with a video playing follows without jerks.
+- [ ] Video inputs (cameras) through a warped grid.
+- [ ] A real curved or irregular surface (column, dome, shaped scenery): outline vertices and inner points are enough; strong rounding and concave outlines show no folds; touch on a tablet.
+- [ ] A project saved with surfaces: the first surface becomes the grid in the same place; its mapping presets and mapping tracks are gone.
 - [ ] Masks on a real projector: shapes follow the scenery, soft edges look right, dragging points and curve handles is precise with mouse and finger.
 - [ ] Edge blending with two overlapping projectors: with the same width on the facing sides no brighter or darker band appears with the right gamma, and the black level compensation hides the doubled black.
-- [ ] Mapping presets: recall from scenes, cues, grid keys and a mapping track during a show; the morph is smooth at the output resolution with videos playing, also with masks and edge blending changing.
 - [ ] Mapping editor on a real touch screen: two fingers zoom and move the picture, dragging points with a finger snaps as expected and can be turned off.
 - [ ] Pixel mapping on a real LED wall over Art-Net: colors, pixel order and smoothness, delay from the projected picture, with the output on and off; several matrices on the same output; a video input as source.
 - [ ] 3D stage: LED walls show the broadcast style test pattern with number and size, circles round on every wall shape, setting up and live; projection screens stay white; video projectors are scenery.

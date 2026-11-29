@@ -1,14 +1,14 @@
 /**
- * Test image of a surface: a grid, its diagonals and circle, the number and
- * the name, in a color of its own, to line it up with the real surface.
+ * Test image of a projector: a grid, its diagonals and circle and the name of
+ * the output, to line it up with the real surface.
  */
 
-const COLORS = ['#e8b339', '#4aa3ff', '#4fd18b', '#ff6f61', '#c58cff', '#5ad8d8', '#ff9f45', '#f27ab8'];
+const COLOR = '#e8b339';
 
 const SIZE = 512;
 const CELLS = 8;
 
-export function testCard(number: number, title: string, name: string): HTMLCanvasElement {
+export function testCard(name: string): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.width = SIZE;
     canvas.height = SIZE;
@@ -16,7 +16,6 @@ export function testCard(number: number, title: string, name: string): HTMLCanva
     if (context === null) {
         return canvas;
     }
-    const color = COLORS[(number - 1) % COLORS.length];
     context.fillStyle = '#101114';
     context.fillRect(0, 0, SIZE, SIZE);
     context.strokeStyle = '#6b6e75';
@@ -30,7 +29,7 @@ export function testCard(number: number, title: string, name: string): HTMLCanva
         context.lineTo(SIZE, at);
         context.stroke();
     }
-    context.strokeStyle = color;
+    context.strokeStyle = COLOR;
     context.lineWidth = 8;
     context.strokeRect(4, 4, SIZE - 8, SIZE - 8);
     context.lineWidth = 3;
@@ -45,14 +44,10 @@ export function testCard(number: number, title: string, name: string): HTMLCanva
     context.stroke();
     context.fillStyle = '#101114';
     context.fillRect(SIZE * 0.2, SIZE * 0.34, SIZE * 0.6, SIZE * 0.32);
-    context.fillStyle = color;
+    context.fillStyle = COLOR;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.font = '500 96px system-ui, sans-serif';
-    context.fillText(String(number), SIZE / 2, SIZE * 0.45);
-    context.font = '400 32px system-ui, sans-serif';
-    context.fillStyle = '#e6e6e3';
-    context.fillText(title, SIZE / 2, SIZE * 0.55, SIZE * 0.56);
-    context.fillText(name, SIZE / 2, SIZE * 0.62, SIZE * 0.56);
+    context.font = '500 40px system-ui, sans-serif';
+    context.fillText(name, SIZE / 2, SIZE / 2, SIZE * 0.56);
     return canvas;
 }

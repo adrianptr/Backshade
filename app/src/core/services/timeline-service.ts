@@ -66,8 +66,7 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
             if (session.covers('audio')) {
                 targets.mixers.recall({ mixer, number });
             }
-        },
-        recallMapping: (output, preset) => targets.video.recallMapping(output, preset)
+        }
     });
     targets.memory.setClipTarget((id) => player.clipTarget(id));
     targets.memory.setTempoSource(() => player.tempo());

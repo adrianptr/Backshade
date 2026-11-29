@@ -11,8 +11,8 @@ import type { GridMaster } from '../grid/grid.js';
 import { normalizeLayer, type LayerState } from '../video/video.js';
 
 /** Kind of track */
-export type TrackKind = 'light' | 'audio' | 'video' | 'automation' | 'mixer' | 'mapping' | 'folder';
-export const TRACK_KINDS: readonly TrackKind[] = ['light', 'audio', 'video', 'automation', 'mixer', 'mapping', 'folder'];
+export type TrackKind = 'light' | 'audio' | 'video' | 'automation' | 'mixer' | 'folder';
+export const TRACK_KINDS: readonly TrackKind[] = ['light', 'audio', 'video', 'automation', 'mixer', 'folder'];
 
 /** What a clip plays, by kind of track */
 export type ClipSource =
@@ -20,8 +20,7 @@ export type ClipSource =
     | { kind: 'chaser'; id: string }
     | { kind: 'audio'; file: string; volume: number }
     | { kind: 'layer'; layer: LayerState }
-    | { kind: 'mixer'; number: number }
-    | { kind: 'mapping'; preset: string };
+    | { kind: 'mixer'; number: number };
 
 /** Clip on a track */
 export interface Clip {
@@ -114,7 +113,6 @@ export const TRACK_SOURCES: Readonly<Record<TrackKind, readonly ClipSource['kind
     video: ['layer'],
     automation: [],
     mixer: ['mixer'],
-    mapping: ['mapping'],
     folder: []
 };
 
@@ -201,8 +199,6 @@ function readSource(value: unknown): ClipSource | null {
         }
         case 'mixer':
             return { kind: 'mixer', number: Math.round(num(input.number, 0, 9999, 0)) };
-        case 'mapping':
-            return typeof input.preset === 'string' && input.preset !== '' ? { kind: 'mapping', preset: input.preset.slice(0, 100) } : null;
         default:
             return null;
     }

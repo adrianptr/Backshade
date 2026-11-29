@@ -18,7 +18,7 @@ import {
     type ShowVideo,
     type VideoOutputConfig
 } from '../../shared/video/video';
-import { mappingOf, normalizeMapping, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
+import { mappingOf, noMapping } from '../../shared/video/output-mapping';
 import type { TimerState } from '../../shared/video/show-timer';
 import type { VideoSnapshot } from '../../shared/live/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
@@ -31,8 +31,6 @@ interface OutputRuntime {
     preview: LayerState[];
     /** Scene or cue that set the program, with the program it replaced */
     owner: { key: string; before: LayerState[] } | null;
-    /** Preset recalled over the mapping of the show: playing does not change the show */
-    recalled: MappingPreset | null;
     /** Time of the last change of the layers, in seconds */
     transition: number;
     /** Source of each layer on air, and when it was put on */
@@ -307,7 +305,7 @@ export class VideoEngine {
         let state = this.runtime.get(output.id);
         if (state === undefined) {
             const empty = Array.from({ length: output.layers }, () => ({ ...EMPTY_LAYER }));
-            state = { program: empty, preview: structuredClone(empty), owner: null, recalled: null, transition: 0, sources: [] };
+            state = { program: empty, preview: structuredClone(empty), owner: null, transition: 0, sources: [] };
             this.runtime.set(output.id, state);
         }
         return state;
@@ -387,31 +385,6 @@ export class VideoEngine {
         return [...this.tests];
     }
 
-    /** Moves an output to one of its presets; unknown ones are ignored */
-    recallMapping(outputId: string, presetId: string): void {
-        const output = this.outputs().find((item) => item.id === outputId);
-        const preset = output?.presets.find((item) => item.id === presetId);
-        if (output === undefined || preset === undefined) {
-            return;
-        }
-        this.state(output).recalled = structuredClone(preset);
-        this.send(output.id, 0);
-    }
-
-    /** Forgets the recalled preset, before the mapping of the show is changed */
-    clearMapping(outputId: string): void {
-        const state = this.runtime.get(outputId);
-        if (state !== undefined) {
-            state.recalled = null;
-        }
-    }
-
-    /** Mapping shown by an output, and the preset it comes from */
-    mapping(output: VideoOutputConfig): { mapping: OutputMapping; preset: string | null } {
-        const recalled = this.runtime.get(output.id)?.recalled ?? null;
-        return { mapping: mappingOf(recalled ?? output), preset: recalled?.id ?? null };
-    }
-
     /** Notes when the source of each layer changes */
     private track(output: VideoOutputConfig, layers: readonly LayerState[]): number[] {
         const { sources } = this.state(output);
@@ -428,7 +401,7 @@ export class VideoEngine {
         return {
             layers, since: this.track(output, layers), transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
             // Only a projector is mapped: the others keep their mapping unused
-            ...(output.kind === 'projector' ? this.mapping(output).mapping : normalizeMapping({})), morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror, rotate: output.rotate
+            ...(output.kind === 'projector' ? mappingOf(output) : noMapping()), testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror, rotate: output.rotate
         };
     }
 

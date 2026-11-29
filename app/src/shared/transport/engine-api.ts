@@ -8,7 +8,7 @@
 import type { EditLock, LockAnswer } from '../locks/edit-locks.js';
 import type { DetachableSection, DetachedWindow } from '../window/detached-sections.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
-import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
+import type { OutputMapping } from '../video/output-mapping.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
 import type { ShowStage } from '../stage/stage.js';
 import type { DiscoveredInstance } from '../remote/instance.js';
@@ -565,8 +565,6 @@ export interface EngineMethods {
     'video.get': { params: undefined; result: ShowVideo };
     /** Program and preview of every video output */
     'video.getState': { params: undefined; result: Record<string, OutputComposition> };
-    /** Videomapping surfaces of an output, saved in the show */
-    'video.getMapping': { params: { id: string }; result: { mapping: OutputMapping; preset: string | null } };
     /** What each output shows now, with its videomapping, as sent to its window */
     /** Edit lock of an object opened in an editor (needs its section editable); taken, or who holds it */
     'locks.take': { params: { key: string }; result: LockAnswer };
@@ -576,9 +574,6 @@ export interface EngineMethods {
     'locks.list': { params: undefined; result: EditLock[] };
     'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
-    'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };
-    'video.deletePreset': { params: { id: string; preset: string }; result: undefined };
-    'video.recallPreset': { params: { id: string; preset: string }; result: undefined };
     'video.setTestPattern': { params: { id: string; on: boolean }; result: undefined };
     'video.getTestPatterns': { params: undefined; result: string[] };
     /** Displays of the computer */

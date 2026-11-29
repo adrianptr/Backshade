@@ -65,7 +65,7 @@ export class MappingStage extends Component<HTMLDivElement> {
     private kind = '';
     private moved: (index: number, point: MappingPoint) => void = () => undefined;
     private pressed: (index: number) => void = () => undefined;
-    private picked: (id: string) => void = () => undefined;
+    private picked: (id: string, point: MappingPoint) => void = () => undefined;
     readonly zoom: MappingZoom;
     snap: SnapSettings = loadSnap();
     private others: MappingPoint[] = [];
@@ -118,7 +118,8 @@ export class MappingStage extends Component<HTMLDivElement> {
         this.pressed = listener;
     }
 
-    onPick(listener: (id: string) => void): void {
+    /** A shape was pressed, with the place pressed in parts of the output */
+    onPick(listener: (id: string, point: MappingPoint) => void): void {
         this.picked = listener;
     }
 
@@ -127,7 +128,10 @@ export class MappingStage extends Component<HTMLDivElement> {
         this.lines.replaceChildren(
             ...shapes.map((shape) => {
                 const element = node('path', shape.selected ? 'mapping-stage__shape mapping-stage__shape--selected' : 'mapping-stage__shape', { d: shape.path });
-                element.addEventListener('pointerdown', () => this.picked(shape.id));
+                element.addEventListener('pointerdown', (event) => {
+                    const area = this.frame.getBoundingClientRect();
+                    this.picked(shape.id, [(event.clientX - area.left) / area.width, (event.clientY - area.top) / area.height]);
+                });
                 return element;
             }),
             ...grid.map((path) => node('path', 'mapping-stage__grid', { d: path })),

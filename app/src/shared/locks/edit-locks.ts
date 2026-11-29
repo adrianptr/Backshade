@@ -92,8 +92,6 @@ const BY_ID: Readonly<Record<string, (id: string) => string>> = {
     'video.updateOutput': lockKeys.video,
     'video.removeOutput': lockKeys.video,
     'video.setMapping': lockKeys.video,
-    'video.savePreset': lockKeys.video,
-    'video.deletePreset': lockKeys.video,
     'mixers.delete': lockKeys.mixer,
     'timeline.delete': lockKeys.timeline
 };

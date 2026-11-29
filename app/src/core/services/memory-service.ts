@@ -20,8 +20,7 @@ import {
     type MemoryKind,
     type Scene,
     type ShowMemories,
-    type UniverseLevels,
-    readMapping
+    type UniverseLevels
 } from '../../shared/console/memories';
 import { FADE_LIMITS } from '../../shared/show/show-settings';
 import { MemoryPlayer } from '../console/memory-player';
@@ -103,9 +102,6 @@ export function registerMemoryService(
                 if (Object.keys(scene.video).length > 0 && session.covers('video')) {
                     video.startFromScene(key, scene.video, fadeIn);
                 }
-                for (const [output, preset] of session.covers('video') ? Object.entries(scene.mapping) : []) {
-                    video.recallMapping(output, preset);
-                }
                 if (scene.mixer !== null && session.covers('audio')) {
                     mixers.recall(scene.mixer);
                 }
@@ -176,7 +172,7 @@ export function registerMemoryService(
             : existing?.video ?? {};
         const song = session.covers('audio') ? audio.state().item : existing?.audio ?? null;
         const scene: Scene = existing === undefined
-            ? { id: randomUUID(), slot, name, fadeIn: settings.fadeInSeconds, fadeOut: settings.fadeOutSeconds, levels, matrices: live.effects(), audio: song, video: videoPrograms, mixer: null, mapping: {} }
+            ? { id: randomUUID(), slot, name, fadeIn: settings.fadeInSeconds, fadeOut: settings.fadeOutSeconds, levels, matrices: live.effects(), audio: song, video: videoPrograms, mixer: null }
             : { ...existing, levels, matrices: live.effects(), audio: song, video: videoPrograms };
         update((memories) => ({ ...memories, scenes: [...memories.scenes.filter((item) => item.id !== scene.id), scene].sort((a, b) => a.slot - b.slot) }));
         return sceneSummary(scene);
@@ -190,10 +186,6 @@ export function registerMemoryService(
             scene.mixer = null;
         } else if (input.mixer !== undefined) {
             scene.mixer = normalizeRecall(input.mixer);
-        }
-        // Mapping presets recalled with the scene: missing to keep them
-        if (input.mapping !== undefined) {
-            scene.mapping = readMapping(input.mapping);
         }
         update((memories) => ({ ...memories, scenes: memories.scenes.map((item) => item.id === scene.id ? scene : item) }));
         return sceneSummary(scene);

@@ -7,8 +7,7 @@
  */
 
 import { blends, normalizeBlend, type OutputBlend } from './blend.js';
-import { normalizePresets, type MappingPreset } from './mapping-preset.js';
-import { normalizeSurfaces, type MappingSurface } from './mapping.js';
+import { gridFromSurface, isFlatGrid, normalizeGrid, type ProjectorGrid } from './projector-grid.js';
 import { normalizeMasks, type OutputMask } from './mask.js';
 import { MAX_TIMERS, normalizeTimer, type ShowTimer } from './show-timer.js';
 import { MAX_GOBOS, normalizeGobo, type TextGobo } from './text-gobo.js';
@@ -46,17 +45,14 @@ export interface VideoOutputConfig {
     /** Number of layers, the first one at the bottom */
     layers: number;
     /**
-     * Videomapping surfaces, none when the output shows its program as it is.
-     * Surfaces, masks, blending and presets are used only by a projector and
-     * kept for the other kinds.
+     * Videomapping grid. Grid, masks and blending are used only by a
+     * projector and kept for the other kinds.
      */
-    surfaces: MappingSurface[];
+    grid: ProjectorGrid;
     /** Masks over the whole output */
     masks: OutputMask[];
     /** Edge blending with the projectors beside */
     blend: OutputBlend;
-    /** Mappings that scenes and timelines recall */
-    presets: MappingPreset[];
     /** The pictures are shown mirrored, for a projector behind its screen */
     mirror: boolean;
     /** The pictures are turned by 180 degrees, for a projector upside down */
@@ -209,11 +205,13 @@ export function normalizeVideo(value: unknown): ShowVideo {
             continue;
         }
         ids.add(output.id);
-        const surfaces = normalizeSurfaces(output.surfaces);
+        // Files with surfaces: the first one becomes the grid
+        const surfaces: unknown[] = Array.isArray((output as { surfaces?: unknown }).surfaces) ? (output as { surfaces: unknown[] }).surfaces : [];
+        const grid = output.grid === undefined ? gridFromSurface(surfaces[0]) : normalizeGrid(output.grid);
         const masks = normalizeMasks(output.masks);
         const blend = normalizeBlend(output.blend);
         // Files without a kind: an output with a videomapping was a projector
-        const mapped = surfaces.length > 0 || masks.length > 0 || blends(blend);
+        const mapped = surfaces.length > 0 || !isFlatGrid(grid) || masks.length > 0 || blends(blend);
         outputs.push({
             id: output.id,
             kind: OUTPUT_KINDS.includes(output.kind as OutputKind) ? output.kind as OutputKind : mapped ? 'projector' : 'screen',
@@ -227,10 +225,9 @@ export function normalizeVideo(value: unknown): ShowVideo {
             height: int(output.height, 64, 16384, 720),
             stack: int(output.stack, 0, 99, 0),
             layers: int(output.layers, 1, MAX_VIDEO_LAYERS, 3),
-            surfaces,
+            grid,
             masks,
             blend,
-            presets: normalizePresets(output.presets),
             mirror: output.mirror === true,
             rotate: output.rotate === true
         });

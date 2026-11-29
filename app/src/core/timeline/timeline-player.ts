@@ -34,8 +34,6 @@ export interface TimelinePlayerContext {
     onState: (state: TimelineState) => void;
     /** Recalls a scene of an external mixer (mixer tracks) */
     recallMixer?: (mixer: string, number: number) => void;
-    /** Recalls a mapping preset of a video output (mapping tracks) */
-    recallMapping?: (output: string, preset: string) => void;
 }
 
 const TICK_MS = 25;
@@ -298,13 +296,13 @@ export class TimelinePlayer {
     }
 
     /**
-     * Mixer and mapping tracks: a clip recalls its mixer scene or mapping
-     * preset when the playhead passes its start; after a jump (play, locate,
-     * loop) the clip under the playhead is recalled, so they follow the timeline.
+     * Mixer tracks: a clip recalls its mixer scene when the playhead passes
+     * its start; after a jump (play, locate, loop) the clip under the
+     * playhead is recalled, so they follow the timeline.
      */
     private recallClips(timeline: Timeline, from: number, to: number, jumped: boolean): void {
         for (const track of timeline.tracks) {
-            if ((track.kind !== 'mixer' && track.kind !== 'mapping') || this.muted(timeline, track)) {
+            if (track.kind !== 'mixer' || this.muted(timeline, track)) {
                 continue;
             }
             const clip = jumped
@@ -312,8 +310,6 @@ export class TimelinePlayer {
                 : track.clips.filter((item) => item.start > from && item.start <= to).pop();
             if (clip?.source.kind === 'mixer' && track.mixer !== '') {
                 this.context.recallMixer?.(track.mixer, clip.source.number);
-            } else if (clip?.source.kind === 'mapping' && track.output !== '') {
-                this.context.recallMapping?.(track.output, clip.source.preset);
             }
         }
     }
