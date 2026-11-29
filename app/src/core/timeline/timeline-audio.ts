@@ -20,8 +20,12 @@ export class TimelineAudio {
     /** Clip identifier -> voice */
     private readonly voices = new Map<string, string>();
 
-    constructor(window: Playback) {
+    private readonly enabled: () => boolean;
+
+    /** @param enabled - Tells whether the project plays sound */
+    constructor(window: Playback, enabled: () => boolean) {
         this.window = window;
+        this.enabled = enabled;
     }
 
     /** The clip is playing */
@@ -49,7 +53,7 @@ export class TimelineAudio {
      * Plays a clip from a time on the timeline.
      */
     start(track: Track, clip: Clip, position: number): void {
-        if (clip.source.kind !== 'audio') {
+        if (clip.source.kind !== 'audio' || !this.enabled()) {
             return;
         }
         const inside = Math.max(0, position - clip.start);

@@ -38,7 +38,8 @@ function seconds(input: Record<string, unknown>, field: string, max = 24 * 3600)
  * @returns the audio engine, also used by the scenes and cues
  */
 export function registerAudioService(router: RequestRouter, bus: EventBus, session: ShowSession, window: Playback): AudioEngine {
-    const audioOf = (): ShowAudio | null => session.summary() === null ? null : session.audio();
+    // A project without Audio plays no sound
+    const audioOf = (): ShowAudio | null => session.covers('audio') ? session.audio() : null;
     const engine = new AudioEngine(window, audioOf, (state) => bus.emit('audio.stateChanged', { state }));
     const followShow = (): void => setShowMediaFolder(session.summary()?.folder ?? null);
 
@@ -51,6 +52,11 @@ export function registerAudioService(router: RequestRouter, bus: EventBus, sessi
         } else if (part === 'audio') {
             engine.applyOutput();
             bus.emit('audio.changed', {});
+        } else if (part === 'contexts') {
+            if (!session.covers('audio')) {
+                engine.reset();
+            }
+            engine.applyOutput();
         }
     });
     followShow();

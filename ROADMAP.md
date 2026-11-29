@@ -10,7 +10,7 @@ Versioning rules (see `AGENTS.md`):
 
 ---
 
-Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15. On 2026-11-29: Phase 18 (detachable sections) comes first, before the rest of Phase 15; then Phase 19 (core and clients), and after it the rest of Phase 15 revised for the core. Changed again on 2026-11-29: the core and the master and nodes model are dropped; Phases 20 to 27 (project contexts: foundations, Lights, Audio, Video, Gobo, Direction, Redundancy, checks) replace Phase 19 and the open items of Phase 15; after them Phase 17 (in the Lights client), 16.3, 13.10, 10.3, then Phase 11 and finally Phase 12.
+Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15. On 2026-11-29: Phase 18 (detachable sections) comes first, before the rest of Phase 15; then Phase 19 (core and clients), and after it the rest of Phase 15 revised for the core. Changed again on 2026-11-29: the core and the master and nodes model are dropped; Phases 20 to 27 (project contexts: foundations, Lights, Audio, Video, Gobo, Direction, Redundancy, checks) replace Phase 19 and the open items of Phase 15; after them Phase 17 (in the Lights client), 16.3, 13.10, 10.3, then Phase 11 and finally Phase 12. Also decided on 2026-11-29: the definitions given to the Direction (21.5, 22.3, 23.7, 24.4) are built together at the start of Phase 25, with one common format.
 
 ---
 
@@ -362,8 +362,8 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 ## Phase 22 - Audio client
 
-- [ ] 22.1 Audio context: audio section, playlist, external mixers and audio hardware
-- [ ] 22.2 A device set for an output and not present falls back to the default device of the computer
+- [x] 22.1 Audio context: audio section, playlist, external mixers and audio hardware
+- [x] 22.2 A device set for an output and not present falls back to the default device of the computer
 - [ ] 22.3 Definitions given to the Direction: playlist items with their durations, mixer scenes
 
 ## Phase 23 - Video client

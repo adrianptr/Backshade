@@ -6,6 +6,7 @@
 import type { AudioDevice } from '../../shared/audio/audio.js';
 import type { PlaybackBridge } from '../../shared/audio/playback-bridge.js';
 import type { PlaybackCommand } from '../../shared/audio/playback-protocol.js';
+import { AudioBus } from './audio-bus.js';
 import { AudioVoice } from './audio-voice.js';
 import { sendMidi, startMidiHost } from './midi-host.js';
 
@@ -21,23 +22,13 @@ declare global {
 const bridge = window.backshadePlayback;
 const voices = new Map<string, AudioVoice>();
 
-/** Audio output with its own volume: the player, or an audio track of a timeline */
-interface Bus {
-    context: AudioContext;
-    master: GainNode;
-}
+const buses = new Map<string, AudioBus>();
 
-const buses = new Map<string, Bus>();
-
-/** @param volume - Volume of a bus made now: a silent one never starts loud */
-function busOf(id: string, volume = 1): Bus {
+/** @param volume - Volume of a bus made now */
+function busOf(id: string, volume = 1): AudioBus {
     let bus = buses.get(id);
     if (bus === undefined) {
-        const context = new AudioContext();
-        const master = context.createGain();
-        master.gain.value = volume;
-        master.connect(context.destination);
-        bus = { context, master };
+        bus = new AudioBus(volume);
         buses.set(id, bus);
     }
     return bus;
@@ -78,9 +69,8 @@ function handle(command: PlaybackCommand): void {
             break;
         case 'output': {
             const bus = busOf(command.bus, command.volume);
-            bus.master.gain.setTargetAtTime(command.volume, bus.context.currentTime, 0.02);
-            // An output that is gone falls back to the default one
-            void bus.context.setSinkId(command.device).catch(() => bus.context.setSinkId(''));
+            bus.setVolume(command.volume);
+            bus.setDevice(command.device);
             break;
         }
         case 'listVideoInputs':
@@ -97,6 +87,14 @@ function handle(command: PlaybackCommand): void {
             break;
     }
 }
+
+// Devices plugged in or out: every bus goes to its own one when it is there
+navigator.mediaDevices.addEventListener('devicechange', () => {
+    void listDevices().then((devices) => {
+        const present = new Set(devices.map((device) => device.id));
+        buses.forEach((bus) => bus.follow(present));
+    }).catch((error: unknown) => console.warn('Audio devices not listed', error));
+});
 
 bridge.onCommand(handle);
 bridge.report({ type: 'ready' });

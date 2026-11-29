@@ -42,6 +42,10 @@ export class HardwarePanel extends Component<HTMLDivElement> {
         for (const event of ['video.changed', 'audio.changed', 'timeline.changed', 'mixers.changed', 'patch.changed', 'output.configChanged', 'show.changed'] as const) {
             this.track(engine().on(event, () => void this.load()));
         }
+        // Devices plugged in or out: the missing ones are told at once
+        const devicesChanged = (): void => void this.load();
+        navigator.mediaDevices?.addEventListener('devicechange', devicesChanged);
+        this.track(() => navigator.mediaDevices?.removeEventListener('devicechange', devicesChanged));
         this.track(() => this.content?.destroy());
         void this.load();
     }

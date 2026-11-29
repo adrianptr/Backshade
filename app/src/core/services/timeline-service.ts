@@ -41,11 +41,12 @@ export interface TimelineTargets {
  */
 export function registerTimelineService(router: RequestRouter, bus: EventBus, session: ShowSession, targets: TimelineTargets): TimelinePlayer {
     const timelinesOf = (): ShowTimelines | null => session.summary() === null ? null : session.timelines();
+    const audio = new TimelineAudio(targets.playback, () => session.covers('audio'));
     const player = new TimelinePlayer({
         timelines: timelinesOf,
         memory: targets.memory,
         video: targets.video,
-        audio: new TimelineAudio(targets.playback),
+        audio,
         automation: {
             // The masters move in every window too
             master: (master, level) => {
@@ -61,7 +62,11 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
             scene: (id, level) => targets.memory.setLevel('scene', id, level)
         },
         onState: (state) => bus.emit('timeline.stateChanged', { state }),
-        recallMixer: (mixer, number) => targets.mixers.recall({ mixer, number }),
+        recallMixer: (mixer, number) => {
+            if (session.covers('audio')) {
+                targets.mixers.recall({ mixer, number });
+            }
+        },
         recallMapping: (output, preset) => targets.video.recallMapping(output, preset)
     });
     targets.memory.setClipTarget((id) => player.clipTarget(id));
@@ -74,6 +79,8 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
         } else if (part === 'timelines') {
             player.timelinesChanged();
             bus.emit('timeline.changed', {});
+        } else if (part === 'contexts' && !session.covers('audio')) {
+            audio.stopAll();
         }
     });
 

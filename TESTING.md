@@ -100,6 +100,8 @@ How to use it:
 ## 8. Audio
 
 - [ ] Audio devices listed; output on an external audio interface.
+- [ ] External audio interface unplugged while the player and a timeline play: the sound goes on from the default output; plugged in again, it goes back to the interface by itself; the I/O section shows it as missing meanwhile.
+- [ ] Audio taken away from the contexts of a project while it plays: player and audio tracks stop, timeline mixer tracks recall nothing; put back, playing works again.
 - [ ] Playlist: play, pause, stop, next, previous, auto advance, volume.
 - [ ] Items with start and end time, fade in and fade out, loop.
 - [ ] A scene with an audio item starts it with the fades of the scene; cues and grid keys start audio.
