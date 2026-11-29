@@ -49,7 +49,7 @@ See also Transport layer below.
   - remotely: WebSocket served by the built-in web server.
 - **Video outputs:** dedicated fullscreen Electron windows on external displays.
 - **Audio:** Web Audio API and `<audio>`/`<video>` elements with output device selection (`setSinkId`).
-- **No separate backend** (decided by the human on 2026-11-29, after asking whether to split the engine from the interfaces): the engine stays in the Electron main process and every interface (windows, detached sections, browsers, remote control, nodes) stays a client of the same protocol. A standalone backend would need native audio and video libraries in place of Chromium and more processes to manage; no headless mode or isolated engine process is planned.
+- **Core and clients** (decided by the human on 2026-11-29, replacing the decision of the same morning to keep no separate backend): the engine becomes a core in plain Node.js, and every interface is a client of it. See Core and clients below; until Phase 19 is done the engine still runs in the Electron main process.
 
 Status: Confirmed (2026-11-23).
 
@@ -961,9 +961,26 @@ Requested by the human: a projector can stand behind the screen, opposite the au
 - **Beams** (`stage-cones.ts`, key "Projection cones" of the stage, kept per device; requested by the human): only a guide to place the projectors, so one static yellow pyramid each, from the lens to the rectangle, the same setting up and live, without the colours of the video or haze, to spare the graphics card (decided by the human, replacing beams like those of the fixtures); the rays that meet an object are drawn red up to it, computed only when the stage changes. (Confirmed plain yellow beam, Proposed red rays)
 - **Demo show:** the output "Rear screen" is mirrored; the scene "Video wall" plays a video on it; the projector behind the tulle projects it.
 
+## Core and clients
+
+Decided by the human with polls on 2026-11-29 (Phase 19). It replaces the master and nodes model of Phase 15, the session panel and the remote control of an instance (Phase 10); the code of the nodes is reused.
+
+- **Core:** the backend that holds the shows, the clock and the commands. A package in plain Node.js, without Electron, distributed on its own and also included in the Electron application. It runs on a machine with an Electron instance or on a dedicated machine without interface, started from the command line in background or set to start by itself (a service of the system). (Confirmed)
+- **Electron starts without a core:** it lists the cores found on the network or reached by address; a local core runs only when started by hand. Closing the application asks whether to stop the local core; left running, it appears in the list the next time, marked as local. A local core is like any other: the application that started it is a client like the others, and it accepts connections from the network at once, protected by the PINs of the shows. (Confirmed)
+- **Several shows per core**, each in a thread of its own (`worker_threads`); the main thread starts again a show thread that crashes. Several shows can be live together with their own outputs; two shows cannot use the same Art-Net universe or mixer. A show lives in a folder of the core, also on a network drive that the core sees as a folder. (Confirmed)
+- **Super administrator of the core:** reached from an Electron interface, with a PIN that is 0000 at first; a warning stays until it is changed, without blocking. It changes the PIN and the settings of the core (name, port, show folders). (Confirmed)
+- **Shows and operators:** anyone connected to a core creates a show, becoming its first administrator, or opens one from the folders of the core; administrators have every privilege in their show. Every client (Electron main window or browser) enters a show with its own operator and PIN; the detached windows of an Electron instance follow its operator. The same operator may be on several clients at once (it replaces "one machine per operator"). (Confirmed)
+- **Hardware:** Art-Net universes and network mixers are driven only by the core (it replaces, for them, the "only local hardware" rule). The hardware physically connected to an Electron machine (USB DMX interfaces, screens, audio devices, MIDI, timecode) is driven by that machine, following the hardware map of the show (full editor, 15.14.6); the light, video and audio engines run on the machines that have that hardware. (Confirmed)
+- **Browsers:** no hardware, one window (no detachable sections), no 3D stage; everything else with the permissions of their operator. (Confirmed)
+- **Media:** the Electron clients keep a copy of the media of the show, taken from the core and checked by hash, versioned as in 15.8, so they keep playing if the network drops. (Confirmed)
+- **Backup core** (replaces 15.11 and 15.13.3): none at first; an administrator sets one for each show, on another machine. It follows the show and its files in real time and takes over when the main core stops answering; the clients join it by themselves. (Confirmed)
+- **Package location:** the core is built from `app/src/core` as a separate target of `/app`, so the repository layout of `AGENTS.md` stays the same. (Proposed)
+
 ## Multi-device
 
 Requested by the human on 2026-11-23 (Phase 15): several machines work on the same show in real time and in sync.
+
+From 2026-11-29 the master and the nodes give way to a core with clients (see Core and clients); the points below stay valid where that section does not change them.
 
 - **Architecture: master and nodes** (confirmed by the human on 2026-11-23). The master holds the show and the clock and is the source of truth; the other machines are full Backshade instances joining as nodes.
 - **Two working modes** (requested by the human on 2026-11-23), which can be combined in the same session:
@@ -1093,7 +1110,7 @@ Decided by the human with polls: the lock is taken when an editor opens; who fin
 
 Requested by the human on 2026-11-29 (Phase 18), decided with polls: done right away, before the rest of Phase 15; detached with a key or by dragging the tab out of the main window; every window has the full top bar; detached windows remembered per computer and opened again.
 
-- **Windows:** a detached section is the same interface page with `?section=<id>` (`main/window/section-windows.ts`), a client of its own like every window, so it follows the show through the same events and holds its own edit locks. Only the working sections of the status bar can be detached; start and settings stay in the main window. Desktop only: hidden in remote clients. (Confirmed behaviour, Proposed implementation)
+- **Windows:** a detached section is the same interface page with `?section=<id>` (`main/window/section-windows.ts`), a client of its own like every window, so it follows the show through the same events and holds its own edit locks. Only the working sections of the status bar can be detached; start and settings stay in the main window. Never in remote control (decided by the human on 2026-11-29): browsers and the remote control view inside the application have no detach key, no mark on the tabs and no tab drag, and the engine refuses the `window.*` methods to remote clients (checked). (Confirmed behaviour, Proposed implementation)
 - **Keys:** in the top bar, before the fullscreen key: Detach (Lucide `square-arrow-out-up-right`) in the main window for the section shown, Attach (`square-arrow-down-left`) in a detached window, whose top bar has no start and settings keys. Closing a detached window attaches it again. The tab of a detached section carries the detach icon and brings its window to the front. Dragging a tab with the mouse and releasing it outside the main window detaches it there. (Confirmed keys and drag, Proposed icons)
 - **Main window:** when its section is detached it shows the first section still attached (or the start page); a section attached again opens in it. The PIN, the close confirmation and the notices stay in the main window; a detached window says when there is no operator or the section is hidden. (Proposed)
 - **Fullscreen:** the fullscreen methods act on the window that asks; detaching while the main window is fullscreen takes it out of fullscreen. (Confirmed)

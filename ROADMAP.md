@@ -10,7 +10,7 @@ Versioning rules (see `AGENTS.md`):
 
 ---
 
-Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15. On 2026-11-29: Phase 18 (detachable sections) comes first, before the rest of Phase 15.
+Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15. On 2026-11-29: Phase 18 (detachable sections) comes first, before the rest of Phase 15; then Phase 19 (core and clients), and after it the rest of Phase 15 revised for the core.
 
 ---
 
@@ -308,19 +308,19 @@ Several Backshade machines work on the same show at the same time, communicating
 - [x] 15.8 Media distribution: missing media files are copied from the master to the node show folder, with a check by hash
 - [x] 15.9 Monitoring: list of connected nodes with role, latency, clock offset and status; alerts on disconnection
 - [x] 15.10 Disconnection handling: a node that loses the master goes on running the show with its outputs and resynchronizes when it reconnects; after a restart of the master it goes on by itself until aligned
-- [ ] 15.11 Backup master that takes over if the master stops (to be evaluated)
+- 15.11 Backup master: moved to 19.9 as a backup core per show (decided by the human on 2026-11-29)
 - [x] 15.12 Access protection: a node is joined with the PIN of an operator, no session PIN (decided by the human on 2026-11-28); an operator is on one machine at a time
 - [ ] 15.13 Master-slave mode:
   - [x] 15.13.1 Slave machines mirror the master: same state, same playback, same cue position
   - [x] 15.13.2 Slave as operator position: it can show and control the show with the permissions of its role
-  - [ ] 15.13.3 Slave as backup (tracking backup): it runs the show in parallel with its outputs disabled and takes over on request or when the master stops (extends 15.11)
+  - 15.13.3 Slave as backup: moved to 19.9 (decided by the human on 2026-11-29)
 - [ ] 15.14 Distributed hardware mode:
   - [x] 15.14.1 Stable machine identity (identifier and name), kept across sessions and restarts
   - [ ] 15.14.2 Hardware map saved in the show: every output and input device (DMX interfaces and Art-Net universes, video outputs and displays, audio devices, MIDI controllers, timecode inputs) is recorded with the machine it is physically connected to, as that machine reports it
   - [x] 15.14.3 Each machine drives only the hardware physically connected to it; no machine drives or relays the hardware of another machine
   - [ ] 15.14.4 Inputs connected to any machine (MIDI controllers, timecode, touch screens) are forwarded to the master and act on the whole show
   - [ ] 15.14.5 Synchronized start of cues, timeline, audio and video on all machines (clock of 15.6), with a check of the residual offset
-  - [ ] 15.14.6 Hardware map editor: list of the machines with their connected devices, choice of which outputs of the show (universes, video outputs, audio outputs) each machine drives with its own devices, warnings for devices missing on their machine
+  - [ ] 15.14.6 Hardware map editor (full version, confirmed by the human on 2026-11-29): list of the machines with their connected devices, choice of which outputs of the show (universes, video outputs, audio outputs) each machine drives with its own devices, warnings for devices missing on their machine
   - [ ] 15.14.7 Failure of a machine: alert and quick reassignment of its hardware to another machine where the same devices are available
   - [x] 15.14.8 "I/O" section: in a session each node takes and leaves the outputs of the show (universes, video outputs, audio player and tracks, mixers); one machine per output, freed when the machine goes away, with a notice on the master (the outputs taken are driven by the node since 15.7)
   - [ ] 15.14.9 Audio, video and MIDI inputs and outputs gathered in the "I/O" section
@@ -367,3 +367,19 @@ Requested by the human on 2026-11-29, done before the rest of Phase 15: the work
 - [x] 18.2 The tab of a detached section brings its window to the front; the main window shows another section meanwhile
 - [x] 18.3 Every window has the full top bar and its own fullscreen key; detaching while the main window is fullscreen takes the main window out of fullscreen
 - [x] 18.4 Detached sections remembered per computer, with position, size, screen and fullscreen, and opened again with the show
+
+## Phase 19 - Core and clients
+
+Decided by the human on 2026-11-29, done before the rest of Phase 15: the engine becomes a "core" of its own, which holds the shows, and every interface is a client of it (see `MEMORY.md`, Core and clients). It replaces the master, the nodes, the session panel and the remote control view; the code of the nodes (replicas, copies, latency, rejoining) is reused for the Electron clients.
+
+- [ ] 19.1 Core package: the show engine in plain Node.js, without Electron, as a package of its own that is also included in the Electron application; started from the command line, also in background or as a service of the system on a dedicated server, or by hand from an Electron instance
+- [ ] 19.2 Several shows on one core, each in a thread of its own; the main thread starts again a show thread that crashes
+- [ ] 19.3 Core settings (name, port, show folders, also network drives seen by the core as folders) managed from an Electron interface by the super administrator, with a PIN that is 0000 at first and a warning until it is changed
+- [ ] 19.4 Outputs of the core: Art-Net universes and network mixers are driven only by the core; two shows cannot use the same universe or mixer
+- [ ] 19.5 Electron starts without a core: list of the cores found on the network or reached by address, the local one marked as local; a local core is started by hand; closing the application asks whether to stop the local core or leave it running
+- [ ] 19.6 Clients and operators: every Electron instance and browser enters a show with an operator and its PIN, also the same operator on several clients; anyone connected to a core creates a show, becoming its first administrator, or opens one from the folders of the core
+- [ ] 19.7 Electron clients: the hardware connected to the machine (USB DMX interfaces, screens, audio devices, MIDI, timecode) follows the hardware map of the show, and the light, video and audio engines run on the machines that have that hardware; detachable windows and 3D stage. Browsers: no hardware, one window, no 3D stage
+- [ ] 19.8 Media of the show copied to the Electron clients and kept in sync, with the versioned copy of 15.8
+- [ ] 19.9 Backup core per show (replaces 15.11 and 15.13.3): none at first; an administrator sets one on another machine, which follows the show and its files in real time and takes over when the main core stops answering; the clients join it by themselves
+- [ ] 19.10 Removal of the session panel, of the master and node roles and of the remote control view; every interface goes through a core
+- [ ] 19.11 Demo show, `TESTING.md` and documentation updated
