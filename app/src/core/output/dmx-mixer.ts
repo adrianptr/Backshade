@@ -7,7 +7,7 @@
  * are closed, the channels marked for the blackout (lasers) go to 0 too.
  */
 
-import type { MixerSnapshot } from '../../shared/session/live-snapshot';
+import type { MixerSnapshot } from '../../shared/live/live-snapshot';
 import { UNIVERSE_SIZE } from '../../shared/fixtures/fixture-definition';
 import type { UniverseMap } from './channel-map';
 

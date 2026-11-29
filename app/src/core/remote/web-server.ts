@@ -6,18 +6,14 @@
  * browser cannot drive it.
  */
 
-import fs from 'node:fs';
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import { isIP } from 'node:net';
 import os from 'node:os';
 import type { Duplex } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import { insideFolder } from '../session/show-files-sync';
 import { handleLocaleRequest } from '../web/locale-routes';
 import { handleShowMediaRequest } from '../web/show-media-route';
 import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol';
 import type { RemoteAuth } from './remote-auth';
-import type { SessionMaster } from '../session/session-master';
 import type { Uploads } from './uploads';
 import { SESSION_ENDED, type RemoteClients } from './remote-clients';
 import { sendFetchResponse, sendJson, sendStatus, sendWebFile } from './web-files';
@@ -40,7 +36,7 @@ export class WebServer {
 
     private readonly uploads: Uploads;
 
-    constructor(auth: RemoteAuth, clients: RemoteClients, uploads: Uploads, private readonly master: SessionMaster | null) {
+    constructor(auth: RemoteAuth, clients: RemoteClients, uploads: Uploads) {
         this.auth = auth;
         this.clients = clients;
         this.uploads = uploads;
@@ -87,14 +83,6 @@ export class WebServer {
         }
         const url = new URL(request.url ?? '/', 'http://localhost');
         const token = sessionToken(request, this.port);
-        if (url.pathname === '/api/session/manifest' || url.pathname === '/api/session/file') {
-            await this.sessionFile(request, response, url);
-            return;
-        }
-        if (url.pathname === '/api/session/join') {
-            await this.join(request, response);
-            return;
-        }
         if (url.pathname === '/api/login' || url.pathname === '/api/logout') {
             await this.account(request, response, url.pathname, token);
             return;
@@ -136,60 +124,6 @@ export class WebServer {
             return;
         }
         sendWebFile(request, response, url.pathname);
-    }
-
-    /** The list of the files of the show, or one of them, for a node */
-    private async sessionFile(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
-        const master = this.master;
-        const folder = master !== null && request.method === 'GET' && request.headers.origin === undefined ? master.folderFor(String(request.headers['x-session-token'] ?? '')) : null;
-        if (master === null || folder === null) {
-            sendStatus(response, 403);
-            return;
-        }
-        if (url.pathname === '/api/session/manifest') {
-            sendJson(response, 200, await master.manifest(folder));
-            return;
-        }
-        const file = insideFolder(folder, url.searchParams.get('path') ?? '');
-        if (file === null || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-            sendStatus(response, 404);
-            return;
-        }
-        const { size } = fs.statSync(file);
-        // An interrupted copy goes on from where it was
-        const from = Number(/^bytes=(\d+)-$/.exec(request.headers.range ?? '')?.[1] ?? 0);
-        const start = from < size ? from : 0;
-        response.writeHead(start > 0 ? 206 : 200, { 'content-type': 'application/octet-stream', 'content-length': size - start });
-        await pipeline(fs.createReadStream(file, { start }), response);
-    }
-
-    /**
-     * A machine joining the session with the PIN of an operator. Only other
-     * instances ask: a request from a web page carries an Origin and is refused.
-     */
-    private async join(request: IncomingMessage, response: ServerResponse): Promise<void> {
-        // The core alone has no sessions
-        if (this.master === null) {
-            sendStatus(response, 404);
-            return;
-        }
-        if (request.method !== 'POST' || request.headers.origin !== undefined || !String(request.headers['content-type']).startsWith('application/json')) {
-            sendStatus(response, 403);
-            return;
-        }
-        let body: { machine?: { id?: unknown; name?: unknown }; pin?: unknown; operator?: unknown };
-        try {
-            body = JSON.parse(await readBody(request) ?? '') as typeof body;
-        } catch {
-            sendStatus(response, 400);
-            return;
-        }
-        const { id, name } = body.machine ?? {};
-        if (typeof id !== 'string' || id === '' || id.length > 64 || typeof name !== 'string') {
-            sendStatus(response, 400);
-            return;
-        }
-        sendJson(response, 200, await this.master.join(request.socket.remoteAddress ?? '', { id, name: name.slice(0, 40) }, body.pin, body.operator));
     }
 
     /** Login with the PIN, and logout */
@@ -241,14 +175,6 @@ export class WebServer {
     private upgrade(request: IncomingMessage, socket: Duplex): void {
         const token = sessionToken(request, this.port);
         const url = new URL(request.url ?? '/', 'http://localhost');
-        if (url.pathname === '/api/session/socket' && isOwnHost(request)) {
-            // The token given on joining opens the connection of a node
-            const connection = WebSocketConnection.accept(request, socket);
-            if (connection !== null && (this.master === null || !this.master.connect(url.searchParams.get('token') ?? '', connection))) {
-                connection.close(SESSION_ENDED);
-            }
-            return;
-        }
         if (url.pathname !== '/api/socket' || !isOwnHost(request) || !isOwnOrigin(request)) {
             socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
             return;

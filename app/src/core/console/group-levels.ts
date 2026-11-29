@@ -6,7 +6,7 @@
  * HTP with the desk and the memories, like the submasters of a desk.
  */
 
-import type { GroupsSnapshot } from '../../shared/session/live-snapshot';
+import type { GroupsSnapshot } from '../../shared/live/live-snapshot';
 import type { ShowPatch } from '../../shared/patch/patch';
 import type { DmxMixer } from '../output/dmx-mixer';
 import type { UniverseMapLookup } from './preset-desk';

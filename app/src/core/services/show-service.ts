@@ -1,11 +1,9 @@
 /**
  * show.* methods: create, open, save, rename, recover and close the show.
  * Every change of the open show is notified with the show.changed event.
- * Here the engine holds one show: show.list gives it alone (the core with
- * several shows answers it itself).
  */
 
-import type { OpenShowInfo, OpenShowResult } from '../../shared/transport/engine-api';
+import type { OpenShowResult } from '../../shared/transport/engine-api';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
 import { newAdministrator } from '../operators/new-operator';
 import type { OperatorSessionInfo } from './operator-service';
@@ -16,7 +14,6 @@ import { TRANSIENT_ENTRIES } from '../shows/show-files';
 import type { SessionOpenResult, ShowSession } from '../shows/show-session';
 import { findTemplate, TEMPLATE_ONLY_ENTRIES } from '../templates/template-library';
 import { EngineError } from '../transport/engine-error';
-import type { EventBus } from '../transport/event-bus';
 import { optionalBoolean, optionalString, requireObject, requireString } from '../transport/params';
 import { TIMECODE_RATES, type ShowSettings, type TimecodeRate } from '../../shared/show/show-settings';
 import type { RequestRouter } from '../transport/request-router';
@@ -26,7 +23,7 @@ import { requestedFolder } from '../files/remote-folder';
 /**
  * Registers the methods of the service.
  */
-export function registerShowService(router: RequestRouter, bus: EventBus, session: ShowSession, library: FixtureLibrary, operators: OperatorSessionInfo): void {
+export function registerShowService(router: RequestRouter, session: ShowSession, library: FixtureLibrary, operators: OperatorSessionInfo): void {
     // Opened shows report the definitions missing on this workstation
     const remember = (result: SessionOpenResult): OpenShowResult => {
         library.reload();
@@ -34,32 +31,6 @@ export function registerShowService(router: RequestRouter, bus: EventBus, sessio
     };
 
     router.register('show.getCurrent', () => session.summary());
-
-    let opened: { id: string; at: string } | null = null;
-    const list = (): OpenShowInfo[] => {
-        const show = session.summary();
-        if (show === null) {
-            opened = null;
-            return [];
-        }
-        if (opened?.id !== show.id) {
-            opened = { id: show.id, at: new Date().toISOString() };
-        }
-        return [{ id: show.id, name: show.name, folder: show.folder, openedAt: opened.at, clients: 1 }];
-    };
-    router.register('show.list', () => list());
-    let listed = '';
-    bus.addSink((message) => {
-        if (message.event !== 'show.changed') {
-            return;
-        }
-        const shows = list();
-        const text = JSON.stringify(shows);
-        if (text !== listed) {
-            listed = text;
-            bus.emit('show.listChanged', { shows });
-        }
-    });
 
     router.register('show.create', (params, context) => {
         const input = requireObject(params);

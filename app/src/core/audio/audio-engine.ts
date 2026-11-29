@@ -10,7 +10,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AudioDevice, AudioItem, AudioPlayback, ShowAudio } from '../../shared/audio/audio';
 import type { VideoInput } from '../../shared/video/video';
-import type { AudioSnapshot } from '../../shared/session/live-snapshot';
+import type { AudioSnapshot } from '../../shared/live/live-snapshot';
 import { ANY_SHOW, showMediaUrl, type PlaybackStatus } from '../../shared/audio/playback-protocol';
 import type { Playback } from '../platform/hardware';
 

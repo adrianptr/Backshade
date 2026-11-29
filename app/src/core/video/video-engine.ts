@@ -20,7 +20,7 @@ import {
 } from '../../shared/video/video';
 import { mappingOf, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
 import type { TimerState } from '../../shared/video/show-timer';
-import type { VideoSnapshot } from '../../shared/session/live-snapshot';
+import type { VideoSnapshot } from '../../shared/live/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
 import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
 import { hardware, type VideoWindow } from '../platform/hardware';

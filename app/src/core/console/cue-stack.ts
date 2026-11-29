@@ -7,7 +7,7 @@
  */
 
 import type { CueStackState, CueTiming } from '../../shared/console/cue-stack';
-import type { CuesSnapshot } from '../../shared/session/live-snapshot';
+import type { CuesSnapshot } from '../../shared/live/live-snapshot';
 import type { Cue } from '../../shared/console/memories';
 import type { MemoryPlayer } from './memory-player';
 

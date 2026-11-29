@@ -32,8 +32,3 @@
 .section-tabs {
     flex-shrink: 0;
 }
-
-// Takes no space, gap included, without reduced notices
-.top-bar__alerts:empty {
-    display: none;
-}

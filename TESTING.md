@@ -274,28 +274,6 @@ How to use it:
 - [ ] Dragging a tab out of the main window on Windows, macOS and Linux (X11 and Wayland): the window opens where the tab was released, or near the main window when the system does not tell the position.
 - [ ] Fullscreen of each window on its own screen; detaching from a fullscreen main window; closing and opening the application again: the windows come back on their screens, also with a screen unplugged meanwhile.
 
-## 21. Multi-device session
+## 21. Edit locks
 
-- [ ] Two or more computers on the same network: the session is found by the search and by typing the address; firewalls of Windows and macOS let it through.
-- [ ] Joining with an operator PIN; refused for an operator already on another machine; closing the session and losing the network are shown on the nodes.
-- [ ] Mirroring on two computers: faders, memories, cues and timeline follow without visible delay on a busy network; large videos copied the first time and only changes afterwards; the copy updated after the master changed the show while the node was off. The dialog on rejoining and the notices of the others' changes are readable and not too frequent with several operators editing; saving from a node writes the show on the master.
-- [ ] Copy of a show with several gigabytes of media over Wi-Fi: the progress is understandable, the master stays responsive while it lists and sends the files, a dropped network resumes on the next join.
-- [ ] Copy errors on real machines: pulled network cable, master switched off, node disk full or folder not writable: the reason in the dialog says what happened and what to do.
-- [ ] Latency and clock difference on a wired network and on a busy Wi-Fi: values plausible and steady, the slow network notice only when it makes sense.
-- [ ] Outputs on separate computers: pulling the power or the network cable of a node frees its outputs within about 10 s and raises the notice; a spare computer takes them; the node coming back is told which ones it could not take.
-- [ ] Universes taken by a node with real fixtures and Art-Net or USB interfaces of that computer: no flicker or double signal when taking and leaving, fades and chasers in step with the master by eye, also over Wi-Fi; a long show without drift; pulled cable on the node holds the last look, and a spare computer or the master takes over.
-- [ ] Crossfades pressed one over the other with moving heads (cues, scene keys, crossing light clips): pan, tilt and colors move straight, with no jump or shake.
-- [ ] Video outputs taken by a node with real screens and projectors: right screen (automatic and chosen), fullscreen, no black gap worth noticing when passing from the master, videos in step with the master and with each other after a long time, camera inputs of the node, pixel mapping on a real LED wall from a node. A node with a single screen: the output covers its interface, as on the master.
-- [ ] Sound on a node with real audio interfaces: right device for player and tracks (automatic and chosen), no click or gap when taking or leaving an output, in time with the lights and video of other machines by ear, long songs not drifting apart, mixer scenes recalled once (OSC and MIDI mixer on the node). Pulled network cable while a song plays: it goes on to its end.
-- [ ] A node cut from the master goes on for a long time: chasers, cue follows, timeline with sound and video, playlist, all without a glitch at the moment of the cut.
-- [ ] Master computer switched off hard (power) while a node runs lights, video and sound: nothing changes on the node; on restart the question appears, no flicker on the Art-Net fixtures while opening the show, the node comes back and goes on, aligning it works. With a node never coming back, closing the session (or "Drive everything here") gives the outputs back.
-- [ ] Rejoining on real computers: network cable pulled and put back (node and master side), Wi-Fi dropping, master computer restarted, master with a new address: the node is back within some seconds, with no black frame on its screens, no restart of the song and no flicker of the lights; the notices on both are clear. With "Take back" pressed meanwhile, the node takes the output again.
-- [ ] Section by section on a node: nothing offers what only the master can do without a clear message.
-- [ ] Edit locks with two operators on two computers (and a phone as remote client of one of them): opening the same scene, cue, fixture, mapping, universe or mixer, the second sees who is editing it and cannot change it; the same timeline shown on both, the grid in edit mode and the 3D stage in setup are held by the first, and the second can edit as soon as the first leaves; closing the window, pulling the network of a node or locking the phone frees what it held within some seconds.
-
-## 22. Core alone
-
-- [ ] On Windows, macOS and Linux `npm run start:core` (later the executable of the core) starts without Electron, writes its data in "Backshade Core" in the data folder of the system (or the folder of `--data`), and stops cleanly with Ctrl+C and with the stop of a service.
-- [ ] A browser on another device opens the address of the core and sees the interface and its languages.
-- [ ] Several shows open on one core, each with its own clients and Art-Net universes; a show stays on air for 60 s when the network of its last client drops, then it ends and offers its recovery copy when opened again.
-- [ ] A show thread stopped by force (killed from the system monitor, or hung): the clients get the notice, the show comes back with its unsaved changes and its scenes, cues and timeline where they were, the lights hardly move.
+- [ ] Edit locks with two operators on the same computer and remote clients (a phone and a tablet): opening the same scene, cue, fixture, mapping, universe or mixer, the second sees who is editing it and cannot change it; the same timeline shown on both, the grid in edit mode and the 3D stage in setup are held by the first, and the second can edit as soon as the first leaves; closing the window or locking the phone frees what it held within some seconds.

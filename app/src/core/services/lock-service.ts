@@ -26,11 +26,9 @@ export function registerLockService(
 ): void {
     const locks = new EditLockRegistry(() => bus.emit('locks.changed', { locks: locks.list() }));
 
-    /** The operator of a request: that of its node, or the one entered here */
-    const operatorOf = (context: RequestContext): { name: string; admin: boolean; access: ReturnType<typeof effectiveAccess> } | null => {
-        const operator = context.transport === 'node'
-            ? session.operators().find((item) => item.id === context.operatorId)
-            : operators.current()?.operator;
+    /** The operator of a request: the one entered here */
+    const operatorOf = (_context: RequestContext): { name: string; admin: boolean; access: ReturnType<typeof effectiveAccess> } | null => {
+        const operator = operators.current()?.operator;
         return operator === undefined ? null : { name: operator.name, admin: operator.admin, access: effectiveAccess(operator) };
     };
 

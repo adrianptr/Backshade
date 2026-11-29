@@ -4,7 +4,6 @@
  */
 
 import os from 'node:os';
-import { OUTPUT_KEY } from '../../shared/session/hardware';
 import path from 'node:path';
 import { environment } from '../platform/environment';
 import { INSTANCE_NAME_LENGTH } from '../../shared/remote/instance';
@@ -29,10 +28,6 @@ function defaults(): AppSettings {
         usbDmxDevices: [],
         instanceName: os.hostname().slice(0, INSTANCE_NAME_LENGTH),
         machineId: '',
-        sessionOutputs: {},
-        videoDisplays: {},
-        audioDevices: {},
-        masterHeld: {},
         detachedSections: {}
     };
 }
@@ -58,23 +53,6 @@ export function readSettings(): AppSettings {
         }
         if (typeof data?.machineId === 'string') {
             result.machineId = data.machineId;
-        }
-        if (typeof data?.sessionOutputs === 'object' && data.sessionOutputs !== null) {
-            result.sessionOutputs = Object.fromEntries(Object.entries(data.sessionOutputs)
-                .filter((entry): entry is [string, string[]] => Array.isArray(entry[1]))
-                .map(([show, keys]) => [show, keys.filter((key) => typeof key === 'string' && OUTPUT_KEY.test(key))]));
-        }
-        if (typeof data?.videoDisplays === 'object' && data.videoDisplays !== null) {
-            result.videoDisplays = Object.fromEntries(Object.entries(data.videoDisplays)
-                .filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
-        }
-        if (typeof data?.audioDevices === 'object' && data.audioDevices !== null) {
-            result.audioDevices = Object.fromEntries(Object.entries(data.audioDevices)
-                .filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
-        }
-        if (typeof data?.masterHeld === 'object' && data.masterHeld !== null) {
-            const keys = (value: unknown): string[] => Array.isArray(value) ? value.filter((key) => typeof key === 'string' && OUTPUT_KEY.test(key)) : [];
-            result.masterHeld = Object.fromEntries(Object.entries(data.masterHeld).map(([show, memory]) => [show, { keys: keys(memory?.keys), usb: keys(memory?.usb) }]));
         }
         if (typeof data?.detachedSections === 'object' && data.detachedSections !== null) {
             result.detachedSections = Object.fromEntries(Object.entries(data.detachedSections)

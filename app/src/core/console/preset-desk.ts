@@ -15,7 +15,7 @@
  * output engine.
  */
 
-import type { DeskSnapshot } from '../../shared/session/live-snapshot';
+import type { DeskSnapshot } from '../../shared/live/live-snapshot';
 import { UNIVERSE_SIZE } from '../../shared/fixtures/fixture-definition';
 import { masterBLevel, type PresetDeskState, type PresetLevels, type PresetMaster, type PresetMode, type PresetRow } from '../../shared/console/preset-desk';
 import type { UniverseMap } from '../output/channel-map';

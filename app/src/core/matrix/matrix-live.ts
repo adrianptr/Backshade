@@ -6,7 +6,7 @@
  * per second while at least one is on.
  */
 
-import type { LiveSnapshot } from '../../shared/session/live-snapshot';
+import type { LiveSnapshot } from '../../shared/live/live-snapshot';
 import type { PatchedMatrix } from '../../shared/patch/matrix';
 import type { MatrixEffect } from '../../shared/patch/matrix-effect';
 import type { DmxMixer } from '../output/dmx-mixer';

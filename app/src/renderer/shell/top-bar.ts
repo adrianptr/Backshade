@@ -18,7 +18,6 @@ import { SETTINGS_SECTION, START_SECTION } from '../sections/section-definitions
 import { BlackoutKey } from './blackout-key.js';
 import { BrandBlock } from './brand-block.js';
 import { FullScreenKey } from './fullscreen-key.js';
-import { MachinesKey } from './machines-key.js';
 import { MidiKey } from './midi-key.js';
 import { OperatorKey } from './operator-key.js';
 import { StageKey } from './stage-key.js';
@@ -36,7 +35,6 @@ export class TopBar extends Panel {
     readonly timecode: ReadoutDisplay;
     readonly tempo: ReadoutDisplay;
     /** Keys of the reduced serious notices */
-    readonly alerts = new Stack({ direction: 'row', gap: 8, classes: ['top-bar__alerts'] });
 
     /**
      * @param place - The navigation of the main window, or the section of a detached window
@@ -61,9 +59,7 @@ export class TopBar extends Panel {
                 new Spacer(),
                 this.timecode,
                 this.tempo,
-                this.alerts,
                 new BlackoutKey(),
-                new MachinesKey(),
                 new MidiKey(),
                 new StageKey(),
                 new OperatorKey(),

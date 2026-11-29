@@ -5,9 +5,6 @@
  * can come from remote clients.
  */
 
-import type { HeldMemory } from '../session/hardware.js';
-import type { OutputProblem } from '../session/replica.js';
-import type { SessionActivity, SessionState } from '../session/session.js';
 import type { EditLock, LockAnswer } from '../locks/edit-locks.js';
 import type { DetachableSection, DetachedWindow } from '../window/detached-sections.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
@@ -85,18 +82,6 @@ export interface OpenShowResult {
     recoveryAvailable: boolean;
     /** Resources used by the show and not available on this workstation */
     missingFixtures: MissingFixture[];
-}
-
-/** Show open on the core */
-export interface OpenShowInfo {
-    /** Identifier of the show */
-    id: string;
-    name: string;
-    folder: string;
-    /** Date it was opened on the core, ISO 8601 */
-    openedAt: string;
-    /** Clients in the show */
-    clients: number;
 }
 
 /** Show template */
@@ -207,16 +192,8 @@ export interface AppSettings {
     usbDmxDevices: UsbDmxDevice[];
     /** Name of this computer among the instances on the network */
     instanceName: string;
-    /** Identifier of this computer in the sessions, empty until first needed */
+    /** Identifier of this computer on the network, empty until first needed */
     machineId: string;
-    /** As a node: the outputs taken for each show, to take them again */
-    sessionOutputs: Record<string, string[]>;
-    /** As a node: the screen of this computer chosen for each video output taken */
-    videoDisplays: Record<string, string>;
-    /** As a node: the audio device of this computer chosen for each sound output ("player", "track:<id>") */
-    audioDevices: Record<string, string>;
-    /** As a master: the outputs the nodes had of each show, until the session is closed on purpose */
-    masterHeld: Record<string, HeldMemory>;
     /** Sections detached from the main window, with the place of their windows */
     detachedSections: Partial<Record<DetachableSection, DetachedWindow>>;
 }
@@ -358,8 +335,6 @@ export interface EngineMethods {
 
     /** Open show, or null */
     'show.getCurrent': { params: undefined; result: ShowSummary | null };
-    /** Shows open on the core; opening one of them enters it */
-    'show.list': { params: undefined; result: OpenShowInfo[] };
     /** Creates a show from a template and opens it */
     'show.create': { params: { name: string; folder: string; templateId: string; admin: { name: string; pin: string } }; result: OpenShowResult };
     /** Opens the show of a folder */
@@ -571,35 +546,6 @@ export interface EngineMethods {
     /** Videomapping surfaces of an output, saved in the show */
     'video.getMapping': { params: { id: string }; result: { mapping: OutputMapping; preset: string | null } };
     /** What each output shows now, with its videomapping, as sent to its window */
-    /** Multi-device session: who is in it, as this machine sees it */
-    'session.getState': { params: undefined; result: SessionState };
-    /** Opens or closes the session of the open show (master, administrators) */
-    'session.open': { params: undefined; result: SessionState };
-    'session.close': { params: undefined; result: SessionState };
-    /** Instances of the network with a session open */
-    'session.search': { params: undefined; result: DiscoveredInstance[] };
-    /** Joins a session with the PIN of an operator; several operators with it are offered */
-    'session.join': { params: { address: string; port: number; pin: string; operator?: string }; result: { choices: Array<{ id: string; name: string }> } };
-    /** Node: takes or leaves an output of the show (needs the I/O section editable); usb: it sends that universe through its own interface */
-    'hardware.take': { params: { key: string; take: boolean; usb?: boolean }; result: undefined };
-    /** Master: stops waiting for the nodes and drives every output (needs the I/O section editable) */
-    'hardware.forget': { params: undefined; result: undefined };
-    /** Master: a node going on by itself takes the show as the master has it now (needs the I/O section editable) */
-    'hardware.align': { params: { machine: string }; result: undefined };
-    /** Node: the outputs it had for the show could not all be taken again */
-    /** Master: takes back an output of a fallen node (needs the I/O section editable) */
-    'hardware.reclaim': { params: { key: string }; result: undefined };
-    /** Node: its screens, and those chosen for the video outputs */
-    'hardware.getDisplays': { params: undefined; result: { displays: VideoDisplay[]; chosen: Record<string, string> } };
-    /** Node: chooses its screen for a video output, empty for the automatic one (needs the I/O section editable) */
-    'hardware.setDisplay': { params: { output: string; display: string }; result: undefined };
-    /** Node: its audio outputs, and those chosen for the sound outputs of the show */
-    'hardware.getAudio': { params: undefined; result: { devices: AudioDevice[]; chosen: Record<string, string> } };
-    /** Node: chooses its audio device for a sound output, empty for the automatic one (needs the I/O section editable) */
-    'hardware.setAudio': { params: { output: string; device: string }; result: undefined };
-    'session.leave': { params: undefined; result: SessionState };
-    /** Node: tries again a copy of the show that failed */
-    'session.retryCopy': { params: undefined; result: SessionState };
     /** Edit lock of an object opened in an editor (needs its section editable); taken, or who holds it */
     'locks.take': { params: { key: string }; result: LockAnswer };
     /** Releases a lock of this connection; without a key, all of them */
@@ -781,10 +727,6 @@ export interface EngineEvents {
     'show.changed': { show: ShowSummary | null };
     /** The media of the open show have changed */
     'media.changed': Record<string, never>;
-    /** The shows open on the core have changed (opened, entered, left, ended) */
-    'show.listChanged': { shows: OpenShowInfo[] };
-    /** The thread of the show stopped and was started again, with its unsaved changes and its live state */
-    'show.restarted': Record<string, never>;
     /** The fixture library has changed */
     'fixtures.changed': Record<string, never>;
     /** The patch of the open show has changed */
@@ -809,18 +751,9 @@ export interface EngineEvents {
     'audio.changed': Record<string, never>;
     /** The playback of the audio player has changed, or its position moved */
     'audio.stateChanged': { state: AudioPlayback };
-    /** The video outputs of the open show have changed */
-    'session.changed': { state: SessionState };
-    /** Node: joining, the show had changed since its copy */
-    'session.updated': { savedAt: string };
-    /** Node: outputs it had for the show that could not be taken again */
-    'session.outputsRefused': { keys: string[] };
-    /** Node: the universes it took cannot be sent as they should */
-    'session.outputProblem': { problem: OutputProblem; detail: string };
-    /** Another machine of the session changed the show */
-    'session.activity': { activity: SessionActivity };
     /** The edit locks changed */
     'locks.changed': { locks: EditLock[] };
+    /** The video outputs of the open show have changed */
     'video.changed': Record<string, never>;
     /** MIDI ports or learn changed */
     'midi.stateChanged': { state: MidiState };

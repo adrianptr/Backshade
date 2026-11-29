@@ -3,7 +3,7 @@
  * taken from the master and given to a node.
  */
 
-import type { LiveSnapshot } from '../../shared/session/live-snapshot';
+import type { LiveSnapshot } from '../../shared/live/live-snapshot';
 import type { AudioEngine } from '../audio/audio-engine';
 import type { CueStack } from '../console/cue-stack';
 import type { GroupLevels } from '../console/group-levels';

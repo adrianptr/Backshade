@@ -14,7 +14,6 @@ import { readSettings } from '../settings/app-settings';
 import type { EventBus } from '../transport/event-bus';
 import type { RequestRouter } from '../transport/request-router';
 import type { OperatorSessionInfo } from './operator-service';
-import type { SessionMaster } from '../session/session-master';
 
 /** Addresses of this computer on its networks */
 function localAddresses(): string[] {
@@ -26,16 +25,15 @@ function localAddresses(): string[] {
 
 /**
  * Registers the service and starts the web server.
- * @param master - Master of the sessions, null for the core alone (no sessions)
  */
-export function registerRemoteService(router: RequestRouter, bus: EventBus, operators: OperatorSessionInfo, uploads: Uploads, master: SessionMaster | null, showName: () => string | null): { stop: () => void } {
+export function registerRemoteService(router: RequestRouter, bus: EventBus, operators: OperatorSessionInfo, uploads: Uploads): { stop: () => void } {
     const auth = new RemoteAuth(operators);
-    const server = new WebServer(auth, new RemoteClients(router, bus, auth), uploads, master);
+    const server = new WebServer(auth, new RemoteClients(router, bus, auth), uploads);
     router.register('remote.getInfo', () => ({
         port: server.port,
         addresses: server.port === null ? [] : localAddresses().map((address) => `http://${address}:${server.port}`)
     }));
-    const discovery = new Discovery(() => readSettings().instanceName, () => server.port, () => master?.isOpen === true ? showName() : null);
+    const discovery = new Discovery(() => readSettings().instanceName, () => server.port);
     router.register('remote.discover', () => discovery.search());
     server.start();
     discovery.start();

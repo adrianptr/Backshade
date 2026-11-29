@@ -9,7 +9,7 @@
  * armed tracks while playing with the record key on) are handled here.
  */
 
-import type { TimelineSnapshot } from '../../shared/session/live-snapshot';
+import type { TimelineSnapshot } from '../../shared/live/live-snapshot';
 import type { SharedTempo } from '../../shared/console/memories';
 import { beatLength, clipLevel, curveValue, type Clip, type ShowTimelines, type Timeline, type TimelineState, type Track } from '../../shared/timeline/timeline';
 import type { GridMaster } from '../../shared/grid/grid';

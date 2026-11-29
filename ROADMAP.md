@@ -343,7 +343,7 @@ A core holding the shows, with every interface as its client. Superseded on 2026
 
 Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networked clients): every client (an Electron instance) keeps its own project, hardware and media; a project says which contexts it covers; the Direction client runs the timeline and drives the other clients; redundancy clients stand ready for a client. Phases 20 to 27 build it in this order, then come Phases 17, 16.3, 13.10, 10.3, 11 and 12.
 
-- [ ] 20.1 Removal of the core alone, of the show threads and open shows panel, of the master and node sessions (session panel, replicas, joining, copies of a node); kept: edit locks, remote clients, detachable windows, versioned copy of files, network clock, discovery
+- [x] 20.1 Removal of the core alone, of the show threads and open shows panel, of the master and node sessions (session panel, replicas, joining, copies of a node); kept: edit locks, remote clients, detachable windows, versioned copy of files, network clock, discovery
 - [ ] 20.2 Operators of a project: name, to be known on the network, and 4 digit PIN, all with the same permissions (no administrators, no access per section); a remote client enters with an operator of its own, per tab
 - [ ] 20.3 Contexts of a project, chosen with checkboxes when it is created and changed later in its settings: Lights, Audio, Video, Gobo, Direction, combinable; Redundancy alone; the sections follow the contexts, data of a context taken away is kept; older shows open as Lights, Audio and Video
 - [ ] 20.4 "Show" becomes "project" in the interface, start page with new, open and import

@@ -1,7 +1,7 @@
 /**
- * Show operations requested by the user: new, open, enter a show open on
- * the core, save, save as, save as template, rename, leave. Every operation
- * that leaves the show first asks its last client to save the changes; on opening
+ * Show operations requested by the user: new, open, save, save as, save as
+ * template, rename, close. Every operation that replaces the open show
+ * first asks to save the changes; on opening
  * the missing fixture definitions are reported and the recovery of the
  * unsaved changes is offered.
  */
@@ -31,18 +31,13 @@ async function guarded(operation: () => Promise<void>): Promise<void> {
 }
 
 /**
- * If the open show has unsaved changes and this is its last client, asks
- * whether to save them (the show ends when its last client leaves; the
- * others leave it on air). Returns false if the user cancels; after "Do not
- * save" the show is closed discarding the changes.
+ * If the open show has unsaved changes, asks whether to save them.
+ * Returns false if the user cancels; after "Do not save" the show is
+ * closed discarding the changes.
  */
 async function resolveUnsaved(): Promise<boolean> {
     const show = currentShow();
     if (show === null || !show.dirty) {
-        return true;
-    }
-    const open = (await engine().request('show.list')).find((item) => item.id === show.id);
-    if (open !== undefined && open.clients > 1) {
         return true;
     }
     const choice = await askChoice(t('unsaved.title'), t('unsaved.message', { name: show.name }), [
@@ -108,19 +103,6 @@ export function openShow(): Promise<void> {
         if (folder !== null) {
             await afterOpen(await engine().request('show.open', { folder }));
         }
-    });
-}
-
-/** Enters a show open on the core, leaving the one of this window */
-export function enterShow(folder: string): Promise<void> {
-    return guarded(async () => {
-        if (currentShow()?.folder === folder) {
-            return;
-        }
-        if (!await resolveUnsaved()) {
-            return;
-        }
-        await afterOpen(await engine().request('show.open', { folder }));
     });
 }
 

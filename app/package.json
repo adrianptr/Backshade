@@ -21,7 +21,6 @@
     "build": "npm run clean && npm run build:icons && npm run build:locales && npm run check:core && npm run build:node && npm run build:web && npm run build:styles && npm run build:static",
     "check:scripts": "tsc -p tsconfig.scripts.json",
     "start": "npm run build && electron .",
-    "start:core": "npm run build && node dist/node/core/main.js",
     "catalog": "npm run build && electron . --catalog"
   },
   "devDependencies": {

@@ -11,16 +11,12 @@ import { EngineError } from './engine-error';
 export interface RequestContext {
     /**
      * Transport the request comes from; internal is the engine itself, without
-     * permission checks; node is a machine of the session, with its operator
+     * permission checks
      */
-    transport: 'ipc' | 'remote' | 'internal' | 'node';
-    /** Operator of a node */
-    operatorId?: string;
-    /** Machine of a node */
-    node?: string;
+    transport: 'ipc' | 'remote' | 'internal';
     /**
-     * Connection the request comes from (a window, a remote client, a client
-     * of a node), to tell apart who holds an edit lock
+     * Connection the request comes from (a window, a remote client), to tell
+     * apart who holds an edit lock
      */
     client?: string;
 }
@@ -37,35 +33,10 @@ export type MethodHandler<M extends EngineMethod> = (
     context: RequestContext
 ) => EngineMethods[M]['result'] | Promise<EngineMethods[M]['result']>;
 
-/** Takes a request elsewhere (a node sends it to the master); null to run it here */
-export type RequestForwarder = (method: string, params: unknown, id: number, context: RequestContext) => Promise<ResponseMessage> | null;
-
-/** Watches a request that runs here; what it returns is called when it ends */
-export type RequestWatcher = (method: EngineMethod, context: RequestContext) => (ok: boolean) => void;
-
-/** Runs a handler, maybe later or telling others */
-export type RequestRunner = (method: EngineMethod, params: unknown, run: () => unknown) => unknown;
-
 export class RequestRouter {
     private readonly handlers = new Map<string, MethodHandler<EngineMethod>>();
     private readonly guards: RequestGuard[] = [];
     private readonly goneListeners = new Set<(client: string) => void>();
-    private forwarder: RequestForwarder | null = null;
-    private watcher: RequestWatcher | null = null;
-
-    private runner: RequestRunner | null = null;
-
-    setRunner(runner: RequestRunner): void {
-        this.runner = runner;
-    }
-
-    setWatcher(watcher: RequestWatcher): void {
-        this.watcher = watcher;
-    }
-
-    setForwarder(forwarder: RequestForwarder): void {
-        this.forwarder = forwarder;
-    }
 
     /**
      * Adds a check run before every method, in the order they were added
@@ -109,11 +80,6 @@ export class RequestRouter {
             return { type: 'response', id: -1, ok: false, error: { code: 'invalid-message', message: 'Invalid message' } };
         }
 
-        const elsewhere = this.forwarder?.(message.method, message.params, message.id, context) ?? null;
-        if (elsewhere !== null) {
-            return elsewhere;
-        }
-
         const handler = this.handlers.get(message.method);
         if (handler === undefined) {
             return {
@@ -124,18 +90,13 @@ export class RequestRouter {
             };
         }
 
-        let done: ((ok: boolean) => void) | null = null;
         try {
             for (const guard of this.guards) {
                 guard(message.method as EngineMethod, context, message.params);
             }
-            done = this.watcher?.(message.method as EngineMethod, context) ?? null;
-            const run = (): ReturnType<MethodHandler<EngineMethod>> => handler(message.params, context);
-            const result = await (this.runner === null ? run() : this.runner(message.method as EngineMethod, message.params, run) as ReturnType<typeof run>);
-            done?.(true);
+            const result = await handler(message.params, context);
             return { type: 'response', id: message.id, ok: true, result };
         } catch (error) {
-            done?.(false);
             if (error instanceof EngineError) {
                 return { type: 'response', id: message.id, ok: false, error: { code: error.code, message: error.message } };
             }

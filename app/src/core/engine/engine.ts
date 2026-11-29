@@ -8,7 +8,7 @@
 
 import { FixtureLibrary } from '../fixtures/fixture-library';
 import { hardware, type Playback } from '../platform/hardware';
-import type { LiveParts } from '../replica/live-parts';
+import type { LiveParts } from '../live/live-parts';
 import { registerAppInfoService } from '../services/app-info-service';
 import { registerAttributeService } from '../services/attribute-service';
 import { registerAudioService } from '../services/audio-service';
@@ -71,7 +71,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     registerAppInfoService(router);
     registerSettingsService(router);
     const operators = registerOperatorService(router, bus, session);
-    registerShowService(router, bus, session, library, operators);
+    registerShowService(router, session, library, operators);
     registerFixtureService(router, bus, session, library);
     registerPatchService(router, bus, session, library);
     const output = registerOutputService(router, bus, session, library);

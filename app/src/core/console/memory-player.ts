@@ -19,7 +19,7 @@ import type { Chaser, MemoriesState, MemoryKind, Scene, SharedTempo, ShowMemorie
 import type { PatchedMatrix } from '../../shared/patch/matrix';
 import { renderMatrixEffect } from '../matrix/render-effect';
 import type { DmxMixer } from '../output/dmx-mixer';
-import type { PlayerSnapshot } from '../../shared/session/live-snapshot';
+import type { PlayerSnapshot } from '../../shared/live/live-snapshot';
 import { seeded, seedFor } from './command-stamp';
 import { nextStep, type SequencePosition } from './chaser-sequence';
 import { IntensityMap, mixLevels, type ChannelValues } from './intensity-map';

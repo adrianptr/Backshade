@@ -1,9 +1,8 @@
 /**
  * Address of the media of the shows: /show-media/<show id>/<path relative
  * to media/>. Byte ranges are answered, so audio and video can start from
- * any time. An engine with one show serves its show whatever the id (the
- * pages of its windows may not know it); the core with several shows finds
- * the folder by the id. Nothing is served for a show that is not open.
+ * any time. The engine serves its open show whatever the id (the pages of
+ * its windows may not know it). Nothing is served without an open show.
  */
 
 import fs from 'node:fs';
@@ -32,23 +31,14 @@ const TYPES: Readonly<Record<string, string>> = {
     '.gif': 'image/gif'
 };
 
-// Folder of the only show of the engine, set by it
+// Folder of the open show, set by the engine
 let showFolder: string | null = null;
-// Folder of a show by its id, for the core with several shows
-let resolver: ((id: string) => string | null) | null = null;
 
 /**
- * Sets the folder of the only show of the engine, or null when no show is open.
+ * Sets the folder of the open show, or null when no show is open.
  */
 export function setShowMediaFolder(folder: string | null): void {
     showFolder = folder;
-}
-
-/**
- * Finds the folders of the shows by their id, in place of the only show.
- */
-export function setShowMediaResolver(find: (id: string) => string | null): void {
-    resolver = find;
 }
 
 /**
@@ -65,12 +55,10 @@ export function handleShowMediaRequest(pathname: string, request: Request): Resp
     }
     let file: string;
     try {
-        const id = decodeURIComponent(rest.slice(0, slash));
-        const folder = resolver === null ? showFolder : resolver(id);
-        if (folder === null) {
+        if (showFolder === null) {
             return new Response(null, { status: 404 });
         }
-        file = resolveMediaPath(folder, decodeURIComponent(rest.slice(slash + 1)));
+        file = resolveMediaPath(showFolder, decodeURIComponent(rest.slice(slash + 1)));
     } catch {
         return new Response(null, { status: 404 });
     }

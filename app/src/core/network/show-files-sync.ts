@@ -6,7 +6,7 @@
  * (decided by the human: versions by timestamp).
  */
 
-import type { CopyProblem, CopyProblemKind } from '../../shared/session/session';
+import type { CopyProblem, CopyProblemKind } from '../../shared/network/copy-problem';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
