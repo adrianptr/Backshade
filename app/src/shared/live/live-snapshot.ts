@@ -6,6 +6,7 @@
 import type { PresetDeskState } from '../console/preset-desk';
 import type { TimerState } from '../video/show-timer';
 import type { GoboContext } from '../video/text-gobo';
+import type { Transition } from '../video/transition';
 import type { LayerState } from '../video/video';
 import type { MatrixEffect } from '../patch/matrix-effect';
 
@@ -90,6 +91,10 @@ export interface VideoSnapshot {
     outputs: Array<[string, {
         program: ProgramState;
         preview: string | null;
+        style: Transition;
+        /** T-bar: the end it rests at, and what it is moving to */
+        rest: 0 | 1;
+        bar: { next: ProgramState; position: number; since: number[] } | null;
         owner: { key: string; before: ProgramState } | null;
         transition: number;
         /** Source of each layer and the milliseconds since it was put on */

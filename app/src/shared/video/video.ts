@@ -9,6 +9,7 @@
 import { blends, normalizeBlend, type OutputBlend } from './blend.js';
 import { gridFromSurface, isFlatGrid, normalizeGrid, type ProjectorGrid } from './projector-grid.js';
 import { normalizeMasks, type OutputMask } from './mask.js';
+import type { Transition } from './transition.js';
 import { MAX_TIMERS, normalizeTimer, type ShowTimer } from './show-timer.js';
 import { normalizeVideoPresets, type VideoPreset } from './video-preset.js';
 import { MAX_GOBOS, normalizeGobo, type TextGobo } from './text-gobo.js';
@@ -130,6 +131,12 @@ export interface OutputComposition {
     /** Preset sent to air and preset prepared, null for none */
     programPreset: string | null;
     previewPreset: string | null;
+    /** Position of the T-bar lever, 0 or 1 at rest, and how far it is towards the preview */
+    bar: number;
+    progress: number;
+    /** Transition to what was sent last */
+    style: Transition;
+    seconds: number;
 }
 
 /** Display of the computer */

@@ -640,7 +640,17 @@
       "deletePresetTitle": "Elimina il preset",
       "deletePresetConfirm": "Eliminare \"{name}\"? Scene e clip della timeline che lo mandano non fanno nulla.",
       "presetHint": "Quello in onda resta come è stato mandato: le modifiche arrivano col Take successivo.",
-      "noPresets": "Nessun preset: aggiungine uno e scegli le sorgenti."
+      "noPresets": "Nessun preset: aggiungine uno e scegli le sorgenti.",
+      "transitions": {
+        "cut": "Stacco",
+        "mix": "Dissolvenza",
+        "dip": "Per il colore",
+        "wipe": "Tendina",
+        "slide": "Scorrimento"
+      },
+      "dipColor": "Colore attraversato",
+      "transitionTime": "Durata della transizione",
+      "tbar": "T-bar"
     },
     "gobos": {
       "title": "Gobo di testo",
@@ -1469,7 +1479,11 @@
       "mtcEnabled": "Segui il timecode",
       "mtcDevice": "Porta",
       "mtcAny": "Qualsiasi porta",
-      "mtcStart": "Inizio (HH:MM:SS:FF)"
+      "mtcStart": "Inizio (HH:MM:SS:FF)",
+      "switcher": {
+        "take": "Video Take",
+        "bar": "Video T-bar"
+      }
     },
     "files": {
       "home": "Home",

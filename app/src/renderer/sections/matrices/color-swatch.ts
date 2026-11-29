@@ -26,6 +26,12 @@ export class ColorSwatch extends Component<HTMLButtonElement> {
         this.track(() => this.changes.clear());
     }
 
+    /** Shows a color chosen elsewhere */
+    setColor(color: string): void {
+        this.color = color;
+        this.render();
+    }
+
     /**
      * Changes the name shown on the key and used by the dialog.
      */

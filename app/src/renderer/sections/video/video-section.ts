@@ -2,11 +2,11 @@
  * Video section: the switcher and the presets. Keys choose an output and
  * open its settings; for the chosen output the preview (the preset prepared)
  * and the program (what goes out) are shown side by side. A preset is put in
- * preview with its key and Take brings it to program with the transition
- * time, on this output or on all. The presets are composed below.
+ * preview with its key and Take or the T-bar bring it to program with the
+ * chosen transition. The presets are composed below.
  */
 
-import { Key, Label, NumberField, Panel, Spacer, Stack, } from '../../../shared/framework/ts/index.js';
+import { Key, Label, Panel, Stack, } from '../../../shared/framework/ts/index.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
 import type { GoboContext } from '../../../shared/video/text-gobo.js';
@@ -17,13 +17,14 @@ import { markEdit } from '../../show/edit-access.js';
 import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { GoboPanel } from './gobo-panel.js';
+import { SwitchedComposition } from '../../video/switched-composition.js';
 import { PresetPanel } from './preset-panel.js';
+import { SwitcherControls } from './switcher-controls.js';
 import { openMappingDialog } from './mapping-dialog.js';
 import { TimerPanel } from './timer-panel.js';
 import { openOutputDialog } from './output-dialog.js';
 
 interface Monitor {
-    view: CompositionView;
     title: Label;
 }
 
@@ -33,9 +34,9 @@ export class VideoSection extends Stack {
     private readonly mapping: Key;
     private readonly empty: Label;
     private readonly body = new Stack({ gap: 8 });
-    private readonly transition: NumberField;
+    private readonly switcher = new SwitcherControls();
     private keys: Key[] = [];
-    private monitors: { preview: Monitor; program: Monitor } | null = null;
+    private monitors: { preview: Monitor & { view: CompositionView }; program: Monitor & { view: SwitchedComposition } } | null = null;
     private grid: Stack | null = null;
     private video: ShowVideo = { outputs: [], presets: [], gobos: [], timers: [] };
     private presetPanel: PresetPanel | null = null;
@@ -60,7 +61,6 @@ export class VideoSection extends Stack {
                 void openOutputDialog(output);
             }
         });
-        this.transition = new NumberField({ ariaLabel: t('video.transition'), value: 1, min: 0, max: 60, decimals: 1, unit: 's' });
         this.mapping = new Key({ label: t('mapping.open'), icon: 'grid-3x3' });
         this.mapping.onPress(() => {
             const output = this.output();
@@ -69,10 +69,6 @@ export class VideoSection extends Stack {
             }
         });
         markEdit(add, this.settings, this.mapping);
-        const take = new Key({ label: t('video.take'), size: 'large' });
-        const takeAll = new Key({ label: t('video.takeAll') });
-        take.onPress(() => this.take(this.selected));
-        takeAll.onPress(() => this.take(null));
         this.empty = new Label({ text: t('video.empty'), tone: 'secondary' });
 
         const header = new Panel({ title: t('video.outputs') });
@@ -81,9 +77,9 @@ export class VideoSection extends Stack {
             gap: 8,
             align: 'center',
             wrap: true,
-            children: [this.outputKeys, add, this.settings, this.mapping, new Spacer(), new Label({ text: t('video.transition'), size: 'small' }), this.transition, takeAll, take]
+            children: [this.outputKeys, add, this.settings, this.mapping]
         }), this.empty);
-        this.append(header, this.body);
+        this.append(header, this.body, this.switcher);
         this.presetPanel = new PresetPanel();
         this.append(this.presetPanel);
         this.timerPanel = new TimerPanel();
@@ -144,6 +140,7 @@ export class VideoSection extends Stack {
         this.mapping.element.hidden = output?.kind !== 'projector';
         this.empty.element.hidden = output !== null;
 
+        this.switcher.setOutput(this.selected, output === null ? 0 : this.compositions[output.id]?.bar ?? 0);
         this.grid?.destroy();
         this.grid = null;
         this.monitors = null;
@@ -151,20 +148,20 @@ export class VideoSection extends Stack {
             return;
         }
         const composition = this.compositions[output.id];
-        const monitor = (target: 'preview' | 'program'): { panel: Panel; monitor: Monitor } => {
+        const monitor = <T extends CompositionView | SwitchedComposition>(target: 'preview' | 'program', view: T): { panel: Panel; monitor: Monitor & { view: T } } => {
             const panel = new Panel({ title: t(`video.${target}`), classes: ['video-monitor', `video-monitor--${target}`] });
-            const view = new CompositionView([], isRemote());
             view.element.style.setProperty('--output-ratio', `${output.width} / ${output.height}`);
             view.setGobos(this.video.gobos, this.context);
             view.setTimers(this.video.timers, this.timerStates);
-            view.show(composition?.[target] ?? [], 0);
             const title = new Label({ text: this.presetName(composition?.[`${target}Preset`] ?? null), size: 'small', tone: 'secondary' });
             panel.append(view, title);
             return { panel, monitor: { view, title } };
         };
-        const preview = monitor('preview');
-        const program = monitor('program');
+        const preview = monitor('preview', new CompositionView([], isRemote()));
+        const program = monitor('program', new SwitchedComposition([], isRemote()));
+        preview.monitor.view.show(composition?.preview ?? [], 0);
         this.monitors = { preview: preview.monitor, program: program.monitor };
+        this.showProgram(composition, true);
         // The presets to prepare on this output, under the monitors
         this.sendKeys = [null, ...this.video.presets.map((preset) => preset.id)].map((id) => {
             const key = new Key({ label: this.presetName(id), state: composition?.previewPreset === id ? 'active' : 'normal' });
@@ -189,15 +186,25 @@ export class VideoSection extends Stack {
             this.render();
             return;
         }
+        this.monitors.preview.view.show(composition.preview, 0);
         for (const target of ['preview', 'program'] as const) {
-            this.monitors[target].view.show(composition[target], target === 'program' ? 0.3 : 0);
             this.monitors[target].title.element.textContent = this.presetName(composition[`${target}Preset`]);
         }
+        this.showProgram(composition, false);
         this.sendKeys.forEach(({ id, key }) => key.setState(id === composition.previewPreset ? 'active' : 'normal'));
     }
 
-    private take(outputId: string | null): void {
-        const duration = this.transition.value;
-        void engine().request('video.take', { ...(outputId === null ? {} : { output: outputId }), duration }).catch(showError);
+    /** @param atOnce - A monitor just made shows what is there, without transition */
+    private showProgram(composition: OutputComposition | undefined, atOnce: boolean): void {
+        if (composition === undefined || this.monitors === null) {
+            return;
+        }
+        this.monitors.program.view.show({
+            layers: composition.program,
+            seconds: atOnce ? 0 : composition.seconds,
+            style: composition.style,
+            bar: composition.progress > 0 ? { layers: composition.preview, position: composition.progress } : null
+        });
+        this.switcher.setPosition(composition.bar);
     }
 }

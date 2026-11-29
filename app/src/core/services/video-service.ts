@@ -10,6 +10,7 @@ import { flatGrid } from '../../shared/video/projector-grid';
 import { normalizeMapping } from '../../shared/video/output-mapping';
 import { MAX_VIDEO_OUTPUTS, OUTPUT_KINDS, type OutputKind, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
 import { MAX_VIDEO_PRESETS, normalizeVideoPreset } from '../../shared/video/video-preset';
+import { MAX_TRANSITION_SECONDS, normalizeTransition } from '../../shared/video/transition';
 import { MAX_TIMERS, normalizeTimer, TIMER_ACTIONS, type TimerState } from '../../shared/video/show-timer';
 import { MAX_GOBOS, normalizeGobo } from '../../shared/video/text-gobo';
 import { TimerClock } from '../video/timer-clock';
@@ -259,13 +260,29 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
     });
 
     router.register('video.take', (params) => {
-        const input = requireObject(params);
-        const duration = requireNumber(input, 'duration');
-        if (duration < 0 || duration > 60) {
+        const input = requireObject(params ?? {});
+        const duration = input.duration === undefined ? null : requireNumber(input, 'duration');
+        if (duration !== null && (duration < 0 || duration > MAX_TRANSITION_SECONDS)) {
             throw new EngineError('invalid-params', 'Invalid field "duration"');
         }
         engine.take(optionalString(input, 'output') ?? null, duration);
         return undefined;
+    });
+
+    router.register('video.setBar', (params) => {
+        const input = requireObject(params);
+        const position = requireNumber(input, 'position');
+        engine.setBar(requireString(input, 'output'), Math.max(0, Math.min(1, position)));
+        return undefined;
+    });
+
+    router.register('video.getTransition', () => engine.settings());
+
+    router.register('video.setTransition', (params) => {
+        const settings = normalizeTransition(requireObject(params).settings);
+        engine.setSettings(settings);
+        bus.emit('video.transitionChanged', { settings });
+        return settings;
     });
 
     return { engine, timers: clock };

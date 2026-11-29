@@ -21,12 +21,28 @@ uniform sampler2D picture;
 uniform vec2 fit;
 uniform float opacity;
 uniform vec2 flip;
+// Place of the deck during a transition: movement and the part where it shows
+uniform vec2 offset;
+uniform vec4 clip;
+// A color over everything, when its opacity is above zero
+uniform vec4 veil;
 in vec2 surface;
 out vec4 color;
 void main() {
     // Mirrored or turned within the shape, which stays where it is
     vec2 composition = mix(surface, 1.0 - surface, flip);
-    vec2 at = (composition - 0.5) * fit + 0.5;
+    if (veil.a > 0.0) {
+        color = veil;
+        return;
+    }
+    if (composition.x < clip.x || composition.x > clip.z || composition.y < clip.y || composition.y > clip.w) {
+        discard;
+    }
+    vec2 place = composition - offset;
+    if (place.x < 0.0 || place.x > 1.0 || place.y < 0.0 || place.y > 1.0) {
+        discard;
+    }
+    vec2 at = (place - 0.5) * fit + 0.5;
     if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) {
         discard;
     }
@@ -40,6 +56,9 @@ export interface MappingProgram {
     fit: WebGLUniformLocation | null;
     opacity: WebGLUniformLocation | null;
     flip: WebGLUniformLocation | null;
+    offset: WebGLUniformLocation | null;
+    clip: WebGLUniformLocation | null;
+    veil: WebGLUniformLocation | null;
     /** Filled by the renderer: for every vertex, the point and where the grid takes it */
     vertices: WebGLBuffer;
 }
@@ -77,6 +96,9 @@ export function createMappingProgram(gl: WebGL2RenderingContext): MappingProgram
         fit: gl.getUniformLocation(program, 'fit'),
         opacity: gl.getUniformLocation(program, 'opacity'),
         flip: gl.getUniformLocation(program, 'flip'),
+        offset: gl.getUniformLocation(program, 'offset'),
+        clip: gl.getUniformLocation(program, 'clip'),
+        veil: gl.getUniformLocation(program, 'veil'),
         vertices
     };
 }

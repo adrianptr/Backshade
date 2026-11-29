@@ -144,6 +144,7 @@ export class MidiSettings extends Panel {
             case 'audio': return t(`grid.audioActions.${target.action}`);
             case 'timer': return t('midi.targets.timer');
             case 'timeline': return t(`midi.timeline.${target.action}`);
+            case 'switcher': return t(`midi.switcher.${target.action}`);
             case 'none': return '';
         }
     }

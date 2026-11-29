@@ -10,7 +10,6 @@ import type { OutputMask } from '../../shared/video/mask.js';
 import type { OutputMapping } from '../../shared/video/output-mapping.js';
 import { isFlatGrid } from '../../shared/video/projector-grid.js';
 import { BlendLayer } from './blend-layer.js';
-import type { CompositionView } from './composition-view.js';
 import { MappingRenderer, type MappingScene } from './mapping-renderer.js';
 import { MaskLayer } from './mask-layer.js';
 
@@ -24,7 +23,7 @@ export class MappedComposition {
      * @param view - Composition, already in the holder
      * @param holder - Element the mapped picture fills
      */
-    constructor(private readonly view: CompositionView, private readonly holder: HTMLElement) {}
+    constructor(private readonly view: { readonly element: HTMLElement }, private readonly holder: HTMLElement) {}
 
     apply(scene: MappingScene & OutputMapping): void {
         this.applyMasks(scene.masks);

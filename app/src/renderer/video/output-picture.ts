@@ -7,14 +7,14 @@
 import type { ComposeMessage } from '../../shared/video/video-output-protocol.js';
 import type { Crop } from '../../shared/video/mapping.js';
 import { drawComposition } from './draw-composition.js';
-import { CompositionView } from './composition-view.js';
+import { SwitchedComposition } from './switched-composition.js';
 import { MappedComposition } from './mapped-composition.js';
 
 /** How often the videos are brought back to the clock */
 const SYNC_MS = 500;
 
 export class OutputPicture {
-    readonly view: CompositionView;
+    readonly view: SwitchedComposition;
     private readonly mapping: MappedComposition;
     private readonly timer: number;
 
@@ -23,7 +23,7 @@ export class OutputPicture {
      * @param classes - Classes of the composition
      */
     constructor(private readonly holder: HTMLElement, classes: string[] = []) {
-        this.view = new CompositionView(classes);
+        this.view = new SwitchedComposition(classes);
         this.view.mount(holder);
         this.mapping = new MappedComposition(this.view, holder);
         this.timer = window.setInterval(() => this.view.sync(), SYNC_MS);
@@ -32,7 +32,7 @@ export class OutputPicture {
     apply(message: ComposeMessage): void {
         this.view.setGobos(message.gobos, message.context);
         this.view.setTimers(message.timers, message.timerStates);
-        this.view.show(message.layers, message.transition, message.since);
+        this.view.show({ layers: message.layers, since: message.since, seconds: message.transition, style: message.style, bar: message.bar });
         this.mapping.apply({ grid: message.grid, masks: message.masks, blend: message.blend, testPattern: message.testPattern, mirror: message.mirror, rotate: message.rotate, name: message.name });
     }
 

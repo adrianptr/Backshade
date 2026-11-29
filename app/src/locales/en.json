@@ -640,7 +640,17 @@
       "deletePresetTitle": "Delete the preset",
       "deletePresetConfirm": "Delete \"{name}\"? Scenes and timeline clips that send it do nothing.",
       "presetHint": "What is on air stays as it was sent: changes arrive with the next Take.",
-      "noPresets": "No preset yet: add one and choose its sources."
+      "noPresets": "No preset yet: add one and choose its sources.",
+      "transitions": {
+        "cut": "Cut",
+        "mix": "Crossfade",
+        "dip": "Through color",
+        "wipe": "Wipe",
+        "slide": "Slide"
+      },
+      "dipColor": "Color gone through",
+      "transitionTime": "Transition time",
+      "tbar": "T-bar"
     },
     "gobos": {
       "title": "Text gobos",
@@ -1469,7 +1479,11 @@
       "mtcEnabled": "Follow the timecode",
       "mtcDevice": "Port",
       "mtcAny": "Any port",
-      "mtcStart": "Start (HH:MM:SS:FF)"
+      "mtcStart": "Start (HH:MM:SS:FF)",
+      "switcher": {
+        "take": "Video Take",
+        "bar": "Video T-bar"
+      }
     },
     "files": {
       "home": "Home",

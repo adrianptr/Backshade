@@ -19,6 +19,7 @@ import type { CueStackState } from '../console/cue-stack.js';
 import type { ShowTimer, TimerAction, TimerState } from '../video/show-timer.js';
 import type { ShowTimelines, Timeline, TimelineState } from '../timeline/timeline.js';
 import type { TextGobo } from '../video/text-gobo.js';
+import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
 import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
 import type { Chaser, ChaserDirection, Cue, MemoriesState, MemoriesSummary, MemoryKind, SceneSummary } from '../console/memories.js';
@@ -635,7 +636,12 @@ export interface EngineMethods {
     /** Prepares a preset on an output, null for none */
     'video.setPreview': { params: { output: string; preset: string | null }; result: undefined };
     /** Brings the preview of an output, or of all outputs, to program with a transition in seconds */
-    'video.take': { params: { output?: string; duration: number }; result: undefined };
+    'video.take': { params: { output?: string; duration?: number }; result: undefined };
+    /** Moves the T-bar of an output, 0 to 1: at the far end the preview is on air */
+    'video.setBar': { params: { output: string; position: number }; result: undefined };
+    /** Transition of Take and of the T-bar, for the running session */
+    'video.getTransition': { params: undefined; result: SwitcherSettings };
+    'video.setTransition': { params: { settings: SwitcherSettings }; result: SwitcherSettings };
     /** Timelines of the open show */
     'timeline.list': { params: undefined; result: ShowTimelines };
     /** Transport of the timeline player */
@@ -796,6 +802,7 @@ export interface EngineEvents {
     /** A timer was started, paused, reset or changed */
     'video.timersChanged': { states: Record<string, TimerState> };
     /** Program or preview of the video outputs have changed */
+    'video.transitionChanged': { settings: SwitcherSettings };
     'video.stateChanged': { compositions: Record<string, OutputComposition> };
     /** The timelines of the open show have changed */
     'timeline.changed': Record<string, never>;

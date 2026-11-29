@@ -6,6 +6,8 @@
  * out of sight.
  */
 
+import { FULL_DECK, type Deck } from '../../shared/video/transition.js';
+import { decksOf, veilOf } from './deck.js';
 import { fitScale, pictureSize, type Picture } from './picture.js';
 import { gridWarp } from '../../shared/video/grid-warp.js';
 import { borderUv, flatGrid, isFlatGrid, type ProjectorGrid } from '../../shared/video/projector-grid.js';
@@ -134,21 +136,35 @@ export class MappingRenderer {
         const seen = new Set<Picture>();
         // Turning by 180 degrees flips both ways, so it undoes a mirroring sideways
         gl.uniform2f(this.program.flip, scene.mirror !== scene.rotate ? 1 : 0, scene.rotate ? 1 : 0);
+        gl.uniform4f(this.program.veil, 0, 0, 0, 0);
         if (scene.testPattern) {
             this.card ??= testCard(scene.name);
             seen.add(this.card);
+            this.placeDeck(FULL_DECK);
             this.paint(this.card, [1, 1], 1, true);
         } else {
-            for (const layer of this.composition.querySelectorAll(':scope > .composition__layer')) {
-                for (const picture of layer.querySelectorAll<Picture>('video, img, canvas')) {
-                    const [pictureWidth, pictureHeight] = pictureSize(picture);
-                    const opacity = Number(getComputedStyle(picture).opacity);
-                    if (pictureWidth === 0 || pictureHeight === 0 || opacity <= 0.001) {
-                        continue;
+            for (const { element, deck } of decksOf(this.composition)) {
+                this.placeDeck(deck);
+                for (const layer of element.querySelectorAll(':scope > .composition__layer')) {
+                    for (const picture of layer.querySelectorAll<Picture>('video, img, canvas')) {
+                        const [pictureWidth, pictureHeight] = pictureSize(picture);
+                        const opacity = Number(getComputedStyle(picture).opacity) * deck.opacity;
+                        if (pictureWidth === 0 || pictureHeight === 0) {
+                            continue;
+                        }
+                        // Kept while hidden too, so it is not sent again during a transition
+                        seen.add(picture);
+                        if (opacity > 0.001) {
+                            this.paint(picture, fitScale(picture, pictureWidth / pictureHeight, width / height), opacity, picture instanceof HTMLImageElement);
+                        }
                     }
-                    seen.add(picture);
-                    this.paint(picture, fitScale(picture, pictureWidth / pictureHeight, width / height), opacity, picture instanceof HTMLImageElement);
                 }
+            }
+            const veil = veilOf(this.composition);
+            if (veil !== null) {
+                const color = Number.parseInt(veil.color.slice(1), 16);
+                gl.uniform4f(this.program.veil, (color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255, veil.alpha);
+                gl.drawArrays(gl.TRIANGLES, 0, this.count);
             }
         }
         for (const [picture, entry] of this.textures) {
@@ -157,6 +173,11 @@ export class MappingRenderer {
                 this.textures.delete(picture);
             }
         }
+    }
+
+    private placeDeck({ x, y, clip }: Deck): void {
+        this.gl.uniform2f(this.program.offset, x, y);
+        this.gl.uniform4f(this.program.clip, clip.x, clip.y, clip.x + clip.width, clip.y + clip.height);
     }
 
     private paint(picture: Picture, fit: [number, number], opacity: number, still: boolean): void {

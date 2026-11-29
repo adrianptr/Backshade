@@ -8,6 +8,7 @@ import type { OutputBlend } from './blend.js';
 import type { Crop } from './mapping.js';
 import type { ProjectorGrid } from './projector-grid.js';
 import type { OutputMask } from './mask.js';
+import type { Transition } from './transition.js';
 import type { ShowTimer, TimerState } from './show-timer.js';
 import type { GoboContext, TextGobo } from './text-gobo.js';
 import type { LayerState } from './video.js';
@@ -19,6 +20,10 @@ export interface ComposeMessage {
     since: number[];
     /** Transition time in seconds; zero is a cut */
     transition: number;
+    /** How to go to different layers */
+    style: Transition;
+    /** The T-bar is between these layers and those of the preview */
+    bar: { layers: LayerState[]; since: number[]; position: number } | null;
     /** Text gobo presets of the show, for the gobo layers */
     gobos: TextGobo[];
     /** Live data of the dynamic texts */

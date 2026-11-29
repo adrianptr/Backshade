@@ -126,6 +126,8 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'audio.pause': play('audio', 'virtualConsole'),
     'audio.next': play('audio', 'virtualConsole'),
     'audio.previous': play('audio', 'virtualConsole'),
+    'video.setBar': play('video', 'virtualConsole'),
+    'video.setTransition': play('video', 'virtualConsole'),
     'video.setPreview': play('video', 'virtualConsole'),
     'video.take': play('video', 'virtualConsole'),
     'video.timerCommand': play('video', 'virtualConsole'),

@@ -19,6 +19,7 @@ import {
 } from '../../shared/video/video';
 import { mappingOf, noMapping } from '../../shared/video/output-mapping';
 import type { TimerState } from '../../shared/video/show-timer';
+import { DEFAULT_TRANSITION, type SwitcherSettings, type Transition } from '../../shared/video/transition';
 import type { ProgramState, VideoSnapshot } from '../../shared/live/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
 import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
@@ -30,6 +31,11 @@ interface OutputRuntime {
     program: ProgramState;
     /** Preset prepared for the next Take */
     preview: string | null;
+    /** How the outputs go to what was sent last */
+    style: Transition;
+    /** T-bar: the end it rests at, and what it is moving to while between the ends */
+    rest: 0 | 1;
+    bar: { next: ProgramState; position: number; since: number[] } | null;
     /** Scene or cue that set the program, with the program it replaced */
     owner: { key: string; before: ProgramState } | null;
     /** Time of the last change of the layers, in seconds */
@@ -38,7 +44,13 @@ interface OutputRuntime {
     sources: Array<{ key: string; since: number }>;
 }
 
+/** Crossfade, as scenes, cues and timelines use */
+const MIX: Transition = { kind: 'mix', direction: 'right', color: '#000000' };
+
 export class VideoEngine {
+    /** Transition of Take and of the T-bar, for the running session */
+    private chosen: SwitcherSettings = DEFAULT_TRANSITION;
+
     private readonly video: () => ShowVideo | null;
     private readonly onState: (compositions: Record<string, OutputComposition>) => void;
     private readonly runtime = new Map<string, OutputRuntime>();
@@ -103,7 +115,11 @@ export class VideoEngine {
                 program: structuredClone(state.program.layers),
                 preview: preview.layers,
                 programPreset: state.program.preset,
-                previewPreset: preview.preset
+                previewPreset: preview.preset,
+                bar: state.bar === null ? state.rest : state.rest === 0 ? state.bar.position : 1 - state.bar.position,
+                progress: state.bar?.position ?? 0,
+                style: state.style,
+                seconds: state.style.kind === 'cut' ? 0 : state.transition
             };
         }
         return result;
@@ -195,11 +211,21 @@ export class VideoEngine {
         }
     }
 
+    settings(): SwitcherSettings {
+        return this.chosen;
+    }
+
+    setSettings(settings: SwitcherSettings): void {
+        this.chosen = settings;
+    }
+
     /**
-     * Brings the preview to program with a transition; the preview stays.
+     * Brings the preview to program with the chosen transition; the preview stays.
      * @param outputId - One output, or null for all
+     * @param duration - Seconds instead of the chosen time
      */
-    take(outputId: string | null, duration: number): void {
+    take(outputId: string | null, duration: number | null = null): void {
+        const seconds = this.chosen.kind === 'cut' ? 0 : duration ?? this.chosen.duration;
         for (const output of this.outputs()) {
             if (outputId !== null && output.id !== outputId) {
                 continue;
@@ -207,8 +233,40 @@ export class VideoEngine {
             const state = this.state(output);
             state.program = this.fromPreset(state.preview);
             state.owner = null;
-            this.send(output.id, duration);
+            state.bar = null;
+            this.send(output.id, seconds, this.chosen);
         }
+        this.announce();
+    }
+
+    /**
+     * Moves the T-bar of an output: from the end it rests at to the other one
+     * the preview goes to air, and the lever then works back the other way.
+     * @param position - Lever, 0 to 1
+     */
+    setBar(outputId: string, position: number): void {
+        const output = this.outputs().find((item) => item.id === outputId);
+        if (output === undefined) {
+            return;
+        }
+        const state = this.state(output);
+        const progress = state.rest === 0 ? position : 1 - position;
+        state.style = this.chosen;
+        if (progress <= 0.001) {
+            state.bar = null;
+        } else if (progress >= 0.999) {
+            const next = state.bar?.next ?? this.fromPreset(state.preview);
+            // The videos of the new picture go on from where they are
+            state.sources = next.layers.map((layer, index) => ({ key: JSON.stringify(layer.source), since: state.bar?.since[index] ?? Date.now() }));
+            state.program = next;
+            state.owner = null;
+            state.bar = null;
+            state.rest = state.rest === 0 ? 1 : 0;
+        } else {
+            const next = state.bar?.next ?? this.fromPreset(state.preview);
+            state.bar = { next, position: progress, since: state.bar?.since ?? next.layers.map(() => Date.now()) };
+        }
+        this.send(output.id, 0, this.chosen);
         this.announce();
     }
 
@@ -222,7 +280,8 @@ export class VideoEngine {
             const state = this.state(output);
             state.owner = { key, before: state.owner?.before ?? structuredClone(state.program) };
             state.program = program;
-            this.send(output.id, fadeIn);
+            state.bar = null;
+            this.send(output.id, fadeIn, MIX);
         }
         this.announce();
     }
@@ -234,7 +293,8 @@ export class VideoEngine {
             if (state.owner?.key === key) {
                 state.program = state.owner.before;
                 state.owner = null;
-                this.send(output.id, fadeOut);
+                state.bar = null;
+                this.send(output.id, fadeOut, MIX);
             }
         }
         this.announce();
@@ -244,6 +304,7 @@ export class VideoEngine {
      * Closes the windows and forgets the layers, when the show is closed.
      */
     reset(): void {
+        this.chosen = DEFAULT_TRANSITION;
         this.windows.forEach((window) => window.close());
         this.windows.clear();
         this.runtime.clear();
@@ -286,17 +347,19 @@ export class VideoEngine {
     private state(output: VideoOutputConfig): OutputRuntime {
         let state = this.runtime.get(output.id);
         if (state === undefined) {
-            state = { program: this.fromPreset(null), preview: null, owner: null, transition: 0, sources: [] };
+            state = { program: this.fromPreset(null), preview: null, style: MIX, rest: 0, bar: null, owner: null, transition: 0, sources: [] };
             this.runtime.set(output.id, state);
         }
         return state;
     }
 
-    private send(outputId: string, transition: number): void {
+    /** @param style - Transition to what is sent; without it, the one of before goes on */
+    private send(outputId: string, transition: number, style?: Transition): void {
         const state = this.runtime.get(outputId);
         const output = this.outputs().find((item) => item.id === outputId);
         if (state !== undefined && output !== undefined) {
-            if (transition > 0) {
+            state.style = style ?? state.style;
+            if (style !== undefined || transition > 0) {
                 state.transition = transition;
             }
             // Noted also for an output without window
@@ -323,7 +386,7 @@ export class VideoEngine {
         } else {
             this.timeline.set(outputId, this.fromPreset(presetId));
         }
-        this.send(outputId, transition);
+        this.send(outputId, transition, MIX);
     }
 
     /**
@@ -379,9 +442,15 @@ export class VideoEngine {
         });
     }
 
+    /** T-bar of an output as its window shows it; the timeline covers it */
+    private barOf(outputId: string): ComposeMessage['bar'] {
+        const bar = this.runtime.get(outputId)?.bar ?? null;
+        return bar === null || this.timeline.has(outputId) ? null : { layers: bar.next.layers, since: bar.since, position: bar.position };
+    }
+
     private message(output: VideoOutputConfig, layers: LayerState[], transition: number): ComposeMessage {
         return {
-            layers, since: this.track(output, layers), transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
+            layers, since: this.track(output, layers), transition, style: this.state(output).style, bar: this.barOf(output.id), gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
             // Only a projector is mapped: the others keep their mapping unused
             ...(output.kind === 'projector' ? mappingOf(output) : noMapping()), testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror, rotate: output.rotate
         };

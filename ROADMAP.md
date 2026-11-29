@@ -371,7 +371,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 - [ ] 23.1 Video context: video section and video hardware, no 3D stage
 - [x] 23.2 Kinds of video output: projector, screen, LED wall, virtual (no screen: multiview and pixel mapping); mirror and 180 degrees turn for all
 - [x] 23.3 Video mapping of the projectors, fixed: polygonal grid starting as a rectangle, added vertices, rounded corners, moved inner points, picture warped live; masks and edge blending; test image, snap and zoom; no mapping presets (older ones and the mapping track removed); older surfaces converted
-- [ ] 23.4 Video switcher: presets of layers of sources (images, videos, video inputs, solid color, timers, countdowns, stopwatches, text gobos only with Gobo), sent to real or virtual outputs; program and preview per output; transitions cut, crossfade, through black or color, wipe, slide, with duration, key and manual T-bar (also MIDI)
+- [x] 23.4 Video switcher: presets of layers of sources (images, videos, video inputs, solid color, timers, countdowns, stopwatches, text gobos only with Gobo), sent to real or virtual outputs; program and preview per output; transitions cut, crossfade, through black or color, wipe, slide, with duration, key and manual T-bar (also MIDI)
 - [ ] 23.5 Sources placed with handles on the preview (position, size, rotation, fit), cropped and adjusted (opacity, brightness, contrast, saturation, chroma key)
 - [ ] 23.6 Managed multiview window with the previews of the outputs, on this screen or another, also fullscreen
 - [ ] 23.7 Definitions given to the Direction: presets and outputs
