@@ -650,7 +650,37 @@
       },
       "dipColor": "Color gone through",
       "transitionTime": "Transition time",
-      "tbar": "T-bar"
+      "tbar": "T-bar",
+      "placeLayer": "Place and adjust",
+      "moveHandle": "Move the layer",
+      "sizeHandle": "Change the size",
+      "turnHandle": "Rotate",
+      "frame": {
+        "x": "Centre X",
+        "y": "Centre Y",
+        "width": "Width",
+        "height": "Height",
+        "rotation": "Rotation"
+      },
+      "cropTitle": "Part of the source cut away",
+      "crop": {
+        "cropLeft": "Left",
+        "cropTop": "Top",
+        "cropRight": "Right",
+        "cropBottom": "Bottom"
+      },
+      "picture": {
+        "brightness": "Brightness",
+        "contrast": "Contrast",
+        "saturation": "Saturation"
+      },
+      "chromaKey": "Chroma key",
+      "keyColor": "Color taken away",
+      "key": {
+        "threshold": "Tolerance",
+        "smoothness": "Soft edge"
+      },
+      "resetLayer": "Reset placing and adjustments"
     },
     "gobos": {
       "title": "Text gobos",

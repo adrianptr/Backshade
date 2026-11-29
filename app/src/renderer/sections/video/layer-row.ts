@@ -5,7 +5,7 @@
  * is told to the preset editor at once.
  */
 
-import { ChoiceKeys, Label, LinearSlider, SelectField, Stack } from '../../../shared/framework/ts/index.js';
+import { ChoiceKeys, Key, Label, LinearSlider, SelectField, Stack } from '../../../shared/framework/ts/index.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import type { ShowTimer } from '../../../shared/video/show-timer.js';
 import type { TextGobo } from '../../../shared/video/text-gobo.js';
@@ -46,6 +46,8 @@ export class LayerRow extends Stack {
     private readonly loop: ChoiceKeys<'no' | 'yes'>;
     private readonly color: ColorSwatch;
     private layer: LayerState;
+    /** Chooses this layer for the handles and the values below */
+    readonly place: Key;
 
     constructor(
         index: number,
@@ -101,6 +103,7 @@ export class LayerRow extends Stack {
 
         this.color = new ColorSwatch(t('video.solidColor'), current?.kind === 'color' ? current.color : '#000000');
         let color = current?.kind === 'color' ? current.color : '#000000';
+        this.place = new Key({ label: t('video.placeLayer') });
         const send = (change: Partial<LayerState>): void => {
             this.layer = { ...this.layer, ...change };
             this.showKind();
@@ -146,9 +149,18 @@ export class LayerRow extends Stack {
             this.inputRow,
             new Stack({ gap: 4, children: [new Label({ text: t('video.opacity'), size: 'small' }), this.opacity] }),
             this.fit,
-            this.loop
+            this.loop,
+            this.place
         );
         this.showKind();
+    }
+
+    /** The layer placed or adjusted elsewhere: the row keeps it */
+    setPlacing(layer: LayerState): void {
+        const next = { ...this.layer };
+        delete next.frame;
+        delete next.adjust;
+        this.layer = { ...next, ...(layer.frame === undefined ? {} : { frame: layer.frame }), ...(layer.adjust === undefined ? {} : { adjust: layer.adjust }) };
     }
 
     /** Input settings only for inputs, repeat only for videos */

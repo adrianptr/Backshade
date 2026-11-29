@@ -278,6 +278,8 @@ How to use it:
 - [ ] Compose presets with videos, images, cameras, solid color, text gobos and timers; changing the preset on air leaves the output as it is until the next Take; Take all moves every output; nothing in preview takes the output to black.
 - [ ] Every transition (cut, crossfade, through black and a color, wipe and slide in all directions) with videos and cameras on a real screen and through a projector mapping: smooth, no black frames when the new picture starts; the pixel mapping follows.
 - [ ] T-bar with mouse, finger and a MIDI fader: it moves the picture without jerks, commits at the far end and works back the other way; Take and Take all from MIDI.
+- [ ] Placing a layer with mouse, pen and finger: move, resize and rotate on the preview; crop and corrections; chroma key on a real camera with a green backdrop (edges, shadows, tolerance).
+- [ ] Several placed and keyed videos at once stay smooth at 1080p on the project computer, also during a transition and through a projector mapping.
 - [ ] Scenes and cues send their presets to several outputs and give back what was there; a timeline with preset clips, also adjacent ones and with fades, switches at the right instants during a long run.
 - [ ] A project saved before the presets opens with presets made from its scenes and video clips, looking as before.
 

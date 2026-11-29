@@ -2854,6 +2854,47 @@
             "loop": true
           }
         ]
+      },
+      {
+        "id": "demo-preset-inset",
+        "name": "Picture in picture",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#102a6b"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          },
+          {
+            "frame": {
+              "x": 0.7,
+              "y": 0.68,
+              "width": 0.5,
+              "height": 0.5,
+              "rotation": -6
+            },
+            "adjust": {
+              "cropLeft": 0,
+              "cropTop": 0,
+              "cropRight": 0,
+              "cropBottom": 0,
+              "brightness": 1.1,
+              "contrast": 1,
+              "saturation": 1.3,
+              "key": null
+            },
+            "source": {
+              "kind": "video",
+              "file": "color-loop.webm"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
       }
     ]
   },

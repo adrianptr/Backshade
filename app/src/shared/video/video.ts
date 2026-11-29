@@ -11,6 +11,7 @@ import { gridFromSurface, isFlatGrid, normalizeGrid, type ProjectorGrid } from '
 import { normalizeMasks, type OutputMask } from './mask.js';
 import type { Transition } from './transition.js';
 import { MAX_TIMERS, normalizeTimer, type ShowTimer } from './show-timer.js';
+import { normalizeAdjust, normalizeFrame, type LayerAdjust, type LayerFrame } from './layer-adjust.js';
 import { normalizeVideoPresets, type VideoPreset } from './video-preset.js';
 import { MAX_GOBOS, normalizeGobo, type TextGobo } from './text-gobo.js';
 
@@ -119,6 +120,10 @@ export interface LayerState {
     fit: LayerFit;
     /** Videos start again at the end */
     loop: boolean;
+    /** Box on the output; the whole output without it */
+    frame?: LayerFrame;
+    /** Crop, picture corrections and chroma key; none without it */
+    adjust?: LayerAdjust;
 }
 
 /** Empty layer */
@@ -162,7 +167,11 @@ const int = (value: unknown, min: number, max: number, fallback: number): number
  */
 export function normalizeLayer(value: unknown): LayerState {
     const input = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<keyof LayerState, unknown>>;
+    const frame = normalizeFrame(input.frame);
+    const adjust = normalizeAdjust(input.adjust);
     return {
+        ...(frame === undefined ? {} : { frame }),
+        ...(adjust === undefined ? {} : { adjust }),
         source: normalizeSource(input.source),
         opacity: typeof input.opacity === 'number' && Number.isFinite(input.opacity) ? Math.min(1, Math.max(0, input.opacity)) : 1,
         fit: LAYER_FITS.includes(input.fit as LayerFit) ? input.fit as LayerFit : 'fill',

@@ -17,10 +17,16 @@ import { QUALITY_SIZES, type LayerSource, type LayerState } from '../../shared/v
 import { drawGobo, imageToMask } from './gobo-renderer.js';
 import { drawTimer } from './timer-renderer.js';
 import { followClock } from './video-clock.js';
+import { drawAdjusted } from './adjusted-layer.js';
+import { pictureSize, type Picture } from './picture.js';
 
 interface Slot {
     holder: HTMLDivElement;
     element: HTMLElement | null;
+    /** Picture of the source: the element itself, or the one an adjusted layer is drawn from */
+    media: HTMLElement | null;
+    /** Layer shown, read every frame by an adjusted one */
+    layer: LayerState | null;
     source: string;
     /** When the source was put on, in milliseconds of the system clock; null to run on its own */
     since: number | null;
@@ -67,6 +73,8 @@ export class CompositionView extends Component<HTMLDivElement> {
     private readonly masks = new Map<string, HTMLCanvasElement | null>();
     private timers = new Map<string, ShowTimer>();
     private timerStates: Record<string, TimerState> = {};
+    /** Sources of the adjusted layers: playing, out of sight */
+    private readonly sources = create('div', { classes: ['composition__sources'] });
 
     private readonly still: boolean;
 
@@ -78,7 +86,8 @@ export class CompositionView extends Component<HTMLDivElement> {
     constructor(classes: string[] = [], still = false) {
         super(create('div', { classes: ['composition', ...classes] }));
         this.still = still;
-        this.track(() => this.slots.forEach((slot) => this.release(slot.element)));
+        this.element.append(this.sources);
+        this.track(() => this.slots.forEach((slot) => this.releaseSlot(slot.element, slot.media)));
     }
 
     /**
@@ -104,11 +113,11 @@ export class CompositionView extends Component<HTMLDivElement> {
         while (this.slots.length < layers.length) {
             const holder = create('div', { classes: ['composition__layer'] });
             this.element.append(holder);
-            this.slots.push({ holder, element: null, source: '', since: null });
+            this.slots.push({ holder, element: null, media: null, layer: null, source: '', since: null });
         }
         while (this.slots.length > layers.length) {
             const slot = this.slots.pop() as Slot;
-            this.release(slot.element);
+            this.releaseSlot(slot.element, slot.media);
             slot.holder.remove();
         }
         layers.forEach((layer, index) => {
@@ -122,46 +131,57 @@ export class CompositionView extends Component<HTMLDivElement> {
         if (this.still) {
             return;
         }
-        for (const { element, since } of this.slots) {
-            if (element instanceof HTMLVideoElement && since !== null) {
-                followClock(element, since);
+        for (const { media, since } of this.slots) {
+            if (media instanceof HTMLVideoElement && since !== null) {
+                followClock(media, since);
             }
         }
     }
 
     private showLayer(slot: Slot, layer: LayerState, transition: number): void {
-        const key = sourceKey(layer.source);
+        const adjusted = layer.source !== null && (layer.frame !== undefined || layer.adjust !== undefined);
+        const key = adjusted ? `adjusted:${sourceKey(layer.source)}` : sourceKey(layer.source);
         const duration = `${Math.max(0, transition)}s`;
+        slot.layer = layer;
         if (key === slot.source) {
             if (slot.element !== null) {
                 slot.element.style.setProperty('--layer-transition', duration);
                 slot.element.style.setProperty('--layer-opacity', String(layer.opacity));
                 slot.element.dataset.fit = layer.fit;
-                if (slot.element instanceof HTMLVideoElement) {
-                    slot.element.loop = layer.loop;
-                }
+            }
+            if (slot.media instanceof HTMLVideoElement && layer.source?.kind === 'video') {
+                slot.media.loop = layer.loop;
             }
             return;
         }
         // The old source fades out and is removed, the new one fades in over it
         const old = slot.element;
+        const oldMedia = slot.media;
         if (old !== null) {
             old.style.setProperty('--layer-transition', duration);
             old.style.setProperty('--layer-opacity', '0');
-            window.setTimeout(() => this.release(old), Math.max(0, transition) * 1000 + 100);
+            window.setTimeout(() => this.releaseSlot(old, oldMedia), Math.max(0, transition) * 1000 + 100);
         }
         slot.source = key;
         slot.element = null;
+        slot.media = null;
         if (layer.source === null) {
             return;
         }
         const source = layer.source;
-        const element = source.kind === 'input' ? this.input(source)
+        const media = source.kind === 'input' ? this.input(source)
             : source.kind === 'color' ? this.color(source.color)
-            : source.kind === 'gobo' ? this.gobo(source.gobo, slot.since)
-                : source.kind === 'timer' ? this.timer(source.timer)
-                : source.kind === 'video' ? this.video(layer, slot)
-                    : create('img', { attributes: { src: mediaUrl(source.file), alt: '' } });
+                : source.kind === 'gobo' ? this.gobo(source.gobo, slot.since)
+                    : source.kind === 'timer' ? this.timer(source.timer)
+                        : source.kind === 'video' ? this.video(layer, slot)
+                            : create('img', { attributes: { src: mediaUrl(source.file), alt: '' } });
+        slot.media = media;
+        let element: HTMLElement = media;
+        if (adjusted) {
+            media.classList.add('composition__media');
+            this.sources.append(media);
+            element = this.adjustedCanvas(slot, media as Picture);
+        }
         element.classList.add('composition__media');
         element.dataset.fit = layer.fit;
         element.style.setProperty('--layer-transition', duration);
@@ -170,6 +190,18 @@ export class CompositionView extends Component<HTMLDivElement> {
         slot.element = element;
         // Next frame: the opacity change starts the transition
         requestAnimationFrame(() => requestAnimationFrame(() => element.style.setProperty('--layer-opacity', String(layer.opacity))));
+    }
+
+    /** Canvas drawn every frame from the source of an adjusted layer, with its settings of now */
+    private adjustedCanvas(slot: Slot, media: Picture): HTMLCanvasElement {
+        let layer = slot.layer as LayerState;
+        return this.animatedCanvas((canvas) => {
+            // A source fading out keeps its settings
+            if (slot.media === media && slot.layer !== null) {
+                layer = slot.layer;
+            }
+            drawAdjusted(canvas, media, layer);
+        }, () => pictureSize(media)[0] > 0);
     }
 
     private input(source: Extract<LayerSource, { kind: 'input' }>): HTMLVideoElement {
@@ -196,7 +228,7 @@ export class CompositionView extends Component<HTMLDivElement> {
     /**
      * Canvas drawn every frame at the size of the composition, until it leaves the page.
      */
-    private animatedCanvas(draw: (canvas: HTMLCanvasElement) => void): HTMLCanvasElement {
+    private animatedCanvas(draw: (canvas: HTMLCanvasElement) => void, ready: () => boolean = () => true): HTMLCanvasElement {
         const canvas = create('canvas', { classes: ['composition__gobo'] });
         let started = false;
         const frame = (): void => {
@@ -212,7 +244,7 @@ export class CompositionView extends Component<HTMLDivElement> {
             }
             draw(canvas);
             // A still picture is drawn again only until it has a size
-            if (!this.still || width === 0 || height === 0) {
+            if (!this.still || width === 0 || height === 0 || !ready()) {
                 requestAnimationFrame(frame);
             }
         };
@@ -289,6 +321,14 @@ export class CompositionView extends Component<HTMLDivElement> {
             }
         });
         return video;
+    }
+
+    /** Frees what a slot showed: its element and, when apart, its source */
+    private releaseSlot(element: HTMLElement | null, media: HTMLElement | null): void {
+        this.release(element);
+        if (media !== element) {
+            this.release(media);
+        }
     }
 
     private release(element: HTMLElement | null): void {

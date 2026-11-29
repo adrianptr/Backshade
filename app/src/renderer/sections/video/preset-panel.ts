@@ -1,15 +1,16 @@
 /**
  * Presets of the video switcher: keys choose one, whose picture, name and
  * layers are edited below. Layers are dragged to move them in the stack, the
- * top one first. Changes are saved at once; what is on air stays as it was
- * sent.
+ * top one first. The layer chosen with "Place and adjust" has handles on the
+ * picture and its values below. Changes are saved at once; what is on air
+ * stays as it was sent.
  */
 
 import { Key, Label, Panel, Stack, TextField, makeSortable } from '../../../shared/framework/ts/index.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
 import type { GoboContext } from '../../../shared/video/text-gobo.js';
-import { MAX_VIDEO_PRESETS, PRESET_NAME_MAX_LENGTH, type VideoPreset } from '../../../shared/video/video-preset.js';
+import { MAX_VIDEO_PRESETS, normalizeVideoPreset, PRESET_NAME_MAX_LENGTH, type VideoPreset } from '../../../shared/video/video-preset.js';
 import { EMPTY_LAYER, MAX_VIDEO_LAYERS, type LayerState, type ShowVideo, type VideoInput } from '../../../shared/video/video.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
@@ -17,7 +18,13 @@ import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';
 import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
+import { FULL_FRAME } from '../../../shared/video/layer-adjust.js';
+import { LayerAdjustPanel } from './layer-adjust-panel.js';
+import { LayerHandles } from './layer-handles.js';
 import { LayerRow } from './layer-row.js';
+
+// Time without changes before a change is saved: a drag is not sent at every step
+const SAVE_DELAY_MS = 120;
 
 export class PresetPanel extends Panel {
     private readonly keysRow = new Stack({ direction: 'row', gap: 8, wrap: true });
@@ -32,10 +39,15 @@ export class PresetPanel extends Panel {
     private timerStates: Record<string, TimerState> = {};
     private context: GoboContext = { cue: '', song: '' };
     private selected: string | null = null;
+    /** Layer with the handles, from the bottom; null for none */
+    private placing: number | null = null;
     /** Preset as edited, ahead of the engine while its changes are saved */
     private draft: VideoPreset | null = null;
     /** What the editor was built from, to build it again only when it changes */
     private built = '';
+    /** Change waiting to be saved, and saves not answered yet */
+    private timer: number | null = null;
+    private saving = 0;
 
     constructor() {
         super({ title: t('video.presets'), classes: ['preset-panel'] });
@@ -43,6 +55,8 @@ export class PresetPanel extends Panel {
         this.add.onPress(() => this.create({ name: t('video.presetDefault', { number: (this.video?.presets.length ?? 0) + 1 }), layers: [{ ...EMPTY_LAYER }] }));
         markEdit(this.add);
         this.append(new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.keysRow, this.add] }), this.editorHolder);
+        // A change still waiting is saved before leaving
+        this.track(() => this.flush());
     }
 
     show(video: ShowVideo, media: readonly MediaItem[], inputs: readonly VideoInput[], timerStates: Record<string, TimerState>, context: GoboContext): void {
@@ -57,13 +71,19 @@ export class PresetPanel extends Panel {
         this.keys = video.presets.map((preset) => {
             const key = new Key({ label: preset.name, state: preset.id === this.selected ? 'active' : 'normal' });
             key.onPress(() => {
+                this.flush();
                 this.selected = preset.id;
+                this.placing = null;
                 this.show(video, this.media, this.inputs, this.timerStates, this.context);
             });
             return key;
         });
         this.keysRow.append(...this.keys);
         this.add.setDisabled(video.presets.length >= MAX_VIDEO_PRESETS);
+        // While changes are on their way the engine is behind the editor
+        if ((this.timer !== null || this.saving > 0) && this.draft !== null && chosen?.id === this.draft.id) {
+            return;
+        }
         // The change just made here keeps the editor, with the focus where it is
         const signature = JSON.stringify([chosen, video.gobos, video.timers, this.media, this.inputs]);
         if (signature !== this.built) {
@@ -77,7 +97,20 @@ export class PresetPanel extends Panel {
         this.preview?.setTimers(this.video?.timers ?? [], states);
     }
 
+    private flush(): void {
+        if (this.timer === null) {
+            return;
+        }
+        window.clearTimeout(this.timer);
+        this.timer = null;
+        if (this.draft !== null) {
+            this.saving++;
+            void engine().request('video.savePreset', { preset: this.draft }).catch(showError).finally(() => this.saving--);
+        }
+    }
+
     private create(preset: Omit<VideoPreset, 'id'>): void {
+        this.flush();
         const id = crypto.randomUUID();
         this.selected = id;
         void engine().request('video.savePreset', { preset: { ...preset, id } }).catch(showError);
@@ -87,12 +120,16 @@ export class PresetPanel extends Panel {
         if (this.draft === null || this.video === null) {
             return;
         }
-        const preset = { ...this.draft, ...change };
+        // As the engine will keep it, so that coming back it is the same
+        const preset = normalizeVideoPreset({ ...this.draft, ...change }) as VideoPreset;
         this.draft = preset;
         // Built from what it will be: coming back from the engine it is the same
         this.built = JSON.stringify([preset, this.video.gobos, this.video.timers, this.media, this.inputs]);
         this.preview?.show(preset.layers, 0);
-        void engine().request('video.savePreset', { preset }).catch(showError);
+        if (this.timer !== null) {
+            window.clearTimeout(this.timer);
+        }
+        this.timer = window.setTimeout(() => this.flush(), SAVE_DELAY_MS);
     }
 
     private build(preset: VideoPreset | null): void {
@@ -117,8 +154,30 @@ export class PresetPanel extends Panel {
             this.save({ layers: next });
             this.build(this.draft);
         };
+        const replace = (index: number, changed: LayerState): void => this.save({ layers: layers().map((item, at) => at === index ? changed : item) });
         const rows = preset.layers.map((layer, index) => new LayerRow(index, layer, this.media, this.inputs, video.gobos, video.timers,
-            (changed) => this.save({ layers: layers().map((item, at) => at === index ? changed : item) })));
+            (changed) => replace(index, changed)));
+
+        // Handles on the picture and values below for the chosen layer
+        const handles = new LayerHandles();
+        const placed = this.placing !== null && this.placing < preset.layers.length ? this.placing : null;
+        let adjust: LayerAdjustPanel | null = null;
+        if (placed !== null) {
+            adjust = new LayerAdjustPanel(preset.layers[placed], (changed) => {
+                rows[placed].setPlacing(changed);
+                handles.show(changed.frame ?? FULL_FRAME);
+                replace(placed, changed);
+            });
+            handles.onChange((frame) => adjust?.setFrame(frame));
+        }
+        handles.show(adjust === null ? null : adjust.frame);
+        rows.forEach((row, index) => {
+            row.place.setState(index === placed ? 'active' : 'normal');
+            row.place.onPress(() => {
+                this.placing = index === placed ? null : index;
+                this.build(this.draft);
+            });
+        });
         // Top layer first, as they are stacked
         const list = new Stack({ children: [...rows].reverse() });
         makeSortable({
@@ -149,10 +208,18 @@ export class PresetPanel extends Panel {
             { id: 'delete', label: t('common.delete'), destructive: true, primary: true }
         ]).then((answer) => {
             if (answer === 'delete') {
+                // A change waiting would bring the preset back
+                if (this.timer !== null) {
+                    window.clearTimeout(this.timer);
+                    this.timer = null;
+                }
                 this.selected = null;
                 void engine().request('video.deletePreset', { id: preset.id }).catch(showError);
             }
         }));
+
+        const picture = new Stack({ classes: ['preset-panel__picture'], children: [preview, handles] });
+        markEdit(handles);
 
         this.editor = new Stack({
             direction: 'row',
@@ -160,11 +227,11 @@ export class PresetPanel extends Panel {
             align: 'start',
             classes: ['gobo-panel__editor'],
             children: [
-                new Stack({ gap: 8, classes: ['gobo-panel__side'], children: [preview, new Label({ text: t('video.presetHint'), size: 'small', tone: 'secondary' })] }),
+                new Stack({ gap: 8, classes: ['gobo-panel__side'], children: [picture, new Label({ text: t('video.presetHint'), size: 'small', tone: 'secondary' })] }),
                 new Stack({
                     gap: 8,
                     classes: ['gobo-panel__fields'],
-                    children: [name, list, new Stack({ direction: 'row', gap: 8, wrap: true, children: [addLayer, removeLayer, duplicate, remove] })]
+                    children: [name, list, ...(adjust === null ? [] : [adjust]), new Stack({ direction: 'row', gap: 8, wrap: true, children: [addLayer, removeLayer, duplicate, remove] })]
                 })
             ]
         });
