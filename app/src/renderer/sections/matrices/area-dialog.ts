@@ -8,7 +8,7 @@ import { Dialog, Key, Label, NumberField, Stack } from '../../../shared/framewor
 import type { VideoArea } from '../../../shared/patch/matrix-effect.js';
 import type { Crop, MappingPoint } from '../../../shared/video/mapping.js';
 import { t } from '../../i18n/i18n.js';
-import { engine } from '../../transport/engine.js';
+import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { mappingViewBar } from '../video/mapping-view-bar.js';
 import { MappingStage } from '../video/mapping-stage.js';
@@ -34,7 +34,7 @@ export async function openAreaDialog(source: VideoArea, change: (area: Crop) => 
     let area = { ...source.area };
 
     const stage = new MappingStage(output.width, output.height);
-    const view = new CompositionView();
+    const view = new CompositionView([], isRemote());
     view.setGobos(video.gobos, { cue: '', song: '' });
     view.setTimers(video.timers, timers);
     stage.output.append(view.element);

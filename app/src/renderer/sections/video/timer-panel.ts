@@ -14,7 +14,7 @@ import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';
 import { markMidi } from '../../midi/midi-target.js';
-import { engine } from '../../transport/engine.js';
+import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { ColorSwatch } from '../matrices/color-swatch.js';
 
@@ -103,7 +103,7 @@ export class TimerPanel extends Panel {
         if (timer === null) {
             return;
         }
-        const preview = new CompositionView(['timer-panel__preview']);
+        const preview = new CompositionView(['timer-panel__preview'], isRemote());
         this.preview = preview;
         preview.setTimers([timer], this.states);
         preview.show([{ source: { kind: 'timer', timer: timer.id }, opacity: 1, fit: 'fill', loop: true }], 0);

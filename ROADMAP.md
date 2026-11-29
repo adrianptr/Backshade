@@ -348,7 +348,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 - [x] 20.3 Contexts of a project, chosen with checkboxes when it is created and changed later in its settings: Lights, Audio, Video, Gobo, Direction, combinable; Redundancy alone; the sections follow the contexts, data of a context taken away is kept; older shows open as Lights, Audio and Video
 - [x] 20.4 "Show" becomes "project" in the interface, start page with new, open and import
 - [x] 20.5 Logical outputs and a hardware map per machine: the project uses logical outputs (universes, video outputs, audio buses, mixers) and each machine maps them to its own devices; what is missing is told
-- [ ] 20.6 Remote client (browser): an operator of its own, the same controls of the contexts, no 3D stage, no video preview, no hardware, one window
+- [x] 20.6 Remote client (browser): an operator of its own, the same controls of the contexts, no 3D stage, no video preview, no hardware, one window
 - [ ] 20.7 Scenes hold the parts of the active contexts; grid in every context with the commands of the active contexts; MIDI controllers in every client, timecode in Direction
 - [ ] 20.8 Demo projects, `TESTING.md` and documentation updated
 

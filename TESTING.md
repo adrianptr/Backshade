@@ -229,6 +229,7 @@ How to use it:
 - [ ] Sending files from a phone (photos, videos from the gallery, audio) and a tablet into the media and into a folder: large videos over Wi-Fi, the progress, cancel, and a lost connection leaves nothing behind.
 - [ ] Inside the application the remote control opens the system file window to send files of this computer.
 - [ ] The QR code (start page and Application settings) is read by the camera of an iPhone and of an Android phone and opens the interface; with several networks the chosen address is the reachable one.
+- [ ] In a browser the video section shows still pictures (no video playing, no camera), and I/O has no hardware map, network or USB panels.
 
 ## 19. 3D stage
 

@@ -14,7 +14,7 @@ import type { OutputComposition, ShowVideo, VideoInput, VideoOutputConfig } from
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';
-import { engine } from '../../transport/engine.js';
+import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { GoboPanel } from './gobo-panel.js';
 import { LayerRow } from './layer-row.js';
@@ -148,7 +148,7 @@ export class VideoSection extends Stack {
         const panels: Panel[] = [];
         const monitor = (target: 'preview' | 'program'): Monitor => {
             const panel = new Panel({ title: t(`video.${target}`), classes: ['video-monitor', `video-monitor--${target}`] });
-            const view = new CompositionView();
+            const view = new CompositionView([], isRemote());
             view.element.style.setProperty('--output-ratio', `${output.width} / ${output.height}`);
             view.setGobos(this.video.gobos, this.context);
             view.setTimers(this.video.timers, this.timerStates);

@@ -1,7 +1,8 @@
 /**
  * A project opened on a computer without its hardware map asks to assign
  * it before going on: the dialog stays until it is confirmed, or the
- * project is closed. In the main window and in the browsers.
+ * project is closed. Only on the computer: the browsers do not manage its
+ * hardware.
  */
 
 import { Dialog, Key, Label } from '../../shared/framework/ts/index.js';
@@ -10,7 +11,7 @@ import { t } from '../i18n/i18n.js';
 import { isLocked, onOperatorChange } from '../show/operator-store.js';
 import { closeShow } from '../show/show-commands.js';
 import { currentShow } from '../show/show-store.js';
-import { engine } from '../transport/engine.js';
+import { engine, isRemote } from '../transport/engine.js';
 import { HardwarePanel } from './hardware-panel.js';
 
 let open: { dialog: Dialog; panel: HardwarePanel } | null = null;
@@ -48,6 +49,9 @@ async function check(): Promise<void> {
 
 /** Starts asking for the hardware map; called once by the shell */
 export function startHardwareGate(): void {
+    if (isRemote()) {
+        return;
+    }
     const run = (): void => void check().catch(() => undefined);
     onOperatorChange(run);
     engine().on('hardware.changed', run);

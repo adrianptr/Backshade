@@ -14,7 +14,7 @@ import type { TimerState } from '../../../shared/video/show-timer.js';
 import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
-import { engine } from '../../transport/engine.js';
+import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { MappedComposition } from '../../video/mapped-composition.js';
 import { MappingBlend } from './mapping-blend.js';
@@ -57,7 +57,7 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
     let handles: MappingHandles = 'corners';
 
     const stage = new MappingStage(output.width, output.height);
-    const view = new CompositionView();
+    const view = new CompositionView([], isRemote());
     view.setGobos(video.gobos, { cue: '', song: '' });
     view.setTimers(video.timers, timers);
     stage.output.append(view.element);

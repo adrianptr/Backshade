@@ -36,7 +36,7 @@ import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';
-import { engine } from '../../transport/engine.js';
+import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { ColorSwatch } from '../matrices/color-swatch.js';
 
@@ -102,7 +102,7 @@ export class GoboPanel extends Panel {
         if (gobo === null) {
             return;
         }
-        const preview = new CompositionView(['gobo-panel__preview']);
+        const preview = new CompositionView(['gobo-panel__preview'], isRemote());
         const refresh = (): void => {
             if (this.draft !== null) {
                 preview.setGobos([this.draft], { cue: t('gobos.sampleCue'), song: t('gobos.sampleSong') });

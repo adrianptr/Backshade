@@ -67,8 +67,16 @@ export class CompositionView extends Component<HTMLDivElement> {
     private timers = new Map<string, ShowTimer>();
     private timerStates: Record<string, TimerState> = {};
 
-    constructor(classes: string[] = []) {
+    private readonly still: boolean;
+
+    /**
+     * @param still - Still pictures instead of the live ones, for a browser:
+     * videos stopped on their first frame, inputs not opened, texts and
+     * timers drawn once
+     */
+    constructor(classes: string[] = [], still = false) {
         super(create('div', { classes: ['composition', ...classes] }));
+        this.still = still;
         this.track(() => this.slots.forEach((slot) => this.release(slot.element)));
     }
 
@@ -110,6 +118,9 @@ export class CompositionView extends Component<HTMLDivElement> {
 
     /** Brings the videos back to the clock of the engine */
     sync(): void {
+        if (this.still) {
+            return;
+        }
         for (const { element, since } of this.slots) {
             if (element instanceof HTMLVideoElement && since !== null) {
                 followClock(element, since);
@@ -164,6 +175,10 @@ export class CompositionView extends Component<HTMLDivElement> {
         video.muted = true;
         video.autoplay = true;
         video.playsInline = true;
+        if (this.still) {
+            video.classList.add('composition__media--missing');
+            return video;
+        }
         void openInput(source).then((stream) => {
             // The layer may have changed while the device was opening
             if (!video.isConnected) {
@@ -194,7 +209,10 @@ export class CompositionView extends Component<HTMLDivElement> {
                 canvas.height = height;
             }
             draw(canvas);
-            requestAnimationFrame(frame);
+            // A still picture is drawn again only until it has a size
+            if (!this.still || width === 0 || height === 0) {
+                requestAnimationFrame(frame);
+            }
         };
         requestAnimationFrame(frame);
         return canvas;
@@ -241,8 +259,15 @@ export class CompositionView extends Component<HTMLDivElement> {
         const video = create('video', { attributes: { src: mediaUrl((layer.source as { file: string }).file) } });
         video.muted = true;
         video.loop = layer.loop;
-        video.autoplay = true;
         video.playsInline = true;
+        if (this.still) {
+            video.preload = 'auto';
+            video.addEventListener('loadedmetadata', () => {
+                video.currentTime = Math.min(0.1, video.duration || 0);
+            });
+            return video;
+        }
+        video.autoplay = true;
         void video.play().catch(() => undefined);
         // At once from the right point, then kept there
         video.addEventListener('loadedmetadata', () => {

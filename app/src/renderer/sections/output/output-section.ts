@@ -13,7 +13,7 @@ import { showCovers } from '../../show/operator-store.js';
 import { currentShow, onShowChange } from '../../show/show-store.js';
 import { HardwarePanel } from '../../hardware/hardware-panel.js';
 import { t } from '../../i18n/i18n.js';
-import { engine } from '../../transport/engine.js';
+import { engine, isRemote } from '../../transport/engine.js';
 import { MasterPanel } from './master-panel.js';
 import { MonitorPanel } from './monitor-panel.js';
 import { NetworkPanel } from './network-panel.js';
@@ -49,10 +49,11 @@ export class OutputSection extends Stack {
         const open = currentShow() !== null;
         const lights = showCovers('lights');
         this.network.setShowOpen(open);
-        this.hardware.element.hidden = !open;
+        // A browser works on the patch, not on the hardware of the computer
+        this.hardware.element.hidden = !open || isRemote();
         this.master.element.hidden = !lights;
-        this.network.element.hidden = !lights;
-        this.usb.element.hidden = !lights;
+        this.network.element.hidden = !lights || isRemote();
+        this.usb.element.hidden = !lights || isRemote();
         this.mixers.element.hidden = !showCovers('audio');
         this.universes.element.hidden = !open || !lights;
         this.monitor.element.hidden = !open || !lights;
