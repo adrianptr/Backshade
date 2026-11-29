@@ -176,7 +176,8 @@
       "unreachable": "La macchina non risponde.",
       "showOpen": "Chiudi lo show prima di unirti a una sessione.",
       "masterOnly": "Questa operazione si fa solo sul master.",
-      "outputTaken": "Questa uscita è di un'altra macchina."
+      "outputTaken": "Questa uscita è di un'altra macchina.",
+      "objectLocked": "Un altro operatore lo sta modificando: puoi vederlo, non cambiarlo."
     },
     "settings": {
       "language": "Lingua",
@@ -1953,6 +1954,12 @@
       "heldText": "Il programma si è chiuso mentre altre macchine avevano queste uscite. Potrebbero ancora pilotarle, quindi da qui non vengono inviate. Apri la sessione e rientrano.",
       "heldWait": "Aspetta le macchine",
       "heldForget": "Pilota tutto da qui"
+    },
+    "locks": {
+      "title": "In modifica",
+      "heldBy": "{operator} lo sta modificando su {machine}: puoi vederlo, non cambiarlo.",
+      "heldByRemote": "{operator} lo sta modificando da un dispositivo remoto di {machine}: puoi vederlo, non cambiarlo.",
+      "readOnly": "Puoi vederlo, non cambiarlo."
     }
   }
 }

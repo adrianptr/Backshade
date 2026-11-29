@@ -3,12 +3,15 @@
  * page (remembered per device); in run mode the widgets work, in edit mode
  * widgets are added, changed, moved and resized, and pages are added,
  * changed and deleted. Every change is saved in the show by the engine.
+ * The edit mode holds the edit lock of the grid: one operator at a time.
  */
 
 import { Key, Label, LocalPreference, Panel, Spacer, Stack } from '../../../shared/framework/ts/index.js';
 import { canEdit, markEdit } from '../../show/edit-access.js';
 import { onOperatorChange } from '../../show/operator-store.js';
 import { GRID_LIMITS, WIDGET_SIZES, type GridPage, type GridWidget, type ShowGrid } from '../../../shared/grid/grid.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
+import { takeEditLock, tellLocked, type EditLockHandle } from '../../show/edit-lock.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
@@ -36,13 +39,16 @@ export class GridSection extends Panel {
     private pageId: string | null = pagePreference.get();
     private editing = false;
     private frame = 0;
+    /** Edit lock of the grid, held while editing */
+    private lock: EditLockHandle | null = null;
+    private closed = false;
 
     constructor() {
         super({ classes: ['grid-section'] });
         this.editKey = new Key({ label: t('grid.edit'), icon: 'pencil' });
         this.addPage = new Key({ label: t('grid.addPage'), icon: 'plus' });
         this.pageSettings = new Key({ label: t('grid.pageSettings'), icon: 'settings' });
-        this.editKey.onPress(() => this.setEditing(!this.editing));
+        this.editKey.onPress(() => void this.toggleEditing());
         this.addPage.onPress(() => void this.createPage());
         this.pageSettings.onPress(() => void this.changePage());
         markEdit(this.editKey, this.addPage, this.pageSettings);
@@ -63,6 +69,8 @@ export class GridSection extends Panel {
         this.track(() => {
             cancelAnimationFrame(this.frame);
             this.store.dispose();
+            this.closed = true;
+            this.releaseLock();
         });
         this.track(engine().on('grid.changed', () => void this.load()));
         this.track(engine().on('patch.changed', () => resetGroupLayouts()));
@@ -93,7 +101,43 @@ export class GridSection extends Panel {
         }
     }
 
+    private async toggleEditing(): Promise<void> {
+        if (this.editing) {
+            this.setEditing(false);
+        } else if (await this.takeLock()) {
+            this.setEditing(true);
+        }
+    }
+
+    /** Takes the edit lock of the grid; another operator holding it is told */
+    private async takeLock(): Promise<boolean> {
+        if (this.lock !== null) {
+            return true;
+        }
+        const lock = await takeEditLock(lockKeys.grid());
+        if (this.closed) {
+            lock.release();
+            return false;
+        }
+        if (!lock.held) {
+            if (lock.holder !== null) {
+                tellLocked(lock.holder);
+            }
+            return false;
+        }
+        this.lock = lock;
+        return true;
+    }
+
+    private releaseLock(): void {
+        this.lock?.release();
+        this.lock = null;
+    }
+
     private setEditing(editing: boolean): void {
+        if (!editing) {
+            this.releaseLock();
+        }
         this.editing = editing;
         this.editKey.setState(editing ? 'active' : 'normal');
         this.editKey.setArmed(editing);
@@ -155,7 +199,14 @@ export class GridSection extends Panel {
     }
 
     private async createPage(): Promise<void> {
+        // A grid without pages is changed from the run mode too
+        if (!(await this.takeLock())) {
+            return;
+        }
         const result = await openPageDialog(null, t('grid.defaultPageName', { number: this.grid.pages.length + 1 }));
+        if (result?.action !== 'save' && !this.editing) {
+            this.releaseLock();
+        }
         if (result?.action === 'save') {
             const page: GridPage = { id: newId(), name: result.name, columns: result.columns, rows: result.rows, widgets: [] };
             this.pageId = page.id;

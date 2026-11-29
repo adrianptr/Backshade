@@ -7,10 +7,12 @@
 import { ChoiceKeys, Dialog, Key, Label, NumberField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
 import { AUDIO_NAME_MAX_LENGTH, type AudioItem } from '../../../shared/audio/audio.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 // Longest start or end time, in seconds
 const MAX_TIME = 24 * 3600;
@@ -72,5 +74,6 @@ export function openAudioItemDialog(item: AudioItem): void {
     dialog.addActions(remove, cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    lockDialog(dialog, lockKeys.audio(item.id), [cancel]);
     name.focus();
 }

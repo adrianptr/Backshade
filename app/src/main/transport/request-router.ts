@@ -18,13 +18,18 @@ export interface RequestContext {
     operatorId?: string;
     /** Machine of a node */
     node?: string;
+    /**
+     * Connection the request comes from (a window, a remote client, a client
+     * of a node), to tell apart who holds an edit lock
+     */
+    client?: string;
 }
 
 /**
  * Check run before every method; it throws an EngineError when the method
  * is not allowed.
  */
-export type RequestGuard = (method: EngineMethod, context: RequestContext) => void;
+export type RequestGuard = (method: EngineMethod, context: RequestContext, params: unknown) => void;
 
 /** Handler of a method */
 export type MethodHandler<M extends EngineMethod> = (
@@ -43,7 +48,8 @@ export type RequestRunner = (method: EngineMethod, params: unknown, run: () => u
 
 export class RequestRouter {
     private readonly handlers = new Map<string, MethodHandler<EngineMethod>>();
-    private guard: RequestGuard | null = null;
+    private readonly guards: RequestGuard[] = [];
+    private readonly goneListeners = new Set<(client: string) => void>();
     private forwarder: RequestForwarder | null = null;
     private watcher: RequestWatcher | null = null;
 
@@ -62,10 +68,26 @@ export class RequestRouter {
     }
 
     /**
-     * Sets the check of the permissions run before every method.
+     * Adds a check run before every method, in the order they were added
+     * (the permissions of the operator, then the edit locks).
      */
-    setGuard(guard: RequestGuard): void {
-        this.guard = guard;
+    addGuard(guard: RequestGuard): void {
+        this.guards.push(guard);
+    }
+
+    /** Tells that a connection ended: what it held is released */
+    clientGone(client: string): void {
+        for (const listener of [...this.goneListeners]) {
+            listener(client);
+        }
+    }
+
+    /** Registers a listener for the connections that end */
+    onClientGone(listener: (client: string) => void): () => void {
+        this.goneListeners.add(listener);
+        return () => {
+            this.goneListeners.delete(listener);
+        };
     }
 
     /**
@@ -104,7 +126,9 @@ export class RequestRouter {
 
         let done: ((ok: boolean) => void) | null = null;
         try {
-            this.guard?.(message.method as EngineMethod, context);
+            for (const guard of this.guards) {
+                guard(message.method as EngineMethod, context, message.params);
+            }
             done = this.watcher?.(message.method as EngineMethod, context) ?? null;
             const run = (): ReturnType<MethodHandler<EngineMethod>> => handler(message.params, context);
             const result = await (this.runner === null ? run() : this.runner(message.method as EngineMethod, message.params, run) as ReturnType<typeof run>);

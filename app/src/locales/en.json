@@ -176,7 +176,8 @@
       "unreachable": "The machine does not answer.",
       "showOpen": "Close the show before joining a session.",
       "masterOnly": "This can only be done on the master.",
-      "outputTaken": "Another machine holds this output."
+      "outputTaken": "Another machine holds this output.",
+      "objectLocked": "Another operator is editing this: you can see it, not change it."
     },
     "settings": {
       "language": "Language",
@@ -1953,6 +1954,12 @@
       "heldText": "The program ended while other machines had these outputs. They may still be running them, so they are not sent from here. Open the session and they come back.",
       "heldWait": "Wait for them",
       "heldForget": "Drive everything here"
+    },
+    "locks": {
+      "title": "Being edited",
+      "heldBy": "{operator} is editing this on {machine}: you can see it, not change it.",
+      "heldByRemote": "{operator} is editing this from a remote device of {machine}: you can see it, not change it.",
+      "readOnly": "You can see this, not change it."
     }
   }
 }

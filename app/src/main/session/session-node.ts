@@ -153,8 +153,11 @@ export class SessionNode {
         }
     }
 
-    /** Sends a request to the master, answered with its response */
-    request(method: string, params: unknown, id: number): Promise<ResponseMessage> {
+    /**
+     * Sends a request to the master, answered with its response.
+     * @param client - Connection of this machine that asks, for the edit locks
+     */
+    request(method: string, params: unknown, id: number, client?: string): Promise<ResponseMessage> {
         const socket = this.socket;
         const refused: ResponseMessage = { type: 'response', id, ok: false, error: { code: 'unreachable', message: 'The master does not answer' } };
         if (socket === null || socket.readyState !== WebSocket.OPEN) {
@@ -163,7 +166,7 @@ export class SessionNode {
         const own = this.nextId++;
         return new Promise((resolve) => {
             this.pending.set(own, (response) => resolve({ ...response, id }));
-            socket.send(JSON.stringify({ type: 'request', id: own, method, params }));
+            socket.send(JSON.stringify({ type: 'request', id: own, method, params, ...(client === undefined ? {} : { client }) }));
         });
     }
 

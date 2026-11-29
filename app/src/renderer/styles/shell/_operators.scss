@@ -1,4 +1,4 @@
-// Operators: PIN keypad, read only notice of the sections, operator list in the show settings
+// Operators: PIN keypad, read only notice of the sections and of the editors locked by another operator, operator list in the show settings
 @use 'shared/framework/scss/tokens' as *;
 
 .pin-pad__display,
@@ -15,7 +15,8 @@
     }
 }
 
-.section-host__notice {
+.section-host__notice,
+.lock-notice {
     display: flex;
     gap: space(8);
     align-items: center;

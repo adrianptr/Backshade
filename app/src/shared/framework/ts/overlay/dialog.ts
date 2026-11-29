@@ -24,6 +24,7 @@ export class Dialog extends Component<HTMLDivElement> {
     private readonly body: HTMLDivElement;
     private readonly actions: HTMLDivElement;
     private readonly cancels = new Emitter<void>();
+    private readonly closes = new Emitter<void>();
     private previousFocus: Element | null = null;
 
     constructor(options: DialogOptions) {
@@ -57,6 +58,40 @@ export class Dialog extends Component<HTMLDivElement> {
             ?? this.element.querySelector<HTMLElement>(FOCUSABLE);
         first?.focus();
         return this;
+    }
+
+    /**
+     * Makes the content read only: its controls can be seen, not used (the
+     * content still scrolls), a notice goes above it and only the given
+     * action keys stay.
+     * @param notice - Shown at the top of the content
+     * @param keep - Action keys that stay, for example the one that closes
+     */
+    setReadOnly(notice: HTMLElement, keep: readonly Component[]): void {
+        for (const child of [...this.body.children]) {
+            if (child instanceof HTMLElement) {
+                child.inert = true;
+            }
+        }
+        this.body.prepend(notice);
+        for (const action of [...this.actions.children]) {
+            if (action instanceof HTMLElement && !keep.some((item) => item.element === action)) {
+                action.hidden = true;
+            }
+        }
+    }
+
+    /**
+     * Registers a listener called once when the dialog closes, however it closes.
+     */
+    onClose(listener: () => void): Unsubscribe {
+        return this.closes.subscribe(listener);
+    }
+
+    override destroy(): void {
+        this.closes.emit();
+        this.closes.clear();
+        super.destroy();
     }
 
     /**

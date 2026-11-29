@@ -14,11 +14,13 @@ import {
     type Chaser,
     type SceneSummary
 } from '../../../shared/console/memories.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { directionOptions, memoryCode } from './memory-text.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 async function removeChaser(chaser: Chaser): Promise<boolean> {
     const choice = await askChoice(t('memories.deleteChaserTitle'), t('memories.deleteChaserConfirm', { name: chaser.name }), [
@@ -157,5 +159,8 @@ export function openChaserDialog(slot: number, chaser: Chaser | null, scenes: re
     dialog.addActions(cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    if (chaser !== null) {
+        lockDialog(dialog, lockKeys.chaser(chaser.id), [cancel]);
+    }
     name.focus();
 }

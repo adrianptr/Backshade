@@ -9,12 +9,14 @@ import { MIXER_PROFILES, type ShowMixer } from '../../../shared/mixers/mixers.js
 import { MEMORY_NAME_MAX_LENGTH, type SceneSummary } from '../../../shared/console/memories.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';
 import type { VideoOutputConfig } from '../../../shared/video/video.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { memoryCode } from './memory-text.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 async function removeScene(scene: SceneSummary, usedBy: number): Promise<boolean> {
     const message = usedBy > 0
@@ -108,4 +110,5 @@ function buildSceneDialog(scene: SceneSummary, usedBy: number, mixers: ShowMixer
     dialog.onCancel(() => dialog.close());
     dialog.open();
     name.focus();
+    lockDialog(dialog, lockKeys.scene(scene.id), [cancel]);
 }

@@ -7,11 +7,13 @@
 import { Dialog, Key, Label, ListItem, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MAX_GROUP_NUMBER, type FixtureGroup } from '../../../shared/patch/groups.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { categoryIcon } from '../../fixtures/fixture-icons.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 /**
  * Opens the editor of a group.
@@ -94,6 +96,9 @@ export function openGroupEditor(group: FixtureGroup | null, fixtures: readonly P
     dialog.onCancel(() => dialog.close());
     dialog.open();
     name.focus();
+    if (group !== null) {
+        lockDialog(dialog, lockKeys.group(group.id), [cancel]);
+    }
 }
 
 /**

@@ -8,6 +8,7 @@
 import { Dialog, Key, Stack } from '../../../shared/framework/ts/index.js';
 import type { FixtureDefinition } from '../../../shared/fixtures/fixture-definition.js';
 import { validateFixture } from '../../../shared/fixtures/validate-fixture.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { libraryCheckbox } from '../../dialogs/library-choice.js';
 import { showError } from '../../dialogs/show-error.js';
@@ -19,6 +20,7 @@ import { FixtureDraft } from './fixture-draft.js';
 import { GeneralPanel } from './general-panel.js';
 import { ModesPanel } from './modes-panel.js';
 import { PhysicalPanel } from './physical-panel.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 // Problems shown at most, the first ones are enough to fix the definition
 const MAX_ISSUES = 8;
@@ -82,4 +84,7 @@ export function openFixtureEditor(source: FixtureDefinition | null, previousId?:
     dialog.onCancel(() => void cancel());
     dialog.open();
     general.focus();
+    if (previousId !== undefined) {
+        lockDialog(dialog, lockKeys.definition(previousId), [cancelKey]);
+    }
 }

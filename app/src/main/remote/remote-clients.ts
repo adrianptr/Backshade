@@ -19,6 +19,8 @@ import type { WebSocketConnection } from './websocket';
 export const SESSION_ENDED = 4001;
 
 interface Client {
+    /** Key of the connection, for the edit locks */
+    id: string;
     connection: WebSocketConnection;
     token: string;
     held: HeldControls;
@@ -33,6 +35,7 @@ export class RemoteClients {
     private readonly router: RequestRouter;
     private readonly auth: RemoteAuth;
     private readonly clients = new Set<Client>();
+    private nextId = 1;
 
     constructor(router: RequestRouter, bus: EventBus, auth: RemoteAuth) {
         this.router = router;
@@ -61,7 +64,7 @@ export class RemoteClients {
 
     /** Adds a connection of a client with a valid session */
     add(connection: WebSocketConnection, token: string): void {
-        const client: Client = { connection, token, held: new HeldControls(), waiting: null, wrongPins: 0, changing: false };
+        const client: Client = { id: `remote:${this.nextId++}`, connection, token, held: new HeldControls(), waiting: null, wrongPins: 0, changing: false };
         this.clients.add(client);
         connection.onMessage((text) => void this.receive(client, text));
         connection.onClose(() => {
@@ -71,6 +74,7 @@ export class RemoteClients {
             for (const release of client.held.releases()) {
                 void this.router.handle({ type: 'request', id: 0, ...release }, { transport: 'internal' });
             }
+            this.router.clientGone(client.id);
         });
     }
 
@@ -119,7 +123,7 @@ export class RemoteClients {
         }
         // Followed before it runs: a disconnection while it runs releases it too
         client.held.follow(message.method, message.params);
-        const response = await this.router.handle(message, { transport: 'remote' });
+        const response = await this.router.handle(message, { transport: 'remote', client: client.id });
         client.connection.send(JSON.stringify(response));
         if (changing) {
             client.changing = false;

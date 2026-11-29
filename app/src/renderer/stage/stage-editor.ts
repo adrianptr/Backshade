@@ -1,7 +1,8 @@
 /**
  * Editor of the stage of the open show: the toolbar, what can be added on
  * the left, the 3D view and the selected object on the right. It follows the
- * patch and the access of the operator.
+ * patch and the access of the operator. The setup holds the edit lock of the
+ * stage: while another operator has it, the stage is only watched here.
  */
 
 import { ChoiceKeys, Key, Label, Spacer, Stack } from '../../shared/framework/ts/index.js';
@@ -11,9 +12,12 @@ import { isScreenModel, screenWidth, type StageScreen } from '../../shared/stage
 import type { StageObject } from '../../shared/stage/stage.js';
 import type { VideoOutputConfig } from '../../shared/video/video.js';
 import type { PatchEntry } from '../../shared/transport/engine-api.js';
+import { lockKeys } from '../../shared/locks/edit-locks.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { engine } from '../transport/engine.js';
+import { lockText } from '../show/edit-lock.js';
+import { LockKeeper } from '../show/lock-keeper.js';
 import { editCustomModel, importCustomModel } from './custom-model-actions.js';
 import { useCustomModels } from './custom-models.js';
 import { defaultModel } from './default-model.js';
@@ -61,7 +65,12 @@ export class StageEditor extends Stack {
     private loading = false;
     private readonly liveBar: StageLiveBar;
     private mode: StageMode = 'setup';
+    /** The operator may change the stage, and holds its lock */
     private editable = false;
+    /** The operator may change the stage */
+    private allowed = false;
+    private shown = false;
+    private readonly lock = new LockKeeper(lockKeys.stage(), () => this.followLock());
     /** Personal library of imported models */
     private libraryModels: CustomModel[] = [];
     private camera: StageCamera = 'free';
@@ -100,6 +109,7 @@ export class StageEditor extends Stack {
         });
         modes.onChange((mode) => this.setStageMode(mode));
         this.track(() => this.live.stop());
+        this.track(() => this.lock.dispose());
         this.track(engine().on('fixtures.changed', () => this.live.forgetDefinitions()));
 
         const cameras = new ChoiceKeys<StageCamera>({
@@ -162,19 +172,36 @@ export class StageEditor extends Stack {
     }
 
     setEditable(editable: boolean): void {
-        this.editable = editable;
-        this.handles.setEditable(editable && this.mode === 'setup');
+        this.allowed = editable;
+        this.wantLock();
+    }
+
+    /** The lock is wanted while the stage is set up by an operator who may change it */
+    private wantLock(): void {
+        this.lock.want(this.allowed && this.shown && this.mode === 'setup');
+        this.followLock();
+    }
+
+    private followLock(): void {
+        this.editable = this.allowed && this.lock.held;
+        this.handles.setEditable(this.editable && this.mode === 'setup');
+        const holder = this.lock.holder;
+        this.readOnly.setText(holder === null ? t('stage.readOnly') : lockText(holder));
         this.render();
     }
 
     /** Stops the live view, when the editor is not shown */
     suspend(): void {
+        this.shown = false;
+        this.wantLock();
         this.live.stop();
         this.screens.setLive(false);
     }
 
     /** Takes the live view up again, if it was chosen */
     resume(): void {
+        this.shown = true;
+        this.wantLock();
         if (this.mode === 'live') {
             this.live.start();
             this.screens.setLive(true);
@@ -184,7 +211,7 @@ export class StageEditor extends Stack {
     private setStageMode(mode: StageMode): void {
         this.mode = mode;
         this.handles.select(null);
-        this.handles.setEditable(this.editable && mode === 'setup');
+        this.wantLock();
         if (mode === 'live') {
             this.live.start();
         } else {
@@ -379,7 +406,8 @@ export class StageEditor extends Stack {
             mounted: objects.some((object) => object.id === selected?.hungOn && selected !== null && edits.topOf(object, this.models) !== null
                 && Math.abs(selected.position[0] - object.position[0]) < 0.01 && Math.abs(selected.position[2] - object.position[2]) < 0.01)
         });
-        this.readOnly.element.hidden = this.editable || this.mode === 'live';
+        // Not said while the lock is still being asked
+        this.readOnly.element.hidden = this.editable || this.mode === 'live' || (this.allowed && this.lock.holder === null);
         this.modeKeys.element.hidden = !editing;
         this.undoKey.element.hidden = !editing;
         this.redoKey.element.hidden = !editing;

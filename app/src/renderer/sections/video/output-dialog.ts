@@ -6,10 +6,12 @@
 
 import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MAX_VIDEO_LAYERS, type VideoOutputConfig } from '../../../shared/video/video.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 export async function openOutputDialog(output: VideoOutputConfig): Promise<void> {
     let displays;
@@ -93,5 +95,6 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
     dialog.addActions(remove, cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    lockDialog(dialog, lockKeys.video(output.id), [cancel]);
     name.focus();
 }

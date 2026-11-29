@@ -22,11 +22,13 @@ import {
 } from '../../../shared/patch/matrix.js';
 import { MAX_FIXTURE_NUMBER, MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import type { MatrixEntry, MatrixRequest } from '../../../shared/transport/engine-api.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import type { PatchRow } from './patch-rows.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 async function removeMatrix(matrix: MatrixEntry): Promise<boolean> {
     const choice = await askChoice(t('matrix.removeTitle'), t('matrix.removeConfirm', { name: matrix.name }), [
@@ -158,5 +160,8 @@ export function openMatrixDialog(matrix: MatrixEntry | null, rows: readonly Patc
     dialog.addActions(cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    if (matrix !== null) {
+        lockDialog(dialog, lockKeys.matrix(matrix.id), [cancel]);
+    }
     name.focus();
 }

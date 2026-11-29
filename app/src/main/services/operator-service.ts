@@ -78,7 +78,7 @@ export function registerOperatorService(router: RequestRouter, bus: EventBus, se
         }
     });
 
-    router.setGuard((method, context) => {
+    router.addGuard((method, context) => {
         if (context.transport === 'internal') {
             return;
         }

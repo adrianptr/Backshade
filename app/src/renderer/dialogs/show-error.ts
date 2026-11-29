@@ -43,6 +43,7 @@ const MESSAGES: Record<string, TextKey> = {
     'show-open': 'errors.showOpen',
     'master-only': 'errors.masterOnly',
     'output-taken': 'errors.outputTaken',
+    'object-locked': 'errors.objectLocked',
     'pin-locked': 'errors.pinLocked',
     'invalid-pin': 'errors.invalidPin',
     'pin-in-use': 'errors.pinInUse',

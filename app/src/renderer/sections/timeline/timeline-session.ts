@@ -2,6 +2,8 @@
  * Editing session of a timeline in this window: the timeline being
  * changed, undo and redo of every change, and the save to the engine. A
  * change of another window replaces the timeline and keeps the history.
+ * Nothing changes while the window may not edit it (another operator holds
+ * its edit lock).
  */
 
 import { Emitter, type Unsubscribe } from '../../../shared/framework/ts/index.js';
@@ -17,9 +19,14 @@ export class TimelineSession {
     private readonly undoStack: string[] = [];
     private readonly redoStack: string[] = [];
     private readonly changes = new Emitter<Timeline>();
+    private readonly editable: () => boolean;
 
-    constructor(timeline: Timeline) {
+    /**
+     * @param editable - This window may change the timeline now
+     */
+    constructor(timeline: Timeline, editable: () => boolean) {
         this.current = timeline;
+        this.editable = editable;
     }
 
     get timeline(): Timeline {
@@ -44,6 +51,9 @@ export class TimelineSession {
      * @param change - Changes a copy of the timeline
      */
     edit(change: (timeline: Timeline) => void): void {
+        if (!this.editable()) {
+            return;
+        }
         const before = JSON.stringify(this.current);
         const next = JSON.parse(before) as Timeline;
         change(next);
@@ -59,6 +69,9 @@ export class TimelineSession {
     }
 
     undo(): void {
+        if (!this.editable()) {
+            return;
+        }
         const previous = this.undoStack.pop();
         if (previous !== undefined) {
             this.redoStack.push(JSON.stringify(this.current));
@@ -67,6 +80,9 @@ export class TimelineSession {
     }
 
     redo(): void {
+        if (!this.editable()) {
+            return;
+        }
         const next = this.redoStack.pop();
         if (next !== undefined) {
             this.undoStack.push(JSON.stringify(this.current));

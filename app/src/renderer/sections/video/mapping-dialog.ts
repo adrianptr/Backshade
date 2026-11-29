@@ -11,6 +11,7 @@ import { CORNER_MARGIN, FULL_CORNERS, FULL_CROP, MAX_SURFACES, MESH_POINTS, homo
 import { mappingOf, type OutputMapping } from '../../../shared/video/mapping-preset.js';
 import type { OutputComposition, ShowVideo, VideoOutputConfig } from '../../../shared/video/video.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
@@ -22,6 +23,7 @@ import { MappingPresets } from './mapping-presets.js';
 import { EMPTY_OVERLAY, MappingStage } from './mapping-stage.js';
 import { surfaceOverlay, surfacePoints, type MappingHandles } from './mapping-surface-overlay.js';
 import { mappingViewBar } from './mapping-view-bar.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 /** Corners of a new surface: smaller than the output and a little aside of the one before */
 function newCorners(index: number): MappingSurface['corners'] {
@@ -348,6 +350,7 @@ function show(output: VideoOutputConfig, current: { mapping: OutputMapping; pres
     dialog.onCancel(() => finish(false));
     refresh();
     dialog.open();
+    lockDialog(dialog, lockKeys.video(output.id), [cancel]);
     // The size of the picture is known once the dialog is shown
     view.show(composition?.program ?? [], 0);
 }

@@ -8,11 +8,13 @@ import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '
 import { UNIVERSE_SIZE } from '../../../shared/fixtures/fixture-definition.js';
 import { MAX_FIXTURE_NUMBER, MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import type { FixtureModeSummary, PatchEntry } from '../../../shared/transport/engine-api.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { entryFixture } from './patch-text.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 /**
  * Modes of the definition of a fixture; only its own mode if the definition is missing.
@@ -108,5 +110,6 @@ export async function openEditFixture(entry: PatchEntry): Promise<void> {
     dialog.addActions(remove, cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    lockDialog(dialog, lockKeys.fixture(entry.id), [cancel]);
     name.focus();
 }

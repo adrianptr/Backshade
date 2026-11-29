@@ -14,11 +14,13 @@ import {
     type OutputUniverse
 } from '../../../shared/output/output-config.js';
 import type { ArtNetNodeInfo } from '../../../shared/transport/engine-api.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { outputState } from '../../output/output-store.js';
 import { engine } from '../../transport/engine.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 type YesNo = 'on' | 'off';
 
@@ -136,4 +138,5 @@ export function openUniverseDialog(destination: OutputUniverse, configured: bool
     dialog.addActions(reset, cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    lockDialog(dialog, lockKeys.universe(destination.universe), [cancel]);
 }

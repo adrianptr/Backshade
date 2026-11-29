@@ -39,6 +39,8 @@ import { registerTimelineService } from '../services/timeline-service';
 import { registerUploadService } from '../services/upload-service';
 import { registerMixerService } from '../services/mixer-service';
 import { registerMidiService } from '../services/midi-service';
+import { registerLockService } from '../services/lock-service';
+import { machineIdentity } from '../session/machine';
 import { registerWindowService } from '../services/window-service';
 import { ShowSession } from '../shows/show-session';
 import { EventBus } from '../transport/event-bus';
@@ -89,6 +91,7 @@ export function startEngine(): void {
         output: output.engine, desk, groups: groupLevels.levels, matrices: live, player, cues, timeline: timelinePlayer, video, timers: videoRuntime.timers, audio
     });
     const remoteAccess = registerRemoteService(router, bus, operators, registerUploadService(router, bus, session), sessions.master, () => session.summary()?.name ?? null);
+    registerLockService(router, bus, session, operators, (context) => context.node === undefined ? machineIdentity().name : sessions.master.machineName(context.node));
     registerRemoteViewService(router);
     registerStageService(router, bus, session);
 

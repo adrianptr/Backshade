@@ -7,10 +7,12 @@
 
 import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { MIXER_MODELS, MIXER_PROFILES, NUMBER_PLACEHOLDER, newMixer, type MixerModel, type ShowMixer } from '../../../shared/mixers/mixers.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 type YesNo = 'yes' | 'no';
 
@@ -157,5 +159,8 @@ export function openMixerDialog(mixer: ShowMixer | null, number: number): void {
     dialog.addActions(...(mixer === null ? [] : [remove]), cancel, apply);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    if (mixer !== null) {
+        lockDialog(dialog, lockKeys.mixer(mixer.id), [cancel]);
+    }
     name.focus();
 }

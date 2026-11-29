@@ -8,6 +8,7 @@
 import type { HeldMemory } from '../session/hardware.js';
 import type { OutputProblem } from '../session/replica.js';
 import type { SessionActivity, SessionState } from '../session/session.js';
+import type { EditLock, LockAnswer } from '../locks/edit-locks.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
@@ -586,6 +587,12 @@ export interface EngineMethods {
     'session.leave': { params: undefined; result: SessionState };
     /** Node: tries again a copy of the show that failed */
     'session.retryCopy': { params: undefined; result: SessionState };
+    /** Edit lock of an object opened in an editor (needs its section editable); taken, or who holds it */
+    'locks.take': { params: { key: string }; result: LockAnswer };
+    /** Releases a lock of this connection; without a key, all of them */
+    'locks.release': { params: { key?: string }; result: undefined };
+    /** Edit locks held now */
+    'locks.list': { params: undefined; result: EditLock[] };
     'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.savePreset': { params: { id: string; preset: MappingPreset }; result: undefined };
@@ -799,6 +806,8 @@ export interface EngineEvents {
     'session.outputProblem': { problem: OutputProblem; detail: string };
     /** Another machine of the session changed the show */
     'session.activity': { activity: SessionActivity };
+    /** The edit locks changed */
+    'locks.changed': { locks: EditLock[] };
     'video.changed': Record<string, never>;
     /** MIDI ports or learn changed */
     'midi.stateChanged': { state: MidiState };

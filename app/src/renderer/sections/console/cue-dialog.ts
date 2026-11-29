@@ -6,11 +6,13 @@
 import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { CUE_NOTE_MAX_LENGTH, CUE_NUMBER_LIMITS, type Cue, type SceneSummary } from '../../../shared/console/memories.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';
+import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { formatCue } from './cue-text.js';
 import { memoryCode } from './memory-text.js';
+import { lockDialog } from '../../show/edit-lock.js';
 
 /**
  * Optional time: a choice between "from the scene" (or "manual") and a typed value.
@@ -88,5 +90,6 @@ export function openCueDialog(cue: Cue, scenes: readonly SceneSummary[]): void {
     dialog.addActions(remove, cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
+    lockDialog(dialog, lockKeys.cue(cue.id), [cancel]);
     note.focus();
 }

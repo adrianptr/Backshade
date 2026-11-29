@@ -94,7 +94,10 @@ export function registerSessionService(
             return JSON.stringify(refused);
         }
         controls.follow(message.method, message.params);
-        return JSON.stringify(await router.handle(message, { transport: 'node', operatorId, node: nodeId }));
+        // The connection of the node that asks: its window, or one of its remote clients
+        const own = (message as { client?: unknown }).client;
+        const client = `node:${nodeId}${typeof own === 'string' && own.length <= 64 ? `/${own}` : ''}`;
+        return JSON.stringify(await router.handle(message, { transport: 'node', operatorId, node: nodeId, client }));
     };
     const master: SessionMaster = new SessionMaster({
         show: showName,
@@ -111,6 +114,7 @@ export function registerSessionService(
                 void router.handle({ type: 'request', id: 0, ...release }, { transport: 'internal' });
             }
             held.delete(nodeId);
+            router.clientGone(`node:${nodeId}`);
         },
         remember: (showId, memory) => {
             const all = readSettings().masterHeld;
@@ -447,7 +451,13 @@ export function registerSessionService(
                 return { ...response, result: ownHardware(masterOutput) };
             });
         }
-        return isLocalMethod(method) ? null : node.request(method, params, id);
+        return isLocalMethod(method) ? null : node.request(method, params, id, context.client);
+    });
+    // A window or a remote client of this node that goes away releases its locks on the master
+    router.onClientGone((client) => {
+        if (node.state !== null && !node.state.lost && !client.startsWith('node:')) {
+            void node.request('locks.release', {}, 0, client);
+        }
     });
     operators.setBusy((id) => master.holds(id));
 
