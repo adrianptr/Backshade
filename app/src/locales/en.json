@@ -1121,7 +1121,8 @@
       "usbConnected": "Connected",
       "usbMissing": "Not connected",
       "usbError": "Error: {error}",
-      "usbDisabled": "Not sent"
+      "usbDisabled": "Not sent",
+      "destinationHint": "The Art-Net destination is chosen in the hardware map of this computer."
     },
     "deskConsole": {
       "presetA": "Preset A",
@@ -1822,6 +1823,20 @@
         "direction": "Direction",
         "redundancy": "Redundancy"
       }
+    },
+    "hardware": {
+      "title": "Hardware map of this computer",
+      "player": "Audio player",
+      "video": "Video outputs",
+      "audio": "Audio outputs",
+      "universes": "Universes (Art-Net)",
+      "mixers": "Mixers",
+      "missing": "Saved device not connected",
+      "change": "Change",
+      "none": "This project has no outputs to assign yet.",
+      "neededTitle": "Assign the hardware",
+      "neededText": "This project has no hardware map on this computer: check where each output goes before going on.",
+      "confirm": "Confirm"
     }
   }
 }

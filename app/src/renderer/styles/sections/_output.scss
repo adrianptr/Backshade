@@ -130,3 +130,7 @@
     min-height: space(48);
     padding: space(4) space(12);
 }
+
+.hardware-row > .label:first-child {
+    min-width: calc(#{space(64)} * 2);
+}

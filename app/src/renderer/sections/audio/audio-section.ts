@@ -13,7 +13,6 @@ import {
     LinearSlider,
     Panel,
     ReadoutDisplay,
-    SelectField,
     Spacer,
     Stack,
     create,
@@ -37,7 +36,6 @@ export class AudioSection extends Stack {
     private readonly bar: HTMLDivElement;
     private readonly pause: Key;
     private readonly volume: LinearSlider;
-    private readonly device: SelectField<string>;
     private readonly advance: ChoiceKeys<'no' | 'yes'>;
     private readonly list = new Stack({ classes: ['audio-playlist'] });
     private readonly empty: Label;
@@ -72,8 +70,6 @@ export class AudioSection extends Stack {
 
         this.volume = new LinearSlider({ label: t('audio.volume'), value: 1 });
         this.volume.onChange((volume) => void engine().request('audio.setPlayer', { volume }).catch(showError));
-        this.device = new SelectField<string>({ label: t('audio.output'), options: [{ value: '', label: t('audio.defaultOutput') }], value: '' });
-        this.device.onChange((device) => void engine().request('audio.setPlayer', { device }).catch(showError));
         this.advance = new ChoiceKeys<'no' | 'yes'>({
             label: t('audio.autoAdvance'),
             options: [{ value: 'no', label: t('matrix.snakeNo') }, { value: 'yes', label: t('matrix.snakeYes') }],
@@ -92,7 +88,7 @@ export class AudioSection extends Stack {
                 gap: 8,
                 align: 'end',
                 wrap: true,
-                children: [previous, play, this.pause, stop, next, new Spacer(), new Stack({ gap: 8, classes: ['audio-volume'], children: [new Label({ text: t('audio.volume'), size: 'small' }), this.volume] }), this.device, this.advance]
+                children: [previous, play, this.pause, stop, next, new Spacer(), new Stack({ gap: 8, classes: ['audio-volume'], children: [new Label({ text: t('audio.volume'), size: 'small' }), this.volume] }), this.advance]
             })
         );
 
@@ -119,17 +115,7 @@ export class AudioSection extends Stack {
         this.track(engine().on('audio.changed', () => void this.load()));
         this.track(engine().on('audio.stateChanged', ({ state }) => this.applyState(state)));
         void this.load();
-        void this.loadDevices();
         void engine().request('audio.getState').then((state) => this.applyState(state)).catch(showError);
-    }
-
-    private async loadDevices(): Promise<void> {
-        try {
-            const devices = await engine().request('audio.listDevices');
-            this.device.setOptions([{ value: '', label: t('audio.defaultOutput') }, ...devices.map((item) => ({ value: item.id, label: item.label || item.id }))], this.audio.device);
-        } catch (error) {
-            await showError(error);
-        }
     }
 
     private async load(): Promise<void> {
@@ -140,7 +126,6 @@ export class AudioSection extends Stack {
             return;
         }
         this.volume.setValue(this.audio.volume);
-        this.device.setValue(this.audio.device);
         this.advance.setValue(this.audio.autoAdvance ? 'yes' : 'no');
         this.build();
     }

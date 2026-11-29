@@ -32,6 +32,7 @@ import type { MatrixSegment, PatchedMatrix } from '../patch/matrix.js';
 import type { MatrixEffect } from '../patch/matrix-effect.js';
 import type { PatchedFixture } from '../patch/patch.js';
 import type { MediaKind } from '../show/media-kinds.js';
+import type { HardwareMap } from '../hardware/hardware-map.js';
 import type { ProjectContext } from '../show/contexts.js';
 import type { OperatorProfile, OperatorState } from '../show/operators.js';
 import type { ImportCatalog, ImportChoice, ImportResult } from '../show/show-import.js';
@@ -682,6 +683,10 @@ export interface EngineMethods {
     'cues.setNext': { params: { id: string }; result: CueStackState };
 
 
+    /** Hardware map of the open show on this computer; needed: it has none yet and the show uses hardware */
+    'hardware.getMap': { params: undefined; result: { map: HardwareMap; needed: boolean } };
+    /** Saves the hardware map of the open show on this computer */
+    'hardware.setMap': { params: { map: HardwareMap }; result: { map: HardwareMap; needed: boolean } };
     /** Recent shows, most recent first */
     'recent.list': { params: undefined; result: RecentShow[] };
     /** Removes a show from the recent shows */
@@ -753,6 +758,8 @@ export interface EngineEvents {
     'show.changed': { show: ShowSummary | null };
     /** The media of the open show have changed */
     'media.changed': Record<string, never>;
+    /** The hardware map of this computer changed, or another show was opened */
+    'hardware.changed': Record<string, never>;
     /** The list of recent shows has changed */
     'recent.changed': Record<string, never>;
     /** The fixture library has changed */

@@ -75,7 +75,7 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
         // A project without lights sends nothing: its patch stays, unused
         engine.setContent(!session.covers('lights')
             ? null
-            : { patch: session.patch(), output: session.output(), lookup: (id) => library.find(id)?.definition });
+            : { patch: session.patch(), output: session.output(), places: session.hardwareMap().universes, lookup: (id) => library.find(id)?.definition });
         stateChanged();
     };
     session.onContentChange((part) => {

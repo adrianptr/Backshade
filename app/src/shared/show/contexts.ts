@@ -28,7 +28,8 @@ const SECTION_CONTEXTS: Record<OperatorSection, readonly ProjectContext[]> = {
     audio: ['audio'],
     video: ['video'],
     timeline: ['direction'],
-    output: ['lights', 'audio'],
+    // The hardware map of every context is here
+    output: [],
     media: ['lights', 'audio', 'video'],
     virtualConsole: []
 };

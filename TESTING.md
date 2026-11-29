@@ -139,6 +139,12 @@ How to use it:
 - [ ] Without Lights nothing is sent on Art-Net and USB; without Video the output windows close.
 - [ ] A show saved before this version opens as Lights, Audio and Video.
 
+## 11b. Hardware map
+
+- [ ] A project opened on another computer asks to assign screens, audio devices, universes and mixers before going on; confirmed, it does not ask again; closing from the dialog leaves the project.
+- [ ] I/O section: changing screen, window, audio device, universe destination or mixer address takes effect at once on real hardware and does not mark the project unsaved; a saved device not connected is shown as missing.
+- [ ] The same project copied on two computers keeps two different maps.
+
 ## 12. Operators
 
 - [ ] A new show always asks for its first operator and their PIN; it asks for the PIN at every opening, on the computer and in every tab of a browser.

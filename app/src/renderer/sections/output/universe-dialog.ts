@@ -1,7 +1,8 @@
 /**
- * Art-Net destination of a universe: sent or not, Port-Address, broadcast
- * or unicast to the addresses of the nodes, which can be found with an
- * ArtPoll search. Applying saves the destination in the show.
+ * Dialogs of a universe: whether the project sends it, and the Art-Net
+ * destination from this computer (Port-Address, broadcast or unicast to the
+ * addresses of the nodes, which can be found with an ArtPoll search), part
+ * of the hardware map.
  */
 
 import { ChoiceKeys, Dialog, Key, Label, ListItem, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
@@ -18,6 +19,7 @@ import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
+import type { UniverseDestination } from '../../../shared/hardware/hardware-map.js';
 import { outputState } from '../../output/output-store.js';
 import { engine } from '../../transport/engine.js';
 import { lockDialog } from '../../show/edit-lock.js';
@@ -37,16 +39,40 @@ function parseTargets(text: string): string[] | null {
 }
 
 /**
- * Opens the destination of a universe.
+ * Opens a universe of the project: sent or not.
  */
 export function openUniverseDialog(destination: OutputUniverse, configured: boolean): void {
-    const dialog = new Dialog({ title: t('output.universeTitle', { number: destination.universe }), size: 'wide' });
-
+    const dialog = new Dialog({ title: t('output.universeTitle', { number: destination.universe }) });
     const enabled = new ChoiceKeys<YesNo>({
         label: t('output.enabled'),
         options: [{ value: 'on', label: t('output.on') }, { value: 'off', label: t('output.off') }],
         value: destination.enabled ? 'on' : 'off'
     });
+    dialog.append(enabled, new Label({ text: t('output.destinationHint'), tone: 'secondary', size: 'small' }));
+
+    const reset = new Key({ label: t('output.resetDefault') });
+    reset.setDisabled(!configured);
+    reset.onPress(() => {
+        void engine().request('output.resetUniverse', { universe: destination.universe }).then(() => dialog.close()).catch(showError);
+    });
+    const cancel = new Key({ label: t('common.cancel') });
+    const applyKey = new Key({ label: t('common.apply'), state: 'active' });
+    cancel.onPress(() => dialog.close());
+    applyKey.onPress(() => void engine().request('output.updateUniverse', { universe: destination.universe, enabled: enabled.value === 'on' })
+        .then(() => dialog.close()).catch(showError));
+    dialog.addActions(reset, cancel, applyKey);
+    dialog.onCancel(() => dialog.close());
+    dialog.open();
+    lockDialog(dialog, lockKeys.universe(destination.universe), [cancel]);
+}
+
+/**
+ * Opens the Art-Net destination of a universe from this computer.
+ * @param save - Called with the destination chosen
+ */
+export function openDestinationDialog(universe: number, destination: UniverseDestination, save: (next: UniverseDestination) => void): void {
+    const dialog = new Dialog({ title: t('output.universeTitle', { number: universe }), size: 'wide' });
+
     const portAddress = new NumberField({ label: t('output.portAddress'), value: destination.portAddress, min: 0, max: MAX_PORT_ADDRESS });
     const hint = new Label({ text: portAddressHint(destination.portAddress), tone: 'secondary', size: 'small' });
     portAddress.onChange((value) => hint.setText(portAddressHint(value)));
@@ -104,7 +130,7 @@ export function openUniverseDialog(destination: OutputUniverse, configured: bool
         void engine().request('output.discover').then(showNodes).catch(showError).finally(() => discover.setDisabled(false));
     });
 
-    dialog.append(enabled, new Stack({ gap: 8, children: [portAddress, hint] }), transport, unicast);
+    dialog.append(new Stack({ gap: 8, children: [portAddress, hint] }), transport, unicast);
 
     const apply = async (): Promise<void> => {
         const list = parseTargets(targets.value);
@@ -112,31 +138,15 @@ export function openUniverseDialog(destination: OutputUniverse, configured: bool
             await askChoice(t('errors.title'), t('output.invalidTargets'), [{ id: 'ok', label: t('common.ok'), primary: true }]);
             return;
         }
-        try {
-            await engine().request('output.updateUniverse', {
-                universe: destination.universe,
-                enabled: enabled.value === 'on',
-                portAddress: portAddress.value,
-                transport: transport.value,
-                targets: list
-            });
-            dialog.close();
-        } catch (error) {
-            await showError(error);
-        }
+        save({ portAddress: portAddress.value, transport: transport.value, targets: list });
+        dialog.close();
     };
 
-    const reset = new Key({ label: t('output.resetDefault') });
-    reset.setDisabled(!configured);
-    reset.onPress(() => {
-        void engine().request('output.resetUniverse', { universe: destination.universe }).then(() => dialog.close()).catch(showError);
-    });
     const cancel = new Key({ label: t('common.cancel') });
     const applyKey = new Key({ label: t('common.apply'), state: 'active' });
     cancel.onPress(() => dialog.close());
     applyKey.onPress(() => void apply());
-    dialog.addActions(reset, cancel, applyKey);
+    dialog.addActions(cancel, applyKey);
     dialog.onCancel(() => dialog.close());
     dialog.open();
-    lockDialog(dialog, lockKeys.universe(destination.universe), [cancel]);
 }

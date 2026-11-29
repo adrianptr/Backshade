@@ -11,6 +11,7 @@ import { confirmWindowClose, newShow, openShow, saveShow, saveShowAs } from '../
 import { currentShow, onShowChange } from '../show/show-store.js';
 import { engine } from '../transport/engine.js';
 import { SectionHost } from './section-host.js';
+import { startHardwareGate } from '../hardware/hardware-gate.js';
 import { startOperatorLock } from './operator-lock.js';
 import { SectionNavigation } from './section-navigation.js';
 import { StatusBar } from './status-bar.js';
@@ -38,6 +39,7 @@ export class AppShell extends Stack {
 
         this.applyShow(show);
         startOperatorLock();
+        startHardwareGate();
         this.track(onShowChange((next) => this.applyShow(next)));
         this.track(engine().on('app.closeRequested', () => void confirmWindowClose()));
         this.track(onShortcut('mod+s', () => void saveShow()));

@@ -91,6 +91,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'show.rename': OPERATOR,
     'show.updateSettings': OPERATOR,
     'show.setContexts': OPERATOR,
+    'hardware.setMap': OPERATOR,
     'template.saveCurrent': OPERATOR,
     'showImport.inspect': OPERATOR,
     'showImport.apply': OPERATOR,

@@ -8,6 +8,7 @@
  * of the workstation.
  */
 
+import { destinationOf, type UniverseDestination } from '../../shared/hardware/hardware-map';
 import { outputUniverse, type ShowOutput } from '../../shared/output/output-config';
 import type { ShowPatch } from '../../shared/patch/patch';
 import type { FixtureDefinition } from '../../shared/fixtures/fixture-definition';
@@ -23,6 +24,8 @@ import { DmxMixer } from './dmx-mixer';
 export interface OutputContent {
     patch: ShowPatch;
     output: ShowOutput;
+    /** Destinations of this computer, over those of the project */
+    places: Record<string, UniverseDestination>;
     lookup: (id: string) => FixtureDefinition | undefined;
 }
 
@@ -212,7 +215,7 @@ export class OutputEngine {
             if (!artNet.has(universe)) {
                 continue;
             }
-            const destination = outputUniverse(this.content.output, universe);
+            const destination = destinationOf(this.content.output, this.content.places, universe);
             const sequence = (this.sequences.get(universe) ?? 0) % 255 + 1;
             this.sequences.set(universe, sequence);
             const packet = artDmx(destination.portAddress, sequence, frame);

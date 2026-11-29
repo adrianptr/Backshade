@@ -9,6 +9,7 @@ import type { OpenShowResult } from '../../shared/transport/engine-api';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
 import { newOperator } from '../operators/new-operator';
 import type { OperatorSessionInfo } from './operator-service';
+import { currentHardwareMap } from './hardware-service';
 import { addRecentShow } from '../shows/recent-shows';
 import { missingFixtures } from '../patch/patch-editor';
 import { ARCHIVE_EXTENSIONS, packFolder, unpackArchive } from '../archive/backshade-archive';
@@ -62,6 +63,8 @@ export function registerShowService(router: RequestRouter, bus: EventBus, sessio
         const result = session.create(requireString(input, 'name'), folder, template.folder, TEMPLATE_ONLY_ENTRIES, operator, contexts);
         // Who creates the show is already its operator
         operators.signIn(context, operator.id, pin);
+        // A show made here uses the devices of this computer as its template proposes
+        session.setHardwareMap(currentHardwareMap(session));
         return remember(result);
     });
 

@@ -35,31 +35,20 @@ export function openMixerDialog(mixer: ShowMixer | null, number: number): void {
         options: MIXER_MODELS.map((value) => ({ value, label: mixerModelLabel(value) })),
         value: draft.model
     });
-    const host = new TextField({ label: t('mixers.host'), value: draft.host, maxLength: 253 });
-    const port = new NumberField({ label: t('mixers.port'), value: draft.port, min: 1, max: 65535 });
     const address = new TextField({ label: t('mixers.address'), value: draft.address, maxLength: 200 });
     const argument = new ChoiceKeys<YesNo>({
         label: t('mixers.numberArgument'),
         options: [{ value: 'no', label: t('matrix.snakeNo') }, { value: 'yes', label: t('matrix.snakeYes') }],
         value: draft.numberArgument ? 'yes' : 'no'
     });
-    // MIDI mixers: output port, channel and bank select
-    const midiDevice = new SelectField<string>({ label: t('mixers.midiDevice'), options: draft.midiDevice === '' ? [] : [{ value: draft.midiDevice, label: draft.midiDevice }], value: draft.midiDevice });
+    // MIDI mixers: channel and bank select (the port is in the hardware map)
     const midiChannel = new NumberField({ label: t('mixers.midiChannel'), value: draft.midiChannel, min: 1, max: 16 });
     const bankSelect = new ChoiceKeys<YesNo>({
         label: t('mixers.bankSelect'),
         options: [{ value: 'no', label: t('matrix.snakeNo') }, { value: 'yes', label: t('matrix.snakeYes') }],
         value: draft.bankSelect ? 'yes' : 'no'
     });
-    const midi = new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [midiDevice, midiChannel, bankSelect] });
-    const network = new Stack({ direction: 'row', gap: 8, wrap: true, children: [host, port] });
-    void engine().request('midi.getState').then((state) => {
-        const names = [...new Set(state.devices.filter((device) => device.kind === 'output').map((device) => device.name))];
-        if (draft.midiDevice !== '' && !names.includes(draft.midiDevice)) {
-            names.push(draft.midiDevice);
-        }
-        midiDevice.setOptions(names.map((name) => ({ value: name, label: name })), draft.midiDevice !== '' ? draft.midiDevice : names[0] ?? '');
-    }).catch(() => undefined);
+    const midi = new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [midiChannel, bankSelect] });
     const genericHint = new Label({ text: t('mixers.addressHint', { placeholder: NUMBER_PLACEHOLDER }), tone: 'secondary', size: 'small' });
     const modelHint = new Label({ text: '', tone: 'secondary', size: 'small' });
     const generic = new Stack({ gap: 8, children: [new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [address, argument] }), genericHint] });
@@ -72,11 +61,10 @@ export function openMixerDialog(mixer: ShowMixer | null, number: number): void {
         ...draft,
         name: name.value.trim() || draft.name,
         model: model.value,
-        host: host.value.trim(),
-        port: Math.round(port.value),
+        // A new mixer takes the usual port of its model; where it is comes from the hardware map
+        port: mixer === null ? MIXER_PROFILES[model.value].port : draft.port,
         address: address.value.trim().startsWith('/') ? address.value.trim() : draft.address,
         numberArgument: argument.value === 'yes',
-        midiDevice: midiDevice.value,
         midiChannel: Math.round(midiChannel.value),
         bankSelect: bankSelect.value === 'yes'
     });
@@ -84,15 +72,10 @@ export function openMixerDialog(mixer: ShowMixer | null, number: number): void {
         const profile = MIXER_PROFILES[model.value];
         generic.element.hidden = model.value !== 'osc';
         midi.element.hidden = model.value !== 'midi';
-        network.element.hidden = model.value === 'midi';
         modelHint.setText(model.value === 'osc' ? '' : t(`mixers.hints.${model.value as Exclude<MixerModel, 'osc'>}`, { first: profile.first, last: profile.last }));
         modelHint.element.hidden = model.value === 'osc';
     };
     model.onChange((value) => {
-        // The port follows the model while it is still the default of another model
-        if (MIXER_MODELS.some((item) => MIXER_PROFILES[item].port === port.value)) {
-            port.setValue(MIXER_PROFILES[value].port);
-        }
         testNumber.setValue(MIXER_PROFILES[value].first);
         showModel();
     });
@@ -126,7 +109,6 @@ export function openMixerDialog(mixer: ShowMixer | null, number: number): void {
 
     dialog.append(
         new Stack({ direction: 'row', gap: 8, wrap: true, children: [name, model] }),
-        network,
         midi,
         modelHint,
         generic,

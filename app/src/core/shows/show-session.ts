@@ -7,6 +7,8 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import { environment } from '../platform/environment';
+import { emptyHardwareMap, mapAudio, mapMixers, mapTimelines, mapVideo, type HardwareMap } from '../../shared/hardware/hardware-map';
+import { readHardwareMap, writeHardwareMap } from '../hardware/hardware-map-store';
 import type { ProjectContext } from '../../shared/show/contexts';
 import { SHOW_FOLDER_EXTENSION, type ShowDocument } from '../../shared/show/show-document';
 import type { ShowAudio } from '../../shared/audio/audio';
@@ -53,6 +55,9 @@ export class ShowSession {
     private readonly listener: ShowChangeListener;
     private autosaveTimer: NodeJS.Timeout | null = null;
     private readonly contentListeners: ContentChangeListener[] = [];
+
+    private map: HardwareMap | null = null;
+    private merged = new WeakMap<object, object>();
 
     constructor(listener: ShowChangeListener) {
         this.listener = listener;
@@ -124,6 +129,8 @@ export class ShowSession {
 
         this.closeQuietly();
         this.current = { folder, document, dirty: false };
+        this.map = readHardwareMap(document.id);
+        this.merged = new WeakMap();
         this.startAutosave();
         this.notify();
         this.notifyContent('all');
@@ -291,10 +298,10 @@ export class ShowSession {
     }
 
     /**
-     * Audio player and playlist of the open show.
+     * Audio player and playlist of the open show, with the devices of this computer.
      */
     audio(): ShowAudio {
-        return this.requireOpen().document.audio;
+        return this.mapped(this.requireOpen().document.audio, mapAudio);
     }
 
     /**
@@ -302,7 +309,7 @@ export class ShowSession {
      */
     setAudio(audio: ShowAudio): void {
         const show = this.requireOpen();
-        if (JSON.stringify(audio) === JSON.stringify(show.document.audio)) {
+        if (JSON.stringify(audio) === JSON.stringify(this.audio())) {
             return;
         }
         show.document = { ...show.document, audio };
@@ -315,7 +322,7 @@ export class ShowSession {
      * Video outputs of the open show.
      */
     video(): ShowVideo {
-        return this.requireOpen().document.video;
+        return this.mapped(this.requireOpen().document.video, mapVideo);
     }
 
     /**
@@ -323,7 +330,7 @@ export class ShowSession {
      */
     setVideo(video: ShowVideo): void {
         const show = this.requireOpen();
-        if (JSON.stringify(video) === JSON.stringify(show.document.video)) {
+        if (JSON.stringify(video) === JSON.stringify(this.video())) {
             return;
         }
         show.document = { ...show.document, video };
@@ -336,7 +343,7 @@ export class ShowSession {
      * External mixers of the open show.
      */
     mixers(): ShowMixers {
-        return this.requireOpen().document.mixers;
+        return this.mapped(this.requireOpen().document.mixers, mapMixers);
     }
 
     /**
@@ -344,7 +351,7 @@ export class ShowSession {
      */
     setMixers(mixers: ShowMixers): void {
         const show = this.requireOpen();
-        if (JSON.stringify(mixers) === JSON.stringify(show.document.mixers)) {
+        if (JSON.stringify(mixers) === JSON.stringify(this.mixers())) {
             return;
         }
         show.document = { ...show.document, mixers };
@@ -378,7 +385,44 @@ export class ShowSession {
      * Timelines of the open show.
      */
     timelines(): ShowTimelines {
-        return this.requireOpen().document.timelines;
+        return this.mapped(this.requireOpen().document.timelines, mapTimelines);
+    }
+
+    /** Hardware map of the open show on this computer, empty without one */
+    hardwareMap(): HardwareMap {
+        return this.map ?? emptyHardwareMap();
+    }
+
+    /** The open show has a hardware map on this computer */
+    get hasHardwareMap(): boolean {
+        return this.map !== null;
+    }
+
+    /**
+     * Sets the hardware map of the open show on this computer and saves it;
+     * the show itself does not change.
+     */
+    setHardwareMap(map: HardwareMap): void {
+        const show = this.requireOpen();
+        writeHardwareMap(show.document.id, map);
+        this.map = map;
+        this.merged = new WeakMap();
+        for (const part of ['output', 'video', 'audio', 'mixers', 'timelines'] as const) {
+            this.notifyContent(part);
+        }
+    }
+
+    /** A part of the show with this computer's map over it, computed once for each version */
+    private mapped<T extends object>(part: T, apply: (part: T, map: HardwareMap) => T): T {
+        if (this.map === null) {
+            return part;
+        }
+        let result = this.merged.get(part) as T | undefined;
+        if (result === undefined) {
+            result = apply(part, this.map);
+            this.merged.set(part, result);
+        }
+        return result;
     }
 
     /**
@@ -532,6 +576,8 @@ export class ShowSession {
     private closeQuietly(): void {
         this.stopAutosave();
         this.current = null;
+        this.map = null;
+        this.merged = new WeakMap();
     }
 
     private startAutosave(): void {

@@ -44,11 +44,6 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
         const height = new NumberField({ label: t('timeline.height'), value: track.height, min: TRACK_HEIGHT.min, max: TRACK_HEIGHT.max, unit: 'px' });
         const fields: Stack[] = [new Stack({ direction: 'row', gap: 8, wrap: true, children: [name, parent, height] })];
 
-        const device = new SelectField<string>({
-            label: t('audio.output'),
-            options: [{ value: '', label: t('audio.defaultOutput') }, ...context.devices.map((item) => ({ value: item.id, label: item.label || item.id }))],
-            value: track.device
-        });
         const volume = new LinearSlider({ label: t('audio.volume'), value: track.volume });
         const output = new SelectField<string>({
             label: t('timeline.videoOutput'),
@@ -78,7 +73,7 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
         if (track.kind === 'mixer') {
             fields.push(new Stack({ children: [mixer] }));
         } else if (track.kind === 'audio') {
-            fields.push(new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [device, new Stack({ gap: 8, classes: ['clip-dialog__slider'], children: [new Label({ text: t('audio.volume'), size: 'small' }), volume] })] }));
+            fields.push(new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [new Stack({ gap: 8, classes: ['clip-dialog__slider'], children: [new Label({ text: t('audio.volume'), size: 'small' }), volume] })] }));
         } else if (track.kind === 'mapping') {
             fields.push(new Stack({ children: [output] }));
         } else if (track.kind === 'video') {
@@ -111,7 +106,6 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
                 name: name.value.trim() || track.name,
                 parent: parent.value === '' ? null : parent.value,
                 height: Math.round(height.value / 8) * 8,
-                device: device.value,
                 volume: volume.value,
                 output: output.value,
                 layer: Number(layer.value),

@@ -1121,7 +1121,8 @@
       "usbConnected": "Collegata",
       "usbMissing": "Non collegata",
       "usbError": "Errore: {error}",
-      "usbDisabled": "Non inviata"
+      "usbDisabled": "Non inviata",
+      "destinationHint": "La destinazione Art-Net si sceglie nella mappa hardware di questo computer."
     },
     "deskConsole": {
       "presetA": "Preset A",
@@ -1822,6 +1823,20 @@
         "direction": "Regia",
         "redundancy": "Ridondanza"
       }
+    },
+    "hardware": {
+      "title": "Mappa hardware di questo computer",
+      "player": "Lettore audio",
+      "video": "Uscite video",
+      "audio": "Uscite audio",
+      "universes": "Universi (Art-Net)",
+      "mixers": "Mixer",
+      "missing": "Dispositivo salvato non collegato",
+      "change": "Modifica",
+      "none": "Questo progetto non ha ancora uscite da assegnare.",
+      "neededTitle": "Assegna l'hardware",
+      "neededText": "Questo progetto non ha una mappa hardware su questo computer: controlla dove va ogni uscita prima di continuare.",
+      "confirm": "Conferma"
     }
   }
 }

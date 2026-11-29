@@ -6,11 +6,13 @@
  * mixers with audio.
  */
 
-import { Stack } from '../../../shared/framework/ts/index.js';
+import { Panel, Stack } from '../../../shared/framework/ts/index.js';
 import type { PatchEntry } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';
 import { showCovers } from '../../show/operator-store.js';
 import { currentShow, onShowChange } from '../../show/show-store.js';
+import { HardwarePanel } from '../../hardware/hardware-panel.js';
+import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { MasterPanel } from './master-panel.js';
 import { MonitorPanel } from './monitor-panel.js';
@@ -26,10 +28,13 @@ export class OutputSection extends Stack {
     private readonly master = new MasterPanel();
     private readonly usb = new UsbPanel();
     private readonly mixers = new MixersPanel();
+    private readonly hardware = new Panel({ title: t('hardware.title') });
 
     constructor() {
         super({ gap: 12, classes: ['output-section'] });
+        this.hardware.append(new HardwarePanel());
         this.append(
+            this.hardware,
             new Stack({ direction: 'row', gap: 12, align: 'stretch', children: [this.master, new Stack({ gap: 12, classes: ['output-section__main'], children: [this.network, this.universes, this.usb, this.mixers] })] }),
             this.monitor
         );
@@ -44,6 +49,7 @@ export class OutputSection extends Stack {
         const open = currentShow() !== null;
         const lights = showCovers('lights');
         this.network.setShowOpen(open);
+        this.hardware.element.hidden = !open;
         this.master.element.hidden = !lights;
         this.network.element.hidden = !lights;
         this.usb.element.hidden = !lights;

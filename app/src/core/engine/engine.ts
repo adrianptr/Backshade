@@ -17,6 +17,7 @@ import { registerCueService } from '../services/cue-service';
 import { registerFileService } from '../services/file-service';
 import { registerFixtureService } from '../services/fixture-service';
 import { registerGridService } from '../services/grid-service';
+import { registerHardwareService } from '../services/hardware-service';
 import { registerGroupService } from '../services/group-service';
 import { startLocaleService } from '../services/locale-service';
 import { registerLockService } from '../services/lock-service';
@@ -90,6 +91,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, audio, mixers });
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timeline);
+    registerHardwareService(router, bus, session);
     registerRecentService(router, bus);
     registerTemplateService(router, bus, session);
     registerMediaService(router, bus, session);
