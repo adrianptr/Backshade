@@ -3230,7 +3230,6 @@
             "layer": 0,
             "target": null,
             "points": [],
-            "armed": false,
             "mixer": ""
           },
           {
@@ -3288,25 +3287,6 @@
             "layer": 0,
             "target": null,
             "points": [],
-            "armed": false,
-            "mixer": ""
-          },
-          {
-            "id": "70d7eafd-bbea-4f81-aa96-2941eceb0285",
-            "name": "Live take",
-            "kind": "light",
-            "parent": "f1",
-            "collapsed": false,
-            "muted": false,
-            "height": 64,
-            "clips": [],
-            "device": "",
-            "volume": 1,
-            "output": "",
-            "layer": 0,
-            "target": null,
-            "points": [],
-            "armed": true,
             "mixer": ""
           },
           {
@@ -3344,7 +3324,6 @@
                 1
               ]
             ],
-            "armed": false,
             "mixer": ""
           },
           {
@@ -3391,7 +3370,6 @@
             "layer": 0,
             "target": null,
             "points": [],
-            "armed": false,
             "mixer": ""
           },
           {
@@ -3431,7 +3409,6 @@
             "layer": 0,
             "target": null,
             "points": [],
-            "armed": false,
             "mixer": ""
           },
           {
@@ -3441,7 +3418,6 @@
             "parent": null,
             "collapsed": false,
             "muted": false,
-            "armed": false,
             "height": 64,
             "clips": [
               {
@@ -3486,7 +3462,6 @@
             "parent": null,
             "collapsed": false,
             "muted": false,
-            "armed": false,
             "height": 64,
             "clips": [
               {

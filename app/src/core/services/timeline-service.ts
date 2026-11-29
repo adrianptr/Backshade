@@ -16,9 +16,8 @@ import { TimelineAudio } from '../timeline/timeline-audio';
 import { TimelinePlayer } from '../timeline/timeline-player';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
-import { optionalBoolean, requireBoolean, requireChoice, requireNumber, requireObject, requireString } from '../transport/params';
+import { optionalBoolean, requireChoice, requireNumber, requireObject, requireString } from '../transport/params';
 import type { RequestRouter } from '../transport/request-router';
-import type { AudioEngine } from '../audio/audio-engine';
 import type { VideoEngine } from '../video/video-engine';
 import type { GroupLevelAccess } from './group-service';
 import type { MixerRecaller } from './mixer-service';
@@ -33,8 +32,6 @@ export interface TimelineTargets {
     desk: PresetDesk;
     output: OutputEngine;
     groupLevels: GroupLevelAccess;
-    /** Audio player, read by the recorder */
-    audio: AudioEngine;
     /** External mixers, recalled by the mixer tracks */
     mixers: MixerRecaller;
 }
@@ -64,26 +61,9 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
             scene: (id, level) => targets.memory.setLevel('scene', id, level)
         },
         onState: (state) => bus.emit('timeline.stateChanged', { state }),
-        live: {
-            memories: () => targets.memory.livePlaybacks(),
-            masters: () => ({ ...targets.desk.getState().masters, grand: targets.output.state().grandMaster }),
-            groups: () => targets.groupLevels.get(),
-            audio: () => targets.audio.voice(),
-            programs: () => targets.video.programs()
-        },
-        // A recorded pass is saved like an edit of the timeline (an unsaved change of the show)
-        onRecorded: (timeline) => {
-            if (session.summary() !== null && session.timelines().timelines.some((item) => item.id === timeline.id)) {
-                recorded = true;
-                update((timelines) => timelines.map((item) => item.id === timeline.id ? timeline : item));
-                recorded = false;
-            }
-        },
-        newId: () => randomUUID(),
         recallMixer: (mixer, number) => targets.mixers.recall({ mixer, number }),
         recallMapping: (output, preset) => targets.video.recallMapping(output, preset)
     });
-    let recorded = false;
     targets.memory.setClipTarget((id) => player.clipTarget(id));
     targets.memory.setTempoSource(() => player.tempo());
 
@@ -93,7 +73,7 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
             bus.emit('timeline.changed', {});
         } else if (part === 'timelines') {
             player.timelinesChanged();
-            bus.emit('timeline.changed', recorded ? { recorded: true } : {});
+            bus.emit('timeline.changed', {});
         }
     });
 
@@ -176,11 +156,6 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
         if (goMode !== undefined) {
             player.setGoMode(goMode);
         }
-        return player.state();
-    });
-
-    router.register('timeline.setRecording', (params) => {
-        player.setRecording(requireBoolean(requireObject(params), 'on'));
         return player.state();
     });
 

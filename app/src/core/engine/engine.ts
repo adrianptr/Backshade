@@ -88,7 +88,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const mixers = registerMixerService(router, bus, session, playback);
     const player = registerMemoryService(router, bus, session, desk, output.engine, matrices, audio, video, mixers);
     const cues = registerCueService(router, bus, session, player);
-    const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, audio, mixers });
+    const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, mixers });
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timeline);
     registerHardwareService(router, bus, session);

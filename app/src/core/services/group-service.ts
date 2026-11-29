@@ -16,10 +16,9 @@ import type { RequestRouter } from '../transport/request-router';
 /** Level of a group set by the engine (timeline automation) */
 export type GroupLevelSetter = (id: string, level: number) => void;
 
-/** Levels of the groups for the rest of the engine: set (timeline automation) and read (timeline recorder) */
+/** Levels of the groups for the rest of the engine: set by the timeline automation */
 export interface GroupLevelAccess {
     set: GroupLevelSetter;
-    get: () => Record<string, number>;
     /** The levels themselves, for the sessions */
     levels: GroupLevels;
 }
@@ -79,6 +78,5 @@ export function registerGroupService(router: RequestRouter, bus: EventBus, sessi
                 announce();
             }
         },
-        get: () => groups.get()
     };
 }

@@ -126,7 +126,6 @@ How to use it:
 - [ ] Audio clips show the waveform of the part of the file they play, also after trimming the start; long files (10 minutes and more) load without freezing the window.
 - [ ] Markers: added with the Marker key, the M key and a double click on the ruler; moved by dragging with snap; a press moves the playhead to them; renamed, moved and deleted from their dialog; undo and redo.
 - [ ] In go mode playback pauses exactly on a stop marker and Play continues from there.
-- [ ] Recording: with tracks armed and the record key on, play and use memory keys, cues, master and group faders, the audio player and Take on the video outputs; every action becomes a clip or a curve on the right armed track, with the right times and fades, and plays back the same; Undo removes the whole pass.
 - [ ] Recording over a loop adds a pass for every turn; recording with real controllers (MIDI faders, when available) gives smooth curves.
 - [ ] Markers panel: Go continues to the next stop, a second Go while playing does nothing; Back goes to the previous marker, playing or paused; a row moves the playhead; the next stop and the current marker follow the playhead during a whole show.
 
@@ -283,7 +282,7 @@ How to use it:
 - [ ] Mapping presets: recall from scenes, cues, grid keys and a mapping track during a show; the morph is smooth at the output resolution with videos playing, also with masks and edge blending changing.
 - [ ] Mapping editor on a real touch screen: two fingers zoom and move the picture, dragging points with a finger snaps as expected and can be turned off.
 - [ ] Pixel mapping on a real LED wall over Art-Net: colors, pixel order and smoothness, delay from the projected picture, with the output on and off; several matrices on the same output; a video input as source.
-- [ ] 3D stage: LED walls show the colored test image with number and size, setting up and live; projection screens stay white; video projectors are scenery.
+- [ ] 3D stage: LED walls show the broadcast style test pattern with number and size, circles round on every wall shape, setting up and live; projection screens stay white; video projectors are scenery.
 - [ ] Rear projection with a real fabric: the mirrored output reads right from the audience.
 
 ## 20a. Detached sections

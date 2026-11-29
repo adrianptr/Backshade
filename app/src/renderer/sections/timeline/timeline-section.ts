@@ -1,7 +1,7 @@
 /**
  * Timeline section: the timelines of the show, as in an audio workstation.
  * On top the choice of the timeline, the transport (start, stop, play,
- * record, loop, go mode), the time, bar and tempo displays, the snap and the
+ * loop, go mode), the time, bar and tempo displays, the snap and the
  * zoom; below the editor of the tracks and, beside it, the markers panel
  * with Go, Back and the list of the markers. Space plays or pauses, Delete
  * removes the selected clips, Ctrl+Z and Ctrl+Shift+Z undo and redo,
@@ -32,7 +32,6 @@ export class TimelineSection extends Stack {
     private readonly settings: Key;
     private readonly addTrack: SelectField<string>;
     private readonly play: Key;
-    private readonly record: Key;
     private readonly loopKey: Key;
     private readonly goKey: Key;
     private readonly time: ReadoutDisplay;
@@ -47,7 +46,7 @@ export class TimelineSection extends Stack {
     private session: TimelineSession | null = null;
     private editor: TimelineEditor | null = null;
     private timelines: Timeline[] = [];
-    private state: TimelineState = { timeline: null, playing: false, position: 0, sentAt: 0, loop: null, recording: false, goMode: false };
+    private state: TimelineState = { timeline: null, playing: false, position: 0, sentAt: 0, loop: null, goMode: false };
     private context: EditorContext = EMPTY_CONTEXT;
     private frame = 0;
     /** Edit lock of the timeline shown */
@@ -89,19 +88,17 @@ export class TimelineSection extends Stack {
         const start = new Key({ label: t('timeline.toStart'), icon: 'skip-back', iconOnly: true });
         const stop = new Key({ label: t('audio.stop'), icon: 'square', iconOnly: true });
         this.play = new Key({ label: t('audio.play'), icon: 'play', iconOnly: true });
-        this.record = new Key({ label: t('memories.record'), icon: 'circle-dot', iconOnly: true });
         this.loopKey = new Key({ label: t('timeline.loop'), icon: 'repeat', iconOnly: true });
         this.goKey = new Key({ label: t('timeline.goMode') });
         const marker = new Key({ label: t('timeline.addMarker'), icon: 'flag' });
         marker.onPress(() => this.editor?.addMarker(this.position()));
-        markEdit(create, this.settings, this.addTrack, undo, redo, this.record, marker);
-        this.editControls = [this.settings, this.addTrack, undo, redo, this.record, marker];
+        markEdit(create, this.settings, this.addTrack, undo, redo, marker);
+        this.editControls = [this.settings, this.addTrack, undo, redo, marker];
         start.onPress(() => this.transport('locate', 0));
         stop.onPress(() => this.transport('stop'));
         this.play.onPress(() => this.transport('toggle'));
         markMidi(this.play, { kind: 'timeline', action: 'toggle' }, 'button');
         markMidi(stop, { kind: 'timeline', action: 'stop' }, 'button');
-        this.record.onPress(() => void engine().request('timeline.setRecording', { on: !this.state.recording }).then((state) => this.applyState(state)).catch(showError));
         this.loopKey.onPress(() => this.toggleLoop());
         this.goKey.onPress(() => void engine().request('timeline.setOptions', { goMode: !this.state.goMode }).then((state) => this.applyState(state)).catch(showError));
 
@@ -119,7 +116,7 @@ export class TimelineSection extends Stack {
         const header = new Panel({ classes: ['timeline-section__header'] });
         header.append(
             new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.chooser, this.settings, create, this.addTrack, undo, redo, new Spacer(), zoomOut, zoomIn, this.snap] }),
-            new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [start, stop, this.play, this.record, this.loopKey, this.goKey, marker, new Spacer(), this.time, this.bar, this.bpm] })
+            new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [start, stop, this.play, this.loopKey, this.goKey, marker, new Spacer(), this.time, this.bar, this.bpm] })
         );
         this.markerPanel.onAction((action) => {
             switch (action.kind) {
@@ -132,7 +129,7 @@ export class TimelineSection extends Stack {
         this.body = new Stack({ direction: 'row', gap: 8, classes: ['timeline-section__body'], children: [this.holder, this.markerPanel] });
         this.append(header, this.empty, this.lockArea, this.body, this.info);
 
-        this.track(engine().on('timeline.changed', ({ recorded }) => void this.load(recorded === true)));
+        this.track(engine().on('timeline.changed', () => void this.load()));
         this.track(engine().on('timeline.stateChanged', ({ state }) => this.applyState(state)));
         for (const event of ['memories.changed', 'patch.changed', 'media.changed', 'video.changed', 'mixers.changed', 'show.changed'] as const) {
             this.track(engine().on(event, () => void this.loadContext()));
@@ -165,9 +162,8 @@ export class TimelineSection extends Stack {
     }
 
     /**
-     * @param recorded - The change is a pass of the recorder, which can be undone
      */
-    private async load(recorded = false): Promise<void> {
+    private async load(): Promise<void> {
         try {
             const [list, state] = await Promise.all([engine().request('timeline.list'), engine().request('timeline.getState')]);
             this.timelines = list.timelines;
@@ -176,14 +172,14 @@ export class TimelineSection extends Stack {
             await showError(error);
             return;
         }
-        this.render(recorded);
+        this.render();
     }
 
     private current(): Timeline | null {
         return this.timelines.find((timeline) => timeline.id === this.state.timeline) ?? null;
     }
 
-    private render(recorded = false): void {
+    private render(): void {
         const timeline = this.current();
         this.chooser.setOptions(this.timelines.map((item) => ({ value: item.id, label: item.name })), timeline?.id ?? '');
         this.chooser.element.hidden = this.timelines.length === 0;
@@ -213,7 +209,7 @@ export class TimelineSection extends Stack {
             }));
             this.holder.append(this.editor);
         } else {
-            this.session.replace(timeline, recorded);
+            this.session.replace(timeline);
         }
         this.editor?.setLoop(this.state.loop);
         this.showInfo();
@@ -270,8 +266,6 @@ export class TimelineSection extends Stack {
             this.editor?.setLoop(state.loop);
         }
         this.play.setState(state.playing ? 'active' : 'normal');
-        this.record.setState(state.recording ? 'active' : 'normal');
-        this.record.setArmed(state.recording);
         this.loopKey.setState(state.loop !== null ? 'active' : 'normal');
         this.goKey.setState(state.goMode ? 'active' : 'normal');
     }

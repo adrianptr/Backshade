@@ -655,8 +655,6 @@ export interface EngineMethods {
     'timeline.transport': { params: { action: 'play' | 'pause' | 'toggle' | 'stop' | 'locate' | 'go' | 'back'; time?: number }; result: TimelineState };
     /** Loop (null to turn it off) and go mode */
     'timeline.setOptions': { params: { loop?: { start: number; end: number } | null; goMode?: boolean }; result: TimelineState };
-    /** Record key: live actions become clips on the armed tracks (it changes the timeline, so it needs the section editable) */
-    'timeline.setRecording': { params: { on: boolean }; result: TimelineState };
     /** Pages of the virtual console of the open show */
     'grid.get': { params: undefined; result: ShowGrid };
     /** Replaces the pages of the virtual console (unsaved change); returns them as saved */
@@ -802,8 +800,8 @@ export interface EngineEvents {
     'video.timersChanged': { states: Record<string, TimerState> };
     /** Program or preview of the video outputs have changed */
     'video.stateChanged': { compositions: Record<string, OutputComposition> };
-    /** The timelines of the open show have changed; recorded when the change is a pass of the recorder */
-    'timeline.changed': { recorded?: boolean };
+    /** The timelines of the open show have changed */
+    'timeline.changed': Record<string, never>;
     /** The transport of the timeline player has changed */
     'timeline.stateChanged': { state: TimelineState };
     /** The pages of the virtual console have changed */

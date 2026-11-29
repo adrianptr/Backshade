@@ -1,6 +1,6 @@
 /**
  * Pictures of the stage, lights only (decided by the human on 2026-11-29):
- * LED walls show a colored test image with their number and size, both
+ * LED walls show a broadcast style test pattern with their number and size, both
  * setting up and live; projection screens stay white. Nothing of the video
  * is read.
  */
@@ -8,8 +8,8 @@
 import * as THREE from 'three';
 import { screenHeight, screenWidth } from '../../shared/stage/screen.js';
 import type { StageObject } from '../../shared/stage/stage.js';
-import { testCard } from '../video/mapping-test-card.js';
 import { SCREEN_FACE } from './stage-screen-mesh.js';
+import { stageTestPattern } from './stage-test-pattern.js';
 import type { StageScene } from './stage-scene.js';
 import type { StageView } from './stage-view.js';
 
@@ -59,7 +59,7 @@ export class StageScreens {
             used.add(object.id);
             if (this.pictures.get(object.id)?.key !== key) {
                 this.pictures.get(object.id)?.texture.dispose();
-                const texture = new THREE.CanvasTexture(testCard(index + 1, size, ''));
+                const texture = new THREE.CanvasTexture(stageTestPattern(screenWidth(screen) / screenHeight(screen), `${index + 1} - ${size}`));
                 texture.colorSpace = THREE.SRGBColorSpace;
                 this.pictures.set(object.id, { key, texture });
             }
