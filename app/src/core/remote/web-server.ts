@@ -1,7 +1,8 @@
 /**
  * Web server of the application, always on while it is open: it serves the
- * same interface to browsers on the local network, with a PIN login, and
- * the WebSocket of the engine protocol. It answers only to its own address
+ * same interface to browsers on the local network and the WebSocket of the
+ * engine protocol (each tab then enters with the PIN of an operator); the
+ * media of the show and the uploads only to devices with a tab connected. It answers only to its own address
  * (Host) and to pages it served (Origin), so a web site open in the same
  * browser cannot drive it.
  */
@@ -13,22 +14,18 @@ import type { Duplex } from 'node:stream';
 import { handleLocaleRequest } from '../web/locale-routes';
 import { handleShowMediaRequest } from '../web/show-media-route';
 import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol';
-import type { RemoteAuth } from './remote-auth';
 import type { Uploads } from './uploads';
-import { SESSION_ENDED, type RemoteClients } from './remote-clients';
+import type { RemoteClients } from './remote-clients';
 import { sendFetchResponse, sendJson, sendStatus, sendWebFile } from './web-files';
 import { WebSocketConnection } from './websocket';
 
 /** First port tried; the next ones when it is busy */
 export const FIRST_PORT = 4747;
 const PORTS = 10;
-const MAX_BODY_BYTES = 1024;
-const BODY_MS = 10 * 1000;
 const UPLOAD_PATH = '/api/upload/';
 const INDEX_PAGE = '/renderer/index.html';
 
 export class WebServer {
-    private readonly auth: RemoteAuth;
     private readonly clients: RemoteClients;
     private server: http.Server | null = null;
     /** Port listened, null until listening */
@@ -36,8 +33,7 @@ export class WebServer {
 
     private readonly uploads: Uploads;
 
-    constructor(auth: RemoteAuth, clients: RemoteClients, uploads: Uploads) {
-        this.auth = auth;
+    constructor(clients: RemoteClients, uploads: Uploads) {
         this.clients = clients;
         this.uploads = uploads;
     }
@@ -82,13 +78,9 @@ export class WebServer {
             return;
         }
         const url = new URL(request.url ?? '/', 'http://localhost');
-        const token = sessionToken(request, this.port);
-        if (url.pathname === '/api/login' || url.pathname === '/api/logout') {
-            await this.account(request, response, url.pathname, token);
-            return;
-        }
+        const address = request.socket.remoteAddress ?? '';
         if (url.pathname.startsWith(UPLOAD_PATH)) {
-            await this.upload(request, response, url.pathname.slice(UPLOAD_PATH.length), token);
+            await this.upload(request, response, url.pathname.slice(UPLOAD_PATH.length), address);
             return;
         }
         if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -96,7 +88,7 @@ export class WebServer {
             return;
         }
         if (url.pathname === '/api/status') {
-            sendJson(response, 200, { app: 'Backshade', open: this.auth.open, session: this.auth.isValid(token) });
+            sendJson(response, 200, { app: 'Backshade' });
             return;
         }
         if (url.pathname === '/') {
@@ -110,7 +102,8 @@ export class WebServer {
             return;
         }
         if (url.pathname.startsWith(SHOW_MEDIA_ROUTE)) {
-            if (!this.auth.isValid(token)) {
+            // Only to a device with a page of the interface connected
+            if (!this.clients.hasAddress(address)) {
                 sendStatus(response, 401);
                 return;
             }
@@ -126,44 +119,14 @@ export class WebServer {
         sendWebFile(request, response, url.pathname);
     }
 
-    /** Login with the PIN, and logout */
-    private async account(request: IncomingMessage, response: ServerResponse, pathname: string, token: string | null): Promise<void> {
-        if (request.method !== 'POST' || !isOwnOrigin(request) || !String(request.headers['content-type']).startsWith('application/json')) {
-            sendStatus(response, 403);
-            return;
-        }
-        const cookie = cookieName(this.port);
-        if (pathname === '/api/logout') {
-            if (token !== null) {
-                this.auth.logout(token);
-            }
-            sendJson(response, 200, { ok: true }, { 'set-cookie': `${cookie}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });
-            return;
-        }
-        const body = await readBody(request);
-        let pin: unknown;
-        try {
-            pin = (JSON.parse(body ?? '') as { pin?: unknown }).pin;
-        } catch {
-            sendStatus(response, 400);
-            return;
-        }
-        const result = await this.auth.login(request.socket.remoteAddress ?? '', pin);
-        if ('error' in result) {
-            sendJson(response, 401, { error: result.error });
-        } else {
-            sendJson(response, 200, { ok: true }, { 'set-cookie': `${cookie}=${result.token}; Path=/; HttpOnly; SameSite=Strict` });
-        }
-    }
-
     /** A file of a client, sent with the ticket the engine gave it */
-    private async upload(request: IncomingMessage, response: ServerResponse, ticket: string, token: string | null): Promise<void> {
-        if (request.method !== 'POST' || !isOwnOrigin(request) || request.headers['content-type'] !== 'application/octet-stream' || !this.auth.isValid(token)) {
+    private async upload(request: IncomingMessage, response: ServerResponse, ticket: string, address: string): Promise<void> {
+        if (request.method !== 'POST' || !isOwnOrigin(request) || request.headers['content-type'] !== 'application/octet-stream' || !this.clients.hasAddress(address)) {
             response.setHeader('connection', 'close');
             sendStatus(response, 403);
             return;
         }
-        const name = await this.uploads.receive(ticket, request, () => this.auth.isValid(token));
+        const name = await this.uploads.receive(ticket, request, () => this.clients.hasAddress(address));
         if (name === null) {
             response.setHeader('connection', 'close');
             sendStatus(response, 400);
@@ -173,7 +136,6 @@ export class WebServer {
     }
 
     private upgrade(request: IncomingMessage, socket: Duplex): void {
-        const token = sessionToken(request, this.port);
         const url = new URL(request.url ?? '/', 'http://localhost');
         if (url.pathname !== '/api/socket' || !isOwnHost(request) || !isOwnOrigin(request)) {
             socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
@@ -184,12 +146,7 @@ export class WebServer {
             socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
             return;
         }
-        // An ended session is told with a close code, which the client reads (an HTTP error is not readable)
-        if (token === null || !this.auth.isValid(token)) {
-            connection.close(SESSION_ENDED);
-            return;
-        }
-        this.clients.add(connection, token);
+        this.clients.add(connection, request.socket.remoteAddress ?? '');
     }
 }
 
@@ -203,38 +160,4 @@ function isOwnHost(request: IncomingMessage): boolean {
 /** The request comes from a page served by this server */
 function isOwnOrigin(request: IncomingMessage): boolean {
     return request.headers.origin !== undefined && request.headers.origin.toLowerCase() === `http://${(request.headers.host ?? '').toLowerCase()}`;
-}
-
-/** Cookie of the session: named by port, cookies are shared between ports of a host */
-function cookieName(port: number | null): string {
-    return `backshade_${port ?? 0}`;
-}
-
-function sessionToken(request: IncomingMessage, port: number | null): string | null {
-    const prefix = `${cookieName(port)}=`;
-    const part = (request.headers.cookie ?? '').split(';').map((item) => item.trim()).find((item) => item.startsWith(prefix));
-    return part === undefined ? null : part.slice(prefix.length);
-}
-
-/** Small request body; null when too large */
-function readBody(request: IncomingMessage): Promise<string | null> {
-    return new Promise((resolve) => {
-        const chunks: Buffer[] = [];
-        let size = 0;
-        request.setTimeout(BODY_MS, () => {
-            resolve(null);
-            request.destroy();
-        });
-        request.on('data', (chunk: Buffer) => {
-            size += chunk.length;
-            if (size > MAX_BODY_BYTES) {
-                resolve(null);
-                request.destroy();
-            } else {
-                chunks.push(chunk);
-            }
-        });
-        request.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-        request.on('error', () => resolve(null));
-    });
 }

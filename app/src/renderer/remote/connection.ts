@@ -1,19 +1,26 @@
 /**
- * Connection of a remote client: enter with the PIN, open the WebSocket and,
- * when it ends (Wi-Fi lost, application closed, operator changed), tell it
- * and reload the page as soon as the computer answers again, so every
- * section reads its state anew.
+ * Connection of a remote client: open the WebSocket and, when it ends (Wi-Fi
+ * lost, application closed), tell it and reload the page as soon as the
+ * computer answers again, so every section reads its state anew. With no
+ * show open the client then waits its turn to use the computer.
  */
 
 import { Dialog, Label } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
-import { useChannel } from '../transport/engine.js';
+import { engine, useChannel } from '../transport/engine.js';
 import { createWebSocketChannel } from '../transport/websocket-channel.js';
-import { login, remoteStatus } from './login-screen.js';
+import { claimComputer } from './busy-screen.js';
 
-// Close code of a session that ended (see the web server)
-const SESSION_ENDED = 4001;
 const RETRY_MS = 2000;
+
+/** The computer answers */
+async function reachable(): Promise<boolean> {
+    try {
+        return (await fetch('/api/status', { cache: 'no-store' })).ok;
+    } catch {
+        return false;
+    }
+}
 
 /** Opens the socket; null when it closes before opening */
 function openSocket(): Promise<WebSocket | null> {
@@ -25,49 +32,37 @@ function openSocket(): Promise<WebSocket | null> {
 }
 
 /** Tells the connection ended and reloads when the computer answers again */
-function reconnect(code: number): void {
-    if (code === SESSION_ENDED) {
-        window.location.reload();
-        return;
-    }
+function reconnect(): void {
     const dialog = new Dialog({ title: t('remote.title') });
     dialog.append(new Label({ text: t('remote.connectionLost') }));
     dialog.open();
-    const timer = window.setInterval(() => void remoteStatus().then(() => {
-        window.clearInterval(timer);
-        window.location.reload();
-    }).catch(() => undefined), RETRY_MS);
+    const timer = window.setInterval(() => void reachable().then((up) => {
+        if (up) {
+            window.clearInterval(timer);
+            window.location.reload();
+        }
+    }), RETRY_MS);
 }
 
 /**
  * Connects the remote client and sets the channel of the engine; resolves
- * once connected.
+ * once connected and allowed to use the computer.
  */
 export async function connectRemote(): Promise<void> {
     for (;;) {
-        let socket: WebSocket | null = null;
-        try {
-            if ((await remoteStatus()).session) {
-                socket = await openSocket();
-            }
-        } catch {
-            socket = null;
-        }
+        const socket = await reachable() ? await openSocket() : null;
         if (socket !== null) {
-            // A session ended meanwhile closes the socket at once: wait a moment before trusting it
-            const ended = await new Promise<boolean>((resolve) => {
-                const done = window.setTimeout(() => resolve(false), 300);
-                socket!.addEventListener('close', () => {
-                    window.clearTimeout(done);
-                    resolve(true);
-                }, { once: true });
+            useChannel(createWebSocketChannel(socket));
+            socket.addEventListener('close', () => reconnect());
+            await claimComputer();
+            // A show closed leaves the computer to one remote client at a time again
+            engine().on('show.changed', ({ show }) => {
+                if (show === null) {
+                    void claimComputer();
+                }
             });
-            if (!ended) {
-                useChannel(createWebSocketChannel(socket));
-                socket.addEventListener('close', (event) => reconnect(event.code));
-                return;
-            }
+            return;
         }
-        await login();
+        await new Promise((resolve) => window.setTimeout(resolve, RETRY_MS));
     }
 }

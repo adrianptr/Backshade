@@ -5,7 +5,7 @@
 
 import type { OpenShowResult } from '../../shared/transport/engine-api';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
-import { newAdministrator } from '../operators/new-operator';
+import { newOperator } from '../operators/new-operator';
 import type { OperatorSessionInfo } from './operator-service';
 import { missingFixtures } from '../patch/patch-editor';
 import { ARCHIVE_EXTENSIONS, packFolder, unpackArchive } from '../archive/backshade-archive';
@@ -36,13 +36,13 @@ export function registerShowService(router: RequestRouter, session: ShowSession,
         const input = requireObject(params);
         const template = findTemplate(requireString(input, 'templateId'));
         const folder = requestedFolder(requireString(input, 'folder'), context, session.summary()?.folder ?? null);
-        const admin = requireObject(input.admin);
-        const pin = requireString(admin, 'pin');
+        const first = requireObject(input.operator);
+        const pin = requireString(first, 'pin');
         // Checked before the folder is made: a wrong PIN never leaves a half-made show
-        const administrator = newAdministrator(requireString(admin, 'name'), pin);
-        const result = session.create(requireString(input, 'name'), folder, template.folder, TEMPLATE_ONLY_ENTRIES, administrator);
+        const operator = newOperator(requireString(first, 'name'), pin);
+        const result = session.create(requireString(input, 'name'), folder, template.folder, TEMPLATE_ONLY_ENTRIES, operator);
         // Who creates the show is already its operator
-        operators.signIn(administrator.id, pin);
+        operators.signIn(context, operator.id, pin);
         return remember(result);
     });
 

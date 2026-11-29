@@ -221,7 +221,7 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
             key: importKey('operator', operator.id),
             kind: 'operator',
             label: operator.name,
-            detail: operator.admin ? 'admin' : '',
+            detail: '',
             requires: [],
             conflict: same === undefined ? null : { kind: 'name', with: same.name, resolutions: same.id === currentOperator ? ['add', 'skip'] : ALL }
         });

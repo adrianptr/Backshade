@@ -152,11 +152,10 @@
       "pinLocked": "Troppi PIN errati: aspetta 30 secondi e riprova.",
       "invalidPin": "Il PIN deve avere 4 cifre.",
       "pinInUse": "Un altro operatore ha già questo PIN.",
-      "lastAdmin": "Lo show deve avere almeno un amministratore.",
       "operatorInUse": "Non puoi eliminare l'operatore con cui sei entrato.",
       "operatorNotFound": "L'operatore non esiste più.",
       "sameShow": "Scegli uno show diverso da quello aperto.",
-      "sourcePinRequired": "Lo show sorgente è protetto: serve il PIN di un suo amministratore.",
+      "sourcePinRequired": "Lo show sorgente è protetto: serve il PIN di un suo operatore.",
       "fileNotFound": "File o cartella non trovati.",
       "fileNotAllowed": "Si possono usare solo la cartella home e i dischi esterni.",
       "fileProtected": "È protetto: le posizioni, i dati dell'applicazione e lo show aperto (tranne i suoi media) non si possono modificare.",
@@ -172,7 +171,10 @@
       "modelInvalid": "Il file non è un modello con facce.",
       "modelTooLarge": "Il modello supera i 30 MB.",
       "unreachable": "La macchina non risponde.",
-      "objectLocked": "Un altro operatore lo sta modificando: puoi vederlo, non cambiarlo."
+      "objectLocked": "Un altro operatore lo sta modificando: puoi vederlo, non cambiarlo.",
+      "lastOperator": "Lo show deve avere almeno un operatore.",
+      "nameInUse": "Un altro operatore ha questo nome.",
+      "computerBusy": "Un altro dispositivo sta usando questo computer."
     },
     "settings": {
       "language": "Lingua",
@@ -1235,25 +1237,15 @@
     },
     "operators": {
       "title": "Operatori",
-      "hint": "Gli operatori entrano nello show con un PIN di 4 cifre su ogni postazione e vedono solo le sezioni del loro profilo. Gli amministratori modificano tutto e gestiscono gli operatori.",
+      "hint": "Gli operatori entrano nello show con un PIN di 4 cifre; il loro nome dice chi sono in rete. Tutti possono fare tutto nello show, gestione degli operatori compresa.",
       "add": "Aggiungi operatore",
       "edit": "Modifica",
       "newOperator": "Nuovo operatore",
       "editOperator": "Modifica operatore",
-      "firstOperator": "Amministratore dello show",
+      "firstOperator": "Primo operatore dello show",
       "name": "Nome",
       "pin": "PIN (4 cifre)",
       "pinKeep": "Nuovo PIN (vuoto per tenerlo)",
-      "admin": "Amministratore",
-      "adminHint": "Un amministratore vede e modifica ogni sezione.",
-      "sections": "Sezioni",
-      "access": {
-        "hidden": "Nascosta",
-        "view": "Sola lettura",
-        "edit": "Modifica"
-      },
-      "administrator": "Amministratore",
-      "summary": "{shown} sezioni visibili, {edit} modificabili",
       "you": "{name} (tu)",
       "enterTitle": "Entra nello show",
       "enterHint": "Digita il PIN del tuo profilo operatore.",
@@ -1263,12 +1255,12 @@
       "switch": "Cambia operatore: {name}",
       "readOnly": "Sola lettura: puoi vedere e mandare in onda questa sezione, non modificarla.",
       "chooseOperator": "Più operatori hanno questo PIN: scegli il tuo.",
-      "adminName": "Nome amministratore",
-      "adminDefaultName": "Amministratore",
       "pinConfirm": "Ripeti il PIN",
       "pinMismatch": "I due PIN sono diversi.",
-      "adminRequired": "Ogni show ha un amministratore: con questo PIN di 4 cifre entri nello show e gestisci i suoi operatori. Conservalo.",
-      "createAdmin": "Crea"
+      "firstName": "Nome operatore",
+      "firstDefaultName": "Operatore",
+      "firstRequired": "Ogni show ha degli operatori: con questo PIN di 4 cifre entri nello show. Conservalo.",
+      "createFirst": "Crea"
     },
     "showImport": {
       "title": "Importa da un altro show",
@@ -1276,7 +1268,7 @@
       "panelHint": "Porta in questo show scene, chaser, fixture, audio, video, immagini, operatori e palco 3D di un altro show.",
       "hint": "Scegli lo show da cui importare.",
       "chooseFolder": "Scegli la cartella di uno show",
-      "pinHint": "Lo show è protetto: digita il PIN di un suo amministratore.",
+      "pinHint": "Lo show è protetto: digita il PIN di un suo operatore.",
       "from": "Da \"{name}\"",
       "items": "Mostra gli elementi",
       "categoryCount": "{name} ({count} di {total})",
@@ -1488,16 +1480,15 @@
     },
     "remote": {
       "title": "Controllo remoto",
-      "pinHint": "Digita il PIN dell'operatore entrato sul computer.",
-      "noOperator": "Sul computer non è entrato nessun operatore: apri lì uno show ed entra con il PIN.",
       "connectionLost": "Connessione persa. Riconnessione...",
       "settingsHint": "Gli altri dispositivi sulla stessa rete privata raggiungono questo computer da qui. La connessione non è cifrata.",
       "unavailable": "Il controllo remoto non è disponibile: nessuna porta libera.",
       "noNetwork": "Questo computer non è collegato a una rete.",
       "network": "Rete",
       "qrLabel": "QR code di {address}",
-      "scanHint": "Inquadra il codice con la fotocamera di un telefono o tablet sulla stessa rete, oppure digita l'indirizzo in un browser. Poi digita il PIN dell'operatore entrato qui.",
-      "connectTitle": "Indirizzo e QR code"
+      "scanHint": "Inquadra il codice con la fotocamera di un telefono o tablet sulla stessa rete, oppure digita l'indirizzo in un browser. Poi digita il PIN di un operatore dello show aperto.",
+      "connectTitle": "Indirizzo e QR code",
+      "busy": "Un altro dispositivo sta usando questo computer. Appena esce, o si apre uno show, puoi continuare."
     },
     "instance": {
       "title": "Questo computer",

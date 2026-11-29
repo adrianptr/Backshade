@@ -1,9 +1,6 @@
 /**
- * What a remote client cannot do: act on the window of the computer, and
- * change the operator of the instance (a remote client always acts as the
- * operator entered there, except while waiting to enter a show it opened).
- * Everything else is allowed, within that
- * operator's permissions.
+ * What a remote client cannot do: act on the windows of the computer.
+ * Everything else is allowed, with the operator the client entered with.
  */
 
 import type { EngineEvent, EngineMethod } from '../../shared/transport/engine-api';
@@ -17,8 +14,6 @@ export const LOCAL_ONLY_METHODS: ReadonlySet<EngineMethod> = new Set<EngineMetho
     'window.detachSection',
     'window.attachSection',
     'window.focusSection',
-    'operators.login',
-    'operators.logout',
     'remoteView.open',
     'remoteView.close',
     'stage.open'

@@ -32,7 +32,7 @@ import type { MatrixSegment, PatchedMatrix } from '../patch/matrix.js';
 import type { MatrixEffect } from '../patch/matrix-effect.js';
 import type { PatchedFixture } from '../patch/patch.js';
 import type { MediaKind } from '../show/media-kinds.js';
-import type { OperatorAccess, OperatorProfile, OperatorState } from '../show/operators.js';
+import type { OperatorProfile, OperatorState } from '../show/operators.js';
 import type { ImportCatalog, ImportChoice, ImportResult } from '../show/show-import.js';
 import type { ShowSettings } from '../show/show-settings.js';
 import type { MixerRecall, ShowMixer, ShowMixers } from '../mixers/mixers.js';
@@ -291,6 +291,8 @@ export interface EngineMethods {
     'stage.readModel': { params: { id: string }; result: { obj: string; mtl: string | null } };
     /** Searches the other instances on the local network */
     'remote.discover': { params: undefined; result: DiscoveredInstance[] };
+    /** A remote client asks to use the computer: always with a show open, otherwise one client at a time */
+    'remote.claim': { params: undefined; result: { granted: boolean } };
     /** Shows the remote control of another instance in the main window (desktop only) */
     'remoteView.open': { params: { address: string; port: number }; result: undefined };
     /** Closes the remote control shown in the main window (desktop only) */
@@ -335,8 +337,8 @@ export interface EngineMethods {
 
     /** Open show, or null */
     'show.getCurrent': { params: undefined; result: ShowSummary | null };
-    /** Creates a show from a template and opens it */
-    'show.create': { params: { name: string; folder: string; templateId: string; admin: { name: string; pin: string } }; result: OpenShowResult };
+    /** Creates a show from a template with its first operator, who enters, and opens it */
+    'show.create': { params: { name: string; folder: string; templateId: string; operator: { name: string; pin: string } }; result: OpenShowResult };
     /** Opens the show of a folder */
     'show.open': { params: { folder: string }; result: OpenShowResult };
     /** Saves the open show */
@@ -691,24 +693,24 @@ export interface EngineMethods {
     /** Operators of the open show; administrators only, or anyone while the show has none */
     'operators.list': { params: undefined; result: OperatorProfile[] };
     /**
-     * Adds (without id) or changes an operator; administrators only. The PIN
-     * is needed for a new operator and changes the PIN when given. The first
-     * operator of a show is an administrator and enters at once.
+     * Adds (without id) or changes an operator. The PIN is needed for a new
+     * operator and changes the PIN when given; names and PINs are unique. The
+     * first operator of a show enters at once.
      */
     'operators.save': {
-        params: { id?: string; name: string; admin: boolean; access: OperatorAccess; pin?: string };
+        params: { id?: string; name: string; pin?: string };
         result: OperatorProfile[];
     };
     /**
-     * Deletes an operator; administrators only. The operator who entered
-     * cannot be deleted, so a show always keeps its operators.
+     * Deletes an operator. The operator who entered on the client that asks,
+     * and the last operator, cannot be deleted.
      */
     'operators.delete': { params: { id: string }; result: OperatorProfile[] };
     /**
-     * Reads what can be imported from another show; administrators only.
-     * When the source has operators and the administrator who entered is not
-     * one of its administrators (same name and PIN), the PIN of a source
-     * administrator is needed: "source-pin-required", or "wrong-pin".
+     * Reads what can be imported from another show. When the source has
+     * operators and the operator who entered is not one of them (same name
+     * and PIN), the PIN of a source operator is needed: "source-pin-required",
+     * or "wrong-pin".
      */
     'showImport.inspect': { params: { folder: string; pin?: string }; result: ImportCatalog };
     /** Imports the chosen items, with the items they need */
@@ -781,7 +783,7 @@ export interface EngineEvents {
     /** The playback state of the cue list has changed */
     'cues.stateChanged': { state: CueStackState };
     /** The operators of the show or the operator who entered have changed */
-    'operators.changed': { state: OperatorState };
+    'operators.changed': Record<string, never>;
     /** The list of templates has changed */
     'templates.changed': Record<string, never>;
     /** The user wants to close the window with unsaved changes */

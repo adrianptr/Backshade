@@ -1,7 +1,10 @@
 /**
  * What every engine method needs from the operator of a show with
- * operators. Methods not listed only read the show: any operator who
- * entered can call them.
+ * operators: free methods work before entering, every other one needs an
+ * operator who entered (all the operators have the same permissions). The
+ * sections of play and edit rules tell which working sections a method
+ * belongs to, for the contexts of the project. Methods not listed only
+ * read the show.
  */
 
 import type { OperatorSection } from '../../shared/show/operators';
@@ -10,18 +13,18 @@ import type { EngineMethod } from '../../shared/transport/engine-api';
 /**
  * Rule of a method:
  * - free: allowed also before entering the PIN (application, windows, opening and closing shows);
- * - play: plays the show; allowed when one of the sections is shown (no sections: any operator);
- * - edit: changes the show; needs the section editable;
- * - admin: only administrators.
+ * - play: plays the show, in the sections given (none: the whole project);
+ * - edit: changes the show, in the section given;
+ * - operator: needs an operator, belongs to no section.
  */
 export type MethodRule =
     | { kind: 'free' }
     | { kind: 'play'; sections: readonly OperatorSection[] }
     | { kind: 'edit'; section: OperatorSection }
-    | { kind: 'admin' };
+    | { kind: 'operator' };
 
 const FREE: MethodRule = { kind: 'free' };
-const ADMIN: MethodRule = { kind: 'admin' };
+const OPERATOR: MethodRule = { kind: 'operator' };
 
 function play(...sections: OperatorSection[]): MethodRule {
     return { kind: 'play', sections };
@@ -36,6 +39,7 @@ const DESK = ['console', 'virtualConsole'] as const;
 export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'app.getInfo': FREE,
     'remote.getInfo': FREE,
+    'remote.claim': FREE,
     'remote.discover': FREE,
     'remoteView.open': FREE,
     'remoteView.close': FREE,
@@ -51,11 +55,11 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'fs.roots': FREE,
     'fs.list': FREE,
     'fs.createFolder': FREE,
-    'fs.rename': ADMIN,
-    'fs.copy': ADMIN,
-    'fs.move': ADMIN,
-    'fs.trash': ADMIN,
-    'fs.delete': ADMIN,
+    'fs.rename': OPERATOR,
+    'fs.copy': OPERATOR,
+    'fs.move': OPERATOR,
+    'fs.trash': OPERATOR,
+    'fs.delete': OPERATOR,
     'show.getCurrent': FREE,
     'show.create': FREE,
     'show.open': FREE,
@@ -82,11 +86,11 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'operators.save': FREE,
     'operators.delete': FREE,
 
-    'show.rename': ADMIN,
-    'show.updateSettings': ADMIN,
-    'template.saveCurrent': ADMIN,
-    'showImport.inspect': ADMIN,
-    'showImport.apply': ADMIN,
+    'show.rename': OPERATOR,
+    'show.updateSettings': OPERATOR,
+    'template.saveCurrent': OPERATOR,
+    'showImport.inspect': OPERATOR,
+    'showImport.apply': OPERATOR,
 
     'output.setGrandMaster': play(),
     'output.setBlackout': play(),
@@ -145,14 +149,14 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'output.setUsbDevice': edit('output'),
     'output.removeUsbDevice': edit('output'),
     'mixers.save': edit('output'),
-    'midi.setLearn': ADMIN,
-    'midi.choose': ADMIN,
-    'midi.deleteMapping': ADMIN,
-    'midi.clearMappings': ADMIN,
-    'midi.updateMapping': ADMIN,
-    'midi.setMsc': ADMIN,
-    'midi.addMappings': ADMIN,
-    'midi.setMtc': ADMIN,
+    'midi.setLearn': OPERATOR,
+    'midi.choose': OPERATOR,
+    'midi.deleteMapping': OPERATOR,
+    'midi.clearMappings': OPERATOR,
+    'midi.updateMapping': OPERATOR,
+    'midi.setMsc': OPERATOR,
+    'midi.addMappings': OPERATOR,
+    'midi.setMtc': OPERATOR,
     'mixers.delete': edit('output'),
     'memories.recordScene': edit('console'),
     'memories.updateScene': edit('console'),
@@ -199,5 +203,5 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'media.import': edit('media'),
     'media.remove': edit('media'),
     'upload.media': edit('media'),
-    'upload.file': ADMIN
+    'upload.file': OPERATOR
 };

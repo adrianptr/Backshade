@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
 import { CONFLICT_RESOLUTIONS, type ConflictResolution, withRequirements } from '../../shared/show/show-import';
+import { sameOperatorName } from '../../shared/show/operators';
 import { matchesPin } from '../operators/operator-pin';
 import { buildCatalog, type ImportShow } from '../show-import/import-catalog';
 import { planImport } from '../show-import/import-apply';
@@ -42,20 +43,20 @@ export function registerShowImportService(router: RequestRouter, bus: EventBus, 
             throw new EngineError('show-not-found', `Show not found: ${folder}`);
         }
         const document = readShow(folder);
-        const admins = document.operators.filter((operator) => operator.admin);
-        if (document.operators.length === 0) {
+        const sourceOperators = document.operators;
+        if (sourceOperators.length === 0) {
             return { folder, document };
         }
-        const me = operators.current();
-        if (me !== null && me.operator.admin
-            && admins.some((admin) => admin.name.toLowerCase() === me.operator.name.toLowerCase() && matchesPin(me.pin, admin))) {
+        // The operator who entered is also an operator of the source, with the same name and PIN
+        const me = operators.current(context);
+        if (me !== null && sourceOperators.some((item) => sameOperatorName(item.name, me.operator.name) && matchesPin(me.pin, item))) {
             return { folder, document };
         }
         const pin = optionalString(input, 'pin');
         if (pin === undefined) {
-            throw new EngineError('source-pin-required', 'The PIN of an administrator of the source show is needed');
+            throw new EngineError('source-pin-required', 'The PIN of an operator of the source show is needed');
         }
-        if (!admins.some((admin) => matchesPin(pin, admin))) {
+        if (!sourceOperators.some((item) => matchesPin(pin, item))) {
             await new Promise((resolve) => setTimeout(resolve, WRONG_PIN_DELAY_MS));
             throw new EngineError('wrong-pin', 'Wrong PIN');
         }
@@ -64,7 +65,7 @@ export function registerShowImportService(router: RequestRouter, bus: EventBus, 
 
     router.register('showImport.inspect', async (params, context) => {
         const source = await openSource(requireObject(params), context);
-        return buildCatalog(source, target(), operators.current()?.operator.id ?? null);
+        return buildCatalog(source, target(), operators.current(context)?.operator.id ?? null);
     });
 
     router.register('showImport.apply', async (params, context) => {
@@ -83,7 +84,7 @@ export function registerShowImportService(router: RequestRouter, bus: EventBus, 
             resolutions.set(requireString(choice, 'key'), resolution as ConflictResolution);
         }
         const show = target();
-        const catalog = buildCatalog(source, show, operators.current()?.operator.id ?? null);
+        const catalog = buildCatalog(source, show, operators.current(context)?.operator.id ?? null);
         const plan = planImport(source, show, catalog, withRequirements(catalog.items, resolutions.keys()), resolutions);
 
         for (const copy of plan.copies) {

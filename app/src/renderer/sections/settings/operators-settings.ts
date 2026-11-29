@@ -1,25 +1,15 @@
 /**
- * Operators of the show, in the show settings: the list with the access of
- * every profile, adding and changing operators.
+ * Operators of the show, in the show settings: the list, adding and
+ * changing operators. All of them have the same permissions.
  */
 
 import { Key, Label, Panel, Spacer, Stack } from '../../../shared/framework/ts/index.js';
-import { effectiveAccess, OPERATOR_SECTIONS, type OperatorProfile } from '../../../shared/show/operators.js';
+import type { OperatorProfile } from '../../../shared/show/operators.js';
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { canManageShow, operatorState } from '../../show/operator-store.js';
 import { engine } from '../../transport/engine.js';
 import { openOperatorDialog } from './operator-dialog.js';
-
-function summary(operator: OperatorProfile): string {
-    if (operator.admin) {
-        return t('operators.administrator');
-    }
-    const access = effectiveAccess(operator);
-    const shown = OPERATOR_SECTIONS.filter((section) => access[section] !== 'hidden').length;
-    const edit = OPERATOR_SECTIONS.filter((section) => access[section] === 'edit').length;
-    return t('operators.summary', { shown, edit });
-}
 
 export class OperatorsSettings extends Panel {
     private content: Stack | null = null;
@@ -34,7 +24,7 @@ export class OperatorsSettings extends Panel {
     }
 
     private async load(): Promise<void> {
-        // An operator who left, or who is not an administrator, cannot read the list: the tab closes
+        // A client that left the show cannot read the list: the tab closes
         if (!canManageShow()) {
             return;
         }
@@ -59,7 +49,6 @@ export class OperatorsSettings extends Panel {
                     classes: ['operator-row'],
                     children: [
                         new Label({ text: operator.id === me ? t('operators.you', { name: operator.name }) : operator.name }),
-                        new Label({ text: summary(operator), tone: 'secondary', size: 'small' }),
                         new Spacer(),
                         edit
                     ]

@@ -19,6 +19,8 @@ export interface RequestContext {
      * apart who holds an edit lock
      */
     client?: string;
+    /** Network address of a remote client, for the PIN guesses */
+    address?: string;
 }
 
 /**

@@ -1,11 +1,11 @@
 /**
- * Operators of a show: each operator enters with a 4 digit PIN and sees
- * the working sections of the profile, hidden, read only or editable.
- * Administrators can edit everything and manage the operators. Every show
- * has operators: older shows without them ask for the administrator first.
+ * Operators of a project: each one has a name, which tells who they are on
+ * the network, and a 4 digit PIN, and all of them have the same
+ * permissions on the project (decided by the human on 2026-11-29). Every
+ * project has operators: older shows without them ask for the first one.
  */
 
-/** Working sections an operator profile controls */
+/** Working sections of the interface, shown or not by the contexts of the project */
 export const OPERATOR_SECTIONS = ['console', 'virtualConsole', 'timeline', 'patch', 'matrices', 'audio', 'video', 'output', 'media', 'stage'] as const;
 
 export type OperatorSection = typeof OPERATOR_SECTIONS[number];
@@ -14,9 +14,6 @@ export type OperatorSection = typeof OPERATOR_SECTIONS[number];
 export const SECTION_ACCESS = ['hidden', 'view', 'edit'] as const;
 
 export type SectionAccess = typeof SECTION_ACCESS[number];
-
-/** Access of an operator to every working section */
-export type OperatorAccess = Record<OperatorSection, SectionAccess>;
 
 /** Digits of a PIN */
 export const PIN_LENGTH = 4;
@@ -28,8 +25,6 @@ export const OPERATOR_NAME_LENGTH = 40;
 export interface ShowOperator {
     id: string;
     name: string;
-    admin: boolean;
-    access: OperatorAccess;
     /** Random salt of the PIN hash, hexadecimal */
     pinSalt: string;
     /** Hash of the PIN, hexadecimal */
@@ -40,15 +35,13 @@ export interface ShowOperator {
 export interface OperatorProfile {
     id: string;
     name: string;
-    admin: boolean;
-    access: OperatorAccess;
 }
 
 /** Operator state of the open show */
 export interface OperatorState {
     /** Identifier of the open show, null without a show */
     showId: string | null;
-    /** The show has operators; false until the administrator of an older show is created */
+    /** The show has operators; false until the first operator of an older show is created */
     required: boolean;
     /** Operator who entered, null when nobody entered */
     operator: OperatorProfile | null;
@@ -57,29 +50,6 @@ export interface OperatorState {
 /** A PIN is valid: exactly 4 digits */
 export function isValidPin(pin: unknown): pin is string {
     return typeof pin === 'string' && new RegExp(`^[0-9]{${PIN_LENGTH}}$`).test(pin);
-}
-
-/** Access with the same level for every section */
-export function uniformAccess(level: SectionAccess): OperatorAccess {
-    return Object.fromEntries(OPERATOR_SECTIONS.map((section) => [section, level])) as OperatorAccess;
-}
-
-/** Access that applies to an operator: administrators edit everything */
-export function effectiveAccess(operator: Pick<OperatorProfile, 'admin' | 'access'>): OperatorAccess {
-    return operator.admin ? uniformAccess('edit') : operator.access;
-}
-
-/** Checks the access read from a file; missing sections are hidden */
-export function normalizeAccess(value: unknown): OperatorAccess {
-    const input = typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
-    const access = uniformAccess('hidden');
-    for (const section of OPERATOR_SECTIONS) {
-        const level = input[section];
-        if (SECTION_ACCESS.includes(level as SectionAccess)) {
-            access[section] = level as SectionAccess;
-        }
-    }
-    return access;
 }
 
 /** Checks the operators read from show.json; invalid entries are dropped */
@@ -99,20 +69,19 @@ export function normalizeOperators(value: unknown): ShowOperator[] {
         operators.push({
             id: input.id,
             name: input.name.slice(0, OPERATOR_NAME_LENGTH),
-            admin: input.admin === true,
-            access: normalizeAccess(input.access),
             pinSalt: input.pinSalt,
             pinHash: input.pinHash
         });
     }
-    // A list without administrators could never be managed again: the first operator becomes one
-    if (operators.length > 0 && !operators.some((operator) => operator.admin)) {
-        operators[0] = { ...operators[0], admin: true };
-    }
     return operators;
+}
+
+/** Two operator names are the same, letter case ignored */
+export function sameOperatorName(a: string, b: string): boolean {
+    return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
 /** Profile of an operator, without the PIN */
 export function operatorProfile(operator: ShowOperator): OperatorProfile {
-    return { id: operator.id, name: operator.name, admin: operator.admin, access: operator.access };
+    return { id: operator.id, name: operator.name };
 }

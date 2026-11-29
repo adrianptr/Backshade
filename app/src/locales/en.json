@@ -152,11 +152,10 @@
       "pinLocked": "Too many wrong PINs: wait 30 seconds and try again.",
       "invalidPin": "The PIN must have 4 digits.",
       "pinInUse": "Another operator already has this PIN.",
-      "lastAdmin": "The show needs at least one administrator.",
       "operatorInUse": "You cannot delete the operator you entered with.",
       "operatorNotFound": "The operator does not exist anymore.",
       "sameShow": "Choose a show other than the open one.",
-      "sourcePinRequired": "The source show is protected: the PIN of one of its administrators is needed.",
+      "sourcePinRequired": "The source show is protected: the PIN of one of its operators is needed.",
       "fileNotFound": "The file or folder was not found.",
       "fileNotAllowed": "Only the home folder and external drives can be used.",
       "fileProtected": "This is protected: the places, the application data and the open show (except its media) cannot be changed.",
@@ -172,7 +171,10 @@
       "modelInvalid": "The file is not a model with faces.",
       "modelTooLarge": "The model is larger than 30 MB.",
       "unreachable": "The machine does not answer.",
-      "objectLocked": "Another operator is editing this: you can see it, not change it."
+      "objectLocked": "Another operator is editing this: you can see it, not change it.",
+      "lastOperator": "The show needs at least one operator.",
+      "nameInUse": "Another operator has this name.",
+      "computerBusy": "Another device is using this computer."
     },
     "settings": {
       "language": "Language",
@@ -1235,25 +1237,15 @@
     },
     "operators": {
       "title": "Operators",
-      "hint": "Operators enter the show with a 4 digit PIN on every workstation and see only the sections of their profile. Administrators edit everything and manage the operators.",
+      "hint": "Operators enter the show with a 4 digit PIN; their names tell who they are on the network. All of them can do everything in the show, managing the operators included.",
       "add": "Add operator",
       "edit": "Change",
       "newOperator": "New operator",
       "editOperator": "Change operator",
-      "firstOperator": "Show administrator",
+      "firstOperator": "First operator of the show",
       "name": "Name",
       "pin": "PIN (4 digits)",
       "pinKeep": "New PIN (empty to keep it)",
-      "admin": "Administrator",
-      "adminHint": "An administrator sees and edits every section.",
-      "sections": "Sections",
-      "access": {
-        "hidden": "Hidden",
-        "view": "Read only",
-        "edit": "Edit"
-      },
-      "administrator": "Administrator",
-      "summary": "{shown} sections shown, {edit} editable",
       "you": "{name} (you)",
       "enterTitle": "Enter the show",
       "enterHint": "Type the PIN of your operator profile.",
@@ -1263,12 +1255,12 @@
       "switch": "Change operator: {name}",
       "readOnly": "Read only: you can see and play this section, not change it.",
       "chooseOperator": "Several operators have this PIN: choose yours.",
-      "adminName": "Administrator name",
-      "adminDefaultName": "Administrator",
       "pinConfirm": "Repeat the PIN",
       "pinMismatch": "The two PINs are different.",
-      "adminRequired": "Every show has an administrator: with this 4 digit PIN you enter the show and manage its operators. Keep it safe.",
-      "createAdmin": "Create"
+      "firstName": "Operator name",
+      "firstDefaultName": "Operator",
+      "firstRequired": "Every show has operators: with this 4 digit PIN you enter the show. Keep it safe.",
+      "createFirst": "Create"
     },
     "showImport": {
       "title": "Import from another show",
@@ -1276,7 +1268,7 @@
       "panelHint": "Brings scenes, chasers, fixtures, audio, video, images, operators and the 3D stage of another show into this one.",
       "hint": "Choose the show to import from.",
       "chooseFolder": "Choose a show folder",
-      "pinHint": "The show is protected: type the PIN of one of its administrators.",
+      "pinHint": "The show is protected: type the PIN of one of its operators.",
       "from": "From \"{name}\"",
       "items": "Show the items",
       "categoryCount": "{name} ({count} of {total})",
@@ -1488,16 +1480,15 @@
     },
     "remote": {
       "title": "Remote control",
-      "pinHint": "Type the PIN of the operator entered on the computer.",
-      "noOperator": "No operator is entered on the computer: open a show there and enter with the PIN.",
       "connectionLost": "Connection lost. Reconnecting...",
       "settingsHint": "Other devices on the same private network reach this computer here. The connection is not encrypted.",
       "unavailable": "The remote control is not available: no free port was found.",
       "noNetwork": "This computer is not connected to a network.",
       "network": "Network",
       "qrLabel": "QR code of {address}",
-      "scanHint": "Scan the code with the camera of a phone or tablet on the same network, or type the address in a browser. Then type the PIN of the operator entered here.",
-      "connectTitle": "Address and QR code"
+      "scanHint": "Scan the code with the camera of a phone or tablet on the same network, or type the address in a browser. Then type the PIN of an operator of the open show.",
+      "connectTitle": "Address and QR code",
+      "busy": "Another device is using this computer. As soon as it leaves, or a show is opened, you can go on."
     },
     "instance": {
       "title": "This computer",

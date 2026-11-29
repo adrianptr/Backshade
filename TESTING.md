@@ -134,17 +134,13 @@ How to use it:
 
 ## 12. Operators
 
-- [ ] A new show always asks for the administrator and their PIN; it asks for the PIN at every opening, on every computer.
-- [ ] A show without operators (older show, archive) asks for the administrator before anything works, also from the grid and MIDI controllers; saved, it asks for the PIN at the next opening.
-- [ ] Operators with sections hidden, read only and editable: tabs and sections follow the profile.
-- [ ] Read only: the section can be seen and played (scenes, cues, video take, timeline) but changes are refused.
-- [ ] Change operator from the top bar key; the last section opens again after the PIN.
-- [ ] Wrong PIN: message; after 5 wrong PINs the keypad is locked for 30 seconds.
-- [ ] Several administrators; the last administrator cannot lose the role; the operator who entered cannot be deleted.
-- [ ] Show settings available only to administrators.
-- [ ] A protected show moved to another computer keeps its operators; templates never carry operators, new shows have only their administrator.
-
-- [ ] An operator with read-only sections sees their editing controls dimmed and cannot use them (mouse, touch and keyboard), while faders, memory keys, cues, transport, Go and Take still work; the timeline cannot be recorded.
+- [ ] A new show always asks for its first operator and their PIN; it asks for the PIN at every opening, on the computer and in every tab of a browser.
+- [ ] A show without operators (older show, archive) asks for the first operator before anything works, also from the grid and MIDI controllers; saved, it asks for the PIN at the next opening.
+- [ ] Every operator sees and edits every section, manages the operators and the show settings; names and PINs cannot be repeated (also "anna" and "Anna").
+- [ ] Change operator from the top bar key; the last section opens again after the PIN. Leaving on the computer leaves the tabs of the browsers as they are, and the other way round.
+- [ ] Wrong PIN: message; after 5 wrong PINs the keypad of the computer is locked for 30 seconds, a device on the network for 5 minutes.
+- [ ] The operator who entered here and the last operator cannot be deleted; deleting an operator, or changing its PIN, puts out the clients that used it.
+- [ ] A protected show moved to another computer keeps its operators; templates never carry operators, new shows have only their first operator.
 
 ## 12a. Shared tempo
 
@@ -163,7 +159,7 @@ How to use it:
 ## 13. Import from another show
 
 - [ ] Import dialog: source among the recent shows and from a folder; categories and single items with toggles.
-- [ ] A protected source asks for the PIN of its administrator; no PIN when the same administrator (same name and PIN) entered the open show.
+- [ ] A protected source asks for the PIN of one of its operators; no PIN when the same operator (same name and PIN) entered the open show.
 - [ ] Dependencies: choosing a chaser brings its scenes, and the scenes bring their fixtures, matrices, audio, video and media.
 - [ ] Conflicts: add, replace and skip for occupied slots, overlapping addresses, different files with the same name, operator names; imported scenes drive the moved fixtures on the real rig.
 - [ ] Two operators with the same PIN after an import: the keypad offers their names.
@@ -208,18 +204,18 @@ How to use it:
 
 ## 18. Remote control from a browser
 
-- [ ] From phones, tablets and another computer on the same network (Wi-Fi and cable): the address of the Application settings opens the login; the PIN of the operator entered works, others and nobody entered are refused.
+- [ ] From phones, tablets and another computer on the same network (Wi-Fi and cable): the address of the Application settings opens the interface; with a show open each tab asks the PIN of an operator and can be another operator than the computer; without a show open the first device uses the computer (projects, media, hardware settings) and the others wait until it leaves or a show is opened.
 - [ ] Changes made on the browser and on the computer reach each other; media and video previews play on the browser.
-- [ ] Changing or leaving the operator on the computer disconnects the browser, which asks again.
+- [ ] Changing or leaving the operator on the computer does not touch the tabs; reloading a tab asks its PIN again.
 - [ ] Turning off the Wi-Fi of a phone while holding a flash key releases it within about 10 seconds; reconnecting brings the page back.
-- [ ] From a browser: close the show, open another one and enter with its PIN; the computer shows the same operator. After the operator leaves on the computer, entering again from the browser asks the PIN.
+- [ ] From a browser: close the show, open or create another one and enter with its PIN; the computer asks its own PIN.
 - [ ] Firewall of Windows and macOS: the first start asks to allow the network; the browser connects after allowing it.
 - [ ] Safari on iPhone and iPad, Chrome on Android, Firefox: every section works.
 - [ ] Remote control from the start page: instances on Windows, macOS and Linux find each other with their names (check the firewall asks to allow the network); the typed IP address works when the search finds nothing.
 - [ ] Inside the application the controlled instance works as in a browser; Close brings back the start page and opening it again asks the PIN.
 - [ ] Sending files from a phone (photos, videos from the gallery, audio) and a tablet into the media and into a folder: large videos over Wi-Fi, the progress, cancel, and a lost connection leaves nothing behind.
 - [ ] Inside the application the remote control opens the system file window to send files of this computer.
-- [ ] The QR code (start page and Application settings) is read by the camera of an iPhone and of an Android phone and opens the login; with several networks the chosen address is the reachable one.
+- [ ] The QR code (start page and Application settings) is read by the camera of an iPhone and of an Android phone and opens the interface; with several networks the chosen address is the reachable one.
 
 ## 19. 3D stage
 

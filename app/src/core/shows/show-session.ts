@@ -87,9 +87,9 @@ export class ShowSession {
      * Creates a show by copying a template and opens it.
      * @param templateFolder - Template folder
      * @param exclude - Template entries not to copy (for example template.json)
-     * @param administrator - First operator of the show: the operators of a template never pass to a new show
+     * @param operator - First operator of the show: the operators of a template never pass to a new show
      */
-    create(name: string, parentFolder: string, templateFolder: string, exclude: readonly string[], administrator: ShowOperator): SessionOpenResult {
+    create(name: string, parentFolder: string, templateFolder: string, exclude: readonly string[], operator: ShowOperator): SessionOpenResult {
         this.requireClosedOrSaved();
         fs.mkdirSync(parentFolder, { recursive: true });
         const folder = uniquePath(parentFolder, toFileName(name), SHOW_FOLDER_EXTENSION);
@@ -103,7 +103,7 @@ export class ShowSession {
             createdAt: now,
             modifiedAt: now,
             createdWith: environment().version,
-            operators: [administrator]
+            operators: [operator]
         };
         showFiles.writeShow(folder, document, false);
 

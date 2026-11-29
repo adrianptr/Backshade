@@ -1,12 +1,12 @@
 /**
- * Operator of the open show on the interface side: who entered and which
- * working sections the profile shows, read only or editable. Until an
- * operator entered (also while a show without operators waits for its
- * administrator) no working section is shown.
+ * Operator of the open show on the interface side: who entered on this
+ * client. All the operators have the same permissions; until an operator
+ * entered (also while a show without operators waits for its first
+ * operator) no working section is shown.
  */
 
 import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
-import { effectiveAccess, type OperatorSection, type OperatorState, type SectionAccess } from '../../shared/show/operators.js';
+import type { OperatorSection, OperatorState, SectionAccess } from '../../shared/show/operators.js';
 import { MAIN_SECTIONS, type SectionId } from '../sections/section-definitions.js';
 import { engine } from '../transport/engine.js';
 import { currentShow, onShowChange } from './show-store.js';
@@ -28,9 +28,11 @@ export function followOperators(): void {
         return;
     }
     started = true;
-    engine().on('operators.changed', ({ state: next }) => apply(next));
+    // Each client has its own operator: the event tells to ask again
+    const read = (): void => void engine().request('operators.getState').then(apply).catch(() => undefined);
+    engine().on('operators.changed', read);
     onShowChange(() => changes.emit());
-    void engine().request('operators.getState').then(apply).catch(() => undefined);
+    read();
 }
 
 /** Operator state as last told by the engine */
@@ -44,13 +46,9 @@ export function isLocked(): boolean {
     return show !== null && (state.showId !== show.id || state.operator === null);
 }
 
-/** Access of the operator to a section of the profile */
-export function accessTo(section: OperatorSection): SectionAccess {
-    if (isLocked()) {
-        return 'hidden';
-    }
-    // Without a show there are no operators
-    return state.operator === null ? 'edit' : effectiveAccess(state.operator)[section];
+/** Access of the operator to a working section: every operator edits every section */
+export function accessTo(_section: OperatorSection): SectionAccess {
+    return isLocked() ? 'hidden' : 'edit';
 }
 
 /** Access of the operator to a working section; settings and start page are always editable */
@@ -63,9 +61,9 @@ export function isSectionVisible(id: SectionId): boolean {
     return sectionAccess(id) !== 'hidden';
 }
 
-/** The operator may change the settings of the show: an administrator */
+/** The settings of the show can be changed: an operator entered, or no show */
 export function canManageShow(): boolean {
-    return !isLocked() && (currentShow() === null || state.operator?.admin === true);
+    return !isLocked();
 }
 
 /** Registers a listener for the changes of the operator or of the open show */

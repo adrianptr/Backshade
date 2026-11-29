@@ -26,7 +26,7 @@ export function startEngine(): void {
     registerRemoteViewService(router);
     startCloseGuard(bus, session);
     attachIpcTransport(router, bus);
-    const remoteAccess = registerRemoteService(router, bus, engine.operators, engine.uploads);
+    const remoteAccess = registerRemoteService(router, bus, () => session.summary() !== null, engine.uploads);
 
     // At quit the recovery copy stays only if there are unsaved changes
     app.on('before-quit', () => {

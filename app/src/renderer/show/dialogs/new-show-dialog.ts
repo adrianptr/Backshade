@@ -1,12 +1,12 @@
 /**
- * New show dialog: name, folder, starting template and the administrator
+ * New show dialog: name, folder, starting template and the first operator
  * of the show, which is always asked.
  * Returns the chosen data, or null if the user cancels.
  */
 
 import { Dialog, Key, Label, ListItem, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import type { TemplateInfo } from '../../../shared/transport/engine-api.js';
-import { AdminFields, type AdminChoice } from '../../dialogs/admin-fields.js';
+import { FirstOperatorFields, type FirstOperatorChoice } from '../../dialogs/first-operator-fields.js';
 import { t } from '../../i18n/i18n.js';
 import { localized } from '../../templates/template-text.js';
 import { FolderPicker } from './folder-picker.js';
@@ -16,7 +16,7 @@ export interface NewShowChoice {
     name: string;
     folder: string;
     templateId: string;
-    admin: AdminChoice;
+    operator: FirstOperatorChoice;
 }
 
 /**
@@ -27,7 +27,7 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
         const dialog = new Dialog({ title: t('newShow.title'), size: 'wide' });
         const name = new TextField({ label: t('newShow.name'), value: t('newShow.defaultName'), maxLength: 100 });
         const folder = new FolderPicker(t('newShow.folder'), defaultFolder);
-        const admin = new AdminFields();
+        const first = new FirstOperatorFields();
 
         let selected = templates[0]?.id ?? '';
         const items = templates.map((template) => {
@@ -58,7 +58,7 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
                     new Stack({ gap: 8, classes: ['template-choice'], children: items })
                 ]
             }),
-            admin
+            first
         );
 
         const finish = (choice: NewShowChoice | null): void => {
@@ -69,9 +69,9 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
         const create = new Key({ label: t('newShow.create'), icon: 'file-plus', state: 'active' });
         cancel.onPress(() => finish(null));
         create.onPress(() => {
-            const administrator = admin.read();
-            if (administrator !== null) {
-                finish({ name: name.value.trim(), folder: folder.folder, templateId: selected, admin: administrator });
+            const operator = first.read();
+            if (operator !== null) {
+                finish({ name: name.value.trim(), folder: folder.folder, templateId: selected, operator });
             }
         });
         dialog.addActions(cancel, create);

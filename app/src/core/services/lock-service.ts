@@ -7,7 +7,6 @@
  * show changes. A node sends them to its master with the rest of the show.
  */
 
-import { effectiveAccess } from '../../shared/show/operators';
 import { changedKeys, lockSection, LOCK_KEY, type EditLock, type LockAnswer } from '../../shared/locks/edit-locks';
 import { EditLockRegistry } from '../locks/edit-lock-registry';
 import type { ShowSession } from '../shows/show-session';
@@ -26,11 +25,6 @@ export function registerLockService(
 ): void {
     const locks = new EditLockRegistry(() => bus.emit('locks.changed', { locks: locks.list() }));
 
-    /** The operator of a request: the one entered here */
-    const operatorOf = (_context: RequestContext): { name: string; admin: boolean; access: ReturnType<typeof effectiveAccess> } | null => {
-        const operator = operators.current()?.operator;
-        return operator === undefined ? null : { name: operator.name, admin: operator.admin, access: effectiveAccess(operator) };
-    };
 
     router.addGuard((method, context, params) => {
         if (context.transport === 'internal' || method.startsWith('locks.')) {
@@ -48,15 +42,11 @@ export function registerLockService(
         if (!LOCK_KEY.test(key) || section === null || context.client === undefined) {
             throw new EngineError('invalid-params', 'Invalid lock');
         }
-        const operator = operatorOf(context);
-        if (session.summary() === null || operator === null) {
+        const operator = operators.current(context)?.operator;
+        if (session.summary() === null || operator === undefined) {
             throw new EngineError('operator-required', 'Enter the PIN of an operator');
         }
-        // Only who can change the object holds it: a read-only operator never stops the others
-        if (operator.access[section] !== 'edit') {
-            throw new EngineError('operator-not-allowed', 'This operator cannot edit it');
-        }
-        const lock: EditLock = { key, operator: operator.name, machine: machineName(context), remote: context.transport === 'remote' || (context.client.includes('/remote:')) };
+        const lock: EditLock = { key, operator: operator.name, machine: machineName(context), remote: context.transport === 'remote' };
         const holder = locks.take(lock, context.client);
         return holder === null ? { taken: true } : { taken: false, holder };
     });
@@ -82,19 +72,6 @@ export function registerLockService(
     session.onContentChange((part) => {
         if (part === 'all') {
             locks.clear();
-        }
-    });
-
-    // Another operator on this computer: its windows and remote clients start again
-    let entered: string | null = null;
-    bus.addSink((message) => {
-        if (message.event !== 'operators.changed') {
-            return;
-        }
-        const now = operators.current()?.operator.id ?? null;
-        if (now !== entered) {
-            entered = now;
-            locks.releaseWhere((client) => !client.startsWith('node:'));
         }
     });
 }
