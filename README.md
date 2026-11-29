@@ -46,10 +46,12 @@ The simple console: a two-preset desk with Preset A and B rows of faders named a
 
 Available now:
 
-- Start page with recent shows; shows saved as portable folders, with autosave, recovery and history of the saved versions
-- Show templates, with a complete "Demo show" to try every feature; export and import of shows and templates as single archives, show media in the show folder
-- Show operators with a 4 digit PIN, mandatory in every show: each operator sees the sections of the profile, hidden, read only or editable
-- Import from another show: scenes, chasers, fixtures, audio, video, images, operators and the 3D stage, with their dependencies and the choice of how to solve conflicts
+- Start page with recent projects; projects saved as portable folders, with autosave, recovery and history of the saved versions
+- Project templates, with a complete "Demo project" to try every feature; export and import of projects and templates as single archives, media in the project folder
+- Contexts of a project, chosen at creation and changed in its settings: Lights, Audio, Video and Direction (the timeline); sections, outputs, scenes and grid follow them
+- Operators with a name and a 4 digit PIN, mandatory in every project, all with the same permissions; each window or browser tab enters with its own
+- A hardware map of each project on each computer (screens, audio devices, Art-Net destinations, mixer addresses), asked when a project arrives on a new computer
+- Import from another project: scenes, chasers, fixtures, audio, video, images, operators and the 3D stage, with their dependencies and the choice of how to solve conflicts
 - Fixture library with a custom fixture editor (gobo masks, prisms, dimmer curves), with definitions kept in the show and, on request, in a personal library for all the shows; multi-universe patch with groups and LED matrices
 - DMX output over Art-Net and USB DMX interfaces, with grand master, blackout and a DMX monitor
 - Simple console: two-preset desk, attributes panel with jog wheels and color wheel, scenes, chasers with tap tempo, live cues
@@ -59,14 +61,14 @@ Available now:
 - Videomapping on the video outputs: surfaces with corner pin, mesh warp and crop, masks with curve shapes and edge blending between projectors, edited live with test images, and presets with morph recalled by scenes and timelines; mirrored or turned outputs, asked when a projector of the 3D stage goes behind its screen or upside down
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode, recording of live actions and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
-- Remote control from other devices through the built-in web server, with the address as a QR code
+- Remote control from browsers on other devices through the built-in web server, with the address as a QR code: projects, patch and play, still video previews, no access to the hardware of the computer
 - 3D stage in real scale: library of trusses, stage elements, fixtures and musicians, your own `.obj` models, LED walls showing the video outputs and projection screens lit by video projectors, hanging and mounting, and a live view of the fixtures from the DMX output with beams, gobos, prisms, effects and shadows
 - Working sections in windows of their own, for example on other screens, each with its fullscreen
 - Multilingual interface (English and Italian), extensible with language packs
 
 Planned (see [ROADMAP.md](ROADMAP.md)):
 
-- Several synchronized machines (already there: a session where other machines join with an operator PIN, keep a copy of the show, drive the outputs they take and go on alone when the master is lost, with edit locks between operators)
+- Gobo client, video switcher with presets and transitions, Direction client driving other computers over the network, and redundancy clients
 - Layout for phones, OSC control surfaces and installers
 
 ## Requirements
@@ -139,11 +141,11 @@ Installers for Windows, macOS and Linux are planned in Phase 11 of the roadmap.
 ## Where Backshade keeps its data
 
 - Projects: `Documents/Backshade/Projects` by default, changeable in the settings.
-- Application data (settings, recent shows, user templates and language packs): the Electron user data folder, for example `~/.config/Backshade` on Linux, `%APPDATA%\Backshade` on Windows and `~/Library/Application Support/Backshade` on macOS.
+- Application data (settings, recent projects, user templates and language packs): the Electron user data folder, for example `~/.config/Backshade` on Linux, `%APPDATA%\Backshade` on Windows and `~/Library/Application Support/Backshade` on macOS.
 
 ## Status
 
-Phases 1 to 7 of the [roadmap](ROADMAP.md) are complete, with the first part of Phase 8: shows, operators and import between shows, fixtures and patch, DMX output, the simple console, LED matrices, the virtual console, audio and video, and the track timeline. Version 1.0.0 will be the first release, when all the planned features are ready for distribution and testing; the live tests to run before it are listed in [TESTING.md](TESTING.md).
+Phases 1 to 10, 13, 14, 18 and 20 of the [roadmap](ROADMAP.md) are built, apart from a few open items noted there: the foundations of the project contexts are the latest. Next come the clients of the Phases 21 to 26. Version 1.0.0 will be the first release, when all the planned features are ready for distribution and testing; the live tests to run before it are listed in [TESTING.md](TESTING.md).
 
 ## Development documentation
 

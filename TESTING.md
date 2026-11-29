@@ -2,6 +2,8 @@
 
 Checklist of the tests to run live, with real hardware, before the first release (1.0.0). It lists what has been built so far and is updated at the end of every phase or sub-phase. Automated checks run during development do not replace these tests: here the point is the real devices, the real network and a real show.
 
+The interface says "project" for what this list and the code call a show.
+
 How to use it:
 
 - check an item (`- [x]`) when it works as described;
@@ -22,6 +24,7 @@ How to use it:
 - [ ] It works offline (network cable removed, no Wi-Fi): no missing icons, fonts or styles.
 - [ ] Interface in English and Italian; switching language updates every section.
 - [ ] A language pack installed by the user appears in the settings and is applied.
+- [ ] New projects go to Documents/Backshade/Projects; a default folder chosen before is kept.
 - [ ] The About window shows version, license and the Aptec Studio credit.
 - [ ] The fullscreen key of the top bar enters and leaves fullscreen; the icon follows the system shortcut too.
 - [ ] With the application open and no input for longer than the screen and sleep timeouts of the system, the screen stays on and the computer does not sleep, on Windows, macOS and Linux (also on battery); after quitting, the timeouts work again.
@@ -247,7 +250,7 @@ How to use it:
 - [ ] A stage built like a real one (truss, decks, hung fixtures) in a venue: the 20 cm grid is fine enough; heights and distances match the measures.
 - [ ] Live view next to the real rig: colors, intensity, pan and tilt directions, travel and speed, zoom and strobe rate match the fixtures (moving heads hung and standing).
 - [ ] Live view fluid on the show computer with the whole patch placed, at each quality level, while the engine keeps its timing (check the DMX output does not stutter).
-- [ ] Operators: stage hidden (no key in the top bar), read only (no handles) and editable; changing operator updates the open stage window.
+- [ ] Operators: leaving or changing the operator updates the open stage window; without the Lights context there is no stage key.
 - [ ] Save, close and reopen the show, also on another computer: the stage is the same.
 - [ ] Moving the window to a second screen and resizing it keeps the view sharp and proportioned; closing the main window closes it.
 - [ ] Model library: sizes of truss, towers, decks, stairs, risers and PA match the real ones used; a rig of a real show can be built with the available pieces.
