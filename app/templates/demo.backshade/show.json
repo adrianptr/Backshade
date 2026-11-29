@@ -5,6 +5,12 @@
   "createdAt": "2026-11-26T06:22:59.244Z",
   "modifiedAt": "2026-11-26T19:36:44.665Z",
   "createdWith": "0.0.0",
+  "contexts": [
+    "lights",
+    "audio",
+    "video",
+    "direction"
+  ],
   "settings": {
     "description": "Demo show of Backshade: fixtures, LED wall, scenes, chasers, cues, grid, audio, video and a timeline.",
     "notes": "",

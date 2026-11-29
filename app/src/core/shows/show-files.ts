@@ -16,6 +16,7 @@ import { normalizeMidi } from '../../shared/midi/midi';
 import { normalizeStage } from '../../shared/stage/stage';
 import { normalizeOutput } from '../../shared/output/output-config';
 import { normalizePatch } from '../../shared/patch/patch';
+import { normalizeContexts } from '../../shared/show/contexts';
 import { normalizeOperators } from '../../shared/show/operators';
 import { normalizeShowSettings } from '../../shared/show/show-settings';
 import { SHOW_TRASH_FOLDER } from '../../shared/files/show-trash';
@@ -47,6 +48,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
     }
     return {
         ...(data as ShowDocument),
+        contexts: normalizeContexts(document.contexts),
         settings: normalizeShowSettings(document.settings),
         patch: normalizePatch(document.patch),
         output: normalizeOutput(document.output),

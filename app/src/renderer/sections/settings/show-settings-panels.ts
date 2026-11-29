@@ -1,5 +1,5 @@
 /**
- * Settings of the open show: description and notes, timecode
+ * Settings of the open show: description and notes, contexts, timecode
  * frame rate, default fade times, operators, MIDI mappings, import from another show. Every change goes to the engine immediately
  * and becomes an unsaved change of the show.
  */
@@ -9,6 +9,7 @@ import { FADE_LIMITS, type ShowSettings, type TimecodeRate } from '../../../shar
 import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
+import { ContextsSettings } from './contexts-settings.js';
 import { engine } from '../../transport/engine.js';
 import { MidiSettings } from './midi-settings.js';
 import { OperatorsSettings } from './operators-settings.js';
@@ -71,6 +72,6 @@ export class ShowSettingsPanels extends Stack {
         const fades = new Panel({ title: t('settings.fades') });
         fades.append(new Stack({ direction: 'row', gap: 12, children: [fadeIn, fadeOut] }));
 
-        this.append(general, timecode, fades, new OperatorsSettings(), new MidiSettings(), new ShowImportSettings());
+        this.append(general, new ContextsSettings(), timecode, fades, new OperatorsSettings(), new MidiSettings(), new ShowImportSettings());
     }
 }

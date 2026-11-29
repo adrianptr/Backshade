@@ -28,6 +28,7 @@ import { registerMixerService, type MixerRuntime } from '../services/mixer-servi
 import { registerOperatorService, type OperatorSessionInfo } from '../services/operator-service';
 import { registerOutputService, type OutputRuntime } from '../services/output-service';
 import { registerPatchService } from '../services/patch-service';
+import { registerRecentService } from '../services/recent-service';
 import { registerSettingsService } from '../services/settings-service';
 import { registerShowImportService } from '../services/show-import-service';
 import { registerShowService } from '../services/show-service';
@@ -71,7 +72,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     registerAppInfoService(router);
     registerSettingsService(router);
     const operators = registerOperatorService(router, bus, session);
-    registerShowService(router, session, library, operators);
+    registerShowService(router, bus, session, library, operators);
     registerFixtureService(router, bus, session, library);
     registerPatchService(router, bus, session, library);
     const output = registerOutputService(router, bus, session, library);
@@ -89,6 +90,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, audio, mixers });
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timeline);
+    registerRecentService(router, bus);
     registerTemplateService(router, bus, session);
     registerMediaService(router, bus, session);
     registerFileService(router, bus, session);

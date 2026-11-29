@@ -1,12 +1,15 @@
 /**
  * show.* methods: create, open, save, rename, recover and close the show.
- * Every change of the open show is notified with the show.changed event.
+ * Every change of the open show is notified with the show.changed event;
+ * opened, created and saved shows go into the recent shows.
  */
 
+import { AVAILABLE_CONTEXTS, listContexts, type ProjectContext } from '../../shared/show/contexts';
 import type { OpenShowResult } from '../../shared/transport/engine-api';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
 import { newOperator } from '../operators/new-operator';
 import type { OperatorSessionInfo } from './operator-service';
+import { addRecentShow } from '../shows/recent-shows';
 import { missingFixtures } from '../patch/patch-editor';
 import { ARCHIVE_EXTENSIONS, packFolder, unpackArchive } from '../archive/backshade-archive';
 import { readSettings } from '../settings/app-settings';
@@ -17,15 +20,30 @@ import { EngineError } from '../transport/engine-error';
 import { optionalBoolean, optionalString, requireObject, requireString } from '../transport/params';
 import { TIMECODE_RATES, type ShowSettings, type TimecodeRate } from '../../shared/show/show-settings';
 import type { RequestRouter } from '../transport/request-router';
+import type { EventBus } from '../transport/event-bus';
 import { pickedFile, pickedTarget } from '../files/picked-paths';
 import { requestedFolder } from '../files/remote-folder';
+
+/** Contexts asked by a client: at least one, only those that already work */
+function requireContexts(value: unknown): ProjectContext[] {
+    const contexts = listContexts(value).filter((context) => AVAILABLE_CONTEXTS.includes(context));
+    if (contexts.length === 0) {
+        throw new EngineError('no-context', 'A project covers at least one context');
+    }
+    return contexts;
+}
 
 /**
  * Registers the methods of the service.
  */
-export function registerShowService(router: RequestRouter, session: ShowSession, library: FixtureLibrary, operators: OperatorSessionInfo): void {
-    // Opened shows report the definitions missing on this workstation
+export function registerShowService(router: RequestRouter, bus: EventBus, session: ShowSession, library: FixtureLibrary, operators: OperatorSessionInfo): void {
+    const rememberRecent = (name: string, folder: string): void => {
+        addRecentShow(name, folder);
+        bus.emit('recent.changed', {});
+    };
+    // Opened shows go into the recent shows and report the definitions missing on this workstation
     const remember = (result: SessionOpenResult): OpenShowResult => {
+        rememberRecent(result.show.name, result.show.folder);
         library.reload();
         return { ...result, missingFixtures: missingFixtures(session.patch(), (id) => library.find(id)?.definition) };
     };
@@ -36,11 +54,12 @@ export function registerShowService(router: RequestRouter, session: ShowSession,
         const input = requireObject(params);
         const template = findTemplate(requireString(input, 'templateId'));
         const folder = requestedFolder(requireString(input, 'folder'), context, session.summary()?.folder ?? null);
+        const contexts = requireContexts(input.contexts);
         const first = requireObject(input.operator);
         const pin = requireString(first, 'pin');
         // Checked before the folder is made: a wrong PIN never leaves a half-made show
         const operator = newOperator(requireString(first, 'name'), pin);
-        const result = session.create(requireString(input, 'name'), folder, template.folder, TEMPLATE_ONLY_ENTRIES, operator);
+        const result = session.create(requireString(input, 'name'), folder, template.folder, TEMPLATE_ONLY_ENTRIES, operator, contexts);
         // Who creates the show is already its operator
         operators.signIn(context, operator.id, pin);
         return remember(result);
@@ -74,15 +93,21 @@ export function registerShowService(router: RequestRouter, session: ShowSession,
     });
 
     router.register('show.save', () => {
-        return session.save();
+        const summary = session.save();
+        rememberRecent(summary.name, summary.folder);
+        return summary;
     });
 
     router.register('show.saveAs', (params, context) => {
         const input = requireObject(params);
-        return session.saveAs(requireString(input, 'name'), requestedFolder(requireString(input, 'folder'), context, session.summary()?.folder ?? null));
+        const summary = session.saveAs(requireString(input, 'name'), requestedFolder(requireString(input, 'folder'), context, session.summary()?.folder ?? null));
+        rememberRecent(summary.name, summary.folder);
+        return summary;
     });
 
     router.register('show.rename', (params) => session.rename(requireString(requireObject(params), 'name')));
+
+    router.register('show.setContexts', (params) => session.setContexts(requireContexts(requireObject(params).contexts)));
 
     router.register('show.getSettings', () => session.settings());
 

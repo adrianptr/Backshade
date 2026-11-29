@@ -72,7 +72,8 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
     };
     usb.configure(settings.usbDmxDevices);
     const follow = (): void => {
-        engine.setContent(session.summary() === null
+        // A project without lights sends nothing: its patch stays, unused
+        engine.setContent(!session.covers('lights')
             ? null
             : { patch: session.patch(), output: session.output(), lookup: (id) => library.find(id)?.definition });
         stateChanged();

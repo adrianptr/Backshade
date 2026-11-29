@@ -3,6 +3,7 @@
  */
 
 import { t, type TextKey } from '../i18n/i18n.js';
+import { currentShow } from '../show/show-store.js';
 import { EngineRequestError } from '../transport/engine-client.js';
 import { askChoice } from './ask-choice.js';
 
@@ -44,6 +45,7 @@ const MESSAGES: Record<string, TextKey> = {
     'pin-in-use': 'errors.pinInUse',
     'last-operator': 'errors.lastOperator',
     'name-in-use': 'errors.nameInUse',
+    'no-context': 'errors.noContext',
     'computer-busy': 'errors.computerBusy',
     'operator-in-use': 'errors.operatorInUse',
     'operator-not-found': 'errors.operatorNotFound',
@@ -78,6 +80,10 @@ export function errorMessage(error: unknown): string {
  * Shows an error to the user and logs it in the console.
  */
 export async function showError(error: unknown): Promise<void> {
+    // A section reading the show just closed (from another window or a browser) is no error for the user
+    if (error instanceof EngineRequestError && error.code === 'no-show' && currentShow() === null) {
+        return;
+    }
     console.error(error);
     await askChoice(t('errors.title'), errorMessage(error), [{ id: 'ok', label: t('common.ok'), primary: true }]);
 }

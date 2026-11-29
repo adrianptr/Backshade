@@ -26,8 +26,8 @@ import { pickedFile, pickedTarget } from '../files/picked-paths';
 /**
  * Removes the path on disk, which the interface must not know.
  */
-function toInfo({ id, name, description, source }: TemplateRecord): TemplateInfo {
-    return { id, name, description, source };
+function toInfo({ id, name, description, source, contexts }: TemplateRecord): TemplateInfo {
+    return { id, name, description, source, contexts };
 }
 
 /**

@@ -21,7 +21,7 @@
       "detachSection": "Move this section to a window of its own",
       "attachSection": "Put this section back in the main window",
       "detachedLocked": "Enter your PIN in the main window.",
-      "detachedDenied": "Your profile does not see this section."
+      "detachedDenied": "This section is not part of the project."
     },
     "sections": {
       "console": "Console",
@@ -53,7 +53,12 @@
       "actions": "Actions",
       "importShow": "Import show",
       "exportShow": "Export show",
-      "exported": "Show exported to {file}."
+      "exported": "Show exported to {file}.",
+      "recent": "Recent shows",
+      "noRecent": "No recent shows yet. Create a new show or open one from a folder.",
+      "missing": "Not found: moved or deleted",
+      "removeRecent": "Remove from recent shows",
+      "modified": "Saved {date}"
     },
     "newShow": {
       "title": "New show",
@@ -174,7 +179,8 @@
       "objectLocked": "Another operator is editing this: you can see it, not change it.",
       "lastOperator": "The show needs at least one operator.",
       "nameInUse": "Another operator has this name.",
-      "computerBusy": "Another device is using this computer."
+      "computerBusy": "Another device is using this computer.",
+      "noContext": "Choose at least one context."
     },
     "settings": {
       "language": "Language",
@@ -1314,7 +1320,9 @@
         "file": "A different file {with} already exists",
         "name": "An operator named \"{with}\" already exists",
         "stage": "The stage already has {with} objects of this kind"
-      }
+      },
+      "recent": "Recent shows",
+      "noRecent": "No other recent show."
     },
     "mixers": {
       "panel": "Audio mixers",
@@ -1800,6 +1808,20 @@
       "heldBy": "{operator} is editing this on {machine}: you can see it, not change it.",
       "heldByRemote": "{operator} is editing this from a remote device of {machine}: you can see it, not change it.",
       "readOnly": "You can see this, not change it."
+    },
+    "contexts": {
+      "title": "The project covers",
+      "unavailable": "{name} (not yet available)",
+      "panel": "Contexts",
+      "hint": "The sections shown and the outputs that run follow these choices. Taking one away hides its sections and keeps its data.",
+      "names": {
+        "lights": "Lights",
+        "audio": "Audio",
+        "video": "Video",
+        "gobo": "Gobo",
+        "direction": "Direction",
+        "redundancy": "Redundancy"
+      }
     }
   }
 }

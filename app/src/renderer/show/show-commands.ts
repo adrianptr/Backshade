@@ -106,6 +106,19 @@ export function openShow(): Promise<void> {
     });
 }
 
+/** Opens a recent show */
+export function openRecent(folder: string): Promise<void> {
+    return guarded(async () => {
+        if (currentShow()?.folder === folder) {
+            return;
+        }
+        if (!await resolveUnsaved()) {
+            return;
+        }
+        await afterOpen(await engine().request('show.open', { folder }));
+    });
+}
+
 /** Imports a show from a .bshow archive and opens it */
 export function importShow(): Promise<void> {
     return guarded(async () => {

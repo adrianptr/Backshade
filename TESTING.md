@@ -132,6 +132,13 @@ How to use it:
 - [ ] Every reorderable list (tracks, folders, cues, playlist, video layers and the others) moves by mouse and by touch, with the preview of the drop place and the animation of the neighbors.
 - [ ] Dropping a track into a folder works; long press starts the drag on touch without blocking scrolling.
 
+## 11a. Contexts of a project
+
+- [ ] A new show asks which contexts it covers: the demo template checks Lights, Audio, Video and Direction, the empty one none; creating without any is refused; Gobo and Redundancy cannot be chosen yet.
+- [ ] Changed in the show settings, the tabs, I/O panels and blackout key follow at once in the windows and browsers; a context taken away keeps its data when added back.
+- [ ] Without Lights nothing is sent on Art-Net and USB; without Video the output windows close.
+- [ ] A show saved before this version opens as Lights, Audio and Video.
+
 ## 12. Operators
 
 - [ ] A new show always asks for its first operator and their PIN; it asks for the PIN at every opening, on the computer and in every tab of a browser.

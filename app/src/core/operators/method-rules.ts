@@ -68,6 +68,8 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'show.import': FREE,
     'show.recover': FREE,
     'show.discardRecovery': FREE,
+    'recent.list': FREE,
+    'recent.remove': FREE,
     'template.list': FREE,
     'template.update': FREE,
     'template.delete': FREE,
@@ -88,6 +90,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
 
     'show.rename': OPERATOR,
     'show.updateSettings': OPERATOR,
+    'show.setContexts': OPERATOR,
     'template.saveCurrent': OPERATOR,
     'showImport.inspect': OPERATOR,
     'showImport.apply': OPERATOR,

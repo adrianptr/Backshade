@@ -32,6 +32,7 @@ import type { MatrixSegment, PatchedMatrix } from '../patch/matrix.js';
 import type { MatrixEffect } from '../patch/matrix-effect.js';
 import type { PatchedFixture } from '../patch/patch.js';
 import type { MediaKind } from '../show/media-kinds.js';
+import type { ProjectContext } from '../show/contexts.js';
 import type { OperatorProfile, OperatorState } from '../show/operators.js';
 import type { ImportCatalog, ImportChoice, ImportResult } from '../show/show-import.js';
 import type { ShowSettings } from '../show/show-settings.js';
@@ -61,6 +62,8 @@ export interface ShowSummary {
     folder: string;
     /** Date of the last save, ISO 8601 */
     modifiedAt: string;
+    /** What the project covers */
+    contexts: ProjectContext[];
     /** There are unsaved changes */
     dirty: boolean;
 }
@@ -84,6 +87,18 @@ export interface OpenShowResult {
     missingFixtures: MissingFixture[];
 }
 
+/** Recent show */
+export interface RecentShow {
+    name: string;
+    folder: string;
+    /** Date of the last opening, ISO 8601 */
+    openedAt: string;
+    /** Date of the last save, ISO 8601, if the show still exists */
+    modifiedAt: string | null;
+    /** The show is no longer in its folder (moved or deleted) */
+    missing: boolean;
+}
+
 /** Show template */
 export interface TemplateInfo {
     /** Identifier, for example "bundled:empty" or "user:Small stage" */
@@ -92,6 +107,8 @@ export interface TemplateInfo {
     description: LocalizedText;
     /** Included in the application (read-only) or created by the user */
     source: 'bundled' | 'user';
+    /** Contexts proposed for a new project, none to leave the choice to the user */
+    contexts: ProjectContext[];
 }
 
 /** Media of a show */
@@ -337,8 +354,10 @@ export interface EngineMethods {
 
     /** Open show, or null */
     'show.getCurrent': { params: undefined; result: ShowSummary | null };
-    /** Creates a show from a template with its first operator, who enters, and opens it */
-    'show.create': { params: { name: string; folder: string; templateId: string; operator: { name: string; pin: string } }; result: OpenShowResult };
+    /** Creates a show from a template with its contexts and its first operator, who enters, and opens it */
+    'show.create': { params: { name: string; folder: string; templateId: string; contexts: ProjectContext[]; operator: { name: string; pin: string } }; result: OpenShowResult };
+    /** Changes what the open project covers (at least one available context) */
+    'show.setContexts': { params: { contexts: ProjectContext[] }; result: ShowSummary };
     /** Opens the show of a folder */
     'show.open': { params: { folder: string }; result: OpenShowResult };
     /** Saves the open show */
@@ -663,6 +682,11 @@ export interface EngineMethods {
     'cues.setNext': { params: { id: string }; result: CueStackState };
 
 
+    /** Recent shows, most recent first */
+    'recent.list': { params: undefined; result: RecentShow[] };
+    /** Removes a show from the recent shows */
+    'recent.remove': { params: { folder: string }; result: undefined };
+
     /** Available templates: included and from the user */
     'template.list': { params: undefined; result: TemplateInfo[] };
     /** Saves the open show as a user template */
@@ -729,6 +753,8 @@ export interface EngineEvents {
     'show.changed': { show: ShowSummary | null };
     /** The media of the open show have changed */
     'media.changed': Record<string, never>;
+    /** The list of recent shows has changed */
+    'recent.changed': Record<string, never>;
     /** The fixture library has changed */
     'fixtures.changed': Record<string, never>;
     /** The patch of the open show has changed */

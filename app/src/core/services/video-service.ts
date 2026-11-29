@@ -30,7 +30,8 @@ export interface VideoRuntime {
  * @returns the video engine, also used by the scenes and cues, and its timers
  */
 export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>): VideoRuntime {
-    const videoOf = (): ShowVideo | null => session.summary() === null ? null : session.video();
+    // A project without video has no outputs to open: they stay in the project, unused
+    const videoOf = (): ShowVideo | null => session.covers('video') ? session.video() : null;
     const clock = new TimerClock();
     const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot());
     const timersChanged = (): Record<string, TimerState> => {
@@ -46,7 +47,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             engine.reset();
             engine.sync();
             bus.emit('video.changed', {});
-        } else if (part === 'video') {
+        } else if (part === 'video' || part === 'contexts') {
             clock.keep(new Set(session.video().timers.map((timer) => timer.id)));
             engine.sync();
             engine.refresh();

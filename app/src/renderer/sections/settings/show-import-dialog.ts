@@ -1,5 +1,6 @@
 /**
- * Import from another show: choice of the source show folder
+ * Import from another show: choice of the source among the recent shows
+ * or from a folder
  * or from a folder, PIN of an administrator of the source when needed,
  * then the items grouped by category, each with its toggle. The items an
  * item needs are imported with it and marked as needed; an item that
@@ -22,6 +23,7 @@ import { errorMessage, showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { EngineRequestError } from '../../transport/engine-client.js';
 import { pickShow } from '../../files/file-dialogs.js';
+import { currentShow } from '../../show/show-store.js';
 import { engine } from '../../transport/engine.js';
 
 /** Controls of an item row */
@@ -78,11 +80,17 @@ export function openShowImportDialog(): void {
     };
 
     const showSources = async (): Promise<void> => {
+        const recent = (await engine().request('recent.list')).filter((item) => !item.missing && item.folder !== currentShow()?.folder);
         const choose = (path: string): void => {
             folder = path;
             pin = undefined;
             void inspect();
         };
+        const keys = recent.map((item) => {
+            const key = new Key({ label: item.name, icon: 'folder-open' });
+            key.onPress(() => choose(item.folder));
+            return key;
+        });
         const browse = new Key({ label: t('showImport.chooseFolder'), icon: 'folder-search' });
         browse.onPress(() => void pickShow(t('showImport.chooseFolder')).then((path) => {
             if (path !== null) {
@@ -93,6 +101,8 @@ export function openShowImportDialog(): void {
             gap: 12,
             children: [
                 new Label({ text: t('showImport.hint'), tone: 'secondary', size: 'small' }),
+                new Label({ text: t('showImport.recent'), weight: 'medium' }),
+                keys.length === 0 ? new Label({ text: t('showImport.noRecent'), tone: 'secondary', size: 'small' }) : new Stack({ gap: 8, children: keys }),
                 new Stack({ direction: 'row', children: [browse] })
             ]
         }));

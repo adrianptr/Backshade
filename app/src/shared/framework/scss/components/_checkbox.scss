@@ -21,3 +21,12 @@
 
     @include focus.focus-ring;
 }
+
+.checkbox--disabled {
+    cursor: default;
+    opacity: 0.4;
+
+    .checkbox__input {
+        cursor: default;
+    }
+}

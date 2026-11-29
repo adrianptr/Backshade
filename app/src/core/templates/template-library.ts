@@ -6,6 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeContexts, type ProjectContext } from '../../shared/show/contexts';
 import { SHOW_FOLDER_EXTENSION } from '../../shared/show/show-document';
 import type { LocalizedText, TemplateInfo } from '../../shared/transport/engine-api';
 import { BUNDLED_TEMPLATES_DIR, USER_TEMPLATES_DIR } from '../paths';
@@ -39,6 +40,12 @@ function isLocalizedText(value: unknown): value is LocalizedText {
         && Object.values(value).every((text) => typeof text === 'string');
 }
 
+/** Contexts of the show of a template: an explicit empty list proposes none */
+function templateContexts(folder: string): ProjectContext[] {
+    const contexts = (readJsonFile(path.join(folder, SHOW_FILE)) as { contexts?: unknown } | undefined)?.contexts;
+    return Array.isArray(contexts) && contexts.length === 0 ? [] : normalizeContexts(contexts);
+}
+
 /**
  * Reads a template; returns null if the folder is not a valid template.
  */
@@ -54,6 +61,7 @@ function readTemplate(source: TemplateInfo['source'], folder: string): TemplateR
             name: isLocalizedText(meta?.name) ? meta.name : fallbackName,
             description: isLocalizedText(meta?.description) ? meta.description : '',
             source,
+            contexts: templateContexts(folder),
             folder
         };
     } catch (error) {

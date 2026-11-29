@@ -21,7 +21,7 @@
       "detachSection": "Sposta questa sezione in una finestra a parte",
       "attachSection": "Rimetti questa sezione nella finestra principale",
       "detachedLocked": "Entra con il tuo PIN nella finestra principale.",
-      "detachedDenied": "Il tuo profilo non vede questa sezione."
+      "detachedDenied": "Questa sezione non fa parte del progetto."
     },
     "sections": {
       "console": "Console",
@@ -53,7 +53,12 @@
       "actions": "Azioni",
       "importShow": "Importa show",
       "exportShow": "Esporta show",
-      "exported": "Show esportato in {file}."
+      "exported": "Show esportato in {file}.",
+      "recent": "Show recenti",
+      "noRecent": "Nessuno show recente. Crea un nuovo show o aprine uno da una cartella.",
+      "missing": "Non trovato: spostato o cancellato",
+      "removeRecent": "Togli dagli show recenti",
+      "modified": "Salvato {date}"
     },
     "newShow": {
       "title": "Nuovo show",
@@ -174,7 +179,8 @@
       "objectLocked": "Un altro operatore lo sta modificando: puoi vederlo, non cambiarlo.",
       "lastOperator": "Lo show deve avere almeno un operatore.",
       "nameInUse": "Un altro operatore ha questo nome.",
-      "computerBusy": "Un altro dispositivo sta usando questo computer."
+      "computerBusy": "Un altro dispositivo sta usando questo computer.",
+      "noContext": "Scegli almeno un contesto."
     },
     "settings": {
       "language": "Lingua",
@@ -1314,7 +1320,9 @@
         "file": "Esiste già un file diverso {with}",
         "name": "Esiste già un operatore di nome \"{with}\"",
         "stage": "Il palco ha già {with} oggetti di questo tipo"
-      }
+      },
+      "recent": "Show recenti",
+      "noRecent": "Nessun altro show recente."
     },
     "mixers": {
       "panel": "Mixer audio",
@@ -1800,6 +1808,20 @@
       "heldBy": "{operator} lo sta modificando su {machine}: puoi vederlo, non cambiarlo.",
       "heldByRemote": "{operator} lo sta modificando da un dispositivo remoto di {machine}: puoi vederlo, non cambiarlo.",
       "readOnly": "Puoi vederlo, non cambiarlo."
+    },
+    "contexts": {
+      "title": "Il progetto riguarda",
+      "unavailable": "{name} (non ancora disponibile)",
+      "panel": "Contesti",
+      "hint": "Le sezioni mostrate e le uscite attive seguono queste scelte. Togliendone uno le sue sezioni si nascondono e i dati restano.",
+      "names": {
+        "lights": "Luci",
+        "audio": "Audio",
+        "video": "Video",
+        "gobo": "Gobo",
+        "direction": "Regia",
+        "redundancy": "Ridondanza"
+      }
     }
   }
 }

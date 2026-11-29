@@ -12,6 +12,8 @@ export interface CheckboxOptions {
     /** Text beside the box, already translated */
     label: string;
     checked?: boolean;
+    /** Shown but not to be changed */
+    disabled?: boolean;
 }
 
 export class Checkbox extends Component<HTMLLabelElement> {
@@ -23,12 +25,19 @@ export class Checkbox extends Component<HTMLLabelElement> {
         super(create('label', { classes: ['checkbox'], children: [input, create('span', { text: options.label })] }));
         this.input = input;
         this.input.checked = options.checked === true;
+        this.input.disabled = options.disabled === true;
+        this.element.classList.toggle('checkbox--disabled', this.input.disabled);
         this.listen(this.input, 'change', () => this.changes.emit(this.input.checked));
         this.track(() => this.changes.clear());
     }
 
     get checked(): boolean {
         return this.input.checked;
+    }
+
+    /** Changes the box without telling the listeners */
+    setChecked(checked: boolean): void {
+        this.input.checked = checked;
     }
 
     onChange(listener: (checked: boolean) => void): Unsubscribe {

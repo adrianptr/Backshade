@@ -13,6 +13,7 @@ import type { ShowMixers } from '../mixers/mixers.js';
 import type { ShowMidi } from '../midi/midi.js';
 import type { ShowOutput } from '../output/output-config.js';
 import type { ShowPatch } from '../patch/patch.js';
+import type { ProjectContext } from './contexts.js';
 import type { ShowOperator } from './operators.js';
 import type { ShowSettings } from './show-settings.js';
 import type { ShowStage } from '../stage/stage.js';
@@ -37,6 +38,8 @@ export interface ShowDocument {
     modifiedAt: string;
     /** Backshade version that created the show */
     createdWith: string;
+    /** What the project covers; missing in older files, completed when reading */
+    contexts: ProjectContext[];
     /** Show settings; missing in older files, completed when reading */
     settings: ShowSettings;
     /** Fixtures placed on the DMX universes; missing in older files, completed when reading */

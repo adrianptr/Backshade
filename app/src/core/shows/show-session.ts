@@ -7,6 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import { environment } from '../platform/environment';
+import type { ProjectContext } from '../../shared/show/contexts';
 import { SHOW_FOLDER_EXTENSION, type ShowDocument } from '../../shared/show/show-document';
 import type { ShowAudio } from '../../shared/audio/audio';
 import type { ShowMemories } from '../../shared/console/memories';
@@ -42,7 +43,7 @@ export type ShowChangeListener = (show: ShowSummary | null) => void;
 export type SessionOpenResult = Omit<OpenShowResult, 'missingFixtures'>;
 
 /** Part of the show content that changed; "all" when the show is opened, closed or recovered */
-export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'midi' | 'timelines' | 'operators' | 'stage' | 'all';
+export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
 
 /** Function called when a part of the show content may have changed */
 export type ContentChangeListener = (part: ContentPart) => void;
@@ -74,6 +75,7 @@ export class ShowSession {
             name: this.current.document.name,
             folder: this.current.folder,
             modifiedAt: this.current.document.modifiedAt,
+            contexts: [...this.current.document.contexts],
             dirty: this.current.dirty
         };
     }
@@ -88,8 +90,9 @@ export class ShowSession {
      * @param templateFolder - Template folder
      * @param exclude - Template entries not to copy (for example template.json)
      * @param operator - First operator of the show: the operators of a template never pass to a new show
+     * @param contexts - What the project covers
      */
-    create(name: string, parentFolder: string, templateFolder: string, exclude: readonly string[], operator: ShowOperator): SessionOpenResult {
+    create(name: string, parentFolder: string, templateFolder: string, exclude: readonly string[], operator: ShowOperator, contexts: ProjectContext[]): SessionOpenResult {
         this.requireClosedOrSaved();
         fs.mkdirSync(parentFolder, { recursive: true });
         const folder = uniquePath(parentFolder, toFileName(name), SHOW_FOLDER_EXTENSION);
@@ -103,6 +106,7 @@ export class ShowSession {
             createdAt: now,
             modifiedAt: now,
             createdWith: environment().version,
+            contexts,
             operators: [operator]
         };
         showFiles.writeShow(folder, document, false);
@@ -172,6 +176,25 @@ export class ShowSession {
         show.dirty = true;
         this.notify();
         return this.requireSummary();
+    }
+
+    /**
+     * Changes what the project covers; the data of a context taken away stays.
+     */
+    setContexts(contexts: ProjectContext[]): ShowSummary {
+        const show = this.requireOpen();
+        if (JSON.stringify(contexts) !== JSON.stringify(show.document.contexts)) {
+            show.document = { ...show.document, contexts };
+            show.dirty = true;
+            this.notify();
+            this.notifyContent('contexts');
+        }
+        return this.requireSummary();
+    }
+
+    /** Tells whether the open project covers a context */
+    covers(context: ProjectContext): boolean {
+        return this.current?.document.contexts.includes(context) === true;
     }
 
     /**
