@@ -6,7 +6,7 @@
 
 import { MIXER_PROFILES } from '../../../shared/mixers/mixers.js';
 import { Dialog, Key, Label, LinearSlider, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
-import { SHOW_MEDIA_ROUTE } from '../../../shared/audio/playback-protocol.js';
+import { mediaUrl } from '../../show/show-media.js';
 import type { Clip, ClipSource, Track } from '../../../shared/timeline/timeline.js';
 import { LAYER_FITS, type LayerFit, type LayerSource } from '../../../shared/video/video.js';
 import { t } from '../../i18n/i18n.js';
@@ -24,7 +24,7 @@ export function mediaDuration(file: string, kind: 'audio' | 'video'): Promise<nu
         element.preload = 'metadata';
         element.onloadedmetadata = () => resolve(Number.isFinite(element.duration) ? element.duration : null);
         element.onerror = () => resolve(null);
-        element.src = SHOW_MEDIA_ROUTE + file.split('/').map(encodeURIComponent).join('/');
+        element.src = mediaUrl(file);
     });
 }
 

@@ -11,6 +11,7 @@ import { initTouchMode } from './preferences/touch-mode.js';
 import { AppShell } from './shell/app-shell.js';
 import { DetachedShell } from './shell/detached-shell.js';
 import { initDetachedSections, ownSection } from './shell/detached-sections.js';
+import { followShowRestarts } from './show/show-restart-notice.js';
 import { initShowStore } from './show/show-store.js';
 import { installBrowserCompat } from './remote/browser-compat.js';
 import { connectRemote } from './remote/connection.js';
@@ -28,5 +29,6 @@ document.title = t('app.name');
 const section = ownSection();
 (section === null ? new AppShell() : new DetachedShell(section)).mount(document.body);
 followMidiLearn();
+followShowRestarts();
 
 document.documentElement.dataset.ready = 'true';

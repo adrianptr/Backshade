@@ -297,3 +297,5 @@ How to use it:
 
 - [ ] On Windows, macOS and Linux `npm run start:core` (later the executable of the core) starts without Electron, writes its data in "Backshade Core" in the data folder of the system (or the folder of `--data`), and stops cleanly with Ctrl+C and with the stop of a service.
 - [ ] A browser on another device opens the address of the core and sees the interface and its languages.
+- [ ] Several shows open on one core, each with its own clients and Art-Net universes; a show stays on air for 60 s when the network of its last client drops, then it ends and offers its recovery copy when opened again.
+- [ ] A show thread stopped by force (killed from the system monitor, or hung): the clients get the notice, the show comes back with its unsaved changes and its scenes, cues and timeline where they were, the lights hardly move.

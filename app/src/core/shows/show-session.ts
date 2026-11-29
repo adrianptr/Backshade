@@ -385,6 +385,18 @@ export class ShowSession {
     }
 
     /**
+     * Takes back the content the show had before its thread stopped, with
+     * its unsaved changes, telling every part.
+     */
+    resume(document: ShowDocument, dirty: boolean): void {
+        const show = this.requireOpen();
+        show.document = document;
+        show.dirty = dirty;
+        this.notify();
+        this.notifyContent('all');
+    }
+
+    /**
      * Folder and content of the open show.
      */
     snapshot(): { folder: string; document: ShowDocument } {

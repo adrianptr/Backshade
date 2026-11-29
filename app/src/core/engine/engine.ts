@@ -28,7 +28,6 @@ import { registerMixerService, type MixerRuntime } from '../services/mixer-servi
 import { registerOperatorService, type OperatorSessionInfo } from '../services/operator-service';
 import { registerOutputService, type OutputRuntime } from '../services/output-service';
 import { registerPatchService } from '../services/patch-service';
-import { registerRecentService } from '../services/recent-service';
 import { registerSettingsService } from '../services/settings-service';
 import { registerShowImportService } from '../services/show-import-service';
 import { registerShowService } from '../services/show-service';
@@ -61,8 +60,9 @@ export interface EngineParts {
 /**
  * Creates the engine and registers the services of the show.
  * @param machineName - Name of the machine a request comes from, for the edit locks
+ * @param followLocales - Tells the changes of the language packs (not in the threads of the shows: the main thread does)
  */
-export function createEngine(machineName: (context: RequestContext) => string): EngineParts {
+export function createEngine(machineName: (context: RequestContext) => string, followLocales = true): EngineParts {
     const router = new RequestRouter();
     const bus = new EventBus();
     const session = new ShowSession((show) => bus.emit('show.changed', { show }));
@@ -89,7 +89,6 @@ export function createEngine(machineName: (context: RequestContext) => string): 
     const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, audio, mixers });
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timeline);
-    registerRecentService(router, bus);
     registerTemplateService(router, bus, session);
     registerMediaService(router, bus, session);
     registerFileService(router, bus, session);
@@ -97,7 +96,9 @@ export function createEngine(machineName: (context: RequestContext) => string): 
     registerStageService(router, bus, session);
     registerLockService(router, bus, session, operators, machineName);
     const uploads = registerUploadService(router, bus, session);
-    startLocaleService(bus);
+    if (followLocales) {
+        startLocaleService(bus);
+    }
 
     return {
         router,

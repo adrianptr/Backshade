@@ -65,5 +65,16 @@ export type PlaybackStatus =
 export const PLAYBACK_COMMAND_CHANNEL = 'backshade:playback-command';
 export const PLAYBACK_STATUS_CHANNEL = 'backshade:playback-status';
 
-/** Path of the show media in the app protocol */
+/** Path of the show media, in the app protocol and on the web server: /show-media/<show id>/<file> */
 export const SHOW_MEDIA_ROUTE = '/show-media/';
+
+/** Show of the media address when the page does not know it: the only show of its engine */
+export const ANY_SHOW = '-';
+
+/**
+ * Address of a file of the media of a show.
+ * @param file - Path relative to the media folder, with / between folders
+ */
+export function showMediaUrl(showId: string, file: string): string {
+    return `${SHOW_MEDIA_ROUTE}${encodeURIComponent(showId)}/${file.split('/').map(encodeURIComponent).join('/')}`;
+}

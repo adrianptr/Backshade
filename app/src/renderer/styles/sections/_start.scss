@@ -21,19 +21,15 @@
     overflow-wrap: anywhere;
 }
 
-.recent-shows {
+.open-shows {
     flex: 1 1 auto;
 }
 
-.recent-shows .panel__body {
+.open-shows .panel__body {
     gap: space(4);
 }
 
-.recent-shows__row > .list-item {
-    flex: 1 1 auto;
-}
-
-.recent-shows__text,
+.open-shows__text,
 .template-row__text,
 .media-row__text {
     min-width: 0;

@@ -6,7 +6,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol';
+import { ANY_SHOW, showMediaUrl } from '../../shared/audio/playback-protocol';
 import type { Clip, Timeline, Track } from '../../shared/timeline/timeline';
 import type { Playback } from '../platform/hardware';
 
@@ -59,7 +59,7 @@ export class TimelineAudio {
             type: 'play',
             voice,
             bus: trackBus(track),
-            url: SHOW_MEDIA_ROUTE + clip.source.file.split('/').map(encodeURIComponent).join('/'),
+            url: showMediaUrl(ANY_SHOW, clip.source.file),
             start: clip.offset + inside,
             end: clip.offset + clip.duration,
             loop: false,

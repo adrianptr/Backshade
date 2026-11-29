@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import type { AudioDevice, AudioItem, AudioPlayback, ShowAudio } from '../../shared/audio/audio';
 import type { VideoInput } from '../../shared/video/video';
 import type { AudioSnapshot } from '../../shared/session/live-snapshot';
-import { SHOW_MEDIA_ROUTE, type PlaybackStatus } from '../../shared/audio/playback-protocol';
+import { ANY_SHOW, showMediaUrl, type PlaybackStatus } from '../../shared/audio/playback-protocol';
 import type { Playback } from '../platform/hardware';
 
 /** Bus of the audio player in the playback window */
@@ -137,7 +137,7 @@ export class AudioEngine {
             type: 'play',
             voice: voice.id,
             bus: PLAYER_BUS,
-            url: SHOW_MEDIA_ROUTE + item.file.split('/').map(encodeURIComponent).join('/'),
+            url: showMediaUrl(ANY_SHOW, item.file),
             start: item.start,
             end: item.end,
             loop: item.loop,

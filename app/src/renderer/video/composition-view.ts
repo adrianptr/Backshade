@@ -10,7 +10,7 @@
  */
 
 import { Component, create } from '../../shared/framework/ts/index.js';
-import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol.js';
+import { mediaUrl } from '../show/show-media.js';
 import { IDLE_TIMER, type ShowTimer, type TimerState } from '../../shared/video/show-timer.js';
 import type { GoboContext, TextGobo } from '../../shared/video/text-gobo.js';
 import { QUALITY_SIZES, type LayerSource, type LayerState } from '../../shared/video/video.js';
@@ -57,10 +57,6 @@ async function openInput(source: Extract<LayerSource, { kind: 'input' }>): Promi
         }
         return navigator.mediaDevices.getUserMedia(constraints(same.deviceId));
     }
-}
-
-function mediaUrl(file: string): string {
-    return SHOW_MEDIA_ROUTE + file.split('/').map(encodeURIComponent).join('/');
 }
 
 export class CompositionView extends Component<HTMLDivElement> {

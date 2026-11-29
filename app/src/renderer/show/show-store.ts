@@ -6,6 +6,7 @@
 import { Emitter, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { ShowSummary } from '../../shared/transport/engine-api.js';
 import { engine } from '../transport/engine.js';
+import { setMediaShow } from './show-media.js';
 
 let current: ShowSummary | null = null;
 const changes = new Emitter<ShowSummary | null>();
@@ -29,6 +30,7 @@ export async function initShowStore(): Promise<void> {
  */
 export function update(show: ShowSummary | null): void {
     current = show;
+    setMediaShow(show?.id ?? null);
     changes.emit(show);
 }
 

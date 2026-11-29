@@ -5,7 +5,7 @@
 
 import type { EngineEvent, EngineMethod } from '../transport/engine-api.js';
 
-const LOCAL_AREAS: ReadonlySet<string> = new Set(['app', 'window', 'settings', 'session', 'remote', 'remoteView', 'fs', 'locales', 'recent', 'template', 'templates']);
+const LOCAL_AREAS: ReadonlySet<string> = new Set(['app', 'window', 'settings', 'session', 'remote', 'remoteView', 'fs', 'locales', 'template', 'templates']);
 
 /** Local methods of areas that otherwise belong to the show */
 const LOCAL_METHODS: ReadonlySet<string> = new Set<EngineMethod>([
@@ -40,5 +40,5 @@ export function isRefusedToNodes(method: string): boolean {
 
 /** Events of the node itself, shown to it also while it mirrors a master */
 export function isLocalEvent(event: EngineEvent | string): boolean {
-    return ['app', 'window', 'settings', 'session', 'locales', 'templates', 'recent'].includes(event.split('.')[0]);
+    return ['app', 'window', 'settings', 'session', 'locales', 'templates'].includes(event.split('.')[0]);
 }

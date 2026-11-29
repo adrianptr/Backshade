@@ -6,7 +6,7 @@
  * a file includes its size and date, so a file replaced on disk is read again.
  */
 
-import { SHOW_MEDIA_ROUTE } from '../../../shared/audio/playback-protocol.js';
+import { mediaUrl } from '../../show/show-media.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 
 /** Peaks per second of audio */
@@ -48,7 +48,7 @@ export function loadPeaks(key: string, file: string): Promise<AudioPeaks | null>
 }
 
 async function decode(file: string): Promise<AudioPeaks | null> {
-    const response = await fetch(SHOW_MEDIA_ROUTE + file.split('/').map(encodeURIComponent).join('/'));
+    const response = await fetch(mediaUrl(file));
     if (!response.ok) {
         return null;
     }

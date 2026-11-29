@@ -32,7 +32,7 @@ export const WAITING_METHODS: ReadonlySet<string> = new Set<EngineMethod>([
     'show.close',
     'show.recover',
     'show.discardRecovery',
-    'recent.list',
+    'show.list',
     'settings.get',
     'template.list',
     'output.getState',

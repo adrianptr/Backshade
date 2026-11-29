@@ -1,5 +1,6 @@
 /**
- * Import from another show: choice of the source among the recent shows
+ * Import from another show: choice of the source among the other shows
+ * open on the core
  * or from a folder, PIN of an administrator of the source when needed,
  * then the items grouped by category, each with its toggle. The items an
  * item needs are imported with it and marked as needed; an item that
@@ -79,13 +80,13 @@ export function openShowImportDialog(): void {
     };
 
     const showSources = async (): Promise<void> => {
-        const recent = (await engine().request('recent.list')).filter((item) => !item.missing && item.folder !== currentShow()?.folder);
+        const others = (await engine().request('show.list')).filter((item) => item.folder !== currentShow()?.folder);
         const choose = (path: string): void => {
             folder = path;
             pin = undefined;
             void inspect();
         };
-        const keys = recent.map((item) => {
+        const keys = others.map((item) => {
             const key = new Key({ label: item.name, icon: 'folder-open' });
             key.onPress(() => choose(item.folder));
             return key;
@@ -100,8 +101,8 @@ export function openShowImportDialog(): void {
             gap: 12,
             children: [
                 new Label({ text: t('showImport.hint'), tone: 'secondary', size: 'small' }),
-                new Label({ text: t('showImport.recent'), weight: 'medium' }),
-                keys.length === 0 ? new Label({ text: t('showImport.noRecent'), tone: 'secondary', size: 'small' }) : new Stack({ gap: 8, children: keys }),
+                new Label({ text: t('showImport.openShows'), weight: 'medium' }),
+                keys.length === 0 ? new Label({ text: t('showImport.noOpenShows'), tone: 'secondary', size: 'small' }) : new Stack({ gap: 8, children: keys }),
                 new Stack({ direction: 'row', children: [browse] })
             ]
         }));

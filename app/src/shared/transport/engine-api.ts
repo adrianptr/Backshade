@@ -87,16 +87,16 @@ export interface OpenShowResult {
     missingFixtures: MissingFixture[];
 }
 
-/** Recent show */
-export interface RecentShow {
+/** Show open on the core */
+export interface OpenShowInfo {
+    /** Identifier of the show */
+    id: string;
     name: string;
     folder: string;
-    /** Date of the last opening, ISO 8601 */
+    /** Date it was opened on the core, ISO 8601 */
     openedAt: string;
-    /** Date of the last save, ISO 8601, if the show still exists */
-    modifiedAt: string | null;
-    /** The show is no longer in its folder (moved or deleted) */
-    missing: boolean;
+    /** Clients in the show */
+    clients: number;
 }
 
 /** Show template */
@@ -358,6 +358,8 @@ export interface EngineMethods {
 
     /** Open show, or null */
     'show.getCurrent': { params: undefined; result: ShowSummary | null };
+    /** Shows open on the core; opening one of them enters it */
+    'show.list': { params: undefined; result: OpenShowInfo[] };
     /** Creates a show from a template and opens it */
     'show.create': { params: { name: string; folder: string; templateId: string; admin: { name: string; pin: string } }; result: OpenShowResult };
     /** Opens the show of a folder */
@@ -712,10 +714,6 @@ export interface EngineMethods {
     /** Chooses the cue played by the next Go */
     'cues.setNext': { params: { id: string }; result: CueStackState };
 
-    /** Recent shows, most recent first */
-    'recent.list': { params: undefined; result: RecentShow[] };
-    /** Removes a show from the recent shows */
-    'recent.remove': { params: { folder: string }; result: undefined };
 
     /** Available templates: included and from the user */
     'template.list': { params: undefined; result: TemplateInfo[] };
@@ -783,8 +781,10 @@ export interface EngineEvents {
     'show.changed': { show: ShowSummary | null };
     /** The media of the open show have changed */
     'media.changed': Record<string, never>;
-    /** The list of recent shows has changed */
-    'recent.changed': Record<string, never>;
+    /** The shows open on the core have changed (opened, entered, left, ended) */
+    'show.listChanged': { shows: OpenShowInfo[] };
+    /** The thread of the show stopped and was started again, with its unsaved changes and its live state */
+    'show.restarted': Record<string, never>;
     /** The fixture library has changed */
     'fixtures.changed': Record<string, never>;
     /** The patch of the open show has changed */
