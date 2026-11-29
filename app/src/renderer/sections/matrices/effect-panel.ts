@@ -28,6 +28,7 @@ import { ColorSwatch } from './color-swatch.js';
 import { sampleImage } from './image-sampler.js';
 import { renderTextMask } from './text-mask.js';
 import { videoControls } from './video-controls.js';
+import { showCovers } from '../../show/operator-store.js';
 
 export class EffectPanel extends Panel {
     private readonly matrix: MatrixEntry;
@@ -49,7 +50,8 @@ export class EffectPanel extends Panel {
                     direction: 'row',
                     gap: 8,
                     wrap: true,
-                    children: kinds.map((kind) => {
+                    // Pixel mapping from a video output needs the video of the same project
+                    children: kinds.filter((kind) => kind !== 'video' || showCovers('video') || effect?.kind === 'video').map((kind) => {
                         const key = new Key({ label: t(`matrices.kinds.${kind}`) });
                         key.onPress(() => this.choose(kind));
                         this.kindKeys.set(kind, key);

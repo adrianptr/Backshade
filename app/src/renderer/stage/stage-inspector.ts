@@ -5,13 +5,10 @@
 
 import { Emitter, Key, Label, Panel, SelectField, Stack, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { StageScreen } from '../../shared/stage/screen.js';
-import type { StageProjector } from '../../shared/stage/projector.js';
 import type { StageObject } from '../../shared/stage/stage.js';
-import type { VideoOutputConfig } from '../../shared/video/video.js';
 import type { PatchEntry } from '../../shared/transport/engine-api.js';
 import { currentLocale, t } from '../i18n/i18n.js';
 import type { ModelInfo } from './model-library.js';
-import { projectorControls } from './projector-controls.js';
 import { screenControls } from './screen-inspector.js';
 import { modelName } from './stage-library-panel.js';
 
@@ -29,17 +26,12 @@ export interface InspectorState {
     height: number | null;
     /** The object is on a stand */
     mounted: boolean;
-    /** Video outputs a screen can show */
-    outputs: readonly VideoOutputConfig[];
-    /** Objects of the stage, for the screens of a projector */
-    objects: readonly StageObject[];
 }
 
 export class StageInspector extends Panel {
     private readonly actions = new Emitter<InspectorAction>();
     private readonly modelChanges = new Emitter<string>();
     private readonly screenChanges = new Emitter<StageScreen>();
-    private readonly projectorChanges = new Emitter<StageProjector>();
     private content = new Stack();
     private readonly area = new Stack();
 
@@ -60,12 +52,7 @@ export class StageInspector extends Panel {
         return this.screenChanges.subscribe(listener);
     }
 
-    /** The output, screen or rectangle of a projector changed */
-    onProjector(listener: (projector: StageProjector) => void): Unsubscribe {
-        return this.projectorChanges.subscribe(listener);
-    }
-
-    show({ object, fixture, editable, hasTruss, hasStand, height, mounted, outputs, objects }: InspectorState): void {
+    show({ object, fixture, editable, hasTruss, hasStand, height, mounted }: InspectorState): void {
         this.content.destroy();
         this.content = new Stack({ gap: 12 });
         this.area.append(this.content);
@@ -90,7 +77,7 @@ export class StageInspector extends Panel {
         }
         if (object.screen !== null) {
             this.content.append(
-                screenControls(object.model, object.screen, outputs, (screen) => this.screenChanges.emit(screen)),
+                screenControls(object.model, object.screen, (screen) => this.screenChanges.emit(screen)),
                 object.hungOn === null ? this.key('hang', !hasTruss) : this.key('detach', false),
                 this.key('duplicate', false, 'copy')
             );
@@ -108,9 +95,6 @@ export class StageInspector extends Panel {
                 this.content.append(this.key('detach', false, undefined, mounted ? t('stage.unmount') : undefined));
             }
         } else {
-            if (object.projector !== null) {
-                this.content.append(projectorControls(object.id, object.projector, objects, outputs, (projector) => this.projectorChanges.emit(projector)));
-            }
             // Scenery made to be hung and mounted, as the video projector
             if (this.models.find((model) => model.id === object.model)?.mount !== undefined) {
                 if (object.hungOn === null) {

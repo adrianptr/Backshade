@@ -237,14 +237,12 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
             continue;
         }
         const scenery = kind === 'stageFixtures' && objects.some((object) => object.hungOn !== null) ? [importKey('stageScenery', 'stage')] : [];
-        // Screens come with the video outputs they show
-        const shown = [...new Set(objects.flatMap((object) => from.video.outputs.some((output) => output.id === (object.projector?.output || object.screen?.output)) ? [importKey('videoOutput', (object.projector?.output || object.screen?.output)!)] : []))];
         items.push({
             key: importKey(kind, 'stage'),
             kind,
             label: '',
             detail: String(objects.length),
-            requires: [...objects.flatMap((object) => object.fixture === null ? [] : patchKey(object.fixture)), ...scenery, ...shown],
+            requires: [...objects.flatMap((object) => object.fixture === null ? [] : patchKey(object.fixture)), ...scenery],
             conflict: there.length === 0 ? null : { kind: 'stage', with: String(there.length), resolutions: ALL }
         });
     }

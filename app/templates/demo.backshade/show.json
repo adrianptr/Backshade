@@ -4666,14 +4666,7 @@
           "rows": 4,
           "moduleWidth": 0.5,
           "moduleHeight": 0.5,
-          "curve": 30,
-          "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
-          "area": {
-            "x": 0.04,
-            "y": 0.08,
-            "width": 0.66,
-            "height": 0.84
-          }
+          "curve": 30
         }
       },
       {
@@ -4698,13 +4691,6 @@
           "moduleWidth": 1,
           "moduleHeight": 1,
           "curve": 0,
-          "output": "",
-          "area": {
-            "x": 0,
-            "y": 0,
-            "width": 1,
-            "height": 1
-          },
           "fabric": "tulle"
         }
       },
@@ -4742,13 +4728,7 @@
           0
         ],
         "hungOn": "demo-projector-stand",
-        "height": null,
-        "projector": {
-          "output": "demo-output-rear",
-          "onto": "demo-projection-screen",
-          "rect": null,
-          "aspect": "16:9"
-        }
+        "height": null
       }
     ],
     "models": [

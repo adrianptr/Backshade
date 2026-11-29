@@ -1703,25 +1703,7 @@
           "cloth": "Cloth",
           "tulle": "Tulle, partly clear"
         }
-      },
-      "projector": {
-        "onto": "Projection screen",
-        "noScreen": "No screen",
-        "turnTitle": "The projector changed position",
-        "turnOutput": "Image of the video output \"{name}\":",
-        "mirrorOn": "The projector is now behind the screen.",
-        "mirrorOff": "The projector is now in front of the screen.",
-        "rotateOn": "The projector is now upside down.",
-        "rotateOff": "The projector is now upright.",
-        "keep": "Leave as it is",
-        "rect": "Rectangle on the screen",
-        "rectTitle": "Rectangle of the projector on the screen",
-        "rectHint": "The rectangle of the screen this projector covers, with the shape of its image; the others of the same screen are outlined.",
-        "wholeScreen": "As large as it fits",
-        "notDrawn": "Without a screen the output is real, but not drawn in the stage.",
-        "aspect": "Image shape"
-      },
-      "cones": "Projection cones"
+      }
     },
     "library": {
       "alsoPersonal": "Also add to the library for all the projects",

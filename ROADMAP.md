@@ -354,9 +354,9 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 ## Phase 21 - Lights client
 
-- [ ] 21.1 Lights context: patch, fixtures, matrices, basic console, groups, light hardware (USB DMX, Art-Net) and the 3D stage
-- [ ] 21.2 3D stage lights only: LED walls show their colored test image, projection screens stay white, video projectors are scenery without cones; nothing of the video in the 3D stage
-- [ ] 21.3 Pixel mapping from a video output only in projects that are both Lights and Video, from real or virtual outputs; pixel mapping from images stays
+- [x] 21.1 Lights context: patch, fixtures, matrices, basic console, groups, light hardware (USB DMX, Art-Net) and the 3D stage
+- [x] 21.2 3D stage lights only: LED walls show their colored test image, projection screens stay white, video projectors are scenery without cones; nothing of the video in the 3D stage
+- [x] 21.3 Pixel mapping from a video output only in projects that are both Lights and Video, from real or virtual outputs; pixel mapping from images stays
 - [ ] 21.4 Movement effects (EFX) of Phase 17 belong to this client
 - [ ] 21.5 Definitions given to the Direction: scenes, chasers, cues, EFX
 
