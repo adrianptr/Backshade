@@ -138,7 +138,7 @@ Installers for Windows, macOS and Linux are planned in Phase 11 of the roadmap.
 
 ## Where Backshade keeps its data
 
-- Shows: `Documents/Backshade/Shows` by default, changeable in the settings.
+- Projects: `Documents/Backshade/Projects` by default, changeable in the settings.
 - Application data (settings, recent shows, user templates and language packs): the Electron user data folder, for example `~/.config/Backshade` on Linux, `%APPDATA%\Backshade` on Windows and `~/Library/Application Support/Backshade` on macOS.
 
 ## Status

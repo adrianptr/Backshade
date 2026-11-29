@@ -17,12 +17,12 @@ function settingsFile(): string {
 }
 
 /**
- * Default values: new shows go to Documents/Backshade/Shows; DMX output
+ * Default values: new shows go to Documents/Backshade/Projects; DMX output
  * is on, with Art-Net on all the network interfaces.
  */
 function defaults(): AppSettings {
     return {
-        defaultShowsFolder: path.join(environment().documentsDir, 'Backshade', 'Shows'),
+        defaultShowsFolder: path.join(environment().documentsDir, 'Backshade', 'Projects'),
         artNetInterface: '',
         outputEnabled: true,
         usbDmxDevices: [],

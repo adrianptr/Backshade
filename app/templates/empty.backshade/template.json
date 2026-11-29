@@ -1,10 +1,10 @@
 {
   "name": {
-    "en": "Empty show",
-    "it": "Show vuoto"
+    "en": "Empty project",
+    "it": "Progetto vuoto"
   },
   "description": {
-    "en": "A show with no content, ready to start.",
-    "it": "Uno show senza contenuti, pronto per iniziare."
+    "en": "A project with no content, ready to start.",
+    "it": "Un progetto senza contenuti, pronto per iniziare."
   }
 }
