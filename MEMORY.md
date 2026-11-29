@@ -49,6 +49,7 @@ See also Transport layer below.
   - remotely: WebSocket served by the built-in web server.
 - **Video outputs:** dedicated fullscreen Electron windows on external displays.
 - **Audio:** Web Audio API and `<audio>`/`<video>` elements with output device selection (`setSinkId`).
+- **No separate backend** (decided by the human on 2026-11-29, after asking whether to split the engine from the interfaces): the engine stays in the Electron main process and every interface (windows, detached sections, browsers, remote control, nodes) stays a client of the same protocol. A standalone backend would need native audio and video libraries in place of Chromium and more processes to manage; no headless mode or isolated engine process is planned.
 
 Status: Confirmed (2026-11-23).
 
@@ -611,7 +612,7 @@ Built in Phase 1.5 after the console reference rendering (`docs/design/console.p
 - Settings: `SettingsSection` collects one panel per setting; the first is `LanguageSettings`.
 - Timecode and tempo show neutral values (`00:00:00:00`, `---.-`) until the engine provides them.
 - The blackout key of the reference is in the top bar since the output engine (Phase 3.5).
-- Fullscreen key (requested by the human on 2026-11-26): last key of the top bar, icon only (Lucide `maximize`, `minimize` when fullscreen, active state while fullscreen); it follows fullscreen changes made by the system too (`window.fullScreenChanged`) and is hidden outside the desktop application. Framework addition: `Key.setIcon`.
+- Fullscreen key (requested by the human on 2026-11-26; per window since Phase 18): last key of the top bar, icon only (Lucide `maximize`, `minimize` when fullscreen, active state while fullscreen); it follows fullscreen changes made by the system too (`window.fullScreenChanged`) and is hidden outside the desktop application. Framework addition: `Key.setIcon`.
 - Narrow windows: the show name is shortened with an ellipsis; with the navigation in the status bar the timecode and tempo displays always fit down to the minimum window width (1024 px).
 - Images used by the interface live in `app/assets/images/` (copied from `docs/logo` and `docs/brand`) and are served at `/assets/images/`.
 
@@ -1087,6 +1088,17 @@ Decided by the human with polls: the lock is taken when an editor opens; who fin
 
 - Session time is monotonic (`performance.timeOrigin + performance.now()`, `main/session/clock.ts`): it does not jump when the system clock is corrected. (Proposed)
 - A node asks the master the time every 2 s over the session connection (5 quick questions at the start); from the four instants come delay and offset as in NTP: the latency is the middle one of the last 15 delays, halved, the offset that of the fastest exchange. The node reports its latency to the master. Machines and latency are listed in the "Session" panel, with a notice above 30 ms; the node also shows the clock difference. Tested with a simulated master 500 ms ahead and 40 ms of delay: measured 500 ms and 42 ms. (Confirmed recurring measure, Proposed times)
+
+## Detachable sections
+
+Requested by the human on 2026-11-29 (Phase 18), decided with polls: done right away, before the rest of Phase 15; detached with a key or by dragging the tab out of the main window; every window has the full top bar; detached windows remembered per computer and opened again.
+
+- **Windows:** a detached section is the same interface page with `?section=<id>` (`main/window/section-windows.ts`), a client of its own like every window, so it follows the show through the same events and holds its own edit locks. Only the working sections of the status bar can be detached; start and settings stay in the main window. Desktop only: hidden in remote clients. (Confirmed behaviour, Proposed implementation)
+- **Keys:** in the top bar, before the fullscreen key: Detach (Lucide `square-arrow-out-up-right`) in the main window for the section shown, Attach (`square-arrow-down-left`) in a detached window, whose top bar has no start and settings keys. Closing a detached window attaches it again. The tab of a detached section carries the detach icon and brings its window to the front. Dragging a tab with the mouse and releasing it outside the main window detaches it there. (Confirmed keys and drag, Proposed icons)
+- **Main window:** when its section is detached it shows the first section still attached (or the start page); a section attached again opens in it. The PIN, the close confirmation and the notices stay in the main window; a detached window says when there is no operator or the section is hidden. (Proposed)
+- **Fullscreen:** the fullscreen methods act on the window that asks; detaching while the main window is fullscreen takes it out of fullscreen. (Confirmed)
+- **Checked** on one computer: detach, mark and focus of the tab, fullscreen of each window, main window out of fullscreen, attach, windows closed and reopened with the show, closing by hand, a tab dragged out with the mouse.
+- **Memory:** `detachedSections` in the settings of the computer: position, size and fullscreen of each detached window, saved as they change. The windows close when the show closes or the application quits, keeping the memory, and open again when a show opens; a position no longer on any screen goes to the screen of the main window. Closing one by hand forgets it. (Confirmed per computer, Proposed details)
 
 ## Movement effects (EFX)
 

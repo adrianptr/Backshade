@@ -268,6 +268,12 @@ How to use it:
 - [ ] Rear projection with a real fabric: the mirrored output reads right from the audience; a projector with its own mirror setting is left without the output option.
 - [ ] Projectors of the 3D stage against the venue: rectangles and overlap matching the real projection, the question behind or upside down matching what the real projector needs (a projector hung upside down often turns its image by itself), frame rate with several projectors on a screen.
 
+## 20a. Detached sections
+
+- [ ] Two or three sections in their windows on separate screens: everything stays in sync with the main window (faders, memories, timeline playhead, patch changes), no lag worth noticing.
+- [ ] Dragging a tab out of the main window on Windows, macOS and Linux (X11 and Wayland): the window opens where the tab was released, or near the main window when the system does not tell the position.
+- [ ] Fullscreen of each window on its own screen; detaching from a fullscreen main window; closing and opening the application again: the windows come back on their screens, also with a screen unplugged meanwhile.
+
 ## 21. Multi-device session
 
 - [ ] Two or more computers on the same network: the session is found by the search and by typing the address; firewalls of Windows and macOS let it through.

@@ -61,6 +61,7 @@ Available now:
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
 - Remote control from other devices through the built-in web server, with the address as a QR code
 - 3D stage in real scale: library of trusses, stage elements, fixtures and musicians, your own `.obj` models, LED walls showing the video outputs and projection screens lit by video projectors, hanging and mounting, and a live view of the fixtures from the DMX output with beams, gobos, prisms, effects and shadows
+- Working sections in windows of their own, for example on other screens, each with its fullscreen
 - Multilingual interface (English and Italian), extensible with language packs
 
 Planned (see [ROADMAP.md](ROADMAP.md)):

@@ -10,7 +10,7 @@ Versioning rules (see `AGENTS.md`):
 
 ---
 
-Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15.
+Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Phase 15, 16.3, 10.3, then Phase 11 and finally Phase 12. Changed the same day: Phase 14 comes before 13.9, which is then done as a whole, mapping preview included. Also on 2026-11-28: Phase 17 (movement effects) comes right after Phase 15. On 2026-11-29: Phase 18 (detachable sections) comes first, before the rest of Phase 15.
 
 ---
 
@@ -358,3 +358,12 @@ Requested by the human on 2026-11-28: automatic pan and tilt movements, with rea
 - [ ] 17.5 EFX as memories with their own keys, started and stopped like scenes and chasers, usable in the grid, the timeline and MIDI; scenes can also start an EFX
 - [ ] 17.6 Editor with a preview of the paths of the chosen fixtures, and the 3D stage following them
 - [ ] 17.7 Demo show and import from other shows
+
+## Phase 18 - Detachable sections
+
+Requested by the human on 2026-11-29, done before the rest of Phase 15: the working sections (console, grid, timeline, patch and the others of the status bar) can leave the main window and live in windows of their own, kept in sync with the show like the main one.
+
+- [x] 18.1 A section is detached with a key in the top bar of the window or by dragging its tab out of the main window, and attached again with the key of its window or by closing it
+- [x] 18.2 The tab of a detached section brings its window to the front; the main window shows another section meanwhile
+- [x] 18.3 Every window has the full top bar and its own fullscreen key; detaching while the main window is fullscreen takes the main window out of fullscreen
+- [x] 18.4 Detached sections remembered per computer, with position, size, screen and fullscreen, and opened again with the show
