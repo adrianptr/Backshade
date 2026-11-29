@@ -137,8 +137,11 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
     for (const item of from.audio.items) {
         items.push({ key: importKey('audioItem', item.id), kind: 'audioItem', label: item.name, detail: item.file, requires: mediaKey(item.file), conflict: null });
     }
+    for (const surface of from.video.surfaces) {
+        items.push({ key: importKey('videoSurface', surface.id), kind: 'videoSurface', label: surface.name, detail: `${surface.width} x ${surface.height} cm`, requires: [], conflict: null });
+    }
     for (const output of from.video.outputs) {
-        items.push({ key: importKey('videoOutput', output.id), kind: 'videoOutput', label: output.name, detail: `${output.width}x${output.height}`, requires: [], conflict: null });
+        items.push({ key: importKey('videoOutput', output.id), kind: 'videoOutput', label: output.name, detail: `${output.area.width} x ${output.area.height} cm`, requires: [importKey('videoSurface', output.surface)], conflict: null });
     }
     for (const gobo of from.video.gobos) {
         const requires = gobo.mask === 'image' && gobo.maskFile !== '' ? mediaKey(gobo.maskFile) : [];
@@ -185,8 +188,8 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
             requires.add(importKey('audioItem', scene.audio));
         }
         for (const [output, preset] of Object.entries(scene.video)) {
-            if (from.video.outputs.some((item) => item.id === output)) {
-                requires.add(importKey('videoOutput', output));
+            if (from.video.surfaces.some((item) => item.id === output)) {
+                requires.add(importKey('videoSurface', output));
             }
             if (from.video.presets.some((item) => item.id === preset)) {
                 requires.add(importKey('videoPreset', preset));

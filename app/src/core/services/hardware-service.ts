@@ -21,9 +21,9 @@ import type { RequestRouter } from '../transport/request-router';
 /** Every logical output of the open show, with what applies on this computer */
 export function currentHardwareMap(session: ShowSession): HardwareMap {
     const map = emptyHardwareMap();
-    for (const output of session.video().outputs.filter((item) => item.kind !== 'virtual')) {
-        const { display, fullscreen, x, y, width, height } = output;
-        map.video[output.id] = { display, fullscreen, x, y, width, height };
+    for (const output of session.video().outputs) {
+        const { display, fullscreen, x, y, density } = output;
+        map.video[output.id] = { display, fullscreen, x, y, density: { ...density } };
     }
     map.audio[PLAYER_BUS_KEY] = session.audio().device;
     for (const track of session.timelines().timelines.flatMap((timeline) => timeline.tracks)) {

@@ -582,8 +582,12 @@ export interface EngineMethods {
     'video.listDisplays': { params: undefined; result: VideoDisplay[] };
     /** Video inputs of the computer: cameras and capture cards */
     'video.listInputs': { params: undefined; result: VideoInput[] };
+    /** Output surfaces; removing one removes its outputs */
+    'video.addSurface': { params: { name: string }; result: ShowVideo };
+    'video.updateSurface': { params: { id: string; name?: string; width?: number; height?: number }; result: ShowVideo };
+    'video.removeSurface': { params: { id: string }; result: ShowVideo };
     /** Adds a video output (unsaved change) */
-    'video.addOutput': { params: { name: string }; result: ShowVideo };
+    'video.addOutput': { params: Partial<Omit<VideoOutputConfig, 'id' | 'name' | 'surface'>> & { name: string; surface: string }; result: ShowVideo };
     /** Changes a video output: window, display, size, stack (unsaved change) */
     'video.updateOutput': { params: Partial<Omit<VideoOutputConfig, 'id'>> & { id: string }; result: ShowVideo };
     /** Removes a video output (unsaved change) */
@@ -634,11 +638,11 @@ export interface EngineMethods {
     'video.savePreset': { params: { preset: VideoPreset }; result: ShowVideo };
     'video.deletePreset': { params: { id: string }; result: ShowVideo };
     /** Prepares a preset on an output, null for none */
-    'video.setPreview': { params: { output: string; preset: string | null }; result: undefined };
+    'video.setPreview': { params: { surface: string; preset: string | null }; result: undefined };
     /** Brings the preview of an output, or of all outputs, to program with a transition in seconds */
-    'video.take': { params: { output?: string; duration?: number }; result: undefined };
+    'video.take': { params: { surface?: string; duration?: number }; result: undefined };
     /** Moves the T-bar of an output, 0 to 1: at the far end the preview is on air */
-    'video.setBar': { params: { output: string; position: number }; result: undefined };
+    'video.setBar': { params: { surface: string; position: number }; result: undefined };
     /** Transition of Take and of the T-bar, for the running session */
     'video.getTransition': { params: undefined; result: SwitcherSettings };
     'video.setTransition': { params: { settings: SwitcherSettings }; result: SwitcherSettings };

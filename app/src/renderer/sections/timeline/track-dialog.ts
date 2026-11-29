@@ -45,8 +45,8 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
 
         const volume = new LinearSlider({ label: t('audio.volume'), value: track.volume });
         const output = new SelectField<string>({
-            label: t('timeline.videoOutput'),
-            options: [{ value: '', label: t('timeline.noOutput') }, ...context.video.outputs.map((item) => ({ value: item.id, label: item.name }))],
+            label: t('video.surface'),
+            options: [{ value: '', label: t('timeline.noSurface') }, ...context.video.surfaces.map((item) => ({ value: item.id, label: item.name }))],
             value: track.output
         });
         const target = new SelectField<string>({

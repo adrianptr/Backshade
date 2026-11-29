@@ -16,6 +16,10 @@ import type { LayerState } from './video.js';
 /** Composition to show */
 export interface ComposeMessage {
     layers: LayerState[];
+    /** Part of the surface the output shows, and the proportions of the output and of the surface */
+    port: Crop;
+    ratio: number;
+    surfaceRatio: number;
     /** When the source of each layer was put on, in milliseconds: videos and animated texts follow it */
     since: number[];
     /** Transition time in seconds; zero is a cut */

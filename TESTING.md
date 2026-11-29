@@ -275,6 +275,8 @@ How to use it:
 
 ## 19b. Video switcher
 
+- [ ] A surface shared by two or three real screens: measures and densities give the right pixels; pictures and wipes cross the screens as one; gaps and overlaps look as laid out; an LED wall fed by its processor in a window of its own pixels, also on a scaled desktop.
+- [ ] A project saved before the surfaces opens with one surface for each output, scenes, timeline and MIDI still working, on the same screens.
 - [ ] Compose presets with videos, images, cameras, solid color, text gobos and timers; changing the preset on air leaves the output as it is until the next Take; Take all moves every output; nothing in preview takes the output to black.
 - [ ] Every transition (cut, crossfade, through black and a color, wipe and slide in all directions) with videos and cameras on a real screen and through a projector mapping: smooth, no black frames when the new picture starts; the pixel mapping follows.
 - [ ] T-bar with mouse, finger and a MIDI fader: it moves the picture without jerks, commits at the far end and works back the other way; Take and Take all from MIDI.

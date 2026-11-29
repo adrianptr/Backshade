@@ -30,8 +30,8 @@ export const TIMELINE_COMMANDS: readonly TimelineCommand[] = ['toggle', 'stop', 
 /** What a mapping drives: a link of the grid, or the transport of the timeline */
 export type MidiTarget = WidgetLink
     | { kind: 'timeline'; action: TimelineCommand }
-    // Video switcher: Take (on all the outputs with an empty one) and T-bar
-    | { kind: 'switcher'; action: 'take' | 'bar'; output: string };
+    // Video switcher: Take (on all the surfaces with an empty one) and T-bar
+    | { kind: 'switcher'; action: 'take' | 'bar'; surface: string };
 
 /** How a message acts: a key (press and release) or a level (fader, knob) */
 export type MidiMode = 'button' | 'level';
@@ -140,8 +140,10 @@ export function normalizeTarget(value: unknown): MidiTarget | null {
         return TIMELINE_COMMANDS.includes(input.action as TimelineCommand) ? { kind: 'timeline', action: input.action as TimelineCommand } : null;
     }
     if (input.kind === 'switcher') {
-        const output = typeof input.output === 'string' ? input.output : '';
-        return input.action === 'take' || (input.action === 'bar' && output !== '') ? { kind: 'switcher', action: input.action, output } : null;
+        // Mappings made before the surfaces named an output, now a surface with the same identifier
+        const named = input.surface ?? input.output;
+        const surface = typeof named === 'string' ? named : '';
+        return input.action === 'take' || (input.action === 'bar' && surface !== '') ? { kind: 'switcher', action: input.action, surface } : null;
     }
     const link = normalizeLink(value);
     return link.kind === 'none' ? null : link;

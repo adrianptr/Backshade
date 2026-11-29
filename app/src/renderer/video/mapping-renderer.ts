@@ -8,7 +8,9 @@
 
 import { FULL_DECK, type Deck } from '../../shared/video/transition.js';
 import { decksOf, veilOf } from './deck.js';
+import { WHOLE_PORT } from './port.js';
 import { fitScale, pictureSize, type Picture } from './picture.js';
+import type { Crop } from '../../shared/video/mapping.js';
 import { gridWarp } from '../../shared/video/grid-warp.js';
 import { borderUv, flatGrid, isFlatGrid, type ProjectorGrid } from '../../shared/video/projector-grid.js';
 import { createMappingProgram, type MappingProgram } from './mapping-shader.js';
@@ -51,6 +53,8 @@ export interface MappingScene {
     rotate: boolean;
     /** Name of the output */
     name: string;
+    /** Part of the surface the output shows, in parts of it */
+    port: Crop;
 }
 
 interface Texture {
@@ -66,7 +70,7 @@ export class MappingRenderer {
     private readonly program: MappingProgram;
     private readonly textures = new Map<Picture, Texture>();
     private card: HTMLCanvasElement | null = null;
-    private scene: MappingScene = { grid: flatGrid(), testPattern: false, mirror: false, rotate: false, name: '' };
+    private scene: MappingScene = { grid: flatGrid(), testPattern: false, mirror: false, rotate: false, name: '', port: WHOLE_PORT };
     /** Vertices of the grid of the scene, computed when it changes */
     private shape = '';
     /** Vertices sent to the card */
@@ -137,6 +141,11 @@ export class MappingRenderer {
         // Turning by 180 degrees flips both ways, so it undoes a mirroring sideways
         gl.uniform2f(this.program.flip, scene.mirror !== scene.rotate ? 1 : 0, scene.rotate ? 1 : 0);
         gl.uniform4f(this.program.veil, 0, 0, 0, 0);
+        // The test image fills the output; the pictures are seen through its part of the surface
+        const port = scene.testPattern ? WHOLE_PORT : scene.port;
+        gl.uniform4f(this.program.port, port.x, port.y, port.width, port.height);
+        // Fit of the layers, in the proportions of the whole surface
+        const ratio = this.composition.clientWidth / Math.max(1, this.composition.clientHeight);
         if (scene.testPattern) {
             this.card ??= testCard(scene.name);
             seen.add(this.card);
@@ -155,7 +164,7 @@ export class MappingRenderer {
                         // Kept while hidden too, so it is not sent again during a transition
                         seen.add(picture);
                         if (opacity > 0.001) {
-                            this.paint(picture, fitScale(picture, pictureWidth / pictureHeight, width / height), opacity, picture instanceof HTMLImageElement);
+                            this.paint(picture, fitScale(picture, pictureWidth / pictureHeight, ratio), opacity, picture instanceof HTMLImageElement);
                         }
                     }
                 }

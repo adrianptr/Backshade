@@ -4,7 +4,9 @@
  * output; Cancel puts back the mapping of before.
  */
 
-import { Checkbox, ChoiceKeys, Dialog, Key, Label, Stack } from '../../../shared/framework/ts/index.js';
+import { Checkbox, ChoiceKeys, create, Dialog, Key, Label, Stack } from '../../../shared/framework/ts/index.js';
+import { outputPixels, portOf } from '../../../shared/video/surface.js';
+import { placePort } from '../../video/port.js';
 import { mappingOf, type OutputMapping } from '../../../shared/video/output-mapping.js';
 import type { OutputComposition, ShowVideo, VideoOutputConfig } from '../../../shared/video/video.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
@@ -28,7 +30,7 @@ export async function openMappingDialog(output: VideoOutputConfig): Promise<void
         engine().request('video.getTimers'),
         engine().request('video.getTestPatterns')
     ]);
-    show(video.outputs.find((item) => item.id === output.id) ?? output, video, compositions[output.id], timers, tests.includes(output.id));
+    show(video.outputs.find((item) => item.id === output.id) ?? output, video, compositions[output.surface], timers, tests.includes(output.id));
 }
 
 function show(output: VideoOutputConfig, video: ShowVideo, composition: OutputComposition | undefined, timers: Record<string, TimerState>, testing: boolean): void {
@@ -43,13 +45,18 @@ function show(output: VideoOutputConfig, video: ShowVideo, composition: OutputCo
     let touched = false;
     let testPattern = testing;
 
-    const stage = new MappingStage(output.width, output.height);
+    const pixels = outputPixels(output);
+    const stage = new MappingStage(pixels.width, pixels.height);
     const view = new CompositionView([], isRemote());
     view.setGobos(video.gobos, { cue: '', song: '' });
     view.setTimers(video.timers, timers);
-    stage.output.append(view.element);
+    // The part of the surface the output shows
+    const port = portOf(output, video.surfaces.find((item) => item.id === output.surface) ?? output.area);
+    const holder = create('div', { classes: ['mapping-stage__port'], children: [view.element] });
+    placePort(view.element, port);
+    stage.output.prepend(holder);
     view.show(composition?.program ?? [], 0);
-    const mapping = new MappedComposition(view, stage.output);
+    const mapping = new MappedComposition(view, holder);
 
     const now = (): OutputMapping => ({ grid: grid.grid, masks: masks.masks, blend: blending.blend });
 
@@ -72,7 +79,7 @@ function show(output: VideoOutputConfig, video: ShowVideo, composition: OutputCo
         });
     };
 
-    const apply = (): void => mapping.apply({ ...now(), testPattern, mirror: output.mirror, rotate: output.rotate, name: output.name });
+    const apply = (): void => mapping.apply({ ...now(), testPattern, mirror: output.mirror, rotate: output.rotate, name: output.name, port });
 
     const draw = (): void => {
         const overlay = editing === 'masks' ? masks.overlay() : editing === 'grid' ? grid.overlay() : EMPTY_OVERLAY;

@@ -341,8 +341,8 @@ export class TimelineEditor extends Component<HTMLDivElement> {
         switch (track.kind) {
             case 'audio': return this.context.devices.find((device) => device.id === track.device)?.label || t('audio.defaultOutput');
             case 'video': {
-                const output = this.context.video.outputs.find((item) => item.id === track.output);
-                return output?.name ?? t('timeline.noOutput');
+                const output = this.context.video.surfaces.find((item) => item.id === track.output);
+                return output?.name ?? t('timeline.noSurface');
             }
             case 'automation': return targetName(track.target, this.context);
             case 'folder': return t('timeline.tracksInside', { count: this.session.timeline.tracks.filter((item) => item.parent === track.id).length });

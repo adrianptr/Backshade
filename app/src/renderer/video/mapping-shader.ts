@@ -21,6 +21,8 @@ uniform sampler2D picture;
 uniform vec2 fit;
 uniform float opacity;
 uniform vec2 flip;
+// Part of the surface the output shows: position and size
+uniform vec4 port;
 // Place of the deck during a transition: movement and the part where it shows
 uniform vec2 offset;
 uniform vec4 clip;
@@ -30,7 +32,11 @@ in vec2 surface;
 out vec4 color;
 void main() {
     // Mirrored or turned within the shape, which stays where it is
-    vec2 composition = mix(surface, 1.0 - surface, flip);
+    vec2 composition = port.xy + mix(surface, 1.0 - surface, flip) * port.zw;
+    // Outside the surface there is nothing
+    if (composition.x < 0.0 || composition.x > 1.0 || composition.y < 0.0 || composition.y > 1.0) {
+        discard;
+    }
     if (veil.a > 0.0) {
         color = veil;
         return;
@@ -56,6 +62,7 @@ export interface MappingProgram {
     fit: WebGLUniformLocation | null;
     opacity: WebGLUniformLocation | null;
     flip: WebGLUniformLocation | null;
+    port: WebGLUniformLocation | null;
     offset: WebGLUniformLocation | null;
     clip: WebGLUniformLocation | null;
     veil: WebGLUniformLocation | null;
@@ -96,6 +103,7 @@ export function createMappingProgram(gl: WebGL2RenderingContext): MappingProgram
         fit: gl.getUniformLocation(program, 'fit'),
         opacity: gl.getUniformLocation(program, 'opacity'),
         flip: gl.getUniformLocation(program, 'flip'),
+        port: gl.getUniformLocation(program, 'port'),
         offset: gl.getUniformLocation(program, 'offset'),
         clip: gl.getUniformLocation(program, 'clip'),
         veil: gl.getUniformLocation(program, 'veil'),

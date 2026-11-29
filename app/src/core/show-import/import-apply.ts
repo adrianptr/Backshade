@@ -256,11 +256,22 @@ export function planImport(
         video ??= structuredClone(to.video);
         return video;
     };
+    // Surfaces and outputs keep apart identifiers that can be the same
+    const surfaceIds = new Map<string, string>();
+    for (const surface of from.video.surfaces) {
+        if (chosen('videoSurface', surface.id)) {
+            const id = randomUUID();
+            surfaceIds.set(surface.id, id);
+            editVideo().surfaces.push({ ...surface, id });
+            done();
+        }
+    }
     for (const output of from.video.outputs) {
-        if (chosen('videoOutput', output.id)) {
+        const surface = surfaceIds.get(output.surface);
+        if (chosen('videoOutput', output.id) && surface !== undefined) {
             const id = randomUUID();
             videoIds.set(output.id, id);
-            editVideo().outputs.push({ ...output, id });
+            editVideo().outputs.push({ ...output, id, surface });
             done();
         }
     }
@@ -342,7 +353,7 @@ export function planImport(
             }]]
             : []));
         const sceneVideo = Object.fromEntries(Object.entries(scene.video)
-            .flatMap(([id, preset]) => videoIds.has(id) && videoIds.has(preset) ? [[videoIds.get(id)!, videoIds.get(preset)!]] : []));
+            .flatMap(([id, preset]) => surfaceIds.has(id) && videoIds.has(preset) ? [[surfaceIds.get(id)!, videoIds.get(preset)!]] : []));
         memories.scenes.push({
             ...scene,
             ...spot,

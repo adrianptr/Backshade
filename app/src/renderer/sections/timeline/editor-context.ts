@@ -30,7 +30,7 @@ export const EMPTY_CONTEXT: EditorContext = {
     memories: { scenes: [], chasers: [], cues: [] },
     groups: [],
     media: [],
-    video: { outputs: [], presets: [], gobos: [], timers: [] },
+    video: { surfaces: [], outputs: [], presets: [], gobos: [], timers: [] },
     devices: [],
     mixers: [],
     fps: 25

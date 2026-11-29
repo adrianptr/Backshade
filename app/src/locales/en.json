@@ -585,11 +585,11 @@
       "noFiles": "No audio files in the project media: import them in the Media section."
     },
     "video": {
-      "outputs": "Video outputs",
+      "outputs": "Outputs",
       "addOutput": "Add output",
       "settings": "Output settings",
       "defaultName": "Output {number}",
-      "empty": "No video output: add one, then choose its screen and size.",
+      "empty": "No output surface: add one, set its measures, then add the outputs in it.",
       "transition": "Transition",
       "take": "Take",
       "takeAll": "Take all",
@@ -625,7 +625,7 @@
         "ledwall": "LED wall",
         "virtual": "Virtual"
       },
-      "virtualHint": "A virtual output has no screen: it takes layers and Take like the others and feeds the pixel mapping of the LED matrices.",
+      "virtualHint": "A virtual output has no screen: it shows a part of its surface to the pixel mapping of the LED matrices.",
       "mirror": "Mirrored",
       "rotate": "Turned by 180 degrees",
       "solidColor": "Solid color",
@@ -680,7 +680,21 @@
         "threshold": "Tolerance",
         "smoothness": "Soft edge"
       },
-      "resetLayer": "Reset placing and adjustments"
+      "resetLayer": "Reset placing and adjustments",
+      "surfaces": "Output surfaces",
+      "surface": "Surface",
+      "addSurface": "Add surface",
+      "surfaceSettings": "Surface settings",
+      "surfaceName": "Surface {number}",
+      "surfaceTitle": "Output surface",
+      "removeSurface": "Remove the surface",
+      "removeSurfaceConfirm": "Remove \"{name}\" with its outputs?",
+      "surfacePixels": "Composed at {width} x {height} pixels, at the highest density of its outputs.",
+      "outputPixels": "{width} x {height} pixels at the density set in the hardware of this computer.",
+      "lengthUnit": "Unit",
+      "fromLeft": "From the left",
+      "fromTop": "From the top",
+      "wholeSurface": "Cover the whole surface"
     },
     "gobos": {
       "title": "Text gobos",
@@ -816,7 +830,6 @@
       "openFolder": "Open the folder",
       "closeFolder": "Close the folder",
       "noTarget": "No target",
-      "noOutput": "No video output",
       "tracksInside": "{count} tracks",
       "trackTitle": "{kind} track",
       "folder": "Folder",
@@ -855,7 +868,8 @@
       "noMarkers": "No markers: add them with the Marker key, the M key or a double click on the ruler.",
       "locateMarker": "Go to the marker {name}",
       "editMarker": "Change the marker {name}",
-      "stop": "Stop"
+      "stop": "Stop",
+      "noSurface": "No surface"
     },
     "fixtures": {
       "libraryTitle": "Fixture library",
@@ -1365,7 +1379,8 @@
         "operator": "Operator",
         "stageScenery": "Scenery",
         "stageFixtures": "Placed fixtures",
-        "videoPreset": "Video preset"
+        "videoPreset": "Video preset",
+        "videoSurface": "Output surface"
       },
       "resolutions": {
         "add": "Add",
@@ -1864,7 +1879,15 @@
       "none": "This project has no outputs to assign yet.",
       "neededTitle": "Assign the hardware",
       "neededText": "This project has no hardware map on this computer: check where each output goes before going on.",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "density": "Pixel density",
+      "densityUnit": "Unit",
+      "densityUnits": {
+        "ppmm": "pixels per mm",
+        "ppcm": "pixels per cm",
+        "ppi": "pixels per inch"
+      },
+      "pixels": "{width} x {height} pixels"
     }
   }
 }

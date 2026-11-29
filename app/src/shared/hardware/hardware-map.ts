@@ -12,16 +12,16 @@ import type { ShowMixers } from '../mixers/mixers.js';
 import { MAX_UNIVERSE } from '../patch/patch.js';
 import { normalizeOutputUniverse, outputUniverse, type OutputTransport, type OutputUniverse, type ShowOutput } from '../output/output-config.js';
 import type { ShowTimelines } from '../timeline/timeline.js';
+import { normalizeDensity, type Density } from '../video/surface.js';
 import type { ShowVideo } from '../video/video.js';
 
-/** Screen of a video output on this computer, with the place of its window */
+/** Screen of a video output on this computer, with the place of its window and its pixel density */
 export interface VideoPlace {
     display: string;
     fullscreen: boolean;
     x: number;
     y: number;
-    width: number;
-    height: number;
+    density: Density;
 }
 
 /** Art-Net destination of a universe from this computer */
@@ -72,8 +72,7 @@ export function normalizeHardwareMap(value: unknown): HardwareMap {
             fullscreen: place.fullscreen === true,
             x: whole(place.x, 0),
             y: whole(place.y, 0),
-            width: Math.max(1, whole(place.width, 1280)),
-            height: Math.max(1, whole(place.height, 720))
+            density: normalizeDensity(place.density)
         };
     }
     for (const [bus, device] of Object.entries(record(input.audio))) {
@@ -103,8 +102,7 @@ export function destinationOf(output: ShowOutput, places: Record<string, Univers
 }
 
 export function mapVideo(video: ShowVideo, map: HardwareMap): ShowVideo {
-    // A virtual output has no screen: its resolution belongs to the project
-    return { ...video, outputs: video.outputs.map((output) => output.kind === 'virtual' ? output : { ...output, ...(map.video[output.id] ?? {}) }) };
+    return { ...video, outputs: video.outputs.map((output) => ({ ...output, ...(map.video[output.id] ?? {}) })) };
 }
 
 export function mapAudio(audio: ShowAudio, map: HardwareMap): ShowAudio {

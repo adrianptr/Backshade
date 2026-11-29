@@ -16,7 +16,7 @@ declare global {
 
 // The dates of the timers follow the language chosen in the interface (same origin, same storage)
 document.documentElement.lang = localStorage.getItem('backshade.locale') ?? navigator.language;
-const picture = new OutputPicture(document.body, ['composition--output']);
-const sampler = new PixelSampler(picture.view.element, (frames) => window.backshadeVideoOutput.sendPixels(frames));
+const picture = new OutputPicture(document.body);
+const sampler = new PixelSampler(picture.view.element, () => picture.port, (frames) => window.backshadeVideoOutput.sendPixels(frames));
 window.backshadeVideoOutput.onSample((requests) => sampler.set(requests));
 window.backshadeVideoOutput.onCompose((message) => picture.apply(message));

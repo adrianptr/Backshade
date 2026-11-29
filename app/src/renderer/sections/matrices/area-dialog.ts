@@ -4,7 +4,9 @@
  * numbers. Changes are told at once; Cancel puts back the area of before.
  */
 
-import { Dialog, Key, Label, NumberField, Stack } from '../../../shared/framework/ts/index.js';
+import { create, Dialog, Key, Label, NumberField, Stack } from '../../../shared/framework/ts/index.js';
+import { outputPixels, portOf } from '../../../shared/video/surface.js';
+import { placePort } from '../../video/port.js';
 import type { VideoArea } from '../../../shared/patch/matrix-effect.js';
 import type { Crop, MappingPoint } from '../../../shared/video/mapping.js';
 import { t } from '../../i18n/i18n.js';
@@ -33,12 +35,15 @@ export async function openAreaDialog(source: VideoArea, change: (area: Crop) => 
     const dialog = new Dialog({ title: t('matrices.areaTitle', { name: output.name }), size: 'large' });
     let area = { ...source.area };
 
-    const stage = new MappingStage(output.width, output.height);
+    const pixels = outputPixels(output);
+    const stage = new MappingStage(pixels.width, pixels.height);
     const view = new CompositionView([], isRemote());
     view.setGobos(video.gobos, { cue: '', song: '' });
     view.setTimers(video.timers, timers);
-    stage.output.append(view.element);
-    const layers = compositions[output.id]?.program ?? [];
+    // The part of the surface the output shows
+    placePort(view.element, portOf(output, video.surfaces.find((item) => item.id === output.surface) ?? output.area));
+    stage.output.prepend(create('div', { classes: ['mapping-stage__port'], children: [view.element] }));
+    const layers = compositions[output.surface]?.program ?? [];
     const shown = source.layer === null ? layers : layers.map((layer, index) => index === source.layer ? layer : { ...layer, source: null });
 
     const fields = new Map(KEYS.map((key) => [key, new NumberField({ label: t(`mapping.crop.${key}`), unit: '%', value: 0, min: 0, max: 100, decimals: 1 })]));

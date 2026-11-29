@@ -1,7 +1,7 @@
 /**
  * Controls of the video switcher: the transition (kind, direction, color and
- * time), shared by every window, Take on the chosen output or on all, and the
- * T-bar of the chosen output, moved by hand. Take and T-bar can be driven by
+ * time), shared by every window, Take on the chosen surface or on all, and the
+ * T-bar of the chosen surface, moved by hand. Take and T-bar can be driven by
  * MIDI.
  */
 
@@ -22,7 +22,7 @@ export class SwitcherControls extends Panel {
     private readonly duration: NumberField;
     private readonly take: Key;
     private readonly bar: Fader;
-    private output: string | null = null;
+    private surface: string | null = null;
 
     constructor() {
         super({ title: t('video.transition'), classes: ['switcher-controls'] });
@@ -44,17 +44,17 @@ export class SwitcherControls extends Panel {
         this.duration.onChange((duration) => this.change({ duration }));
 
         this.take = new Key({ label: t('video.take'), size: 'large' });
-        this.take.onPress(() => this.sendTake(this.output));
+        this.take.onPress(() => this.sendTake(this.surface));
         const takeAll = new Key({ label: t('video.takeAll') });
         takeAll.onPress(() => this.sendTake(null));
-        markMidi(takeAll, { kind: 'switcher', action: 'take', output: '' }, 'button');
+        markMidi(takeAll, { kind: 'switcher', action: 'take', surface: '' }, 'button');
 
         this.bar = new Fader({ label: t('video.tbar'), value: 0, size: 'compact' });
         const input = new RangeInput(this.bar, { label: t('video.tbar') });
         this.track(bindControlValue('fader', this.bar, { input }));
         this.track(this.bar.onChange((position) => {
-            if (this.output !== null) {
-                void engine().request('video.setBar', { output: this.output, position }).catch(showError);
+            if (this.surface !== null) {
+                void engine().request('video.setBar', { surface: this.surface, position }).catch(showError);
             }
         }));
 
@@ -73,18 +73,18 @@ export class SwitcherControls extends Panel {
         void engine().request('video.getTransition').then((settings) => this.apply(settings)).catch(showError);
     }
 
-    /** Chooses the output of Take and of the T-bar */
-    setOutput(output: string | null, position: number): void {
-        if (output !== this.output && output !== null) {
-            markMidi(this.take, { kind: 'switcher', action: 'take', output }, 'button');
-            markMidi(this.bar, { kind: 'switcher', action: 'bar', output }, 'level');
+    /** Chooses the surface of Take and of the T-bar */
+    setSurface(surface: string | null, position: number): void {
+        if (surface !== this.surface && surface !== null) {
+            markMidi(this.take, { kind: 'switcher', action: 'take', surface }, 'button');
+            markMidi(this.bar, { kind: 'switcher', action: 'bar', surface }, 'level');
         }
-        this.output = output;
-        this.element.hidden = output === null;
+        this.surface = surface;
+        this.element.hidden = surface === null;
         this.setPosition(position);
     }
 
-    /** Position of the T-bar of the output, also moved by MIDI or another window */
+    /** Position of the T-bar of the surface, also moved by MIDI or another window */
     setPosition(position: number): void {
         if (Math.abs(this.bar.value - position) > 0.004) {
             this.bar.setValue(position);
@@ -109,7 +109,7 @@ export class SwitcherControls extends Panel {
         void engine().request('video.setTransition', { settings: this.settings }).catch(showError);
     }
 
-    private sendTake(output: string | null): void {
-        void engine().request('video.take', output === null ? {} : { output }).catch(showError);
+    private sendTake(surface: string | null): void {
+        void engine().request('video.take', surface === null ? {} : { surface }).catch(showError);
     }
 }

@@ -11,6 +11,7 @@ import { normalizeMapping } from '../../shared/video/output-mapping';
 import { MAX_VIDEO_OUTPUTS, OUTPUT_KINDS, type OutputKind, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
 import { MAX_VIDEO_PRESETS, normalizeVideoPreset } from '../../shared/video/video-preset';
 import { MAX_TRANSITION_SECONDS, normalizeTransition } from '../../shared/video/transition';
+import { DEFAULT_DENSITY, MAX_SURFACES, NEW_SURFACE, normalizeArea, normalizeSurface, type VideoSurface } from '../../shared/video/surface';
 import { MAX_TIMERS, normalizeTimer, TIMER_ACTIONS, type TimerState } from '../../shared/video/show-timer';
 import { MAX_GOBOS, normalizeGobo } from '../../shared/video/text-gobo';
 import { TimerClock } from '../video/timer-clock';
@@ -91,9 +92,9 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         return session.video();
     };
     const outputData = (input: Record<string, unknown>, current: VideoOutputConfig): VideoOutputConfig => {
-        const value = (field: keyof VideoOutputConfig, min: number, max: number): number => {
+        const value = (field: 'x' | 'y' | 'stack', min: number, max: number): number => {
             if (input[field] === undefined) {
-                return current[field] as number;
+                return current[field];
             }
             const number = requireInteger(input, field);
             if (number < min || number > max) {
@@ -106,6 +107,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         if (kind !== undefined && !OUTPUT_KINDS.includes(kind)) {
             throw new EngineError('invalid-params', 'Invalid field "kind"');
         }
+        const surface = knownSurface(optionalString(input, 'surface') ?? current.surface);
         return {
             ...current,
             kind: kind ?? current.kind,
@@ -115,13 +117,42 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             fullscreen: typeof input.fullscreen === 'boolean' ? input.fullscreen : current.fullscreen,
             x: value('x', 0, 16384),
             y: value('y', 0, 16384),
-            width: value('width', 64, 16384),
-            height: value('height', 64, 16384),
+            surface: surface.id,
+            area: input.area === undefined ? current.area : normalizeArea(input.area, surface),
             stack: value('stack', 0, 99),
             mirror: typeof input.mirror === 'boolean' ? input.mirror : current.mirror,
             rotate: typeof input.rotate === 'boolean' ? input.rotate : current.rotate
         };
     };
+    const knownSurface = (id: string): VideoSurface => {
+        const surface = session.video().surfaces.find((item) => item.id === id);
+        if (surface === undefined) {
+            throw new EngineError('invalid-params', `Video surface not found: ${id}`);
+        }
+        return surface;
+    };
+
+    router.register('video.addSurface', (params) => {
+        const name = requireString(requireObject(params), 'name');
+        if (session.video().surfaces.length >= MAX_SURFACES) {
+            throw new EngineError('invalid-params', 'No more video surfaces');
+        }
+        const surface = normalizeSurface({ id: randomUUID(), name, ...NEW_SURFACE }) as VideoSurface;
+        return update((video) => ({ ...video, surfaces: [...video.surfaces, surface] }));
+    });
+
+    router.register('video.updateSurface', (params) => {
+        const input = requireObject(params);
+        const current = knownSurface(requireString(input, 'id'));
+        const surface = normalizeSurface({ ...current, name: optionalString(input, 'name')?.trim() || current.name, width: input.width ?? current.width, height: input.height ?? current.height }) as VideoSurface;
+        return update((video) => ({ ...video, surfaces: video.surfaces.map((item) => item.id === surface.id ? surface : item) }));
+    });
+
+    // The outputs of a surface go away with it
+    router.register('video.removeSurface', (params) => {
+        const { id } = knownSurface(requireString(requireObject(params), 'id'));
+        return update((video) => ({ ...video, surfaces: video.surfaces.filter((item) => item.id !== id), outputs: video.outputs.filter((output) => output.surface !== id) }));
+    });
 
     router.register('video.get', () => session.video());
     router.register('video.getState', () => engine.compositions());
@@ -134,9 +165,10 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         if (session.video().outputs.length >= MAX_VIDEO_OUTPUTS) {
             throw new EngineError('too-many-outputs', 'No more video outputs');
         }
+        const surface = knownSurface(requireString(input, 'surface'));
         const base: VideoOutputConfig = {
             id: randomUUID(), name: requireString(input, 'name'), kind: 'screen', enabled: false, display: '', fullscreen: true,
-            x: 0, y: 0, width: 1280, height: 720, stack: session.video().outputs.length, grid: flatGrid(), masks: [], blend: noBlend(), mirror: false, rotate: false
+            x: 0, y: 0, surface: surface.id, area: normalizeArea(undefined, surface), density: { ...DEFAULT_DENSITY }, stack: session.video().outputs.length, grid: flatGrid(), masks: [], blend: noBlend(), mirror: false, rotate: false
         };
         const output = outputData(input, base);
         return update((video) => ({ ...video, outputs: [...video.outputs, output] }));
@@ -255,7 +287,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
     router.register('video.setPreview', (params) => {
         const input = requireObject(params);
         const { preset } = input;
-        engine.setPreview(requireString(input, 'output'), preset === null ? null : requireString(input, 'preset'));
+        engine.setPreview(requireString(input, 'surface'), preset === null ? null : requireString(input, 'preset'));
         return undefined;
     });
 
@@ -265,14 +297,14 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         if (duration !== null && (duration < 0 || duration > MAX_TRANSITION_SECONDS)) {
             throw new EngineError('invalid-params', 'Invalid field "duration"');
         }
-        engine.take(optionalString(input, 'output') ?? null, duration);
+        engine.take(optionalString(input, 'surface') ?? null, duration);
         return undefined;
     });
 
     router.register('video.setBar', (params) => {
         const input = requireObject(params);
         const position = requireNumber(input, 'position');
-        engine.setBar(requireString(input, 'output'), Math.max(0, Math.min(1, position)));
+        engine.setBar(requireString(input, 'surface'), Math.max(0, Math.min(1, position)));
         return undefined;
     });
 

@@ -10,19 +10,21 @@ import { blends, normalizeBlend, type OutputBlend } from './blend.js';
 import { gridFromSurface, isFlatGrid, normalizeGrid, type ProjectorGrid } from './projector-grid.js';
 import { normalizeMasks, type OutputMask } from './mask.js';
 import type { Transition } from './transition.js';
+import type { Crop } from './mapping.js';
+import { DEFAULT_DENSITY, MAX_SURFACES, normalizeArea, normalizeDensity, normalizeSurface, pixelsPerCm, type Density, type VideoSurface } from './surface.js';
 import { MAX_TIMERS, normalizeTimer, type ShowTimer } from './show-timer.js';
 import { normalizeAdjust, normalizeFrame, type LayerAdjust, type LayerFrame } from './layer-adjust.js';
 import { normalizeVideoPresets, type VideoPreset } from './video-preset.js';
 import { MAX_GOBOS, normalizeGobo, type TextGobo } from './text-gobo.js';
 
 /** Most outputs, and most layers of an output */
-export const MAX_VIDEO_OUTPUTS = 8;
+export const MAX_VIDEO_OUTPUTS = 16;
 export const MAX_VIDEO_LAYERS = 8;
 
 /**
  * What stands behind a video output (decided by the human on 2026-11-29):
  * a projector, a screen (monitor, TV), an LED wall through its processor, or
- * nothing at all: a virtual output has a resolution and no screen.
+ * nothing at all: a virtual output has no screen.
  */
 export type OutputKind = 'projector' | 'screen' | 'ledwall' | 'virtual';
 export const OUTPUT_KINDS: readonly OutputKind[] = ['projector', 'screen', 'ledwall', 'virtual'];
@@ -38,11 +40,14 @@ export interface VideoOutputConfig {
     display: string;
     /** Covers the whole display; otherwise a window at x, y with width and height */
     fullscreen: boolean;
-    /** Position from the top left corner of the display, and size, in pixels; the size is the resolution of a virtual output */
+    /** Position of the window from the top left corner of the display, in pixels */
     x: number;
     y: number;
-    width: number;
-    height: number;
+    /** Surface it is part of, and where in it, in centimetres */
+    surface: string;
+    area: Crop;
+    /** Pixel density, of the hardware of the computer; the project only suggests it */
+    density: Density;
     /** Order of stacking between the outputs: higher is above */
     stack: number;
     /**
@@ -62,6 +67,8 @@ export interface VideoOutputConfig {
 
 /** Video section of show.json */
 export interface ShowVideo {
+    /** What the switcher works on; missing in older files */
+    surfaces: VideoSurface[];
     outputs: VideoOutputConfig[];
     /** Contents the switcher sends to the outputs; missing in older files */
     presets: VideoPreset[];
@@ -72,7 +79,7 @@ export interface ShowVideo {
 }
 
 /** Video of a new show */
-export const EMPTY_VIDEO: ShowVideo = { outputs: [], presets: [], gobos: [], timers: [] };
+export const EMPTY_VIDEO: ShowVideo = { surfaces: [], outputs: [], presets: [], gobos: [], timers: [] };
 
 /** Resolution asked to a video input */
 export type InputQuality = '720p' | '1080p' | '2160p';
@@ -220,9 +227,18 @@ export function normalizeLayers(value: unknown, count: number): LayerState[] {
  * Reads the video of a file: invalid outputs are dropped, values kept in their limits.
  */
 export function normalizeVideo(value: unknown): ShowVideo {
-    const input = (typeof value === 'object' && value !== null ? value : {}) as { outputs?: unknown; presets?: unknown; gobos?: unknown; timers?: unknown };
+    const input = (typeof value === 'object' && value !== null ? value : {}) as { surfaces?: unknown; outputs?: unknown; presets?: unknown; gobos?: unknown; timers?: unknown };
     const ids = new Set<string>();
     const outputs: VideoOutputConfig[] = [];
+    const surfaces: VideoSurface[] = [];
+    for (const raw of Array.isArray(input.surfaces) ? input.surfaces.slice(0, MAX_SURFACES) : []) {
+        const surface = normalizeSurface(raw);
+        if (surface !== null && !surfaces.some((item) => item.id === surface.id)) {
+            surfaces.push(surface);
+        }
+    }
+    // Older files have outputs only: each one becomes a surface with the same identifier
+    const older = !Array.isArray(input.surfaces);
     for (const raw of Array.isArray(input.outputs) ? input.outputs.slice(0, MAX_VIDEO_OUTPUTS) : []) {
         const output = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Record<keyof VideoOutputConfig, unknown>>;
         if (typeof output.id !== 'string' || output.id === '' || ids.has(output.id)) {
@@ -230,23 +246,33 @@ export function normalizeVideo(value: unknown): ShowVideo {
         }
         ids.add(output.id);
         // Files with surfaces: the first one becomes the grid
-        const surfaces: unknown[] = Array.isArray((output as { surfaces?: unknown }).surfaces) ? (output as { surfaces: unknown[] }).surfaces : [];
-        const grid = output.grid === undefined ? gridFromSurface(surfaces[0]) : normalizeGrid(output.grid);
+        const shapes: unknown[] = Array.isArray((output as { surfaces?: unknown }).surfaces) ? (output as { surfaces: unknown[] }).surfaces : [];
+        const grid = output.grid === undefined ? gridFromSurface(shapes[0]) : normalizeGrid(output.grid);
         const masks = normalizeMasks(output.masks);
         const blend = normalizeBlend(output.blend);
         // Files without a kind: an output with a videomapping was a projector
-        const mapped = surfaces.length > 0 || !isFlatGrid(grid) || masks.length > 0 || blends(blend);
+        const mapped = shapes.length > 0 || !isFlatGrid(grid) || masks.length > 0 || blends(blend);
+        const name = typeof output.name === 'string' ? output.name.slice(0, 60) : 'Output';
+        let surface = surfaces.find((item) => item.id === output.surface) ?? (older ? undefined : surfaces[0]);
+        if (surface === undefined) {
+            // Its resolution of before, at the default density
+            const old = output as { width?: unknown; height?: unknown };
+            const density = pixelsPerCm(DEFAULT_DENSITY);
+            surface = { id: output.id, name, width: int(old.width, 64, 16384, 1280) / density, height: int(old.height, 64, 16384, 720) / density };
+            surfaces.push(surface);
+        }
         outputs.push({
+            surface: surface.id,
+            area: normalizeArea(output.area, surface),
+            density: normalizeDensity(output.density),
             id: output.id,
             kind: OUTPUT_KINDS.includes(output.kind as OutputKind) ? output.kind as OutputKind : mapped ? 'projector' : 'screen',
-            name: typeof output.name === 'string' ? output.name.slice(0, 60) : 'Output',
+            name,
             enabled: output.enabled === true,
             display: typeof output.display === 'string' ? output.display : '',
             fullscreen: output.fullscreen !== false,
             x: int(output.x, 0, 16384, 0),
             y: int(output.y, 0, 16384, 0),
-            width: int(output.width, 64, 16384, 1280),
-            height: int(output.height, 64, 16384, 720),
             stack: int(output.stack, 0, 99, 0),
             grid,
             masks,
@@ -271,5 +297,5 @@ export function normalizeVideo(value: unknown): ShowVideo {
             timers.push(timer);
         }
     }
-    return { outputs, presets: normalizeVideoPresets(input.presets), gobos, timers };
+    return { surfaces, outputs, presets: normalizeVideoPresets(input.presets), gobos, timers };
 }

@@ -35,7 +35,7 @@ export class MidiActions {
         }
         if (target.kind === 'switcher') {
             if (down && target.action === 'take') {
-                await this.call('video.take', target.output === '' ? {} : { output: target.output });
+                await this.call('video.take', target.surface === '' ? {} : { surface: target.surface });
             }
             return;
         }
@@ -49,7 +49,7 @@ export class MidiActions {
         switch (target.kind) {
             case 'switcher':
                 if (target.action === 'bar') {
-                    await this.call('video.setBar', { output: target.output, position: level });
+                    await this.call('video.setBar', { surface: target.surface, position: level });
                 } else {
                     await this.press(target, level >= 0.5);
                 }
@@ -83,7 +83,7 @@ export class MidiActions {
     async level(target: MidiTarget): Promise<number | null> {
         switch (target.kind) {
             case 'switcher':
-                return target.action === 'bar' ? (await this.call('video.getState'))[target.output]?.bar ?? 0 : null;
+                return target.action === 'bar' ? (await this.call('video.getState'))[target.surface]?.bar ?? 0 : null;
             case 'master':
                 if (target.master === 'grand') {
                     return (await this.call('output.getState')).grandMaster;

@@ -7,6 +7,7 @@
 
 import { BrowserWindow, screen, type Display } from 'electron';
 import { VIDEO_OUTPUT_CHANNEL, VIDEO_PIXELS_CHANNEL, VIDEO_SAMPLE_CHANNEL, type ComposeMessage, type SampleRequest } from '../../shared/video/video-output-protocol';
+import { outputPixels } from '../../shared/video/surface';
 import type { VideoOutputConfig, VideoDisplay } from '../../shared/video/video';
 import type { VideoWindow } from '../../core/platform/hardware';
 import { VIDEO_OUTPUT_PRELOAD_FILE } from '../paths';
@@ -87,9 +88,10 @@ export class OutputWindow implements VideoWindow {
     apply(config: VideoOutputConfig): void {
         const bounds = displayOf(config.display).bounds;
         this.window.setTitle(config.name);
+        const pixels = outputPixels(config);
         if (!this.shown) {
             // Never on screen: only the proportions of the output matter
-            this.window.setContentSize(640, Math.max(64, Math.round(640 * (config.fullscreen && config.kind !== 'virtual' ? bounds.height / bounds.width : config.height / config.width))));
+            this.window.setContentSize(640, Math.max(64, Math.round(640 * pixels.height / pixels.width)));
             return;
         }
         if (config.fullscreen) {
@@ -98,11 +100,13 @@ export class OutputWindow implements VideoWindow {
             this.window.setFullScreen(true);
         } else {
             this.window.setFullScreen(false);
+            // The pixels of the output, whatever the scaling of the screen
+            const scale = displayOf(config.display).scaleFactor;
             this.window.setBounds({
                 x: bounds.x + config.x,
                 y: bounds.y + config.y,
-                width: config.width,
-                height: config.height
+                width: Math.round(pixels.width / scale),
+                height: Math.round(pixels.height / scale)
             });
         }
     }

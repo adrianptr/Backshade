@@ -57,7 +57,7 @@ Available now:
 - Simple console: two-preset desk, attributes panel with jog wheels and color wheel, scenes, chasers with tap tempo, live cues
 - LED matrices with effects, animations, image mapping and pixel mapping of the video outputs, recorded in scenes
 - Virtual console on a customizable grid for each show, with multi-touch
-- Audio player with playlist, fades and output device; video outputs on external displays or virtual, a switcher with presets of layers placed, cropped, corrected and keyed, transitions and T-bar, inputs from cameras, preview and program, text gobos and timer screens
+- Audio player with playlist, fades and output device; output surfaces measured in centimetres, each split among video outputs on external displays or virtual, a switcher with presets of layers placed, cropped, corrected and keyed, transitions and T-bar, inputs from cameras, preview and program, text gobos and timer screens
 - Videomapping of the projectors: a grid starting as a rectangle with added vertices, rounded corners and inner points that warp the picture, masks with curve shapes and edge blending, edited live with a test image; mirrored or turned outputs
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback

@@ -1,11 +1,12 @@
 /**
- * Adds or changes a video output: name, kind, on or off, order of stacking,
- * mirroring and turning, and the resolution of a virtual
- * one; an existing output can be removed. The screen and window of the other
- * kinds are chosen in the hardware map of the computer.
+ * Changes a video output: name, kind, on or off, the surface it is part of
+ * with its place and measures in it, order of stacking, mirroring and
+ * turning; it can be removed. Its screen, window and pixel density are
+ * chosen in the hardware map of the computer.
  */
 
-import { ChoiceKeys, Dialog, Key, Label, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
+import { ChoiceKeys, Dialog, Key, Label, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
+import { outputPixels, type VideoSurface } from '../../../shared/video/surface.js';
 import { OUTPUT_KINDS, type OutputKind, type VideoOutputConfig } from '../../../shared/video/video.js';
 import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
@@ -13,8 +14,9 @@ import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { lockDialog } from '../../show/edit-lock.js';
+import { LengthFields } from './length-fields.js';
 
-export async function openOutputDialog(output: VideoOutputConfig): Promise<void> {
+export async function openOutputDialog(output: VideoOutputConfig, surfaces: readonly VideoSurface[]): Promise<void> {
     const dialog = new Dialog({ title: t('video.outputTitle'), size: 'wide' });
     const name = new TextField({ label: t('patch.name'), value: output.name, maxLength: 60 });
     const yesNo = (label: string, value: boolean): ChoiceKeys<'no' | 'yes'> => new ChoiceKeys<'no' | 'yes'>({
@@ -27,21 +29,41 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
         options: OUTPUT_KINDS.map((value) => ({ value, label: t(`video.kinds.${value}`) })),
         value: output.kind
     });
-    const width = new NumberField({ label: t('video.width'), value: output.width, min: 64, max: 16384 });
-    const height = new NumberField({ label: t('video.height'), value: output.height, min: 64, max: 16384 });
+    const surface = new SelectField<string>({ label: t('video.surface'), options: surfaces.map((item) => ({ value: item.id, label: item.name })), value: output.surface });
+    const lengths = new LengthFields([
+        { key: 'x', label: t('video.fromLeft'), value: output.area.x, position: true },
+        { key: 'y', label: t('video.fromTop'), value: output.area.y, position: true },
+        { key: 'width', label: t('video.width'), value: output.area.width },
+        { key: 'height', label: t('video.height'), value: output.area.height }
+    ]);
+    const area = (): { x: number; y: number; width: number; height: number } =>
+        ({ x: lengths.value('x'), y: lengths.value('y'), width: lengths.value('width'), height: lengths.value('height') });
+    const pixels = new Label({ text: '', tone: 'secondary', size: 'small' });
+    const showPixels = (): void => {
+        pixels.element.textContent = t('video.outputPixels', outputPixels({ area: area(), density: output.density }));
+    };
+    lengths.onChange(showPixels);
+    showPixels();
+    const whole = new Key({ label: t('video.wholeSurface') });
+    whole.onPress(() => {
+        const chosen = surfaces.find((item) => item.id === surface.value);
+        if (chosen !== undefined) {
+            void engine().request('video.updateOutput', { id: output.id, surface: chosen.id, area: { x: 0, y: 0, width: chosen.width, height: chosen.height } })
+                .then(() => dialog.close()).catch(showError);
+        }
+    });
+
     const hint = new Label({ text: '', tone: 'secondary', size: 'small' });
     const enabled = yesNo(t('video.enabled'), output.enabled);
     const mirror = yesNo(t('video.mirror'), output.mirror);
     const rotate = yesNo(t('video.rotate'), output.rotate);
     const stack = new NumberField({ label: t('video.stack'), value: output.stack, min: 0, max: 99 });
 
-    // A virtual output has a resolution instead of a window
+    // A virtual output has no window
     const follow = (value: OutputKind): void => {
         const virtual = value === 'virtual';
         enabled.element.hidden = virtual;
         stack.element.hidden = virtual;
-        width.element.hidden = !virtual;
-        height.element.hidden = !virtual;
         hint.element.textContent = t(virtual ? 'video.virtualHint' : 'video.outputHint');
     };
     follow(output.kind);
@@ -50,7 +72,10 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
     dialog.append(
         new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [name, enabled] }),
         kind,
-        new Stack({ direction: 'row', gap: 8, wrap: true, children: [width, height, stack, mirror, rotate] }),
+        new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [surface, lengths.unitKeys, whole] }),
+        new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [...lengths.fields.values()] }),
+        pixels,
+        new Stack({ direction: 'row', gap: 8, wrap: true, children: [stack, mirror, rotate] }),
         hint
     );
 
@@ -60,7 +85,8 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
                 id: output.id,
                 name: name.value,
                 kind: kind.value,
-                ...(kind.value === 'virtual' ? { width: Math.round(width.value), height: Math.round(height.value) } : {}),
+                surface: surface.value,
+                area: area(),
                 enabled: enabled.value === 'yes',
                 stack: stack.value,
                 mirror: mirror.value === 'yes',

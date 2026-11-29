@@ -585,11 +585,11 @@
       "noFiles": "Nessun file audio nei Media del progetto: importali nella sezione Media."
     },
     "video": {
-      "outputs": "Uscite video",
+      "outputs": "Uscite",
       "addOutput": "Aggiungi uscita",
       "settings": "Impostazioni uscita",
       "defaultName": "Uscita {number}",
-      "empty": "Nessuna uscita video: aggiungine una, poi scegli schermo e dimensioni.",
+      "empty": "Nessuna superficie di uscita: aggiungine una, imposta le misure, poi aggiungi le uscite al suo interno.",
       "transition": "Transizione",
       "take": "Take",
       "takeAll": "Take su tutte",
@@ -625,7 +625,7 @@
         "ledwall": "LED wall",
         "virtual": "Virtuale"
       },
-      "virtualHint": "Un'uscita virtuale non ha uno schermo: riceve layer e Take come le altre e alimenta il pixel mapping delle matrici LED.",
+      "virtualHint": "Un'uscita virtuale non ha uno schermo: mostra una parte della sua superficie al pixel mapping delle matrici LED.",
       "mirror": "Specchiata",
       "rotate": "Ruotata di 180 gradi",
       "solidColor": "Colore pieno",
@@ -680,7 +680,21 @@
         "threshold": "Tolleranza",
         "smoothness": "Bordo morbido"
       },
-      "resetLayer": "Ripristina posizione e regolazioni"
+      "resetLayer": "Ripristina posizione e regolazioni",
+      "surfaces": "Superfici di uscita",
+      "surface": "Superficie",
+      "addSurface": "Aggiungi superficie",
+      "surfaceSettings": "Impostazioni superficie",
+      "surfaceName": "Superficie {number}",
+      "surfaceTitle": "Superficie di uscita",
+      "removeSurface": "Rimuovi la superficie",
+      "removeSurfaceConfirm": "Rimuovere \"{name}\" con le sue uscite?",
+      "surfacePixels": "Composta a {width} x {height} pixel, alla densità più alta delle sue uscite.",
+      "outputPixels": "{width} x {height} pixel alla densità impostata nell'hardware di questo computer.",
+      "lengthUnit": "Unità",
+      "fromLeft": "Da sinistra",
+      "fromTop": "Dall'alto",
+      "wholeSurface": "Copri tutta la superficie"
     },
     "gobos": {
       "title": "Gobo di testo",
@@ -816,7 +830,6 @@
       "openFolder": "Apri la cartella",
       "closeFolder": "Chiudi la cartella",
       "noTarget": "Nessun obiettivo",
-      "noOutput": "Nessuna uscita video",
       "tracksInside": "{count} tracce",
       "trackTitle": "Traccia {kind}",
       "folder": "Cartella",
@@ -855,7 +868,8 @@
       "noMarkers": "Nessun marker: aggiungili con il tasto Marker, il tasto M o un doppio clic sul righello.",
       "locateMarker": "Vai al marker {name}",
       "editMarker": "Modifica il marker {name}",
-      "stop": "Stop"
+      "stop": "Stop",
+      "noSurface": "Nessuna superficie"
     },
     "fixtures": {
       "libraryTitle": "Libreria fixture",
@@ -1365,7 +1379,8 @@
         "operator": "Operatore",
         "stageScenery": "Scenografia",
         "stageFixtures": "Fari posati",
-        "videoPreset": "Preset video"
+        "videoPreset": "Preset video",
+        "videoSurface": "Superficie di uscita"
       },
       "resolutions": {
         "add": "Aggiungi",
@@ -1864,7 +1879,15 @@
       "none": "Questo progetto non ha ancora uscite da assegnare.",
       "neededTitle": "Assegna l'hardware",
       "neededText": "Questo progetto non ha una mappa hardware su questo computer: controlla dove va ogni uscita prima di continuare.",
-      "confirm": "Conferma"
+      "confirm": "Conferma",
+      "density": "Densità di pixel",
+      "densityUnit": "Unità",
+      "densityUnits": {
+        "ppmm": "pixel per mm",
+        "ppcm": "pixel per cm",
+        "ppi": "pixel per pollice"
+      },
+      "pixels": "{width} x {height} pixel"
     }
   }
 }

@@ -83,10 +83,14 @@ body.video-output {
     overflow: hidden;
 }
 
-.composition--output,
-.switcher.composition--output {
+// Output window: the picture in the proportions of the output, never stretched
+.output-port {
     position: fixed;
     inset: 0;
+    margin: auto;
+    width: min(100vw, calc(100vh * var(--output-ratio, 1.7778)));
+    height: min(100vh, calc(100vw / var(--output-ratio, 1.7778)));
+    overflow: hidden;
 }
 
 // Video section: preview and program monitors
@@ -153,7 +157,7 @@ body.video-output {
 }
 
 body.video-output .mapping-canvas {
-    position: fixed;
+    position: absolute;
     inset: 0;
 }
 
@@ -186,6 +190,21 @@ body.video-output .mapping-canvas {
     position: relative;
     width: 100%;
     aspect-ratio: var(--output-ratio, 16 / 9);
+}
+
+.mapping-stage__port {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+
+    > .mapping-canvas,
+    > .mask-layer,
+    > .blend-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
 }
 
 .mapping-stage__output {
@@ -288,10 +307,10 @@ body.video-output .mapping-canvas {
 }
 
 body.video-output .mask-layer {
-    position: fixed;
+    position: absolute;
 }
 
-.mapping-stage__output > .mask-layer {
+.mapping-stage__output .mask-layer {
     z-index: 0;
 }
 
@@ -329,10 +348,10 @@ body.video-output .mask-layer {
 }
 
 body.video-output .blend-layer {
-    position: fixed;
+    position: absolute;
 }
 
-.mapping-stage__output > .blend-layer {
+.mapping-stage__output .blend-layer {
     z-index: 0;
 }
 
