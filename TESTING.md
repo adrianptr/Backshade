@@ -145,6 +145,12 @@ How to use it:
 - [ ] I/O section: changing screen, window, audio device, universe destination or mixer address takes effect at once on real hardware and does not mark the project unsaved; a saved device not connected is shown as missing.
 - [ ] The same project copied on two computers keeps two different maps.
 
+## 11c. Scenes and grid by context
+
+- [ ] In a project without Audio or Video a scene plays only its lights (and what the other contexts allow); recorded again, its song and video program are kept and play once the context is back.
+- [ ] Grid widgets of other contexts are dimmed and do nothing with touch and mouse; in edit mode they can be moved or removed.
+- [ ] Without Direction no timecode is shown, in the top bar and in the settings.
+
 ## 12. Operators
 
 - [ ] A new show always asks for its first operator and their PIN; it asks for the PIN at every opening, on the computer and in every tab of a browser.

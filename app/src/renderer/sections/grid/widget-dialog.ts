@@ -17,6 +17,7 @@ import {
     type CueAction,
     type DeskAction,
     type GridMaster,
+    linkContext,
     type GridPage,
     type GridWidget,
     type LinkKind,
@@ -26,6 +27,7 @@ import {
 import { MAX_UNIVERSE } from '../../../shared/patch/patch.js';
 import { TIMER_ACTIONS, type TimerAction } from '../../../shared/video/show-timer.js';
 import { t } from '../../i18n/i18n.js';
+import { showCovers } from '../../show/operator-store.js';
 import type { GridStore } from './grid-store.js';
 
 /** Result of the dialog: the widget to save, or delete */
@@ -97,7 +99,11 @@ export function openWidgetDialog(widget: GridWidget, isNew: boolean, page: GridP
         // The select starts empty: the kind of the widget is kept here until the options exist
         let chosenKind: LinkKind = widget.link.kind;
         const renderKinds = (): void => {
-            const kinds = WIDGET_LINKS[type];
+            // Only the links of the contexts of the project, and the one the widget has
+            const kinds = WIDGET_LINKS[type].filter((kind) => {
+                const context = linkContext(kind);
+                return context === null || showCovers(context) || kind === widget.link.kind;
+            });
             chosenKind = kinds.includes(chosenKind) ? chosenKind : kinds[0];
             linkKind.setOptions(kinds.map((kind) => ({ value: kind, label: t(`grid.links.${kind}`) })), chosenKind);
             renderTarget();

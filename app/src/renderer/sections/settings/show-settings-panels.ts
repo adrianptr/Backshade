@@ -10,6 +10,8 @@ import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
 import { ContextsSettings } from './contexts-settings.js';
+import { showCovers } from '../../show/operator-store.js';
+import { onShowChange } from '../../show/show-store.js';
 import { engine } from '../../transport/engine.js';
 import { MidiSettings } from './midi-settings.js';
 import { OperatorsSettings } from './operators-settings.js';
@@ -72,6 +74,11 @@ export class ShowSettingsPanels extends Stack {
         const fades = new Panel({ title: t('settings.fades') });
         fades.append(new Stack({ direction: 'row', gap: 12, children: [fadeIn, fadeOut] }));
 
+        // The timecode belongs to the Direction
+        timecode.element.hidden = !showCovers('direction');
+        this.track(onShowChange(() => {
+            timecode.element.hidden = !showCovers('direction');
+        }));
         this.append(general, new ContextsSettings(), timecode, fades, new OperatorsSettings(), new MidiSettings(), new ShowImportSettings());
     }
 }

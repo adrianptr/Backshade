@@ -95,17 +95,18 @@ export function registerMemoryService(
         memories: memoriesOf,
         matrices: () => session.summary() === null ? [] : session.patch().matrices,
         media: {
+            // Only the parts of the contexts of the project play
             start: (key, scene, fadeIn, level) => {
-                if (scene.audio !== null) {
+                if (scene.audio !== null && session.covers('audio')) {
                     audio.startFromScene(key, scene.audio, fadeIn, level);
                 }
-                if (Object.keys(scene.video).length > 0) {
+                if (Object.keys(scene.video).length > 0 && session.covers('video')) {
                     video.startFromScene(key, scene.video, fadeIn);
                 }
-                for (const [output, preset] of Object.entries(scene.mapping)) {
+                for (const [output, preset] of session.covers('video') ? Object.entries(scene.mapping) : []) {
                     video.recallMapping(output, preset);
                 }
-                if (scene.mixer !== null) {
+                if (scene.mixer !== null && session.covers('audio')) {
                     mixers.recall(scene.mixer);
                 }
             },
@@ -168,11 +169,15 @@ export function registerMemoryService(
         // Recording again on a place keeps the scene, so chasers using it follow
         const existing = session.memories().scenes.find((scene) => scene.slot === slot);
         const settings = session.settings();
-        // Only the outputs that show something are recorded, so a scene never blanks the others
-        const videoPrograms = Object.fromEntries(Object.entries(video.programs()).filter(([, layers]) => layers.some((layer) => layer.source !== null)));
+        // Only the outputs that show something are recorded, so a scene never blanks the others.
+        // The parts of the contexts the project does not cover are kept as they were
+        const videoPrograms = session.covers('video')
+            ? Object.fromEntries(Object.entries(video.programs()).filter(([, layers]) => layers.some((layer) => layer.source !== null)))
+            : existing?.video ?? {};
+        const song = session.covers('audio') ? audio.state().item : existing?.audio ?? null;
         const scene: Scene = existing === undefined
-            ? { id: randomUUID(), slot, name, fadeIn: settings.fadeInSeconds, fadeOut: settings.fadeOutSeconds, levels, matrices: live.effects(), audio: audio.state().item, video: videoPrograms, mixer: null, mapping: {} }
-            : { ...existing, levels, matrices: live.effects(), audio: audio.state().item, video: videoPrograms };
+            ? { id: randomUUID(), slot, name, fadeIn: settings.fadeInSeconds, fadeOut: settings.fadeOutSeconds, levels, matrices: live.effects(), audio: song, video: videoPrograms, mixer: null, mapping: {} }
+            : { ...existing, levels, matrices: live.effects(), audio: song, video: videoPrograms };
         update((memories) => ({ ...memories, scenes: [...memories.scenes.filter((item) => item.id !== scene.id), scene].sort((a, b) => a.slot - b.slot) }));
         return sceneSummary(scene);
     });

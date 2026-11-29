@@ -9,6 +9,8 @@
 import { TIMER_ACTIONS, type TimerAction } from '../video/show-timer.js';
 
 /** Kind of widget */
+import type { ProjectContext } from '../show/contexts.js';
+
 export type WidgetType = 'key' | 'fader' | 'knob' | 'colorPicker' | 'xyPad' | 'label' | 'monitor';
 
 /** Widget types in presentation order */
@@ -45,6 +47,16 @@ export type WidgetLink =
 
 /** Kind of link */
 export type LinkKind = WidgetLink['kind'];
+
+/** Context a link needs, null when it needs none */
+export function linkContext(kind: LinkKind): ProjectContext | null {
+    switch (kind) {
+        case 'audio': return 'audio';
+        case 'timer': return 'video';
+        case 'none': return null;
+        default: return 'lights';
+    }
+}
 
 /** Links each widget type accepts */
 export const WIDGET_LINKS: Readonly<Record<WidgetType, readonly LinkKind[]>> = {

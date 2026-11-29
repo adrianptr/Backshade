@@ -18,6 +18,8 @@ import { resolveRole } from '../../midi/profile-roles.js';
 import { frameRate, timecode } from '../timeline/timeline-time.js';
 import { openProfileDialog } from './midi-profile-dialog.js';
 import { t } from '../../i18n/i18n.js';
+import { showCovers } from '../../show/operator-store.js';
+import { onShowChange } from '../../show/show-store.js';
 import { engine } from '../../transport/engine.js';
 
 /** Text of the message of a mapping, for example "CC 7, channel 1" */
@@ -66,13 +68,18 @@ export class MidiSettings extends Panel {
         this.showProfileDevice();
         this.monitorKey = new Key({ label: t('midi.monitor'), icon: 'activity' });
         this.monitorKey.onPress(() => this.setMonitor(!this.monitoring));
+        // The MIDI timecode belongs to the Direction
+        const timecode = new Stack({ gap: 8, children: [new Label({ text: t('midi.mtc'), weight: 'medium', size: 'small' }), new Label({ text: t('midi.mtcHint'), tone: 'secondary', size: 'small' }), this.mtc] });
+        const showTimecode = (): void => {
+            timecode.element.hidden = !showCovers('direction');
+        };
+        this.track(onShowChange(showTimecode));
+        showTimecode();
         this.append(
             new Label({ text: t('midi.msc'), weight: 'medium', size: 'small' }),
             new Label({ text: t('midi.mscHint'), tone: 'secondary', size: 'small' }),
             this.msc,
-            new Label({ text: t('midi.mtc'), weight: 'medium', size: 'small' }),
-            new Label({ text: t('midi.mtcHint'), tone: 'secondary', size: 'small' }),
-            this.mtc,
+            timecode,
             new Stack({ direction: 'row', gap: 8, align: 'center', children: [new Label({ text: t('midi.monitorTitle'), weight: 'medium', size: 'small' }), this.monitorKey] }),
             this.monitorList
         );

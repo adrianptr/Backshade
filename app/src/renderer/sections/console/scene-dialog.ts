@@ -14,6 +14,7 @@ import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
 import { timePickerLabels } from '../../i18n/control-labels.js';
 import { t } from '../../i18n/i18n.js';
+import { showCovers } from '../../show/operator-store.js';
 import { engine } from '../../transport/engine.js';
 import { memoryCode } from './memory-text.js';
 import { lockDialog } from '../../show/edit-lock.js';
@@ -44,7 +45,7 @@ async function removeScene(scene: SceneSummary, usedBy: number): Promise<boolean
  */
 export function openSceneDialog(scene: SceneSummary, usedBy: number): void {
     void Promise.all([engine().request('mixers.get'), engine().request('video.get')])
-        .then(([{ mixers }, video]) => buildSceneDialog(scene, usedBy, mixers, video.outputs))
+        .then(([{ mixers }, video]) => buildSceneDialog(scene, usedBy, showCovers('audio') ? mixers : [], showCovers('video') ? video.outputs : []))
         .catch(showError);
 }
 
@@ -90,7 +91,12 @@ function buildSceneDialog(scene: SceneSummary, usedBy: number, mixers: ShowMixer
         try {
             const range = profile();
             const recall = mixer.value === '' ? null : { mixer: mixer.value, number: Math.min(range.last, Math.max(range.first, Math.round(number.value))) };
-            await engine().request('memories.updateScene', { id: scene.id, name: name.value.trim() || scene.name, fadeIn: fadeIn.value, fadeOut: fadeOut.value, mixer: recall, mapping: Object.fromEntries(mappings.map((item) => [item.id, item.field.value])) });
+            // A part not shown is not sent, so it stays as it is
+            await engine().request('memories.updateScene', {
+                id: scene.id, name: name.value.trim() || scene.name, fadeIn: fadeIn.value, fadeOut: fadeOut.value,
+                ...(showCovers('audio') ? { mixer: recall } : {}),
+                ...(showCovers('video') ? { mapping: Object.fromEntries(mappings.map((item) => [item.id, item.field.value])) } : {})
+            });
             dialog.close();
         } catch (error) {
             await showError(error);

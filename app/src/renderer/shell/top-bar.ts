@@ -14,6 +14,8 @@ import { Panel, ReadoutDisplay, Spacer, Stack } from '../../shared/framework/ts/
 import type { ShowSummary } from '../../shared/transport/engine-api.js';
 import type { DetachableSection } from '../../shared/window/detached-sections.js';
 import { t } from '../i18n/i18n.js';
+import { showCovers } from '../show/operator-store.js';
+import { onShowChange } from '../show/show-store.js';
 import { SETTINGS_SECTION, START_SECTION } from '../sections/section-definitions.js';
 import { BlackoutKey } from './blackout-key.js';
 import { BrandBlock } from './brand-block.js';
@@ -46,6 +48,12 @@ export class TopBar extends Panel {
         this.timecode = new ReadoutDisplay({ text: EMPTY_TIMECODE, label: t('console.timecode') });
         this.timecode.element.classList.add('top-bar__timecode');
         this.track(followTimecode(this.timecode));
+        // The timecode belongs to the Direction
+        const showTimecode = (): void => {
+            this.timecode.element.hidden = !showCovers('direction');
+        };
+        this.track(onShowChange(showTimecode));
+        showTimecode();
         this.tempo = new ReadoutDisplay({ text: EMPTY_TEMPO, label: t('console.tempo') });
         this.tempo.element.classList.add('top-bar__tempo');
         this.track(followTempo(this.tempo, EMPTY_TEMPO));

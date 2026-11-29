@@ -10,6 +10,8 @@ import type { GridPage, GridWidget } from '../../../shared/grid/grid.js';
 import { t } from '../../i18n/i18n.js';
 import type { GridStore } from './grid-store.js';
 import type { GridWidgetView } from './widgets/grid-widget.js';
+import { linkContext } from '../../../shared/grid/grid.js';
+import { showCovers } from '../../show/operator-store.js';
 import { createWidget } from './widgets/widget-factory.js';
 
 /** Change of place or size of a widget in edit mode */
@@ -57,6 +59,12 @@ export class GridPageView extends Component<HTMLDivElement> {
         }
         for (const widget of page.widgets) {
             const view = createWidget(widget, store);
+            // A widget of a context the project does not cover stays in place, off
+            const context = linkContext(widget.link.kind);
+            if (context !== null && !showCovers(context)) {
+                view.element.classList.add('grid-widget--off');
+                view.element.inert = !editing;
+            }
             this.views.push(view);
             this.append(view);
             if (editing) {
