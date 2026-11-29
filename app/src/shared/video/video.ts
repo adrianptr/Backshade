@@ -6,7 +6,7 @@
  * Shared between engine and interface.
  */
 
-import { normalizeBlend, type OutputBlend } from './blend.js';
+import { blends, normalizeBlend, type OutputBlend } from './blend.js';
 import { normalizePresets, type MappingPreset } from './mapping-preset.js';
 import { normalizeSurfaces, type MappingSurface } from './mapping.js';
 import { normalizeMasks, type OutputMask } from './mask.js';
@@ -17,17 +17,26 @@ import { MAX_GOBOS, normalizeGobo, type TextGobo } from './text-gobo.js';
 export const MAX_VIDEO_OUTPUTS = 8;
 export const MAX_VIDEO_LAYERS = 8;
 
+/**
+ * What stands behind a video output (decided by the human on 2026-11-29):
+ * a projector, a screen (monitor, TV), an LED wall through its processor, or
+ * nothing at all: a virtual output has a resolution and no screen.
+ */
+export type OutputKind = 'projector' | 'screen' | 'ledwall' | 'virtual';
+export const OUTPUT_KINDS: readonly OutputKind[] = ['projector', 'screen', 'ledwall', 'virtual'];
+
 /** Configuration of a video output */
 export interface VideoOutputConfig {
     id: string;
     name: string;
+    kind: OutputKind;
     /** The output window is open */
     enabled: boolean;
     /** Display identifier, empty for the main display */
     display: string;
     /** Covers the whole display; otherwise a window at x, y with width and height */
     fullscreen: boolean;
-    /** Position from the top left corner of the display, and size, in pixels */
+    /** Position from the top left corner of the display, and size, in pixels; the size is the resolution of a virtual output */
     x: number;
     y: number;
     width: number;
@@ -36,7 +45,11 @@ export interface VideoOutputConfig {
     stack: number;
     /** Number of layers, the first one at the bottom */
     layers: number;
-    /** Videomapping surfaces, none when the output shows its program as it is */
+    /**
+     * Videomapping surfaces, none when the output shows its program as it is.
+     * Surfaces, masks, blending and presets are used only by a projector and
+     * kept for the other kinds.
+     */
     surfaces: MappingSurface[];
     /** Masks over the whole output */
     masks: OutputMask[];
@@ -196,8 +209,14 @@ export function normalizeVideo(value: unknown): ShowVideo {
             continue;
         }
         ids.add(output.id);
+        const surfaces = normalizeSurfaces(output.surfaces);
+        const masks = normalizeMasks(output.masks);
+        const blend = normalizeBlend(output.blend);
+        // Files without a kind: an output with a videomapping was a projector
+        const mapped = surfaces.length > 0 || masks.length > 0 || blends(blend);
         outputs.push({
             id: output.id,
+            kind: OUTPUT_KINDS.includes(output.kind as OutputKind) ? output.kind as OutputKind : mapped ? 'projector' : 'screen',
             name: typeof output.name === 'string' ? output.name.slice(0, 60) : 'Output',
             enabled: output.enabled === true,
             display: typeof output.display === 'string' ? output.display : '',
@@ -208,9 +227,9 @@ export function normalizeVideo(value: unknown): ShowVideo {
             height: int(output.height, 64, 16384, 720),
             stack: int(output.stack, 0, 99, 0),
             layers: int(output.layers, 1, MAX_VIDEO_LAYERS, 3),
-            surfaces: normalizeSurfaces(output.surfaces),
-            masks: normalizeMasks(output.masks),
-            blend: normalizeBlend(output.blend),
+            surfaces,
+            masks,
+            blend,
             presets: normalizePresets(output.presets),
             mirror: output.mirror === true,
             rotate: output.rotate === true

@@ -78,7 +78,7 @@ export class HardwarePanel extends Component<HTMLDivElement> {
                 .map((track) => ({ id: trackBusKey(track.id), name: `${timeline.name}: ${track.name}` })));
             this.map = map;
             this.render(map, {
-                video: video.outputs,
+                video: video.outputs.filter((output) => output.kind !== 'virtual'),
                 audio: [{ id: PLAYER_BUS_KEY, name: t('hardware.player') }, ...tracks],
                 mixers: mixers.mixers
             }, {

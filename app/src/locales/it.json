@@ -619,7 +619,15 @@
       "fps": "{rate} fps",
       "goboName": "Gobo: {name}",
       "timerName": "Timer: {name}",
-      "mirror": "Specchiata (retroproiezione)",
+      "kind": "Tipo",
+      "kinds": {
+          "projector": "Proiettore",
+          "screen": "Schermo",
+          "ledwall": "LED wall",
+          "virtual": "Virtuale"
+      },
+      "virtualHint": "Un'uscita virtuale non ha uno schermo: riceve layer e Take come le altre e alimenta il pixel mapping delle matrici LED.",
+      "mirror": "Specchiata",
       "rotate": "Ruotata di 180 gradi"
     },
     "gobos": {

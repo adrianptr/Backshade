@@ -89,7 +89,7 @@ export class OutputWindow implements VideoWindow {
         this.window.setTitle(config.name);
         if (!this.shown) {
             // Never on screen: only the proportions of the output matter
-            this.window.setContentSize(640, Math.max(64, Math.round(640 * (config.fullscreen ? bounds.height / bounds.width : config.height / config.width))));
+            this.window.setContentSize(640, Math.max(64, Math.round(640 * (config.fullscreen && config.kind !== 'virtual' ? bounds.height / bounds.width : config.height / config.width))));
             return;
         }
         if (config.fullscreen) {

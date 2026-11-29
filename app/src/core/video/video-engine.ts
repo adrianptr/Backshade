@@ -18,7 +18,7 @@ import {
     type ShowVideo,
     type VideoOutputConfig
 } from '../../shared/video/video';
-import { mappingOf, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
+import { mappingOf, normalizeMapping, type MappingPreset, type OutputMapping } from '../../shared/video/mapping-preset';
 import type { TimerState } from '../../shared/video/show-timer';
 import type { VideoSnapshot } from '../../shared/live/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
@@ -89,9 +89,9 @@ export class VideoEngine {
         this.reset();
     }
 
-    /** The output is on, and shown by this machine */
+    /** The output is on, has a screen and is shown by this machine */
     private shows(output: VideoOutputConfig): boolean {
-        return output.enabled && this.allows(output.id);
+        return output.kind !== 'virtual' && output.enabled && this.allows(output.id);
     }
 
     /** Program and preview of every output */
@@ -427,7 +427,8 @@ export class VideoEngine {
     private message(output: VideoOutputConfig, layers: LayerState[], transition: number): ComposeMessage {
         return {
             layers, since: this.track(output, layers), transition, gobos: this.video()?.gobos ?? [], context: this.context, timers: this.video()?.timers ?? [], timerStates: this.timerStates(),
-            ...this.mapping(output).mapping, morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror, rotate: output.rotate
+            // Only a projector is mapped: the others keep their mapping unused
+            ...(output.kind === 'projector' ? this.mapping(output).mapping : normalizeMapping({})), morph: this.runtime.get(output.id)?.recalled?.morph ?? 0, testPattern: this.tests.has(output.id), name: output.name, mirror: output.mirror, rotate: output.rotate
         };
     }
 

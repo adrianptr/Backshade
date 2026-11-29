@@ -124,7 +124,7 @@ export class VideoSection extends Stack {
         this.keys.forEach((key) => key.destroy());
         this.keys = this.video.outputs.map((item) => {
             const key = new Key({ label: item.name, icon: 'video', state: item.id === this.selected ? 'active' : 'normal' });
-            key.setArmed(item.enabled);
+            key.setArmed(item.enabled && item.kind !== 'virtual');
             key.onPress(() => {
                 this.selected = item.id;
                 this.render();
@@ -135,7 +135,7 @@ export class VideoSection extends Stack {
         this.goboPanel?.show(this.video.gobos, this.media);
         this.timerPanel?.show(this.video.timers, this.timerStates);
         this.settings.element.hidden = output === null;
-        this.mapping.element.hidden = output === null;
+        this.mapping.element.hidden = output?.kind !== 'projector';
         this.empty.element.hidden = output !== null;
 
         this.grid?.destroy();

@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import { noBlend } from '../../shared/video/blend';
 import { MAX_PRESETS, normalizeMapping, normalizePreset, type MappingPreset } from '../../shared/video/mapping-preset';
-import { MAX_VIDEO_LAYERS, MAX_VIDEO_OUTPUTS, normalizeLayer, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
+import { MAX_VIDEO_LAYERS, MAX_VIDEO_OUTPUTS, normalizeLayer, OUTPUT_KINDS, type OutputKind, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
 import { MAX_TIMERS, normalizeTimer, TIMER_ACTIONS, type TimerState } from '../../shared/video/show-timer';
 import { MAX_GOBOS, normalizeGobo } from '../../shared/video/text-gobo';
 import { TimerClock } from '../video/timer-clock';
@@ -99,8 +99,13 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             return number;
         };
         const name = optionalString(input, 'name');
+        const kind = optionalString(input, 'kind') as OutputKind | undefined;
+        if (kind !== undefined && !OUTPUT_KINDS.includes(kind)) {
+            throw new EngineError('invalid-params', 'Invalid field "kind"');
+        }
         return {
             ...current,
+            kind: kind ?? current.kind,
             name: name === undefined ? current.name : name.trim().slice(0, 60) || current.name,
             enabled: typeof input.enabled === 'boolean' ? input.enabled : current.enabled,
             display: optionalString(input, 'display') ?? current.display,
@@ -128,7 +133,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             throw new EngineError('too-many-outputs', 'No more video outputs');
         }
         const base: VideoOutputConfig = {
-            id: randomUUID(), name: requireString(input, 'name'), enabled: false, display: '', fullscreen: true,
+            id: randomUUID(), name: requireString(input, 'name'), kind: 'screen', enabled: false, display: '', fullscreen: true,
             x: 0, y: 0, width: 1280, height: 720, stack: session.video().outputs.length, layers: 3, surfaces: [], masks: [], blend: noBlend(), presets: [], mirror: false, rotate: false
         };
         const output = outputData(input, base);

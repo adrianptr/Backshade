@@ -619,7 +619,15 @@
       "fps": "{rate} fps",
       "goboName": "Gobo: {name}",
       "timerName": "Timer: {name}",
-      "mirror": "Mirrored (rear projection)",
+      "kind": "Kind",
+      "kinds": {
+          "projector": "Projector",
+          "screen": "Screen",
+          "ledwall": "LED wall",
+          "virtual": "Virtual"
+      },
+      "virtualHint": "A virtual output has no screen: it takes layers and Take like the others and feeds the pixel mapping of the LED matrices.",
+      "mirror": "Mirrored",
       "rotate": "Turned by 180 degrees"
     },
     "gobos": {

@@ -103,7 +103,8 @@ export function destinationOf(output: ShowOutput, places: Record<string, Univers
 }
 
 export function mapVideo(video: ShowVideo, map: HardwareMap): ShowVideo {
-    return { ...video, outputs: video.outputs.map((output) => ({ ...output, ...(map.video[output.id] ?? {}) })) };
+    // A virtual output has no screen: its resolution belongs to the project
+    return { ...video, outputs: video.outputs.map((output) => output.kind === 'virtual' ? output : { ...output, ...(map.video[output.id] ?? {}) }) };
 }
 
 export function mapAudio(audio: ShowAudio, map: HardwareMap): ShowAudio {

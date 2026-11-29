@@ -1878,7 +1878,7 @@
             "fit": "fill",
             "image": null,
             "video": {
-              "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+              "output": "demo-output-feed",
               "layer": null,
               "area": {
                 "x": 0,
@@ -1915,6 +1915,29 @@
             }
           ],
           "demo-output-rear": [
+            {
+              "source": {
+                "kind": "video",
+                "file": "color-loop.webm"
+              },
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            },
+            {
+              "source": null,
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            },
+            {
+              "source": null,
+              "opacity": 1,
+              "fit": "fill",
+              "loop": true
+            }
+          ],
+          "demo-output-feed": [
             {
               "source": {
                 "kind": "video",
@@ -2507,6 +2530,7 @@
       {
         "id": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
         "name": "Stage screen",
+        "kind": "projector",
         "enabled": false,
         "display": "",
         "fullscreen": false,
@@ -3083,6 +3107,7 @@
       {
         "id": "demo-output-rear",
         "name": "Rear screen",
+        "kind": "projector",
         "enabled": false,
         "display": "",
         "fullscreen": false,
@@ -3121,6 +3146,50 @@
         },
         "presets": [],
         "mirror": true,
+        "rotate": false
+      },
+      {
+        "id": "demo-output-feed",
+        "name": "Matrix feed",
+        "kind": "virtual",
+        "enabled": false,
+        "display": "",
+        "fullscreen": true,
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 160,
+        "stack": 2,
+        "layers": 3,
+        "surfaces": [],
+        "masks": [],
+        "blend": {
+          "edges": {
+            "left": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "right": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "top": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "bottom": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            }
+          },
+          "black": 0
+        },
+        "presets": [],
+        "mirror": false,
         "rotate": false
       }
     ],

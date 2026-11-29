@@ -275,6 +275,8 @@ How to use it:
 
 ## 20. Videomapping
 
+- [ ] Kinds of output: a projector has the mapping key; changed to screen or LED wall it shows the program unmapped and, back to projector, finds its mapping; a virtual output opens no window, is not in the hardware map, takes layers, Take and scenes, and feeds the pixel mapping of a real LED wall at its resolution.
+- [ ] A project saved before the kinds opens with its mapped outputs as projectors and the others as screens, on the same screens as before.
 - [ ] On a real projector: surfaces and corners line up with the real shapes; arrow keys move by one pixel; editing from a phone or tablet.
 - [ ] Videos on several surfaces stay smooth at the output resolution on the show computer, also with transitions, timers and text gobos.
 - [ ] Video inputs (cameras) mapped on a surface.
