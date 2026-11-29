@@ -64,3 +64,11 @@
         display: block;
     }
 }
+
+// Mark after the label, for example of a section open in another window
+.tab-bar__icon {
+    flex: none;
+    width: space(16);
+    height: space(16);
+    margin-left: space(4);
+}

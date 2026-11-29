@@ -5,19 +5,24 @@
  * editing controls (marked with markEdit) are inert and dimmed.
  */
 
-import { Component, create, icon } from '../../shared/framework/ts/index.js';
+import { Component, create, icon, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import { t } from '../i18n/i18n.js';
 import { ALL_SECTIONS, type SectionId } from '../sections/section-definitions.js';
 import { EDIT_ATTRIBUTE } from '../show/edit-access.js';
 import { onOperatorChange, sectionAccess } from '../show/operator-store.js';
-import type { SectionNavigation } from './section-navigation.js';
+
+/** Where the section to show comes from: the navigation, or the fixed section of a detached window */
+export interface SectionSource {
+    readonly section: SectionId;
+    onChange(listener: (section: SectionId) => void): Unsubscribe;
+}
 
 export class SectionHost extends Component<HTMLElement> {
     private content: Component | null = null;
     private readonly notice: HTMLElement;
     private current: SectionId;
 
-    constructor(navigation: SectionNavigation) {
+    constructor(navigation: SectionSource) {
         super(create('main', { classes: ['section-host'] }));
 
         this.notice = create('p', {

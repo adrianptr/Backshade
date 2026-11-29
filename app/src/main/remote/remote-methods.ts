@@ -13,6 +13,10 @@ export const LOCAL_ONLY_METHODS: ReadonlySet<EngineMethod> = new Set<EngineMetho
     'window.openAbout',
     'window.isFullScreen',
     'window.toggleFullScreen',
+    'window.getSections',
+    'window.detachSection',
+    'window.attachSection',
+    'window.focusSection',
     'operators.login',
     'operators.logout',
     'remoteView.open',
@@ -21,4 +25,4 @@ export const LOCAL_ONLY_METHODS: ReadonlySet<EngineMethod> = new Set<EngineMetho
 ]);
 
 /** Events meant only for the windows of the computer */
-export const LOCAL_ONLY_EVENTS: ReadonlySet<EngineEvent> = new Set<EngineEvent>(['app.closeRequested', 'window.fullScreenChanged']);
+export const LOCAL_ONLY_EVENTS: ReadonlySet<EngineEvent> = new Set<EngineEvent>(['app.closeRequested', 'window.fullScreenChanged', 'window.sectionsChanged']);

@@ -10,6 +10,7 @@ import { app } from 'electron';
 import { INSTANCE_NAME_LENGTH } from '../../shared/remote/instance';
 import { normalizeUsbDmxDevice, type UsbDmxDevice } from '../../shared/output/usb-dmx';
 import type { AppSettings } from '../../shared/transport/engine-api';
+import { isDetachableSection, normalizeDetachedWindow, type DetachableSection, type DetachedWindow } from '../../shared/window/detached-sections';
 import { readJsonFile, writeJsonFileAtomic } from '../storage/json-file';
 
 function settingsFile(): string {
@@ -31,7 +32,8 @@ function defaults(): AppSettings {
         sessionOutputs: {},
         videoDisplays: {},
         audioDevices: {},
-        masterHeld: {}
+        masterHeld: {},
+        detachedSections: {}
     };
 }
 
@@ -73,6 +75,11 @@ export function readSettings(): AppSettings {
         if (typeof data?.masterHeld === 'object' && data.masterHeld !== null) {
             const keys = (value: unknown): string[] => Array.isArray(value) ? value.filter((key) => typeof key === 'string' && OUTPUT_KEY.test(key)) : [];
             result.masterHeld = Object.fromEntries(Object.entries(data.masterHeld).map(([show, memory]) => [show, { keys: keys(memory?.keys), usb: keys(memory?.usb) }]));
+        }
+        if (typeof data?.detachedSections === 'object' && data.detachedSections !== null) {
+            result.detachedSections = Object.fromEntries(Object.entries(data.detachedSections)
+                .map(([section, place]) => [section, normalizeDetachedWindow(place)])
+                .filter((entry): entry is [DetachableSection, DetachedWindow] => isDetachableSection(entry[0]) && entry[1] !== null));
         }
         if (Array.isArray(data?.usbDmxDevices)) {
             result.usbDmxDevices = data.usbDmxDevices

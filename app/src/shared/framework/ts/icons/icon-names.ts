@@ -61,6 +61,8 @@ export const ICON_NAMES = [
     'sparkles',
     'spotlight',
     'square',
+    'square-arrow-down-left',
+    'square-arrow-out-up-right',
     'sun',
     'timer',
     'trash-2',

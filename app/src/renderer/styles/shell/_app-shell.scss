@@ -12,3 +12,8 @@
     overflow: auto;
 }
 
+
+// Window of a detached section: no status bar below
+.detached-shell {
+    padding-bottom: space(8);
+}

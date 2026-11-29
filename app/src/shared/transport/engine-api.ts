@@ -9,6 +9,7 @@ import type { HeldMemory } from '../session/hardware.js';
 import type { OutputProblem } from '../session/replica.js';
 import type { SessionActivity, SessionState } from '../session/session.js';
 import type { EditLock, LockAnswer } from '../locks/edit-locks.js';
+import type { DetachableSection, DetachedWindow } from '../window/detached-sections.js';
 import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { MappingPreset, OutputMapping } from '../video/mapping-preset.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
@@ -216,6 +217,8 @@ export interface AppSettings {
     audioDevices: Record<string, string>;
     /** As a master: the outputs the nodes had of each show, until the session is closed on purpose */
     masterHeld: Record<string, HeldMemory>;
+    /** Sections detached from the main window, with the place of their windows */
+    detachedSections: Partial<Record<DetachableSection, DetachedWindow>>;
 }
 
 /** Serial port of the computer, for the choice of a USB DMX interface */
@@ -323,10 +326,18 @@ export interface EngineMethods {
     'app.confirmClose': { params: undefined; result: undefined };
     /** Opens the About window (desktop application only) */
     'window.openAbout': { params: undefined; result: undefined };
-    /** The main window is fullscreen (desktop application only) */
+    /** The window that asks is fullscreen (desktop application only) */
     'window.isFullScreen': { params: undefined; result: boolean };
-    /** Puts the main window in fullscreen or brings it back; returns the new state (desktop application only) */
+    /** Puts the window that asks in fullscreen or brings it back; returns the new state (desktop application only) */
     'window.toggleFullScreen': { params: undefined; result: boolean };
+    /** Sections in windows of their own (desktop application only) */
+    'window.getSections': { params: undefined; result: { detached: DetachableSection[] } };
+    /** Moves a section into a window of its own, optionally with its top left corner at a point of the screen */
+    'window.detachSection': { params: { section: DetachableSection; x?: number; y?: number }; result: undefined };
+    /** Closes the window of a section, which goes back to the main window */
+    'window.attachSection': { params: { section: DetachableSection }; result: undefined };
+    /** Brings the window of a detached section to the front */
+    'window.focusSection': { params: { section: DetachableSection }; result: undefined };
 
     /** Places the internal file manager can browse: home, external drives and the folder of the open show */
     'fs.roots': { params: undefined; result: FileRoot[] };
@@ -762,8 +773,10 @@ export interface EngineMethods {
 
 /** Engine events and their data */
 export interface EngineEvents {
-    /** The main window entered or left fullscreen */
+    /** A window entered or left fullscreen: each window asks again for its own state */
     'window.fullScreenChanged': { on: boolean };
+    /** Sections were detached or attached again; attached is the one that just came back */
+    'window.sectionsChanged': { detached: DetachableSection[]; attached: DetachableSection | null };
     /** The list of available languages has changed (pack added or removed) */
     'locales.changed': { codes: string[] };
     /** The open show has changed (opened, saved, modified, closed) */

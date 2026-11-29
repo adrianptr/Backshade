@@ -8,6 +8,8 @@ import { Component } from '../core/component.js';
 import { Emitter } from '../core/emitter.js';
 import { create } from '../dom/create.js';
 import type { Unsubscribe } from '../dom/events.js';
+import { icon } from '../icons/icon.js';
+import type { IconName } from '../icons/icon-names.js';
 
 /** Tab */
 export interface TabOption<T extends string> {
@@ -72,6 +74,29 @@ export class TabBar<T extends string> extends Component<HTMLElement> {
         if (button !== undefined) {
             button.hidden = hidden;
         }
+    }
+
+    /**
+     * Shows an icon after the label of a tab, or removes it with null.
+     */
+    setIcon(value: T, name: IconName | null): void {
+        const button = this.buttons.get(value);
+        if (button === undefined) {
+            return;
+        }
+        button.querySelector('.tab-bar__icon')?.remove();
+        if (name !== null) {
+            const mark = icon(name);
+            mark.classList.add('tab-bar__icon');
+            button.append(mark);
+        }
+    }
+
+    /**
+     * The element of a tab, for example to drag it.
+     */
+    tabElement(value: T): HTMLButtonElement | null {
+        return this.buttons.get(value) ?? null;
     }
 
     /**

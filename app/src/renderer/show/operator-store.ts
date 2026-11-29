@@ -63,11 +63,6 @@ export function isSectionVisible(id: SectionId): boolean {
     return sectionAccess(id) !== 'hidden';
 }
 
-/** First working section shown, null when none is shown */
-export function firstVisibleSection(): SectionId | null {
-    return MAIN_SECTIONS.find((section) => isSectionVisible(section.id))?.id ?? null;
-}
-
 /** The operator may change the settings of the show: an administrator */
 export function canManageShow(): boolean {
     return !isLocked() && (currentShow() === null || state.operator?.admin === true);

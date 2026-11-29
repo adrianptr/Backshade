@@ -17,7 +17,11 @@
       "navigation": "Sezioni",
       "logo": "Backshade",
       "fullScreen": "Schermo intero",
-      "leaveFullScreen": "Esci da schermo intero"
+      "leaveFullScreen": "Esci da schermo intero",
+      "detachSection": "Sposta questa sezione in una finestra a parte",
+      "attachSection": "Rimetti questa sezione nella finestra principale",
+      "detachedLocked": "Entra con il tuo PIN nella finestra principale.",
+      "detachedDenied": "Il tuo profilo non vede questa sezione."
     },
     "sections": {
       "console": "Console",

@@ -19,3 +19,8 @@
     width: auto;
     height: 16px;
 }
+
+// Tab of a section dragged out of the window, to detach it
+.section-tab--dragging {
+    cursor: grabbing;
+}

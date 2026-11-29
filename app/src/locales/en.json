@@ -17,7 +17,11 @@
       "navigation": "Sections",
       "logo": "Backshade",
       "fullScreen": "Fullscreen",
-      "leaveFullScreen": "Leave fullscreen"
+      "leaveFullScreen": "Leave fullscreen",
+      "detachSection": "Move this section to a window of its own",
+      "attachSection": "Put this section back in the main window",
+      "detachedLocked": "Enter your PIN in the main window.",
+      "detachedDenied": "Your profile does not see this section."
     },
     "sections": {
       "console": "Console",

@@ -92,23 +92,6 @@ export function focus(): void {
 }
 
 /**
- * Puts the main window in fullscreen or brings it back; returns the new state.
- */
-export function toggleFullScreen(): boolean {
-    if (instance === null) {
-        return false;
-    }
-    const on = !instance.isFullScreen();
-    instance.setFullScreen(on);
-    return on;
-}
-
-/** The main window is fullscreen */
-export function isFullScreen(): boolean {
-    return instance?.isFullScreen() === true;
-}
-
-/**
  * Registers a listener for the fullscreen changes (key, menu or system).
  */
 export function onFullScreen(listener: (on: boolean) => void): void {

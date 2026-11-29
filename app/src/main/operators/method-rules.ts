@@ -58,6 +58,10 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'window.openAbout': FREE,
     'window.isFullScreen': FREE,
     'window.toggleFullScreen': FREE,
+    'window.getSections': FREE,
+    'window.detachSection': FREE,
+    'window.attachSection': FREE,
+    'window.focusSection': FREE,
     // Browsing and new folders are needed to choose where to open, save and import
     'fs.roots': FREE,
     'fs.list': FREE,

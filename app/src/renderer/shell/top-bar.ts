@@ -1,7 +1,10 @@
 /**
  * Top bar: brand and show, timecode and tempo displays, blackout key,
- * MIDI learn key, operator key, Start and Settings keys. The tabs of the working sections are in the
- * status bar.
+ * MIDI learn key, operator key, Start and Settings keys, the key that
+ * detaches the section shown and the fullscreen key of the window. The tabs
+ * of the working sections are in the status bar. The window of a detached
+ * section has the same bar, without Start and Settings, and its key attaches
+ * the section again.
  *
  * The displays show neutral values until the engine provides them
  * (Phase 8).
@@ -9,6 +12,7 @@
 
 import { Panel, ReadoutDisplay, Spacer, Stack } from '../../shared/framework/ts/index.js';
 import type { ShowSummary } from '../../shared/transport/engine-api.js';
+import type { DetachableSection } from '../../shared/window/detached-sections.js';
 import { t } from '../i18n/i18n.js';
 import { SETTINGS_SECTION, START_SECTION } from '../sections/section-definitions.js';
 import { BlackoutKey } from './blackout-key.js';
@@ -20,6 +24,7 @@ import { OperatorKey } from './operator-key.js';
 import { StageKey } from './stage-key.js';
 import type { SectionNavigation } from './section-navigation.js';
 import { SectionTabs } from './section-tabs.js';
+import { SectionWindowKey } from './section-window-key.js';
 import { followTempo } from './tempo-readout.js';
 import { followTimecode } from './timecode-readout.js';
 
@@ -33,7 +38,10 @@ export class TopBar extends Panel {
     /** Keys of the reduced serious notices */
     readonly alerts = new Stack({ direction: 'row', gap: 8, classes: ['top-bar__alerts'] });
 
-    constructor(navigation: SectionNavigation) {
+    /**
+     * @param place - The navigation of the main window, or the section of a detached window
+     */
+    constructor(place: SectionNavigation | DetachableSection) {
         super({ classes: ['top-bar'] });
 
         this.brand = new BrandBlock();
@@ -59,7 +67,8 @@ export class TopBar extends Panel {
                 new MidiKey(),
                 new StageKey(),
                 new OperatorKey(),
-                new SectionTabs([START_SECTION, SETTINGS_SECTION], navigation),
+                ...(typeof place === 'string' ? [] : [new SectionTabs([START_SECTION, SETTINGS_SECTION], place)]),
+                new SectionWindowKey(place),
                 new FullScreenKey()
             ]
         }));
