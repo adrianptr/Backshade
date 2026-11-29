@@ -299,7 +299,7 @@ Several Backshade machines work on the same show at the same time, communicating
 - [x] 15.2 Discovery of masters on the network (UDP broadcast through `dgram`) and manual connection by address
 - 15.3 Roles per node: dropped (decided by the human on 2026-11-28: the permissions of the operators are enough, and each machine drives its own hardware)
 - [x] 15.4 State replication: the master is the source of truth; nodes receive the full state on join and then incremental changes; edits from a node are sent to the master, validated and broadcast to everyone
-- [ ] 15.5 Edit locks per object (fixture, scene, cue, track, mapping) to avoid conflicts between operators
+- [x] 15.5 Edit locks per object (fixture, scene, cue, track, mapping) to avoid conflicts between operators
 - [x] 15.6 Clock synchronization: nodes estimate the offset and the latency from the master (round trip measurement, NTP-like), so cues and timeline playback start at the same instant on every machine
 - [x] 15.7 Local outputs: each node drives its own outputs (Art-Net, video outputs, audio devices) from the replicated state, without streaming the frames over the network
   - [x] 15.7.1 Lights: the node computes and sends the universes it took, at the same instant as the master

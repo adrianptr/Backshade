@@ -65,7 +65,7 @@ Available now:
 
 Planned (see [ROADMAP.md](ROADMAP.md)):
 
-- Several synchronized machines (a session where other machines join with an operator PIN, work on the show of the master and keep a copy of it is already there)
+- Several synchronized machines (already there: a session where other machines join with an operator PIN, keep a copy of the show, drive the outputs they take and go on alone when the master is lost, with edit locks between operators)
 - Layout for phones, OSC control surfaces and installers
 
 ## Requirements
