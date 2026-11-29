@@ -282,7 +282,7 @@ export function planImport(
     }
     const moveLayer = (layer: LayerState): LayerState => {
         const source = layer.source;
-        if (source === null || source.kind === 'input') {
+        if (source === null || source.kind === 'input' || source.kind === 'color') {
             return layer;
         }
         if (source.kind === 'video' || source.kind === 'image') {
@@ -294,6 +294,15 @@ export function planImport(
         }
         return { ...layer, source: source.kind === 'gobo' ? { kind: 'gobo', gobo: id } : { kind: 'timer', timer: id } };
     };
+
+    for (const preset of from.video.presets) {
+        if (chosen('videoPreset', preset.id)) {
+            const id = randomUUID();
+            videoIds.set(preset.id, id);
+            editVideo().presets.push({ ...preset, id, layers: preset.layers.map(moveLayer) });
+            done();
+        }
+    }
 
     // Scenes and chasers: their slot, the first free slot, or in place of the scene there
     let memories: ShowMemories | null = null;
@@ -332,7 +341,8 @@ export function planImport(
                 video: effect.video === null ? null : { ...effect.video, output: videoIds.get(effect.video.output) ?? '' }
             }]]
             : []));
-        const sceneVideo = Object.fromEntries(Object.entries(scene.video).flatMap(([id, layers]) => videoIds.has(id) ? [[videoIds.get(id)!, layers.map(moveLayer)]] : []));
+        const sceneVideo = Object.fromEntries(Object.entries(scene.video)
+            .flatMap(([id, preset]) => videoIds.has(id) && videoIds.has(preset) ? [[videoIds.get(id)!, videoIds.get(preset)!]] : []));
         memories.scenes.push({
             ...scene,
             ...spot,

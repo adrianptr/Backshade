@@ -1,17 +1,16 @@
 /**
  * Video outputs of the show in performance: one window per enabled output,
- * stacked in their order, and for each output the layers in program (what
- * goes out) and in preview (the next composition, prepared). Take brings the
- * preview to program with a transition, as on a vision mixer. Scenes and
- * cues put their recorded program on the outputs with their fades and, when
- * they turn off, bring back what was there before. Video clips of a timeline
- * take their layer while they play, over the program. The pixel mapping
+ * stacked in their order, and for each output the program (what goes out)
+ * and the preset in preview, as on a vision mixer: Take sends the preview to
+ * program with a transition. Scenes and cues send their presets with their
+ * fades and, when they turn off, bring back what was there before. Video
+ * clips of a timeline put their preset over the program while they play. The pixel mapping
  * samples the outputs, opening a window that is not shown for those off. In a
  * session each machine opens the windows of its own outputs only.
  */
 
 import {
-    EMPTY_LAYER,
+    MAX_VIDEO_LAYERS,
     normalizeLayers,
     type LayerState,
     type OutputComposition,
@@ -20,17 +19,19 @@ import {
 } from '../../shared/video/video';
 import { mappingOf, noMapping } from '../../shared/video/output-mapping';
 import type { TimerState } from '../../shared/video/show-timer';
-import type { VideoSnapshot } from '../../shared/live/live-snapshot';
+import type { ProgramState, VideoSnapshot } from '../../shared/live/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
 import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
 import { hardware, type VideoWindow } from '../platform/hardware';
 import { videoSamples } from '../matrix/video-samples';
 
 interface OutputRuntime {
-    program: LayerState[];
-    preview: LayerState[];
+    /** On air: a copy of the preset sent, which later changes of the preset leave as it is */
+    program: ProgramState;
+    /** Preset prepared for the next Take */
+    preview: string | null;
     /** Scene or cue that set the program, with the program it replaced */
-    owner: { key: string; before: LayerState[] } | null;
+    owner: { key: string; before: ProgramState } | null;
     /** Time of the last change of the layers, in seconds */
     transition: number;
     /** Source of each layer on air, and when it was put on */
@@ -50,7 +51,7 @@ export class VideoEngine {
     private readonly sampled = new Set<string>();
     private context: GoboContext = { cue: '', song: '' };
     /** Layers taken by the timeline: "output:index" -> layer */
-    private readonly timeline = new Map<string, LayerState>();
+    private readonly timeline = new Map<string, ProgramState>();
 
     /**
      * @param video - Video outputs of the open show, null when no show is open
@@ -97,7 +98,13 @@ export class VideoEngine {
         const result: Record<string, OutputComposition> = {};
         for (const output of this.outputs()) {
             const state = this.state(output);
-            result[output.id] = { program: structuredClone(state.program), preview: structuredClone(state.preview) };
+            const preview = this.fromPreset(state.preview);
+            result[output.id] = {
+                program: structuredClone(state.program.layers),
+                preview: preview.layers,
+                programPreset: state.program.preset,
+                previewPreset: preview.preset
+            };
         }
         return result;
     }
@@ -106,13 +113,16 @@ export class VideoEngine {
     onAir(): Record<string, ComposeMessage> {
         return Object.fromEntries(this.outputs().map((output) => {
             const state = this.state(output);
-            return [output.id, structuredClone(this.message(output, this.withTimeline(output.id, state.program), state.transition))];
+            return [output.id, structuredClone(this.message(output, this.onAirLayers(output.id), state.transition))];
         }));
     }
 
-    /** Program of every output, as a scene records it */
-    programs(): Record<string, LayerState[]> {
-        return Object.fromEntries(Object.entries(this.compositions()).map(([id, composition]) => [id, composition.program]));
+    /** Preset on air on each output that shows something, as a scene records it */
+    programs(): Record<string, string> {
+        return Object.fromEntries(this.outputs().flatMap((output) => {
+            const { preset, layers } = this.state(output).program;
+            return preset !== null && layers.some((layer) => layer.source !== null) ? [[output.id, preset]] : [];
+        }));
     }
 
     /**
@@ -131,8 +141,6 @@ export class VideoEngine {
         }
         for (const output of outputs) {
             const state = this.state(output);
-            state.program = normalizeLayers(state.program, output.layers);
-            state.preview = normalizeLayers(state.preview, output.layers);
             if (!ids.has(output.id)) {
                 continue;
             }
@@ -145,7 +153,7 @@ export class VideoEngine {
                 }
                 window = opened;
                 this.windows.set(output.id, window);
-                window.compose(this.message(output, this.withTimeline(output.id, state.program), 0));
+                window.compose(this.message(output, this.onAirLayers(output.id), state.transition));
             } else {
                 window.apply(this.place(output));
             }
@@ -178,43 +186,17 @@ export class VideoEngine {
         }
     }
 
-    /**
-     * Changes a layer of the program (at once) or of the preview.
-     */
-    setLayer(outputId: string, target: 'program' | 'preview', index: number, layer: LayerState): void {
+    /** Prepares a preset on an output, or nothing */
+    setPreview(outputId: string, presetId: string | null): void {
         const output = this.outputs().find((item) => item.id === outputId);
-        if (output === undefined || index < 0 || index >= output.layers) {
-            return;
+        if (output !== undefined) {
+            this.state(output).preview = presetId;
+            this.announce();
         }
-        const state = this.state(output);
-        state[target][index] = layer;
-        if (target === 'program') {
-            state.owner = null;
-            this.send(output.id, 0.2);
-        }
-        this.announce();
     }
 
     /**
-     * Moves a layer of the program (at once) or of the preview to another place of the stack.
-     */
-    moveLayer(outputId: string, target: 'program' | 'preview', from: number, to: number): void {
-        const output = this.outputs().find((item) => item.id === outputId);
-        if (output === undefined || from < 0 || from >= output.layers || to < 0 || to >= output.layers || from === to) {
-            return;
-        }
-        const state = this.state(output);
-        const [moved] = state[target].splice(from, 1);
-        state[target].splice(to, 0, moved);
-        if (target === 'program') {
-            state.owner = null;
-            this.send(output.id, 0.2);
-        }
-        this.announce();
-    }
-
-    /**
-     * Brings the preview to program with a transition; the preview keeps a copy.
+     * Brings the preview to program with a transition; the preview stays.
      * @param outputId - One output, or null for all
      */
     take(outputId: string | null, duration: number): void {
@@ -223,23 +205,23 @@ export class VideoEngine {
                 continue;
             }
             const state = this.state(output);
-            state.program = structuredClone(state.preview);
+            state.program = this.fromPreset(state.preview);
             state.owner = null;
             this.send(output.id, duration);
         }
         this.announce();
     }
 
-    /** Scene or cue on: its program on the outputs, with its fade in (seconds) */
-    startFromScene(key: string, programs: Record<string, LayerState[]>, fadeIn: number): void {
+    /** Scene or cue on: its presets on the outputs, with its fade in (seconds) */
+    startFromScene(key: string, programs: Record<string, string>, fadeIn: number): void {
         for (const output of this.outputs()) {
-            const layers = programs[output.id];
-            if (layers === undefined) {
+            const program = this.fromPreset(programs[output.id] ?? null);
+            if (program.preset === null) {
                 continue;
             }
             const state = this.state(output);
             state.owner = { key, before: state.owner?.before ?? structuredClone(state.program) };
-            state.program = normalizeLayers(layers, output.layers);
+            state.program = program;
             this.send(output.id, fadeIn);
         }
         this.announce();
@@ -250,7 +232,7 @@ export class VideoEngine {
         for (const output of this.outputs()) {
             const state = this.state(output);
             if (state.owner?.key === key) {
-                state.program = normalizeLayers(state.owner.before, output.layers);
+                state.program = state.owner.before;
                 state.owner = null;
                 this.send(output.id, fadeOut);
             }
@@ -304,8 +286,7 @@ export class VideoEngine {
     private state(output: VideoOutputConfig): OutputRuntime {
         let state = this.runtime.get(output.id);
         if (state === undefined) {
-            const empty = Array.from({ length: output.layers }, () => ({ ...EMPTY_LAYER }));
-            state = { program: empty, preview: structuredClone(empty), owner: null, transition: 0, sources: [] };
+            state = { program: this.fromPreset(null), preview: null, owner: null, transition: 0, sources: [] };
             this.runtime.set(output.id, state);
         }
         return state;
@@ -319,30 +300,30 @@ export class VideoEngine {
                 state.transition = transition;
             }
             // Noted also for an output without window
-            this.track(output, this.withTimeline(outputId, state.program));
-            this.windows.get(outputId)?.compose(this.message(output, this.withTimeline(outputId, state.program), transition));
+            this.track(output, this.onAirLayers(outputId));
+            this.windows.get(outputId)?.compose(this.message(output, this.onAirLayers(outputId), transition));
         }
     }
 
+    /** A copy of a preset as it is now; empty for none or for one that is gone */
+    private fromPreset(presetId: string | null): ProgramState {
+        const preset = this.video()?.presets.find((item) => item.id === presetId);
+        return { preset: preset?.id ?? null, layers: normalizeLayers(preset?.layers, MAX_VIDEO_LAYERS) };
+    }
+
     /**
-     * Puts a layer of the timeline over a layer of an output, or gives the
-     * layer back to the program with null.
+     * Puts a preset of the timeline over the program of an output, or gives
+     * the output back to its program with null.
      */
-    setTimelineLayer(outputId: string, index: number, layer: LayerState | null): void {
-        const key = `${outputId}:${index}`;
-        const current = this.timeline.get(key);
-        if (layer === null) {
-            if (current === undefined) {
+    setTimelinePreset(outputId: string, presetId: string | null, transition: number): void {
+        if (presetId === null) {
+            if (!this.timeline.delete(outputId)) {
                 return;
             }
-            this.timeline.delete(key);
         } else {
-            if (current !== undefined && JSON.stringify(current) === JSON.stringify(layer)) {
-                return;
-            }
-            this.timeline.set(key, layer);
+            this.timeline.set(outputId, this.fromPreset(presetId));
         }
-        this.send(outputId, 0);
+        this.send(outputId, transition);
     }
 
     /**
@@ -365,9 +346,10 @@ export class VideoEngine {
         }
     }
 
-    /** Program of an output with the layers taken by the timeline */
-    private withTimeline(outputId: string, program: LayerState[]): LayerState[] {
-        return program.map((layer, index) => this.timeline.get(`${outputId}:${index}`) ?? layer);
+    /** Layers an output shows: those of the timeline, or of its program */
+    private onAirLayers(outputId: string): LayerState[] {
+        const output = this.outputs().find((item) => item.id === outputId);
+        return (this.timeline.get(outputId) ?? (output === undefined ? this.fromPreset(null) : this.state(output).program)).layers;
     }
 
     /** Test image of an output on or off */

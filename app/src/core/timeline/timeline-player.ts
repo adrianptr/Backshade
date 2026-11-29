@@ -2,7 +2,7 @@
  * Player of the timelines: the shared clock of light, audio and video
  * (Phase 8.5). One timeline is loaded at a time; while it plays, at every
  * tick the light clips set the level of their scene or chaser, the audio
- * clips play on their tracks, the video clips take their layer, and the
+ * clips play on their tracks, the video clips put their preset on their output, and the
  * automation curves set masters, groups and scenes. Loop, go mode (pause
  * at the stop markers, Go and Back between markers) and the end of the
  * timeline are handled here.
@@ -12,7 +12,6 @@ import type { TimelineSnapshot } from '../../shared/live/live-snapshot';
 import type { SharedTempo } from '../../shared/console/memories';
 import { beatLength, clipLevel, curveValue, type Clip, type ShowTimelines, type Timeline, type TimelineState, type Track } from '../../shared/timeline/timeline';
 import type { GridMaster } from '../../shared/grid/grid';
-import type { LayerState } from '../../shared/video/video';
 import type { MemoryPlayer } from '../console/memory-player';
 import type { VideoEngine } from '../video/video-engine';
 import type { TimelineAudio } from './timeline-audio';
@@ -52,7 +51,8 @@ export class TimelinePlayer {
     private goMode = false;
     private timer: NodeJS.Timeout | null = null;
     private readonly lightClips = new Set<string>();
-    private readonly videoTracks = new Map<string, string>();
+    /** Video clip on air on each track */
+    private readonly videoTracks = new Map<string, { clip: string; output: string; fadeOut: number }>();
     private readonly automation = new Map<string, number>();
 
     constructor(context: TimelinePlayerContext) {
@@ -364,13 +364,17 @@ export class TimelinePlayer {
                         this.context.audio.start(track, clip, position);
                     }
                 }
-            } else if (track.kind === 'video') {
-                const clip: Clip | undefined = active[active.length - 1];
-                if (clip !== undefined && clip.source.kind === 'layer') {
+            } else if (track.kind === 'video' && track.output !== '') {
+                const clip: Clip | undefined = track.clips.find((item) => position >= item.start && position < item.start + item.duration);
+                // The fade out begins before the end, unless another clip follows at once
+                const leaving = clip !== undefined && clip.fadeOut > 0 && position >= clip.start + clip.duration - clip.fadeOut
+                    && !track.clips.some((item) => item !== clip && item.start <= clip.start + clip.duration + 0.05 && item.start >= clip.start + clip.duration - 0.05);
+                if (clip?.source.kind === 'preset' && !leaving) {
                     videoTracks.add(track.id);
-                    const layer: LayerState = { ...clip.source.layer, opacity: clip.source.layer.opacity * clipLevel(clip, position) };
-                    this.context.video.setTimelineLayer(track.output, track.layer, layer);
-                    this.videoTracks.set(track.id, `${track.output}:${track.layer}`);
+                    if (this.videoTracks.get(track.id)?.clip !== clip.id) {
+                        this.context.video.setTimelinePreset(track.output, clip.source.preset, clip.fadeIn);
+                    }
+                    this.videoTracks.set(track.id, { clip: clip.id, output: track.output, fadeOut: clip.fadeOut });
                 }
             }
         }
@@ -386,11 +390,13 @@ export class TimelinePlayer {
                 this.context.audio.stop(id);
             }
         }
-        for (const [trackId, place] of [...this.videoTracks]) {
+        for (const [trackId, shown] of [...this.videoTracks]) {
             if (!videoTracks.has(trackId)) {
-                const [output, layer] = place.split(':');
-                this.context.video.setTimelineLayer(output, Number(layer), null);
                 this.videoTracks.delete(trackId);
+                // Another track may have taken the output meanwhile
+                if (![...this.videoTracks].some(([other, item]) => videoTracks.has(other) && item.output === shown.output)) {
+                    this.context.video.setTimelinePreset(shown.output, null, shown.fadeOut);
+                }
             }
         }
     }
@@ -422,9 +428,8 @@ export class TimelinePlayer {
         }
         this.lightClips.clear();
         this.context.audio.stopAll();
-        for (const place of this.videoTracks.values()) {
-            const [output, layer] = place.split(':');
-            this.context.video.setTimelineLayer(output, Number(layer), null);
+        for (const { output } of this.videoTracks.values()) {
+            this.context.video.setTimelinePreset(output, null, 0);
         }
         this.videoTracks.clear();
         this.automation.clear();

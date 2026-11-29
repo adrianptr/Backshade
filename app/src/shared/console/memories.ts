@@ -11,7 +11,6 @@ import { normalizeRecall, type MixerRecall } from '../mixers/mixers.js';
 import { UNIVERSE_SIZE } from '../fixtures/fixture-definition.js';
 import { normalizeMatrixEffects, type MatrixEffect } from '../patch/matrix-effect.js';
 import { MAX_UNIVERSE } from '../patch/patch.js';
-import { normalizeLayers, type LayerState } from '../video/video.js';
 import { FADE_LIMITS } from '../show/show-settings.js';
 
 /** Memory places in a bank */
@@ -75,8 +74,8 @@ export interface Scene {
     matrices: Record<string, MatrixEffect>;
     /** Item of the audio playlist started by the scene, null for none; missing in older files */
     audio: string | null;
-    /** Program of the video outputs that had something on: output identifier -> layers; missing in older files */
-    video: Record<string, LayerState[]>;
+    /** Video presets the scene sends to the outputs: output identifier -> preset; missing in older files */
+    video: Record<string, string>;
     /** Scene of an external mixer recalled when the scene goes on, null for none; missing in older files */
     mixer: MixerRecall | null;
 }
@@ -187,17 +186,9 @@ function readName(value: unknown): string | null {
     return typeof value === 'string' ? value.slice(0, MEMORY_NAME_MAX_LENGTH) : null;
 }
 
-function readVideo(value: unknown): Record<string, LayerState[]> {
-    const result: Record<string, LayerState[]> = {};
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-        return result;
-    }
-    for (const [id, layers] of Object.entries(value)) {
-        if (id !== '' && Array.isArray(layers)) {
-            result[id] = normalizeLayers(layers, Math.min(layers.length, 8));
-        }
-    }
-    return result;
+function readVideo(value: unknown): Record<string, string> {
+    const entries = typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.entries(value) : [];
+    return Object.fromEntries(entries.filter((entry): entry is [string, string] => entry[0] !== '' && typeof entry[1] === 'string' && entry[1] !== '').slice(0, 8));
 }
 
 function readLevels(value: unknown): UniverseLevels[] {

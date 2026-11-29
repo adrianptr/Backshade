@@ -342,7 +342,7 @@ export class TimelineEditor extends Component<HTMLDivElement> {
             case 'audio': return this.context.devices.find((device) => device.id === track.device)?.label || t('audio.defaultOutput');
             case 'video': {
                 const output = this.context.video.outputs.find((item) => item.id === track.output);
-                return output === undefined ? t('timeline.noOutput') : `${output.name}, ${t('video.layer', { number: track.layer + 1 })}`;
+                return output?.name ?? t('timeline.noOutput');
             }
             case 'automation': return targetName(track.target, this.context);
             case 'folder': return t('timeline.tracksInside', { count: this.session.timeline.tracks.filter((item) => item.parent === track.id).length });
@@ -568,7 +568,7 @@ export class TimelineEditor extends Component<HTMLDivElement> {
             fadeIn: 0,
             fadeOut: 0,
             name: '',
-            source: track.kind === 'audio' ? { kind: 'audio', file: '', volume: 1 } : track.kind === 'mixer' ? { kind: 'mixer', number: 0 } : { kind: 'scene', id: '' }
+            source: track.kind === 'audio' ? { kind: 'audio', file: '', volume: 1 } : track.kind === 'mixer' ? { kind: 'mixer', number: 0 } : track.kind === 'video' ? { kind: 'preset', preset: '' } : { kind: 'scene', id: '' }
         };
         const result = await openClipDialog(track, draft, true, this.context);
         if (result?.action === 'save') {

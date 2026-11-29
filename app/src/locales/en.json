@@ -589,7 +589,7 @@
       "addOutput": "Add output",
       "settings": "Output settings",
       "defaultName": "Output {number}",
-      "empty": "No video outputs: add one, then choose its display, size and layers.",
+      "empty": "No video output: add one, then choose its screen and size.",
       "transition": "Transition",
       "take": "Take",
       "takeAll": "Take all",
@@ -603,7 +603,6 @@
       "width": "Width",
       "height": "Height",
       "stack": "Stack order",
-      "layers": "Layers",
       "outputHint": "A window that is not fullscreen is placed from the top left corner of its display. Outputs with a higher stack order stay above the others.",
       "removeOutput": "Remove the output",
       "removeConfirm": "Remove \"{name}\"? Its window closes.",
@@ -628,7 +627,20 @@
       },
       "virtualHint": "A virtual output has no screen: it takes layers and Take like the others and feeds the pixel mapping of the LED matrices.",
       "mirror": "Mirrored",
-      "rotate": "Turned by 180 degrees"
+      "rotate": "Turned by 180 degrees",
+      "solidColor": "Solid color",
+      "toPreview": "Prepare in preview",
+      "presets": "Presets",
+      "addPreset": "Add preset",
+      "duplicatePreset": "Duplicate",
+      "presetDefault": "Preset {number}",
+      "presetName": "Preset name",
+      "addLayer": "Add layer",
+      "removeLayer": "Remove top layer",
+      "deletePresetTitle": "Delete the preset",
+      "deletePresetConfirm": "Delete \"{name}\"? Scenes and timeline clips that send it do nothing.",
+      "presetHint": "What is on air stays as it was sent: changes arrive with the next Take.",
+      "noPresets": "No preset yet: add one and choose its sources."
     },
     "gobos": {
       "title": "Text gobos",
@@ -771,7 +783,6 @@
       "noFolder": "No folder",
       "height": "Height",
       "videoOutput": "Video output",
-      "layer": "Layer",
       "target": "Controls",
       "groupTarget": "Group {name}",
       "sceneTarget": "Scene {name}",
@@ -785,7 +796,7 @@
       "noSources": {
         "light": "There are no scenes or chasers yet: record them in the Console section.",
         "audio": "No audio files in the project media.",
-        "video": "No videos, images, gobos or timers yet."
+        "video": "No video preset: make one in the Video section."
       },
       "beatsPerBar": "Beats per bar",
       "deleteTimeline": "Delete the timeline",
@@ -1313,7 +1324,8 @@
         "imageFile": "Image",
         "operator": "Operator",
         "stageScenery": "Scenery",
-        "stageFixtures": "Placed fixtures"
+        "stageFixtures": "Placed fixtures",
+        "videoPreset": "Video preset"
       },
       "resolutions": {
         "add": "Add",

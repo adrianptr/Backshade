@@ -68,7 +68,7 @@ export interface TimelineSnapshot {
     loop: { start: number; end: number } | null;
     goMode: boolean;
     clips: string[];
-    videoTracks: Array<[string, string]>;
+    videoTracks: Array<[string, { clip: string; output: string; fadeOut: number }]>;
 }
 
 export interface AudioSnapshot {
@@ -80,16 +80,22 @@ export interface AudioSnapshot {
     position: number;
 }
 
+/** What is on air on an output: the layers as they were sent, and their preset */
+export interface ProgramState {
+    preset: string | null;
+    layers: LayerState[];
+}
+
 export interface VideoSnapshot {
     outputs: Array<[string, {
-        program: LayerState[];
-        preview: LayerState[];
-        owner: { key: string; before: LayerState[] } | null;
+        program: ProgramState;
+        preview: string | null;
+        owner: { key: string; before: ProgramState } | null;
         transition: number;
         /** Source of each layer and the milliseconds since it was put on */
         sources: Array<{ key: string; age: number }>;
     }]>;
-    timeline: Array<[string, LayerState]>;
+    timeline: Array<[string, ProgramState]>;
     tests: string[];
     context: GoboContext;
 }

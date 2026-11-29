@@ -273,6 +273,12 @@ How to use it:
 - [ ] Copy a show with imported models to another computer: the models are there.
 - [ ] Libraries across two computers: a show with its own fixtures and models opens complete on a computer that never had them.
 
+## 19b. Video switcher
+
+- [ ] Compose presets with videos, images, cameras, solid color, text gobos and timers; changing the preset on air leaves the output as it is until the next Take; Take all moves every output; nothing in preview takes the output to black.
+- [ ] Scenes and cues send their presets to several outputs and give back what was there; a timeline with preset clips, also adjacent ones and with fades, switches at the right instants during a long run.
+- [ ] A project saved before the presets opens with presets made from its scenes and video clips, looking as before.
+
 ## 20. Videomapping
 
 - [ ] Kinds of output: a projector has the mapping key; changed to screen or LED wall it shows the program unmapped and, back to projector, finds its mapping; a virtual output opens no window, is not in the hardware map, takes layers, Take and scenes, and feeds the pixel mapping of a real LED wall at its resolution.

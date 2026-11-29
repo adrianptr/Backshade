@@ -1,12 +1,12 @@
 /**
  * Adds or changes a video output: name, kind, on or off, order of stacking,
- * number of layers, mirroring and turning, and the resolution of a virtual
+ * mirroring and turning, and the resolution of a virtual
  * one; an existing output can be removed. The screen and window of the other
  * kinds are chosen in the hardware map of the computer.
  */
 
 import { ChoiceKeys, Dialog, Key, Label, NumberField, Stack, TextField } from '../../../shared/framework/ts/index.js';
-import { MAX_VIDEO_LAYERS, OUTPUT_KINDS, type OutputKind, type VideoOutputConfig } from '../../../shared/video/video.js';
+import { OUTPUT_KINDS, type OutputKind, type VideoOutputConfig } from '../../../shared/video/video.js';
 import { lockKeys } from '../../../shared/locks/edit-locks.js';
 import { askChoice } from '../../dialogs/ask-choice.js';
 import { showError } from '../../dialogs/show-error.js';
@@ -34,7 +34,6 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
     const mirror = yesNo(t('video.mirror'), output.mirror);
     const rotate = yesNo(t('video.rotate'), output.rotate);
     const stack = new NumberField({ label: t('video.stack'), value: output.stack, min: 0, max: 99 });
-    const layers = new NumberField({ label: t('video.layers'), value: output.layers, min: 1, max: MAX_VIDEO_LAYERS });
 
     // A virtual output has a resolution instead of a window
     const follow = (value: OutputKind): void => {
@@ -51,7 +50,7 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
     dialog.append(
         new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [name, enabled] }),
         kind,
-        new Stack({ direction: 'row', gap: 8, wrap: true, children: [width, height, stack, layers, mirror, rotate] }),
+        new Stack({ direction: 'row', gap: 8, wrap: true, children: [width, height, stack, mirror, rotate] }),
         hint
     );
 
@@ -64,7 +63,6 @@ export async function openOutputDialog(output: VideoOutputConfig): Promise<void>
                 ...(kind.value === 'virtual' ? { width: Math.round(width.value), height: Math.round(height.value) } : {}),
                 enabled: enabled.value === 'yes',
                 stack: stack.value,
-                layers: layers.value,
                 mirror: mirror.value === 'yes',
                 rotate: rotate.value === 'yes'
             });

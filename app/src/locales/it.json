@@ -589,7 +589,7 @@
       "addOutput": "Aggiungi uscita",
       "settings": "Impostazioni uscita",
       "defaultName": "Uscita {number}",
-      "empty": "Nessuna uscita video: aggiungine una, poi scegli schermo, dimensioni e layer.",
+      "empty": "Nessuna uscita video: aggiungine una, poi scegli schermo e dimensioni.",
       "transition": "Transizione",
       "take": "Take",
       "takeAll": "Take su tutte",
@@ -603,7 +603,6 @@
       "width": "Larghezza",
       "height": "Altezza",
       "stack": "Ordine di sovrapposizione",
-      "layers": "Layer",
       "outputHint": "Una finestra non a schermo intero si posiziona dall'angolo in alto a sinistra del suo schermo. Le uscite con ordine più alto stanno sopra le altre.",
       "removeOutput": "Rimuovi l'uscita",
       "removeConfirm": "Rimuovere \"{name}\"? La sua finestra si chiude.",
@@ -628,7 +627,20 @@
       },
       "virtualHint": "Un'uscita virtuale non ha uno schermo: riceve layer e Take come le altre e alimenta il pixel mapping delle matrici LED.",
       "mirror": "Specchiata",
-      "rotate": "Ruotata di 180 gradi"
+      "rotate": "Ruotata di 180 gradi",
+      "solidColor": "Colore pieno",
+      "toPreview": "Prepara in preview",
+      "presets": "Preset",
+      "addPreset": "Aggiungi preset",
+      "duplicatePreset": "Duplica",
+      "presetDefault": "Preset {number}",
+      "presetName": "Nome del preset",
+      "addLayer": "Aggiungi layer",
+      "removeLayer": "Rimuovi il layer in cima",
+      "deletePresetTitle": "Elimina il preset",
+      "deletePresetConfirm": "Eliminare \"{name}\"? Scene e clip della timeline che lo mandano non fanno nulla.",
+      "presetHint": "Quello in onda resta come è stato mandato: le modifiche arrivano col Take successivo.",
+      "noPresets": "Nessun preset: aggiungine uno e scegli le sorgenti."
     },
     "gobos": {
       "title": "Gobo di testo",
@@ -771,7 +783,6 @@
       "noFolder": "Nessuna cartella",
       "height": "Altezza",
       "videoOutput": "Uscita video",
-      "layer": "Layer",
       "target": "Comanda",
       "groupTarget": "Gruppo {name}",
       "sceneTarget": "Scena {name}",
@@ -785,7 +796,7 @@
       "noSources": {
         "light": "Non ci sono ancora scene o chaser: registrali nella sezione Console.",
         "audio": "Nessun file audio nei Media del progetto.",
-        "video": "Non ci sono ancora video, immagini, gobo o timer."
+        "video": "Nessun preset video: creane uno nella sezione Video."
       },
       "beatsPerBar": "Movimenti per battuta",
       "deleteTimeline": "Elimina la timeline",
@@ -1313,7 +1324,8 @@
         "imageFile": "Immagine",
         "operator": "Operatore",
         "stageScenery": "Scenografia",
-        "stageFixtures": "Fari posati"
+        "stageFixtures": "Fari posati",
+        "videoPreset": "Preset video"
       },
       "resolutions": {
         "add": "Aggiungi",

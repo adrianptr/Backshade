@@ -10,6 +10,7 @@ import { normalizeAudio } from '../../shared/audio/audio';
 import { normalizeMemories } from '../../shared/console/memories';
 import { normalizeGrid } from '../../shared/grid/grid';
 import { normalizeTimelines } from '../../shared/timeline/timeline';
+import { upgradeVideoPresets } from '../../shared/video/legacy-presets';
 import { normalizeVideo } from '../../shared/video/video';
 import { normalizeMixers } from '../../shared/mixers/mixers';
 import { normalizeMidi } from '../../shared/midi/midi';
@@ -38,7 +39,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
     if (typeof data !== 'object' || data === null) {
         throw new EngineError('invalid-show', `Invalid show file: ${file}`);
     }
-    const document = data as Partial<ShowDocument>;
+    const document = upgradeVideoPresets(data as Partial<ShowDocument>);
     if (typeof document.formatVersion !== 'number' || typeof document.id !== 'string'
         || typeof document.name !== 'string') {
         throw new EngineError('invalid-show', `Invalid show file: ${file}`);
@@ -47,7 +48,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
         throw new EngineError('newer-show-format', `Show created with a newer version of Backshade: ${file}`);
     }
     return {
-        ...(data as ShowDocument),
+        ...(document as ShowDocument),
         contexts: normalizeContexts(document.contexts),
         settings: normalizeShowSettings(document.settings),
         patch: normalizePatch(document.patch),

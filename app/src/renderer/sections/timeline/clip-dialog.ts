@@ -1,14 +1,14 @@
 /**
  * Adds or changes a clip: what it plays (by kind of track), name, start,
- * length, offset into the file, fades and, for audio, the volume; for video
- * the layer settings. A new audio or video clip takes the length of its file.
+ * length, offset into the file, fades and, for audio, the volume. A video
+ * clip sends a preset, its fades being the transitions in and out. A new
+ * audio clip takes the length of its file.
  */
 
 import { MIXER_PROFILES } from '../../../shared/mixers/mixers.js';
 import { Dialog, Key, Label, LinearSlider, NumberField, SelectField, Stack, TextField } from '../../../shared/framework/ts/index.js';
 import { mediaUrl } from '../../show/show-media.js';
 import type { Clip, ClipSource, Track } from '../../../shared/timeline/timeline.js';
-import { LAYER_FITS, type LayerFit, type LayerSource } from '../../../shared/video/video.js';
 import { t } from '../../i18n/i18n.js';
 import type { EditorContext } from './editor-context.js';
 
@@ -18,9 +18,9 @@ export type ClipDialogResult = { action: 'save'; clip: Clip } | { action: 'delet
 /**
  * Length of a media file, in seconds; null when it cannot be read.
  */
-export function mediaDuration(file: string, kind: 'audio' | 'video'): Promise<number | null> {
+export function mediaDuration(file: string, kind: 'audio'): Promise<number | null> {
     return new Promise((resolve) => {
-        const element = document.createElement(kind === 'audio' ? 'audio' : 'video');
+        const element = document.createElement(kind);
         element.preload = 'metadata';
         element.onloadedmetadata = () => resolve(Number.isFinite(element.duration) ? element.duration : null);
         element.onerror = () => resolve(null);
@@ -35,19 +35,7 @@ function sourceValue(source: ClipSource): string {
         case 'chaser': return `chaser:${source.id}`;
         case 'audio': return `audio:${source.file}`;
         case 'mixer': return `mixer:${source.number}`;
-        case 'layer': {
-            const layer = source.layer.source;
-            if (layer === null) {
-                return '';
-            }
-            switch (layer.kind) {
-                case 'video':
-                case 'image': return `${layer.kind}:${layer.file}`;
-                case 'gobo': return `gobo:${layer.gobo}`;
-                case 'timer': return `timer:${layer.timer}`;
-                case 'input': return `input:${layer.device}`;
-            }
-        }
+        case 'preset': return `preset:${source.preset}`;
     }
 }
 
@@ -65,10 +53,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         } else if (track.kind === 'audio') {
             options.push(...context.media.filter((item) => item.kind === 'audio').map((item) => ({ value: `audio:${item.file}`, label: item.name })));
         } else if (track.kind === 'video') {
-            options.push(...context.media.filter((item) => item.kind === 'video' || (item.kind === 'image' && !item.file.toLowerCase().endsWith('.svg')))
-                .map((item) => ({ value: `${item.kind}:${item.file}`, label: item.name })));
-            options.push(...context.video.gobos.map((gobo) => ({ value: `gobo:${gobo.id}`, label: t('video.goboName', { name: gobo.name }) })));
-            options.push(...context.video.timers.map((timer) => ({ value: `timer:${timer.id}`, label: t('video.timerName', { name: timer.name }) })));
+            options.push(...context.video.presets.map((preset) => ({ value: `preset:${preset.id}`, label: preset.name })));
         }
         const source = new SelectField<string>({ label: t('timeline.source'), options, value: sourceValue(clip.source) || options[0]?.value || '' });
         // Mixer tracks: the number of the scene of the mixer of the track
@@ -92,10 +77,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         const fadeIn = seconds(t('memories.fadeIn'), clip.fadeIn);
         const fadeOut = seconds(t('memories.fadeOut'), clip.fadeOut);
         const volume = new LinearSlider({ label: t('audio.volume'), value: clip.source.kind === 'audio' ? clip.source.volume : 1 });
-        const layer = clip.source.kind === 'layer' ? clip.source.layer : null;
-        const opacity = new LinearSlider({ label: t('video.opacity'), value: layer?.opacity ?? 1 });
-        const fit = new SelectField<LayerFit>({ label: t('video.fit'), options: LAYER_FITS.map((item) => ({ value: item, label: t(`matrices.fits.${item}`) })), value: layer?.fit ?? 'fill' });
-        offset.element.hidden = track.kind === 'light' || recalls;
+        offset.element.hidden = track.kind !== 'audio';
         fadeIn.element.hidden = recalls;
         fadeOut.element.hidden = recalls;
 
@@ -105,14 +87,13 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             name,
             new Stack({ direction: 'row', gap: 8, wrap: true, children: [start, duration, offset] }),
             new Stack({ direction: 'row', gap: 8, wrap: true, children: [fadeIn, fadeOut] }),
-            ...(track.kind === 'audio' ? [slider(t('audio.volume'), volume)] : []),
-            ...(track.kind === 'video' ? [new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [slider(t('video.opacity'), opacity), fit] })] : [])
+            ...(track.kind === 'audio' ? [slider(t('audio.volume'), volume)] : [])
         );
 
         // A new audio or video clip takes the length of its file
         source.onChange((value) => {
             const [kind, ...rest] = value.split(':');
-            if (isNew && (kind === 'audio' || kind === 'video')) {
+            if (isNew && kind === 'audio') {
                 void mediaDuration(rest.join(':'), kind).then((length) => {
                     if (length !== null) {
                         duration.setValue(length);
@@ -122,7 +103,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         });
         if (isNew && options.length > 0) {
             const [kind, ...rest] = source.value.split(':');
-            if (kind === 'audio' || kind === 'video') {
+            if (kind === 'audio') {
                 void mediaDuration(rest.join(':'), kind).then((length) => {
                     if (length !== null) {
                         duration.setValue(length);
@@ -148,15 +129,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             if (kind === 'audio') {
                 return { kind: 'audio', file: rest, volume: volume.value };
             }
-            let layerSource: LayerSource;
-            if (kind === 'gobo') {
-                layerSource = { kind: 'gobo', gobo: rest };
-            } else if (kind === 'timer') {
-                layerSource = { kind: 'timer', timer: rest };
-            } else {
-                layerSource = { kind: kind === 'video' ? 'video' : 'image', file: rest };
-            }
-            return { kind: 'layer', layer: { source: layerSource, opacity: opacity.value, fit: fit.value, loop: layer?.loop ?? false } };
+            return { kind: 'preset', preset: rest };
         };
 
         const finish = (result: ClipDialogResult | null): void => {

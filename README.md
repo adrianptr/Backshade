@@ -30,7 +30,7 @@ The virtual console: a grid of faders, keys, an XY pad, a color picker, knobs an
 
 ![Virtual console](docs/screenshots/virtual-console.png)
 
-Video direction with preview and program: layers of videos, images, text gobos and timer screens, taken to the outputs with a transition.
+Video direction with preview and program: presets of layers of videos, images, colors, text gobos and timer screens, taken to the outputs with a transition.
 
 ![Video](docs/screenshots/video.png)
 
@@ -57,7 +57,7 @@ Available now:
 - Simple console: two-preset desk, attributes panel with jog wheels and color wheel, scenes, chasers with tap tempo, live cues
 - LED matrices with effects, animations, image mapping and pixel mapping of the video outputs, recorded in scenes
 - Virtual console on a customizable grid for each show, with multi-touch
-- Audio player with playlist, fades and output device; video outputs on external displays with layers, inputs from cameras, preview and program, text gobos and timer screens
+- Audio player with playlist, fades and output device; video outputs on external displays or virtual, a switcher with presets of layers, inputs from cameras, preview and program, text gobos and timer screens
 - Videomapping of the projectors: a grid starting as a rectangle with added vertices, rounded corners and inner points that warp the picture, masks with curve shapes and edge blending, edited live with a test image; mirrored or turned outputs
 - Timelines of tracks with lights, audio, video and automation clips, edited as in a DAW, with waveforms, markers, go mode and MIDI timecode
 - External audio mixers over OSC and MIDI; MIDI controllers with learn and feedback
@@ -68,7 +68,7 @@ Available now:
 
 Planned (see [ROADMAP.md](ROADMAP.md)):
 
-- Gobo client, video switcher with presets and transitions, Direction client driving other computers over the network, and redundancy clients
+- Gobo client, more transitions and a T-bar in the video switcher, Direction client driving other computers over the network, and redundancy clients
 - Layout for phones, OSC control surfaces and installers
 
 ## Requirements

@@ -8,7 +8,8 @@ import { randomUUID } from 'node:crypto';
 import { noBlend } from '../../shared/video/blend';
 import { flatGrid } from '../../shared/video/projector-grid';
 import { normalizeMapping } from '../../shared/video/output-mapping';
-import { MAX_VIDEO_LAYERS, MAX_VIDEO_OUTPUTS, normalizeLayer, OUTPUT_KINDS, type OutputKind, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
+import { MAX_VIDEO_OUTPUTS, OUTPUT_KINDS, type OutputKind, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
+import { MAX_VIDEO_PRESETS, normalizeVideoPreset } from '../../shared/video/video-preset';
 import { MAX_TIMERS, normalizeTimer, TIMER_ACTIONS, type TimerState } from '../../shared/video/show-timer';
 import { MAX_GOBOS, normalizeGobo } from '../../shared/video/text-gobo';
 import { TimerClock } from '../video/timer-clock';
@@ -116,7 +117,6 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             width: value('width', 64, 16384),
             height: value('height', 64, 16384),
             stack: value('stack', 0, 99),
-            layers: value('layers', 1, MAX_VIDEO_LAYERS),
             mirror: typeof input.mirror === 'boolean' ? input.mirror : current.mirror,
             rotate: typeof input.rotate === 'boolean' ? input.rotate : current.rotate
         };
@@ -135,7 +135,7 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         }
         const base: VideoOutputConfig = {
             id: randomUUID(), name: requireString(input, 'name'), kind: 'screen', enabled: false, display: '', fullscreen: true,
-            x: 0, y: 0, width: 1280, height: 720, stack: session.video().outputs.length, layers: 3, grid: flatGrid(), masks: [], blend: noBlend(), mirror: false, rotate: false
+            x: 0, y: 0, width: 1280, height: 720, stack: session.video().outputs.length, grid: flatGrid(), masks: [], blend: noBlend(), mirror: false, rotate: false
         };
         const output = outputData(input, base);
         return update((video) => ({ ...video, outputs: [...video.outputs, output] }));
@@ -232,15 +232,29 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         return timersChanged();
     });
 
-    router.register('video.setLayer', (params) => {
-        const input = requireObject(params);
-        engine.setLayer(requireString(input, 'output'), requireChoice(input, 'target', ['program', 'preview'] as const), requireInteger(input, 'index'), normalizeLayer(input.layer));
-        return undefined;
+    router.register('video.savePreset', (params) => {
+        const preset = normalizeVideoPreset(requireObject(params).preset);
+        if (preset === null) {
+            throw new EngineError('invalid-params', 'Invalid video preset');
+        }
+        return update((video) => {
+            const exists = video.presets.some((item) => item.id === preset.id);
+            if (!exists && video.presets.length >= MAX_VIDEO_PRESETS) {
+                throw new EngineError('invalid-params', 'No more video presets');
+            }
+            return { ...video, presets: exists ? video.presets.map((item) => item.id === preset.id ? preset : item) : [...video.presets, preset] };
+        });
     });
 
-    router.register('video.moveLayer', (params) => {
+    router.register('video.deletePreset', (params) => {
+        const id = requireString(requireObject(params), 'id');
+        return update((video) => ({ ...video, presets: video.presets.filter((item) => item.id !== id) }));
+    });
+
+    router.register('video.setPreview', (params) => {
         const input = requireObject(params);
-        engine.moveLayer(requireString(input, 'output'), requireChoice(input, 'target', ['program', 'preview'] as const), requireInteger(input, 'from'), requireInteger(input, 'to'));
+        const { preset } = input;
+        engine.setPreview(requireString(input, 'output'), preset === null ? null : requireString(input, 'preset'));
         return undefined;
     });
 

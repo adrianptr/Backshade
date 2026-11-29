@@ -1,8 +1,8 @@
 /**
- * One layer in the Video section: source (a video or an image of the show
- * media, a video input of the computer, or nothing), quality and frame rate
- * of an input, opacity, fit and repeat. Every change is sent at once to the
- * program or the preview of the output.
+ * One layer of a video preset: source (a video or an image of the project
+ * media, a video input of the computer, a solid color, or nothing), quality and frame rate
+ * of an input, color of a solid color, opacity, fit and repeat. Every change
+ * is told to the preset editor at once.
  */
 
 import { ChoiceKeys, Label, LinearSlider, SelectField, Stack } from '../../../shared/framework/ts/index.js';
@@ -19,9 +19,8 @@ import {
     type LayerState,
     type VideoInput
 } from '../../../shared/video/video.js';
-import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
-import { engine } from '../../transport/engine.js';
+import { ColorSwatch } from '../matrices/color-swatch.js';
 
 /** Value of the source select: "video:file", "image:file", "input:device" or empty */
 function sourceValue(source: LayerSource | null): string {
@@ -32,6 +31,7 @@ function sourceValue(source: LayerSource | null): string {
         case 'input': return `input:${source.device}`;
         case 'gobo': return `gobo:${source.gobo}`;
         case 'timer': return `timer:${source.timer}`;
+        case 'color': return 'color:';
         default: return `${source.kind}:${source.file}`;
     }
 }
@@ -44,17 +44,17 @@ export class LayerRow extends Stack {
     private readonly opacity: LinearSlider;
     private readonly fit: SelectField<LayerFit>;
     private readonly loop: ChoiceKeys<'no' | 'yes'>;
+    private readonly color: ColorSwatch;
     private layer: LayerState;
 
     constructor(
-        outputId: string,
-        target: 'program' | 'preview',
         index: number,
         layer: LayerState,
         media: readonly MediaItem[],
         inputs: readonly VideoInput[],
         gobos: readonly TextGobo[],
-        timers: readonly ShowTimer[]
+        timers: readonly ShowTimer[],
+        changed: (layer: LayerState) => void
     ) {
         super({ direction: 'row', gap: 8, align: 'end', wrap: true, classes: ['video-layer'] });
         this.layer = layer;
@@ -68,6 +68,7 @@ export class LayerRow extends Stack {
             ariaLabel: t('video.layerSource', { number: index + 1 }),
             options: [
                 { value: '', label: t('video.noSource') },
+                { value: 'color:', label: t('video.solidColor') },
                 ...files.map((item) => ({ value: `${item.kind}:${item.file}`, label: item.name })),
                 ...knownInputs.map((input) => ({ value: `input:${input.id}`, label: t('video.inputName', { name: input.label || input.id.slice(0, 8) }) })),
                 ...gobos.map((gobo) => ({ value: `gobo:${gobo.id}`, label: t('video.goboName', { name: gobo.name }) })),
@@ -98,10 +99,12 @@ export class LayerRow extends Stack {
             value: layer.loop ? 'yes' : 'no'
         });
 
+        this.color = new ColorSwatch(t('video.solidColor'), current?.kind === 'color' ? current.color : '#000000');
+        let color = current?.kind === 'color' ? current.color : '#000000';
         const send = (change: Partial<LayerState>): void => {
             this.layer = { ...this.layer, ...change };
             this.showKind();
-            void engine().request('video.setLayer', { output: outputId, target, index, layer: this.layer }).catch(showError);
+            changed(this.layer);
         };
         const chosenSource = (): LayerSource | null => {
             const value = this.source.value;
@@ -110,6 +113,9 @@ export class LayerRow extends Stack {
             const rest = value.slice(at + 1);
             if (value === '') {
                 return null;
+            }
+            if (kind === 'color') {
+                return { kind, color };
             }
             if (kind === 'timer') {
                 return { kind: 'timer', timer: rest };
@@ -126,12 +132,17 @@ export class LayerRow extends Stack {
         this.source.onChange(() => send({ source: chosenSource() }));
         this.quality.onChange(() => send({ source: chosenSource() }));
         this.frameRate.onChange(() => send({ source: chosenSource() }));
+        this.color.onChange((next) => {
+            color = next;
+            send({ source: chosenSource() });
+        });
         this.opacity.onChange((opacity) => send({ opacity }));
         this.fit.onChange((fit) => send({ fit }));
         this.loop.onChange((value) => send({ loop: value === 'yes' }));
         this.append(
             new Label({ text: t('video.layer', { number: index + 1 }), tone: 'secondary', size: 'small' }),
             this.source,
+            this.color,
             this.inputRow,
             new Stack({ gap: 4, children: [new Label({ text: t('video.opacity'), size: 'small' }), this.opacity] }),
             this.fit,
@@ -140,27 +151,10 @@ export class LayerRow extends Stack {
         this.showKind();
     }
 
-    /**
-     * Shows a layer changed elsewhere (another window, a scene, Take).
-     */
-    update(layer: LayerState): void {
-        this.layer = layer;
-        this.source.setValue(sourceValue(layer.source));
-        if (layer.source?.kind === 'input') {
-            this.quality.setValue(layer.source.quality);
-            this.frameRate.setValue(String(layer.source.frameRate));
-        }
-        if (Math.abs(this.opacity.value - layer.opacity) > 0.002) {
-            this.opacity.setValue(layer.opacity);
-        }
-        this.fit.setValue(layer.fit);
-        this.loop.setValue(layer.loop ? 'yes' : 'no');
-        this.showKind();
-    }
-
     /** Input settings only for inputs, repeat only for videos */
     private showKind(): void {
         this.inputRow.element.hidden = this.layer.source?.kind !== 'input';
+        this.color.element.hidden = this.layer.source?.kind !== 'color';
         this.loop.element.hidden = this.layer.source?.kind !== 'video';
     }
 }

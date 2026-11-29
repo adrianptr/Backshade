@@ -8,7 +8,6 @@
  */
 
 import type { GridMaster } from '../grid/grid.js';
-import { normalizeLayer, type LayerState } from '../video/video.js';
 
 /** Kind of track */
 export type TrackKind = 'light' | 'audio' | 'video' | 'automation' | 'mixer' | 'folder';
@@ -19,7 +18,7 @@ export type ClipSource =
     | { kind: 'scene'; id: string }
     | { kind: 'chaser'; id: string }
     | { kind: 'audio'; file: string; volume: number }
-    | { kind: 'layer'; layer: LayerState }
+    | { kind: 'preset'; preset: string }
     | { kind: 'mixer'; number: number };
 
 /** Clip on a track */
@@ -62,9 +61,8 @@ export interface Track {
     /** Audio tracks: output device (empty for the system output) and volume */
     device: string;
     volume: number;
-    /** Video and mapping tracks: output; video tracks: layer (from 0) */
+    /** Video tracks: output */
     output: string;
-    layer: number;
     /** Mixer tracks: the external mixer whose scenes the clips recall, at their start */
     mixer: string;
     /** Automation tracks: target and curve */
@@ -110,7 +108,7 @@ export const TRACK_HEIGHT = { default: 64, min: 32, max: 256 } as const;
 export const TRACK_SOURCES: Readonly<Record<TrackKind, readonly ClipSource['kind'][]>> = {
     light: ['scene', 'chaser'],
     audio: ['audio'],
-    video: ['layer'],
+    video: ['preset'],
     automation: [],
     mixer: ['mixer'],
     folder: []
@@ -120,7 +118,7 @@ export const TRACK_SOURCES: Readonly<Record<TrackKind, readonly ClipSource['kind
 export function newTrack(id: string, kind: TrackKind, name: string): Track {
     return {
         id, name, kind, parent: null, collapsed: false, muted: false, height: TRACK_HEIGHT.default, clips: [],
-        device: '', volume: 1, output: '', layer: 0, mixer: '', target: null, points: []
+        device: '', volume: 1, output: '', mixer: '', target: null, points: []
     };
 }
 
@@ -193,10 +191,8 @@ function readSource(value: unknown): ClipSource | null {
             return typeof input.id === 'string' && input.id !== '' ? { kind: input.kind, id: input.id } : null;
         case 'audio':
             return typeof input.file === 'string' && input.file !== '' ? { kind: 'audio', file: input.file, volume: num(input.volume, 0, 1, 1) } : null;
-        case 'layer': {
-            const layer = normalizeLayer(input.layer);
-            return layer.source === null ? null : { kind: 'layer', layer };
-        }
+        case 'preset':
+            return typeof input.preset === 'string' && input.preset !== '' ? { kind: 'preset', preset: input.preset.slice(0, 100) } : null;
         case 'mixer':
             return { kind: 'mixer', number: Math.round(num(input.number, 0, 9999, 0)) };
         default:
@@ -230,7 +226,6 @@ function readTrack(value: unknown, ids: Set<string>, count: { clips: number }): 
     track.device = text(input.device, 300);
     track.volume = num(input.volume, 0, 1, 1);
     track.output = text(input.output, 100);
-    track.layer = Math.round(num(input.layer, 0, 7, 0));
     track.mixer = kind === 'mixer' ? text(input.mixer, 100) : '';
     track.target = kind === 'automation' ? readTarget(input.target) : null;
     if (kind === 'automation' && Array.isArray(input.points)) {

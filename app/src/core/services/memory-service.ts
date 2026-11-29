@@ -168,7 +168,7 @@ export function registerMemoryService(
         // Only the outputs that show something are recorded, so a scene never blanks the others.
         // The parts of the contexts the project does not cover are kept as they were
         const videoPrograms = session.covers('video')
-            ? Object.fromEntries(Object.entries(video.programs()).filter(([, layers]) => layers.some((layer) => layer.source !== null)))
+            ? video.programs()
             : existing?.video ?? {};
         const song = session.covers('audio') ? audio.state().item : existing?.audio ?? null;
         const scene: Scene = existing === undefined

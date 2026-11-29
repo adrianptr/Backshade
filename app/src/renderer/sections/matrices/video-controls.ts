@@ -3,6 +3,7 @@
  * output, the whole program or one layer, and the area of the picture.
  */
 
+import { MAX_VIDEO_LAYERS } from '../../../shared/video/video.js';
 import { Key, Label, SelectField, Stack } from '../../../shared/framework/ts/index.js';
 import type { VideoArea } from '../../../shared/patch/matrix-effect.js';
 import { showError } from '../../dialogs/show-error.js';
@@ -35,7 +36,7 @@ export function videoControls(current: VideoArea | null, change: (video: VideoAr
         const chosen = (): typeof outputs[number] => outputs.find((item) => item.id === value?.output) ?? outputs[0];
         const showLayers = (): void => {
             layer.setOptions(
-                [{ value: '', label: t('mapping.program') }, ...Array.from({ length: chosen().layers }, (_, index) => ({ value: String(index), label: t('mapping.layer', { number: index + 1 }) }))],
+                [{ value: '', label: t('mapping.program') }, ...Array.from({ length: MAX_VIDEO_LAYERS }, (_, index) => ({ value: String(index), label: t('mapping.layer', { number: index + 1 }) }))],
                 value?.layer === null || value === null ? '' : String(value.layer)
             );
         };

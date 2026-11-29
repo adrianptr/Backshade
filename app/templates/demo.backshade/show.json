@@ -1815,32 +1815,7 @@
         "matrices": {},
         "audio": null,
         "video": {
-          "4a84ad64-16f1-4a8e-925a-36b515cc6988": [
-            {
-              "source": {
-                "kind": "video",
-                "file": "color-loop.webm"
-              },
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": {
-                "kind": "gobo",
-                "gobo": "g1"
-              },
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            }
-          ]
+          "4a84ad64-16f1-4a8e-925a-36b515cc6988": "demo-preset-doors"
         },
         "mixer": null
       },
@@ -1879,75 +1854,9 @@
         },
         "audio": null,
         "video": {
-          "4a84ad64-16f1-4a8e-925a-36b515cc6988": [
-            {
-              "source": {
-                "kind": "video",
-                "file": "color-loop.webm"
-              },
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            }
-          ],
-          "demo-output-rear": [
-            {
-              "source": {
-                "kind": "video",
-                "file": "color-loop.webm"
-              },
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            }
-          ],
-          "demo-output-feed": [
-            {
-              "source": {
-                "kind": "video",
-                "file": "color-loop.webm"
-              },
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            },
-            {
-              "source": null,
-              "opacity": 1,
-              "fit": "fill",
-              "loop": true
-            }
-          ]
+          "4a84ad64-16f1-4a8e-925a-36b515cc6988": "demo-preset-loop",
+          "demo-output-rear": "demo-preset-loop",
+          "demo-output-feed": "demo-preset-loop"
         },
         "mixer": null
       }
@@ -2526,7 +2435,6 @@
         "width": 640,
         "height": 360,
         "stack": 0,
-        "layers": 3,
         "masks": [
           {
             "id": "demo-mask",
@@ -2679,7 +2587,6 @@
         "width": 640,
         "height": 360,
         "stack": 1,
-        "layers": 3,
         "masks": [],
         "blend": {
           "edges": {
@@ -2758,7 +2665,6 @@
         "width": 320,
         "height": 160,
         "stack": 2,
-        "layers": 3,
         "masks": [],
         "blend": {
           "edges": {
@@ -2893,6 +2799,62 @@
         "background": "#000000",
         "font": "sans-serif"
       }
+    ],
+    "presets": [
+      {
+        "id": "demo-preset-doors",
+        "name": "Doors",
+        "layers": [
+          {
+            "source": {
+              "kind": "video",
+              "file": "color-loop.webm"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          },
+          {
+            "source": {
+              "kind": "gobo",
+              "gobo": "g1"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-loop",
+        "name": "Color loop",
+        "layers": [
+          {
+            "source": {
+              "kind": "video",
+              "file": "color-loop.webm"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-blue",
+        "name": "Blue wash",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#102a6b"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      }
     ]
   },
   "mixers": {
@@ -2929,7 +2891,6 @@
             "device": "",
             "volume": 1,
             "output": "",
-            "layer": 0,
             "target": null,
             "points": [],
             "mixer": ""
@@ -2986,7 +2947,6 @@
             "device": "",
             "volume": 1,
             "output": "",
-            "layer": 0,
             "target": null,
             "points": [],
             "mixer": ""
@@ -3003,7 +2963,6 @@
             "device": "",
             "volume": 1,
             "output": "",
-            "layer": 0,
             "target": {
               "kind": "group",
               "id": "32397bb7-2d41-4f29-8073-1836b65d354c"
@@ -3069,7 +3028,6 @@
             "device": "",
             "volume": 1,
             "output": "",
-            "layer": 0,
             "target": null,
             "points": [],
             "mixer": ""
@@ -3092,23 +3050,14 @@
                 "fadeOut": 0,
                 "name": "",
                 "source": {
-                  "kind": "layer",
-                  "layer": {
-                    "source": {
-                      "kind": "video",
-                      "file": "color-loop.webm"
-                    },
-                    "opacity": 1,
-                    "fit": "fill",
-                    "loop": true
-                  }
+                  "kind": "preset",
+                  "preset": "demo-preset-loop"
                 }
               }
             ],
             "device": "",
             "volume": 1,
             "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
-            "layer": 0,
             "target": null,
             "points": [],
             "mixer": ""
@@ -3152,7 +3101,6 @@
             "device": "",
             "volume": 1,
             "output": "",
-            "layer": 0,
             "mixer": "40324b32-1a74-4132-bd58-a436b6524566",
             "target": null,
             "points": []

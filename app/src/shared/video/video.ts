@@ -10,6 +10,7 @@ import { blends, normalizeBlend, type OutputBlend } from './blend.js';
 import { gridFromSurface, isFlatGrid, normalizeGrid, type ProjectorGrid } from './projector-grid.js';
 import { normalizeMasks, type OutputMask } from './mask.js';
 import { MAX_TIMERS, normalizeTimer, type ShowTimer } from './show-timer.js';
+import { normalizeVideoPresets, type VideoPreset } from './video-preset.js';
 import { MAX_GOBOS, normalizeGobo, type TextGobo } from './text-gobo.js';
 
 /** Most outputs, and most layers of an output */
@@ -42,8 +43,6 @@ export interface VideoOutputConfig {
     height: number;
     /** Order of stacking between the outputs: higher is above */
     stack: number;
-    /** Number of layers, the first one at the bottom */
-    layers: number;
     /**
      * Videomapping grid. Grid, masks and blending are used only by a
      * projector and kept for the other kinds.
@@ -62,6 +61,8 @@ export interface VideoOutputConfig {
 /** Video section of show.json */
 export interface ShowVideo {
     outputs: VideoOutputConfig[];
+    /** Contents the switcher sends to the outputs; missing in older files */
+    presets: VideoPreset[];
     /** Text gobo presets; missing in older files */
     gobos: TextGobo[];
     /** Timer screen presets; missing in older files */
@@ -69,7 +70,7 @@ export interface ShowVideo {
 }
 
 /** Video of a new show */
-export const EMPTY_VIDEO: ShowVideo = { outputs: [], gobos: [], timers: [] };
+export const EMPTY_VIDEO: ShowVideo = { outputs: [], presets: [], gobos: [], timers: [] };
 
 /** Resolution asked to a video input */
 export type InputQuality = '720p' | '1080p' | '2160p';
@@ -93,6 +94,7 @@ export const INPUT_FRAME_RATES: readonly number[] = [25, 30, 50, 60];
 export type LayerSource =
     | { kind: 'video'; file: string }
     | { kind: 'image'; file: string }
+    | { kind: 'color'; color: string }
     | { kind: 'input'; device: string; label: string; quality: InputQuality; frameRate: number }
     | { kind: 'gobo'; gobo: string }
     | { kind: 'timer'; timer: string };
@@ -125,6 +127,9 @@ export const EMPTY_LAYER: LayerState = { source: null, opacity: 1, fit: 'fill', 
 export interface OutputComposition {
     program: LayerState[];
     preview: LayerState[];
+    /** Preset sent to air and preset prepared, null for none */
+    programPreset: string | null;
+    previewPreset: string | null;
 }
 
 /** Display of the computer */
@@ -166,6 +171,9 @@ function normalizeSource(value: unknown): LayerSource | null {
     if ((source.kind === 'video' || source.kind === 'image') && typeof source.file === 'string' && source.file !== '') {
         return { kind: source.kind, file: source.file };
     }
+    if (source.kind === 'color' && typeof source.color === 'string' && /^#[0-9a-f]{6}$/i.test(source.color)) {
+        return { kind: 'color', color: source.color.toLowerCase() };
+    }
     if (source.kind === 'timer' && typeof source.timer === 'string' && source.timer !== '') {
         return { kind: 'timer', timer: source.timer };
     }
@@ -196,7 +204,7 @@ export function normalizeLayers(value: unknown, count: number): LayerState[] {
  * Reads the video of a file: invalid outputs are dropped, values kept in their limits.
  */
 export function normalizeVideo(value: unknown): ShowVideo {
-    const input = (typeof value === 'object' && value !== null ? value : {}) as { outputs?: unknown; gobos?: unknown; timers?: unknown };
+    const input = (typeof value === 'object' && value !== null ? value : {}) as { outputs?: unknown; presets?: unknown; gobos?: unknown; timers?: unknown };
     const ids = new Set<string>();
     const outputs: VideoOutputConfig[] = [];
     for (const raw of Array.isArray(input.outputs) ? input.outputs.slice(0, MAX_VIDEO_OUTPUTS) : []) {
@@ -224,7 +232,6 @@ export function normalizeVideo(value: unknown): ShowVideo {
             width: int(output.width, 64, 16384, 1280),
             height: int(output.height, 64, 16384, 720),
             stack: int(output.stack, 0, 99, 0),
-            layers: int(output.layers, 1, MAX_VIDEO_LAYERS, 3),
             grid,
             masks,
             blend,
@@ -248,5 +255,5 @@ export function normalizeVideo(value: unknown): ShowVideo {
             timers.push(timer);
         }
     }
-    return { outputs, gobos, timers };
+    return { outputs, presets: normalizeVideoPresets(input.presets), gobos, timers };
 }

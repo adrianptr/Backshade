@@ -147,6 +147,17 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
     for (const timer of from.video.timers) {
         items.push({ key: importKey('timer', timer.id), kind: 'timer', label: timer.name, detail: '', requires: [], conflict: null });
     }
+    for (const preset of from.video.presets) {
+        const requires = new Set<string>(layerFiles(preset.layers).flatMap(mediaKey));
+        for (const layer of preset.layers) {
+            if (layer.source?.kind === 'gobo') {
+                requires.add(importKey('gobo', layer.source.gobo));
+            } else if (layer.source?.kind === 'timer') {
+                requires.add(importKey('timer', layer.source.timer));
+            }
+        }
+        items.push({ key: importKey('videoPreset', preset.id), kind: 'videoPreset', label: preset.name, detail: '', requires: [...requires], conflict: null });
+    }
 
     // Scenes: they need the fixtures of their channels, their matrices, audio and video
     const sceneSlots = new Map(to.memories.scenes.map((scene) => [scene.slot, scene.name]));
@@ -173,17 +184,12 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
         if (scene.audio !== null && from.audio.items.some((item) => item.id === scene.audio)) {
             requires.add(importKey('audioItem', scene.audio));
         }
-        for (const [output, layers] of Object.entries(scene.video)) {
+        for (const [output, preset] of Object.entries(scene.video)) {
             if (from.video.outputs.some((item) => item.id === output)) {
                 requires.add(importKey('videoOutput', output));
             }
-            layerFiles(layers).flatMap(mediaKey).forEach((key) => requires.add(key));
-            for (const layer of layers) {
-                if (layer.source?.kind === 'gobo') {
-                    requires.add(importKey('gobo', layer.source.gobo));
-                } else if (layer.source?.kind === 'timer') {
-                    requires.add(importKey('timer', layer.source.timer));
-                }
+            if (from.video.presets.some((item) => item.id === preset)) {
+                requires.add(importKey('videoPreset', preset));
             }
         }
         const occupant = sceneSlots.get(scene.slot);

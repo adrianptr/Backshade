@@ -30,7 +30,7 @@ export const EMPTY_CONTEXT: EditorContext = {
     memories: { scenes: [], chasers: [], cues: [] },
     groups: [],
     media: [],
-    video: { outputs: [], gobos: [], timers: [] },
+    video: { outputs: [], presets: [], gobos: [], timers: [] },
     devices: [],
     mixers: [],
     fps: 25
@@ -49,19 +49,7 @@ export function sourceName(source: ClipSource, context: EditorContext): string {
         case 'chaser': return context.memories.chasers.find((chaser) => chaser.id === source.id)?.name ?? t('grid.missing');
         case 'audio': return fileName(source.file);
         case 'mixer': return t('mixers.sceneNumber', { number: source.number });
-        case 'layer': {
-            const layer = source.layer.source;
-            if (layer === null) {
-                return '';
-            }
-            switch (layer.kind) {
-                case 'video':
-                case 'image': return fileName(layer.file);
-                case 'gobo': return context.video.gobos.find((gobo) => gobo.id === layer.gobo)?.name ?? t('grid.missing');
-                case 'timer': return context.video.timers.find((timer) => timer.id === layer.timer)?.name ?? t('grid.missing');
-                case 'input': return layer.label;
-            }
-        }
+        case 'preset': return context.video.presets.find((preset) => preset.id === source.preset)?.name ?? t('grid.missing');
     }
 }
 

@@ -1,11 +1,10 @@
 /**
  * Settings of a track: name, folder, height and, by kind, the audio output
- * and volume, the video output and layer, or the target of the automation;
+ * and volume, the video output, or the target of the automation;
  * the track can be deleted (a folder gives its tracks to its own parent).
  */
 
 import { Dialog, Key, LinearSlider, NumberField, SelectField, Stack, TextField, Label } from '../../../shared/framework/ts/index.js';
-import { MAX_VIDEO_LAYERS } from '../../../shared/video/video.js';
 import { TRACK_HEIGHT, type AutomationTarget, type Timeline, type Track } from '../../../shared/timeline/timeline.js';
 import { t } from '../../i18n/i18n.js';
 import type { EditorContext } from './editor-context.js';
@@ -50,11 +49,6 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
             options: [{ value: '', label: t('timeline.noOutput') }, ...context.video.outputs.map((item) => ({ value: item.id, label: item.name }))],
             value: track.output
         });
-        const layer = new SelectField<string>({
-            label: t('timeline.layer'),
-            options: Array.from({ length: MAX_VIDEO_LAYERS }, (_, index) => ({ value: String(index), label: t('video.layer', { number: index + 1 }) })),
-            value: String(track.layer)
-        });
         const target = new SelectField<string>({
             label: t('timeline.target'),
             options: [
@@ -75,7 +69,7 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
         } else if (track.kind === 'audio') {
             fields.push(new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [new Stack({ gap: 8, classes: ['clip-dialog__slider'], children: [new Label({ text: t('audio.volume'), size: 'small' }), volume] })] }));
         } else if (track.kind === 'video') {
-            fields.push(new Stack({ direction: 'row', gap: 8, wrap: true, children: [output, layer] }));
+            fields.push(new Stack({ children: [output] }));
         } else if (track.kind === 'automation') {
             fields.push(new Stack({ children: [target] }));
         }
@@ -106,7 +100,6 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
                 height: Math.round(height.value / 8) * 8,
                 volume: volume.value,
                 output: output.value,
-                layer: Number(layer.value),
                 mixer: track.kind === 'mixer' ? mixer.value : track.mixer,
                 target: track.kind === 'automation' ? readTarget() : track.target
             }

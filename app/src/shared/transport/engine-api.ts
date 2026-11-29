@@ -19,7 +19,8 @@ import type { CueStackState } from '../console/cue-stack.js';
 import type { ShowTimer, TimerAction, TimerState } from '../video/show-timer.js';
 import type { ShowTimelines, Timeline, TimelineState } from '../timeline/timeline.js';
 import type { TextGobo } from '../video/text-gobo.js';
-import type { LayerState, OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
+import type { VideoPreset } from '../video/video-preset.js';
+import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
 import type { Chaser, ChaserDirection, Cue, MemoriesState, MemoriesSummary, MemoryKind, SceneSummary } from '../console/memories.js';
 import type { ChannelLabel, PresetDeskState, PresetLevels, PresetMaster, PresetMode, PresetRow } from '../console/preset-desk.js';
 import type { FixtureCategory, FixtureDefinition } from '../fixtures/fixture-definition.js';
@@ -582,7 +583,7 @@ export interface EngineMethods {
     'video.listInputs': { params: undefined; result: VideoInput[] };
     /** Adds a video output (unsaved change) */
     'video.addOutput': { params: { name: string }; result: ShowVideo };
-    /** Changes a video output: window, display, size, stack, layers (unsaved change) */
+    /** Changes a video output: window, display, size, stack (unsaved change) */
     'video.updateOutput': { params: Partial<Omit<VideoOutputConfig, 'id'>> & { id: string }; result: ShowVideo };
     /** Removes a video output (unsaved change) */
     'video.removeOutput': { params: { id: string }; result: ShowVideo };
@@ -628,10 +629,11 @@ export interface EngineMethods {
     'video.getTimers': { params: undefined; result: Record<string, TimerState> };
     /** Starts, pauses, resets or changes a timer by a minute */
     'video.timerCommand': { params: { id: string; action: TimerAction }; result: Record<string, TimerState> };
-    /** Changes a layer in program (at once) or in preview */
-    'video.setLayer': { params: { output: string; target: 'program' | 'preview'; index: number; layer: LayerState }; result: undefined };
-    /** Moves a layer of the program (at once) or of the preview to another place of the stack, from 0 at the bottom */
-    'video.moveLayer': { params: { output: string; target: 'program' | 'preview'; from: number; to: number }; result: undefined };
+    /** Adds or changes a video preset (unsaved change); what is on air stays as it was sent */
+    'video.savePreset': { params: { preset: VideoPreset }; result: ShowVideo };
+    'video.deletePreset': { params: { id: string }; result: ShowVideo };
+    /** Prepares a preset on an output, null for none */
+    'video.setPreview': { params: { output: string; preset: string | null }; result: undefined };
     /** Brings the preview of an output, or of all outputs, to program with a transition in seconds */
     'video.take': { params: { output?: string; duration: number }; result: undefined };
     /** Timelines of the open show */

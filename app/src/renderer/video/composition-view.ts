@@ -34,6 +34,7 @@ function sourceKey(source: LayerSource | null): string {
         case 'input': return `input:${source.device}:${source.quality}:${source.frameRate}`;
         case 'gobo': return `gobo:${source.gobo}`;
         case 'timer': return `timer:${source.timer}`;
+        case 'color': return `color:${source.color}`;
         default: return `${source.kind}:${source.file}`;
     }
 }
@@ -156,6 +157,7 @@ export class CompositionView extends Component<HTMLDivElement> {
         }
         const source = layer.source;
         const element = source.kind === 'input' ? this.input(source)
+            : source.kind === 'color' ? this.color(source.color)
             : source.kind === 'gobo' ? this.gobo(source.gobo, slot.since)
                 : source.kind === 'timer' ? this.timer(source.timer)
                 : source.kind === 'video' ? this.video(layer, slot)
@@ -227,6 +229,17 @@ export class CompositionView extends Component<HTMLDivElement> {
             const gobo = this.gobos.get(id);
             if (gobo !== undefined) {
                 drawGobo(canvas, scratch, gobo, this.context, (performance.now() - shownAt) / 1000, shownAt, gobo.mask === 'image' ? this.mask(gobo.maskFile) : null);
+            }
+        });
+    }
+
+    /** Canvas filled with a color */
+    private color(color: string): HTMLCanvasElement {
+        return this.animatedCanvas((canvas) => {
+            const context = canvas.getContext('2d');
+            if (context !== null) {
+                context.fillStyle = color;
+                context.fillRect(0, 0, canvas.width, canvas.height);
             }
         });
     }

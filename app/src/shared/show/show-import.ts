@@ -18,7 +18,7 @@ export type ImportItemKind =
     | 'scene' | 'chaser'
     | 'fixture' | 'matrix' | 'group'
     | 'audioItem' | 'audioFile'
-    | 'videoOutput' | 'gobo' | 'timer' | 'videoFile'
+    | 'videoOutput' | 'videoPreset' | 'gobo' | 'timer' | 'videoFile'
     | 'imageFile'
     | 'operator'
     | 'stageScenery' | 'stageFixtures';
@@ -33,6 +33,7 @@ export const IMPORT_KIND_CATEGORY: Readonly<Record<ImportItemKind, ImportCategor
     audioItem: 'audio',
     audioFile: 'audio',
     videoOutput: 'video',
+    videoPreset: 'video',
     gobo: 'video',
     timer: 'video',
     videoFile: 'video',
