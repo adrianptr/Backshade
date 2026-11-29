@@ -14,17 +14,15 @@ import {
     type PlaybackCommand,
     type PlaybackStatus
 } from '../../shared/audio/playback-protocol';
+import type { BusRoute, Playback } from '../../core/platform/hardware';
 import { PLAYBACK_PRELOAD_FILE } from '../paths';
 import * as appProtocol from '../protocol/app-protocol';
 
 const PAGE = 'renderer/playback.html';
 
-/** What a bus does on this machine: the device it goes to, and whether it is heard */
-export type BusRoute = (bus: string, device: string) => { device: string; audible: boolean };
-
 type OutputCommand = Extract<PlaybackCommand, { type: 'output' }>;
 
-export class PlaybackWindow {
+export class PlaybackWindow implements Playback {
     private window: BrowserWindow | null = null;
     private ready = false;
     private readonly queue: PlaybackCommand[] = [];

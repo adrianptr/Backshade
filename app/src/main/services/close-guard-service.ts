@@ -4,8 +4,8 @@
  * app.closeRequested, to ask the user whether to save.
  */
 
-import type { ShowSession } from '../shows/show-session';
-import type { EventBus } from '../transport/event-bus';
+import type { ShowSession } from '../../core/shows/show-session';
+import type { EventBus } from '../../core/transport/event-bus';
 import * as mainWindow from '../window/main-window';
 
 /**

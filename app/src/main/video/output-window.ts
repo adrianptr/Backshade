@@ -8,6 +8,7 @@
 import { BrowserWindow, screen, type Display } from 'electron';
 import { VIDEO_OUTPUT_CHANNEL, VIDEO_PIXELS_CHANNEL, VIDEO_SAMPLE_CHANNEL, type ComposeMessage, type SampleRequest } from '../../shared/video/video-output-protocol';
 import type { VideoOutputConfig, VideoDisplay } from '../../shared/video/video';
+import type { VideoWindow } from '../../core/platform/hardware';
 import { VIDEO_OUTPUT_PRELOAD_FILE } from '../paths';
 import * as appProtocol from '../protocol/app-protocol';
 
@@ -31,7 +32,7 @@ function displayOf(id: string): Display {
     return screen.getAllDisplays().find((display) => String(display.id) === id) ?? screen.getPrimaryDisplay();
 }
 
-export class OutputWindow {
+export class OutputWindow implements VideoWindow {
     private readonly window: BrowserWindow;
     private ready = false;
     private last: ComposeMessage | null = null;

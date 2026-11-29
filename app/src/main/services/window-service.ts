@@ -8,11 +8,11 @@
 
 import { app, BrowserWindow, webContents } from 'electron';
 import { isDetachableSection, type DetachableSection } from '../../shared/window/detached-sections';
-import { EngineError } from '../transport/engine-error';
-import type { EventBus } from '../transport/event-bus';
-import { requireObject } from '../transport/params';
-import type { RequestContext, RequestRouter } from '../transport/request-router';
-import { requireDesktop } from '../transport/require-desktop';
+import { EngineError } from '../../core/transport/engine-error';
+import type { EventBus } from '../../core/transport/event-bus';
+import { requireObject } from '../../core/transport/params';
+import type { RequestContext, RequestRouter } from '../../core/transport/request-router';
+import { requireDesktop } from '../../core/transport/require-desktop';
 import * as aboutWindow from '../window/about-window';
 import * as mainWindow from '../window/main-window';
 import * as sectionWindows from '../window/section-windows';

@@ -4,10 +4,10 @@
  */
 
 import { isIP } from 'node:net';
-import { EngineError } from '../transport/engine-error';
-import { requireInteger, requireObject, requireString } from '../transport/params';
-import type { RequestRouter } from '../transport/request-router';
-import { requireDesktop } from '../transport/require-desktop';
+import { EngineError } from '../../core/transport/engine-error';
+import { requireInteger, requireObject, requireString } from '../../core/transport/params';
+import type { RequestRouter } from '../../core/transport/request-router';
+import { requireDesktop } from '../../core/transport/require-desktop';
 import * as mainWindow from '../window/main-window';
 import { closeRemote, openRemote } from '../window/remote-view';
 

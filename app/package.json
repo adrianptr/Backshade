@@ -14,12 +14,14 @@
     "build:icons": "node scripts/build-icons.mts",
     "build:locales": "node scripts/build-locales.mts",
     "build:node": "tsc -p tsconfig.node.json",
+    "check:core": "tsc -p tsconfig.core.json && node scripts/check-core.mts",
     "build:web": "tsc -p tsconfig.web.json",
     "build:styles": "sass --load-path=src --no-source-map src/renderer/styles/main.scss dist/web/renderer/styles/main.css",
     "build:static": "node scripts/copy-static.mts",
-    "build": "npm run clean && npm run build:icons && npm run build:locales && npm run build:node && npm run build:web && npm run build:styles && npm run build:static",
+    "build": "npm run clean && npm run build:icons && npm run build:locales && npm run check:core && npm run build:node && npm run build:web && npm run build:styles && npm run build:static",
     "check:scripts": "tsc -p tsconfig.scripts.json",
     "start": "npm run build && electron .",
+    "start:core": "npm run build && node dist/node/core/main.js",
     "catalog": "npm run build && electron . --catalog"
   },
   "devDependencies": {

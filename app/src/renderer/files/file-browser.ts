@@ -8,6 +8,7 @@
 
 import { Emitter, icon, Key, Label, ListItem, Stack, type IconName, type Unsubscribe } from '../../shared/framework/ts/index.js';
 import type { FileEntry, FileRoot, FolderContent } from '../../shared/files/file-entry.js';
+import { showTrashFor } from '../../shared/files/show-trash.js';
 import { showError } from '../dialogs/show-error.js';
 import { t } from '../i18n/i18n.js';
 import { canManageShow } from '../show/operator-store.js';
@@ -214,9 +215,11 @@ export class FileBrowser extends Stack {
         }
         this.up.setDisabled(this.busy || this.content?.parent === null);
         this.send.setDisabled(this.busy || this.content === null);
-        const [rename, ...others] = this.selectionKeys;
+        const [rename, copy, cut, trash, remove] = this.selectionKeys;
         rename.setDisabled(this.busy || this.selection.size !== 1);
-        others.forEach((item) => item.setDisabled(this.busy || this.selection.size === 0));
+        [copy, cut, remove].forEach((item) => item.setDisabled(this.busy || this.selection.size === 0));
+        // Only what is inside a show has a trash
+        trash.setDisabled(this.busy || this.selection.size === 0 || [...this.selection].some((path) => showTrashFor(path) === null));
         this.paste.setDisabled(this.busy || clipboard() === null);
         this.changes.emit();
     }

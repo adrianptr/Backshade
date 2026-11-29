@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import type { PortInfo } from '@serialport/bindings-cpp';
 import type { UsbDmxDevice, UsbDmxStatus } from '../../shared/output/usb-dmx';
 import type { UsbDmxDeviceState } from '../../shared/transport/engine-api';
+import type { UsbDmxPorts } from '../../core/platform/hardware';
 import { EnttecProDriver } from './enttec-pro-driver';
 import { OpenDmxDriver } from './open-dmx-driver';
 import { listSerialPorts, serialBinding } from './serial-binding';
@@ -33,7 +34,7 @@ export function portId(port: PortInfo): string {
     return port.serialNumber !== undefined && port.serialNumber !== '' ? port.serialNumber : port.path;
 }
 
-export class UsbDmxManager {
+export class UsbDmxManager implements UsbDmxPorts {
     private connections: Connection[] = [];
     private timer: NodeJS.Timeout | null = null;
     private readonly changed: () => void;

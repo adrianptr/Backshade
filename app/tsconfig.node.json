@@ -13,6 +13,8 @@
     "outDir": "dist/node"
   },
   "include": [
+    "src/core/**/*.ts",
+    "src/core/**/*.ts",
     "src/main/**/*.ts",
     "src/preload/**/*.ts",
     "src/shared/**/*.ts"

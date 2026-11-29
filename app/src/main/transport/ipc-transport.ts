@@ -8,8 +8,8 @@ import { ipcMain, webContents, type IpcMainInvokeEvent, type WebContents } from 
 import { EVENT_CHANNEL, REQUEST_CHANNEL } from '../../shared/transport/ipc-channels';
 import type { ResponseMessage } from '../../shared/transport/protocol';
 import * as appProtocol from '../protocol/app-protocol';
-import type { EventBus } from './event-bus';
-import type { RequestRouter } from './request-router';
+import type { EventBus } from '../../core/transport/event-bus';
+import type { RequestRouter } from '../../core/transport/request-router';
 
 /**
  * Tells whether the request comes from a page of the internal interface.

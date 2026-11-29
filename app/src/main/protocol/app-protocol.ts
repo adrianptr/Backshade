@@ -4,12 +4,11 @@
  * native ES modules and by the Content Security Policy.
  */
 
-import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { net, protocol } from 'electron';
-import { WEB_ROOT } from '../paths';
-import { handleLocaleRequest } from './locale-routes';
-import { handleShowMediaRequest } from './show-media-route';
+import { resolveWebFile } from '../../core/paths';
+import { handleLocaleRequest } from '../../core/web/locale-routes';
+import { handleShowMediaRequest } from '../../core/web/show-media-route';
 
 const SCHEME = 'app';
 const HOST = 'backshade';
@@ -30,21 +29,6 @@ export function registerScheme(): void {
             }
         }
     ]);
-}
-
-/**
- * Converts a request into a path inside the interface folder.
- * Returns null if the path leaves the folder.
- */
-export function resolveWebFile(pathname: string): string | null {
-    const relativePath = decodeURIComponent(pathname);
-    const filePath = path.normalize(path.join(WEB_ROOT, relativePath));
-
-    if (filePath !== WEB_ROOT && !filePath.startsWith(WEB_ROOT + path.sep)) {
-        return null;
-    }
-
-    return filePath;
 }
 
 /**

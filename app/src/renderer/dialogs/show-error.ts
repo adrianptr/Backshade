@@ -58,6 +58,7 @@ const MESSAGES: Record<string, TextKey> = {
     'file-exists': 'errors.fileExists',
     'copy-into-itself': 'errors.copyIntoItself',
     'trash-failed': 'errors.trashFailed',
+    'trash-outside-show': 'errors.trashOutsideShow',
     'unsupported-file': 'errors.unsupportedFile',
     'file-too-large': 'errors.fileTooLarge',
     'disk-full': 'errors.diskFull',

@@ -4,9 +4,12 @@
  */
 
 import { app, BrowserWindow } from 'electron';
+// The environment of the core is set before any module of the core loads
+import './platform/electron-environment';
+import { installElectronHardware } from './platform/electron-hardware';
 import { startEngine } from './engine/engine-host';
 import { startPage } from './launch-options';
-import * as localeRegistry from './locales/locale-registry';
+import * as localeRegistry from '../core/locales/locale-registry';
 import { installAppMenu } from './menu/app-menu';
 import * as appProtocol from './protocol/app-protocol';
 import * as mediaPermissions from './security/media-permissions';
@@ -35,6 +38,7 @@ if (!app.requestSingleInstanceLock()) {
         mediaPermissions.install();
         installAppMenu();
         keepAwake.start();
+        installElectronHardware();
         startEngine();
         mainWindow.create(startPage());
 

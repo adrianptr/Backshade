@@ -10,7 +10,7 @@ import { BrowserWindow, screen, type Rectangle } from 'electron';
 import { SECTION_PARAMETER, type DetachableSection, type DetachedWindow } from '../../shared/window/detached-sections';
 import { ICON_FILE, PRELOAD_FILE } from '../paths';
 import * as appProtocol from '../protocol/app-protocol';
-import { readSettings, updateSettings } from '../settings/app-settings';
+import { readSettings, updateSettings } from '../../core/settings/app-settings';
 import * as mainWindow from './main-window';
 
 const PAGE = 'renderer/index.html';

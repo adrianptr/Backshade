@@ -373,6 +373,9 @@ Requested by the human on 2026-11-29, done before the rest of Phase 15: the work
 Decided by the human on 2026-11-29, done before the rest of Phase 15: the engine becomes a "core" of its own, which holds the shows, and every interface is a client of it (see `MEMORY.md`, Core and clients). It replaces the master, the nodes, the session panel and the remote control view; the code of the nodes (replicas, copies, latency, rejoining) is reused for the Electron clients.
 
 - [ ] 19.1 Core package: the show engine in plain Node.js, without Electron, as a package of its own that is also included in the Electron application; started from the command line, also in background or as a service of the system on a dedicated server, or by hand from an Electron instance
+  - [x] 19.1.1 Engine moved to `src/core`, free of Electron (checked by the build), with the hardware of the machine behind interfaces; the core starts alone on Node.js from the command line and serves the interface
+  - [ ] 19.1.2 Single executable of the core (Single Executable Applications of Node.js) and the same core in the Electron build (with Phase 11)
+  - [ ] 19.1.3 Start in background and as a service of the system (systemd, launchd, Windows service), with its instructions
 - [ ] 19.2 Several shows on one core, each in a thread of its own; the main thread starts again a show thread that crashes
 - [ ] 19.3 Core settings (name, port, show folders, also network drives seen by the core as folders) managed from an Electron interface by the super administrator, with a PIN that is 0000 at first and a warning until it is changed
 - [ ] 19.4 Outputs of the core: Art-Net universes and network mixers are driven only by the core; two shows cannot use the same universe or mixer

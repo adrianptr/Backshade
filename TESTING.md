@@ -203,7 +203,7 @@ How to use it:
 
 - [ ] On Windows, macOS and Linux the home folder and external drives (USB sticks, other disks) are listed; a drive plugged in appears when the manager is opened again.
 - [ ] Opening, importing and exporting shows and templates, fixtures and media; overwrite asks first.
-- [ ] New folder, rename, copy and move large videos also between drives, move to the trash (check the system trash) and delete.
+- [ ] New folder, rename, copy and move large videos also between drives, and delete. Move to the trash inside a show: the item goes to the `trash` folder of that show (also on a network drive), the key is disabled outside a show; the trash is not in archives, templates, "save as" copies nor in the copies of the machines.
 - [ ] The open show and its folders cannot be removed; a link cannot lead outside the places.
 
 ## 18. Remote control from a browser
@@ -292,3 +292,8 @@ How to use it:
 - [ ] Rejoining on real computers: network cable pulled and put back (node and master side), Wi-Fi dropping, master computer restarted, master with a new address: the node is back within some seconds, with no black frame on its screens, no restart of the song and no flicker of the lights; the notices on both are clear. With "Take back" pressed meanwhile, the node takes the output again.
 - [ ] Section by section on a node: nothing offers what only the master can do without a clear message.
 - [ ] Edit locks with two operators on two computers (and a phone as remote client of one of them): opening the same scene, cue, fixture, mapping, universe or mixer, the second sees who is editing it and cannot change it; the same timeline shown on both, the grid in edit mode and the 3D stage in setup are held by the first, and the second can edit as soon as the first leaves; closing the window, pulling the network of a node or locking the phone frees what it held within some seconds.
+
+## 22. Core alone
+
+- [ ] On Windows, macOS and Linux `npm run start:core` (later the executable of the core) starts without Electron, writes its data in "Backshade Core" in the data folder of the system (or the folder of `--data`), and stops cleanly with Ctrl+C and with the stop of a service.
+- [ ] A browser on another device opens the address of the core and sees the interface and its languages.

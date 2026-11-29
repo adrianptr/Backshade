@@ -19,27 +19,27 @@ import type { AudioDevice } from '../../shared/audio/audio';
 import type { VideoOutputConfig } from '../../shared/video/video';
 import type { OutputState, ShowSummary } from '../../shared/transport/engine-api';
 import { isRequestMessage, type EventMessage, type ResponseMessage } from '../../shared/transport/protocol';
-import { METHOD_RULES } from '../operators/method-rules';
-import { Discovery } from '../network/discovery';
-import { setShowMediaFolder } from '../protocol/show-media-route';
-import { HeldControls } from '../remote/held-controls';
-import { machineIdentity } from '../session/machine';
-import { readSettings, updateSettings } from '../settings/app-settings';
-import { SessionMaster } from '../session/session-master';
-import { SessionNode, type NodeState } from '../session/session-node';
-import { CommandRelay } from '../replica/command-relay';
-import { NodeReplica } from '../replica/node-replica';
-import type { LiveParts } from '../replica/live-parts';
+import { METHOD_RULES } from '../../core/operators/method-rules';
+import { Discovery } from '../../core/network/discovery';
+import { setShowMediaFolder } from '../../core/web/show-media-route';
+import { HeldControls } from '../../core/remote/held-controls';
+import { machineIdentity } from '../../core/session/machine';
+import { readSettings, updateSettings } from '../../core/settings/app-settings';
+import { SessionMaster } from '../../core/session/session-master';
+import { SessionNode, type NodeState } from '../../core/session/session-node';
+import { CommandRelay } from '../../core/replica/command-relay';
+import { NodeReplica } from '../../core/replica/node-replica';
+import type { LiveParts } from '../../core/replica/live-parts';
 import { listDisplays } from '../video/output-window';
-import { PlaybackWindow } from '../playback/playback-window';
-import type { MixerRuntime } from './mixer-service';
-import type { ShowSession } from '../shows/show-session';
-import { EngineError } from '../transport/engine-error';
-import type { EventBus } from '../transport/event-bus';
-import { optionalString, requireInteger, requireObject, requireString } from '../transport/params';
-import type { RequestRouter } from '../transport/request-router';
-import type { OperatorSessionInfo } from './operator-service';
-import type { OutputRuntime } from './output-service';
+import { hardware, type Playback } from '../../core/platform/hardware';
+import type { MixerRuntime } from '../../core/services/mixer-service';
+import type { ShowSession } from '../../core/shows/show-session';
+import { EngineError } from '../../core/transport/engine-error';
+import type { EventBus } from '../../core/transport/event-bus';
+import { optionalString, requireInteger, requireObject, requireString } from '../../core/transport/params';
+import type { RequestRouter } from '../../core/transport/request-router';
+import type { OperatorSessionInfo } from '../../core/services/operator-service';
+import type { OutputRuntime } from '../../core/services/output-service';
 
 /** Pause after the last change of the files before the nodes are told */
 const FILES_MS = 800;
@@ -50,7 +50,7 @@ export function registerSessionService(
     session: ShowSession,
     operators: OperatorSessionInfo,
     output: OutputRuntime,
-    sound: { playback: PlaybackWindow; mixers: MixerRuntime },
+    sound: { playback: Playback; mixers: MixerRuntime },
     parts: LiveParts
 ): { master: SessionMaster; stop: () => void } {
     const showName = (): string | null => session.summary()?.name ?? null;
@@ -303,7 +303,7 @@ export function registerSessionService(
         createPlayback: () => {
             // The devices are listed again, to tell a chosen one that is gone
             void listAudio().then(() => replica.soundChanged());
-            return new PlaybackWindow();
+            return hardware().createPlayback();
         },
         device: (bus, show) => readSettings().audioDevices[bus] ?? show,
         missingDevice: (buses) => [...buses].some((bus) => {
