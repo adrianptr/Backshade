@@ -25,6 +25,7 @@ import { openMappingDialog } from './mapping-dialog.js';
 import { TimerPanel } from './timer-panel.js';
 import { openOutputDialog } from './output-dialog.js';
 import { openSurfaceDialog } from './surface-dialog.js';
+import { openSimpleSurfaceDialog } from './simple-surface-dialog.js';
 import type { VideoSurface } from '../../../shared/video/surface.js';
 
 interface Monitor {
@@ -36,6 +37,7 @@ export class VideoSection extends Stack {
     private readonly surfaceSettings: Key;
     private readonly outputKeys = new Stack({ direction: 'row', gap: 8, wrap: true });
     private readonly outputRow: Stack;
+    private readonly addOutput: Key;
     private readonly settings: Key;
     private readonly mapping: Key;
     private readonly empty: Label;
@@ -61,6 +63,10 @@ export class VideoSection extends Stack {
 
     constructor() {
         super({ gap: 12, classes: ['video-section'] });
+        const addSimple = new Key({ label: t('video.addSimple'), icon: 'plus' });
+        addSimple.onPress(() => void openSimpleSurfaceDialog(t('video.surfaceName', { number: this.video.surfaces.length + 1 }), (surface) => {
+            this.selected = surface;
+        }).catch(showError));
         const addSurface = new Key({ label: t('video.addSurface'), icon: 'plus' });
         addSurface.onPress(() => void engine().request('video.addSurface', { name: t('video.surfaceName', { number: this.video.surfaces.length + 1 }) })
             .then((video) => {
@@ -97,10 +103,11 @@ export class VideoSection extends Stack {
                 void openMappingDialog(output).catch(showError);
             }
         });
-        markEdit(addSurface, this.surfaceSettings, add, this.settings, this.mapping);
+        markEdit(addSimple, addSurface, this.surfaceSettings, add, this.settings, this.mapping);
         this.empty = new Label({ text: t('video.empty'), tone: 'secondary' });
 
         const header = new Panel({ title: t('video.surfaces') });
+        this.addOutput = add;
         this.outputRow = new Stack({
             direction: 'row',
             gap: 8,
@@ -108,7 +115,7 @@ export class VideoSection extends Stack {
             wrap: true,
             children: [new Label({ text: t('video.outputs'), size: 'small', tone: 'secondary' }), this.outputKeys, add, this.settings, this.mapping]
         });
-        header.append(new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.surfaceKeys, addSurface, this.surfaceSettings] }), this.outputRow, this.empty);
+        header.append(new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.surfaceKeys, addSimple, addSurface, this.surfaceSettings] }), this.outputRow, this.empty);
         this.append(header, this.body, this.switcher);
         this.presetPanel = new PresetPanel();
         this.append(this.presetPanel);
@@ -192,6 +199,8 @@ export class VideoSection extends Stack {
         this.timerPanel?.show(this.video.timers, this.timerStates);
         this.surfaceSettings.element.hidden = surface === null;
         this.outputRow.element.hidden = surface === null;
+        // A simple surface has its one output
+        this.addOutput.element.hidden = surface?.simple !== undefined && this.outputsOfSurface().length > 0;
         this.settings.element.hidden = output === null;
         this.mapping.element.hidden = output?.kind !== 'projector';
         this.empty.element.hidden = surface !== null;

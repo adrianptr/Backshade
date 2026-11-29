@@ -275,6 +275,7 @@ How to use it:
 
 ## 19b. Video switcher
 
+- [ ] "Add screen" on a real second monitor and a projector: right proportions at once, fullscreen; changing its resolution, unplugging it and choosing another screen update the surface without marking the project unsaved; the same project on a computer with a different screen.
 - [ ] A surface shared by two or three real screens: measures and densities give the right pixels; pictures and wipes cross the screens as one; gaps and overlaps look as laid out; an LED wall fed by its processor in a window of its own pixels, also on a scaled desktop.
 - [ ] A project saved before the surfaces opens with one surface for each output, scenes, timeline and MIDI still working, on the same screens.
 - [ ] Compose presets with videos, images, cameras, solid color, text gobos and timers; changing the preset on air leaves the output as it is until the next Take; Take all moves every output; nothing in preview takes the output to black.

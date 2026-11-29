@@ -14,6 +14,19 @@ export interface VideoSurface {
     /** Centimetres */
     width: number;
     height: number;
+    /**
+     * A surface that is all one output, for simple video devices (decided by
+     * the human on 2026-11-29): measured by the pixels of its screen, which
+     * it follows, or by a fixed resolution; no centimetres nor density to set.
+     */
+    simple?: SimpleKind;
+}
+
+export type SimpleKind = 'screen' | 'fixed';
+
+export interface PixelSize {
+    width: number;
+    height: number;
 }
 
 export type DensityUnit = 'ppmm' | 'ppcm' | 'ppi';
@@ -43,6 +56,23 @@ export function pixelsPerCm({ value, unit }: Density): number {
 }
 
 const pixels = (length: number, density: number): number => Math.max(MIN_PIXELS, Math.min(MAX_PIXELS, Math.round(length * density)));
+
+/** Measures of a simple surface of these pixels, at the default density */
+export function simpleMeasures({ width, height }: PixelSize): PixelSize {
+    const density = pixelsPerCm(DEFAULT_DENSITY);
+    return { width: width / density, height: height / density };
+}
+
+/** Pixels of a simple surface */
+export function simplePixels(surface: { width: number; height: number }): PixelSize {
+    const density = pixelsPerCm(DEFAULT_DENSITY);
+    return { width: Math.round(surface.width * density), height: Math.round(surface.height * density) };
+}
+
+/** The output of a simple surface covers it, at the default density */
+export function coverSurface<T extends { area: Crop; density: Density }>(output: T, surface: { width: number; height: number }): T {
+    return { ...output, area: { x: 0, y: 0, width: surface.width, height: surface.height }, density: { ...DEFAULT_DENSITY } };
+}
 
 /** Resolution of an output: its size by its density */
 export function outputPixels(output: { area: Crop; density: Density }): { width: number; height: number } {
@@ -95,6 +125,7 @@ export function normalizeSurface(value: unknown): VideoSurface | null {
         return null;
     }
     return {
+        ...(input.simple === 'screen' || input.simple === 'fixed' ? { simple: input.simple } : {}),
         id: input.id,
         name: typeof input.name === 'string' ? input.name.slice(0, SURFACE_NAME_MAX_LENGTH) : 'Surface',
         width: clamp(input.width, LENGTH_LIMITS.size, NEW_SURFACE.width),

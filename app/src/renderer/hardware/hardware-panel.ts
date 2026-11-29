@@ -36,6 +36,8 @@ function group(title: string, rows: Stack[]): Stack {
 export class HardwarePanel extends Component<HTMLDivElement> {
     private content: Stack | null = null;
     private map: HardwareMap | null = null;
+    /** Simple surfaces */
+    private simple = new Set<string>();
     private version = 0;
 
     constructor() {
@@ -79,6 +81,7 @@ export class HardwarePanel extends Component<HTMLDivElement> {
             const tracks = timelines.timelines.flatMap((timeline) => timeline.tracks.filter((track) => track.kind === 'audio')
                 .map((track) => ({ id: trackBusKey(track.id), name: `${timeline.name}: ${track.name}` })));
             this.map = map;
+            this.simple = new Set(video.surfaces.filter((surface) => surface.simple !== undefined).map((surface) => surface.id));
             this.render(map, {
                 video: video.outputs,
                 audio: [{ id: PLAYER_BUS_KEY, name: t('hardware.player') }, ...tracks],
@@ -153,7 +156,8 @@ export class HardwarePanel extends Component<HTMLDivElement> {
         unit.onChange((next) => set({ density: { value: value.value, unit: next } }));
         const pixels = outputPixels({ area: output.area, density: current.density });
         const result = new Label({ text: t('hardware.pixels', pixels), tone: 'secondary', size: 'small' });
-        const density: Component[] = [value, unit, result];
+        // A simple surface needs no density: only its screen
+        const density: Component[] = this.simple.has(output.surface) ? [] : [value, unit, result];
         if (output.kind === 'virtual') {
             return row(output.name, density);
         }

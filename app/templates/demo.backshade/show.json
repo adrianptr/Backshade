@@ -2433,7 +2433,8 @@
         "id": "demo-output-rear",
         "name": "Rear screen",
         "width": 64,
-        "height": 36
+        "height": 36,
+        "simple": "fixed"
       },
       {
         "id": "demo-output-feed",

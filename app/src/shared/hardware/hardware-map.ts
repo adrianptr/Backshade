@@ -12,7 +12,7 @@ import type { ShowMixers } from '../mixers/mixers.js';
 import { MAX_UNIVERSE } from '../patch/patch.js';
 import { normalizeOutputUniverse, outputUniverse, type OutputTransport, type OutputUniverse, type ShowOutput } from '../output/output-config.js';
 import type { ShowTimelines } from '../timeline/timeline.js';
-import { normalizeDensity, type Density } from '../video/surface.js';
+import { coverSurface, normalizeDensity, simpleMeasures, type Density, type PixelSize } from '../video/surface.js';
 import type { ShowVideo } from '../video/video.js';
 
 /** Screen of a video output on this computer, with the place of its window and its pixel density */
@@ -22,6 +22,8 @@ export interface VideoPlace {
     x: number;
     y: number;
     density: Density;
+    /** Pixels of the screen of this computer, for a simple surface that follows it */
+    size?: PixelSize;
 }
 
 /** Art-Net destination of a universe from this computer */
@@ -72,7 +74,10 @@ export function normalizeHardwareMap(value: unknown): HardwareMap {
             fullscreen: place.fullscreen === true,
             x: whole(place.x, 0),
             y: whole(place.y, 0),
-            density: normalizeDensity(place.density)
+            density: normalizeDensity(place.density),
+            ...(typeof place.size === 'object' && place.size !== null
+                ? { size: { width: Math.max(16, whole(record(place.size).width, 1920)), height: Math.max(16, whole(record(place.size).height, 1080)) } }
+                : {})
         };
     }
     for (const [bus, device] of Object.entries(record(input.audio))) {
@@ -102,7 +107,19 @@ export function destinationOf(output: ShowOutput, places: Record<string, Univers
 }
 
 export function mapVideo(video: ShowVideo, map: HardwareMap): ShowVideo {
-    return { ...video, outputs: video.outputs.map((output) => ({ ...output, ...(map.video[output.id] ?? {}) })) };
+    // A simple surface takes the proportions of the screen of this computer, covered by its output
+    const surfaces = video.surfaces.map((surface) => {
+        const output = video.outputs.find((item) => item.surface === surface.id);
+        const size = surface.simple === 'screen' && output !== undefined ? map.video[output.id]?.size : undefined;
+        return size === undefined ? surface : { ...surface, ...simpleMeasures(size) };
+    });
+    const outputs = video.outputs.map((output) => {
+        const { size, ...place } = map.video[output.id] ?? {};
+        const placed = { ...output, ...place };
+        const surface = surfaces.find((item) => item.id === output.surface);
+        return surface?.simple === undefined ? placed : coverSurface(placed, surface);
+    });
+    return { ...video, surfaces, outputs };
 }
 
 export function mapAudio(audio: ShowAudio, map: HardwareMap): ShowAudio {

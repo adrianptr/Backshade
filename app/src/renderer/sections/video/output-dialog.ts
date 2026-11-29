@@ -29,7 +29,7 @@ export async function openOutputDialog(output: VideoOutputConfig, surfaces: read
         options: OUTPUT_KINDS.map((value) => ({ value, label: t(`video.kinds.${value}`) })),
         value: output.kind
     });
-    const surface = new SelectField<string>({ label: t('video.surface'), options: surfaces.map((item) => ({ value: item.id, label: item.name })), value: output.surface });
+    const surface = new SelectField<string>({ label: t('video.surface'), options: surfaces.filter((item) => item.simple === undefined || item.id === output.surface).map((item) => ({ value: item.id, label: item.name })), value: output.surface });
     const lengths = new LengthFields([
         { key: 'x', label: t('video.fromLeft'), value: output.area.x, position: true },
         { key: 'y', label: t('video.fromTop'), value: output.area.y, position: true },
@@ -59,6 +59,8 @@ export async function openOutputDialog(output: VideoOutputConfig, surfaces: read
     const rotate = yesNo(t('video.rotate'), output.rotate);
     const stack = new NumberField({ label: t('video.stack'), value: output.stack, min: 0, max: 99 });
 
+    // The output of a simple surface covers it: no place to choose
+    const simple = surfaces.find((item) => item.id === output.surface)?.simple !== undefined;
     // A virtual output has no window
     const follow = (value: OutputKind): void => {
         const virtual = value === 'virtual';
@@ -68,13 +70,19 @@ export async function openOutputDialog(output: VideoOutputConfig, surfaces: read
     };
     follow(output.kind);
     kind.onChange(follow);
+    const placing = [
+        new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [surface, lengths.unitKeys, whole] }),
+        new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [...lengths.fields.values()] }),
+        pixels
+    ];
+    placing.forEach((item) => {
+        item.element.hidden = simple;
+    });
 
     dialog.append(
         new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [name, enabled] }),
         kind,
-        new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [surface, lengths.unitKeys, whole] }),
-        new Stack({ direction: 'row', gap: 8, wrap: true, align: 'end', children: [...lengths.fields.values()] }),
-        pixels,
+        ...placing,
         new Stack({ direction: 'row', gap: 8, wrap: true, children: [stack, mirror, rotate] }),
         hint
     );
@@ -85,8 +93,7 @@ export async function openOutputDialog(output: VideoOutputConfig, surfaces: read
                 id: output.id,
                 name: name.value,
                 kind: kind.value,
-                surface: surface.value,
-                area: area(),
+                ...(simple ? {} : { surface: surface.value, area: area() }),
                 enabled: enabled.value === 'yes',
                 stack: stack.value,
                 mirror: mirror.value === 'yes',

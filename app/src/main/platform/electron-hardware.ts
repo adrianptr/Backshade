@@ -4,6 +4,7 @@
  * interfaces. Set before the engine starts.
  */
 
+import { screen } from 'electron';
 import { setHardware } from '../../core/platform/hardware';
 import { PlaybackWindow } from '../playback/playback-window';
 import { listSerialPorts } from '../usbdmx/serial-binding';
@@ -30,6 +31,11 @@ export function installElectronHardware(): void {
             }))
             .sort((a, b) => Number(b.likelyDmx) - Number(a.likelyDmx) || a.path.localeCompare(b.path)),
         listDisplays,
+        onDisplaysChanged: (listener) => {
+            for (const event of ['display-added', 'display-removed', 'display-metrics-changed'] as const) {
+                screen.on(event as 'display-added', () => listener());
+            }
+        },
         createVideoWindow: (config, shown, pixels) => new OutputWindow(config, shown, pixels)
     });
 }

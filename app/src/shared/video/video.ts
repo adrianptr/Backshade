@@ -11,7 +11,7 @@ import { gridFromSurface, isFlatGrid, normalizeGrid, type ProjectorGrid } from '
 import { normalizeMasks, type OutputMask } from './mask.js';
 import type { Transition } from './transition.js';
 import type { Crop } from './mapping.js';
-import { DEFAULT_DENSITY, MAX_SURFACES, normalizeArea, normalizeDensity, normalizeSurface, pixelsPerCm, type Density, type VideoSurface } from './surface.js';
+import { coverSurface, DEFAULT_DENSITY, MAX_SURFACES, normalizeArea, normalizeDensity, normalizeSurface, pixelsPerCm, type Density, type VideoSurface } from './surface.js';
 import { MAX_TIMERS, normalizeTimer, type ShowTimer } from './show-timer.js';
 import { normalizeAdjust, normalizeFrame, type LayerAdjust, type LayerFrame } from './layer-adjust.js';
 import { normalizeVideoPresets, type VideoPreset } from './video-preset.js';
@@ -295,6 +295,15 @@ export function normalizeVideo(value: unknown): ShowVideo {
         if (timer !== null && !ids.has(timer.id)) {
             ids.add(timer.id);
             timers.push(timer);
+        }
+    }
+    // A simple surface is covered by its one output
+    for (const surface of surfaces.filter((item) => item.simple !== undefined)) {
+        const own = outputs.filter((output) => output.surface === surface.id);
+        if (own.length > 1) {
+            delete surface.simple;
+        } else if (own.length === 1) {
+            outputs[outputs.indexOf(own[0])] = coverSurface(own[0], surface);
         }
     }
     return { surfaces, outputs, presets: normalizeVideoPresets(input.presets), gobos, timers };

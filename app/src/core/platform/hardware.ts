@@ -53,6 +53,8 @@ export interface Hardware {
     createUsbDmx(changed: () => void): UsbDmxPorts;
     listSerialPorts(): Promise<SerialPortInfo[]>;
     listDisplays(): VideoDisplay[];
+    /** Called when screens are plugged, unplugged or change resolution */
+    onDisplaysChanged?(listener: () => void): void;
     /**
      * Opens the window of a video output, null without displays.
      * @param pixels - Called with the frames of the sampled areas

@@ -8,10 +8,11 @@ import { randomUUID } from 'node:crypto';
 import { noBlend } from '../../shared/video/blend';
 import { flatGrid } from '../../shared/video/projector-grid';
 import { normalizeMapping } from '../../shared/video/output-mapping';
+import { currentHardwareMap } from './hardware-service';
 import { MAX_VIDEO_OUTPUTS, OUTPUT_KINDS, type OutputKind, type ShowVideo, type VideoInput, type VideoOutputConfig } from '../../shared/video/video';
 import { MAX_VIDEO_PRESETS, normalizeVideoPreset } from '../../shared/video/video-preset';
 import { MAX_TRANSITION_SECONDS, normalizeTransition } from '../../shared/video/transition';
-import { DEFAULT_DENSITY, MAX_SURFACES, NEW_SURFACE, normalizeArea, normalizeSurface, type VideoSurface } from '../../shared/video/surface';
+import { coverSurface, DEFAULT_DENSITY, MAX_SURFACES, simpleMeasures, NEW_SURFACE, normalizeArea, normalizeSurface, type VideoSurface } from '../../shared/video/surface';
 import { MAX_TIMERS, normalizeTimer, TIMER_ACTIONS, type TimerState } from '../../shared/video/show-timer';
 import { MAX_GOBOS, normalizeGobo } from '../../shared/video/text-gobo';
 import { TimerClock } from '../video/timer-clock';
@@ -108,6 +109,9 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             throw new EngineError('invalid-params', 'Invalid field "kind"');
         }
         const surface = knownSurface(optionalString(input, 'surface') ?? current.surface);
+        if (surface.id !== current.surface && (surface.simple !== undefined || knownSurface(current.surface).simple !== undefined)) {
+            throw new EngineError('invalid-params', 'A simple surface has its one output');
+        }
         return {
             ...current,
             kind: kind ?? current.kind,
@@ -132,6 +136,34 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         return surface;
     };
 
+    // A surface all on one output: its screen, or a fixed resolution
+    router.register('video.addSimpleSurface', (params) => {
+        const input = requireObject(params);
+        const name = requireString(input, 'name').trim().slice(0, 60) || 'Surface';
+        const kind = requireChoice(input, 'kind', ['screen', 'projector', 'ledwall'] as const);
+        const display = input.display === null ? null : optionalString(input, 'display') ?? '';
+        const video = session.video();
+        if (video.surfaces.length >= MAX_SURFACES || video.outputs.length >= MAX_VIDEO_OUTPUTS) {
+            throw new EngineError('too-many-outputs', 'No more video outputs');
+        }
+        const pixels = display === null
+            ? { width: requireInteger(input, 'width'), height: requireInteger(input, 'height') }
+            : screenPixels(display) ?? { width: 1920, height: 1080 };
+        if (pixels.width < 64 || pixels.height < 64 || pixels.width > 16384 || pixels.height > 16384) {
+            throw new EngineError('invalid-params', 'Invalid resolution');
+        }
+        const surface = normalizeSurface({ id: randomUUID(), name, ...simpleMeasures(pixels), simple: display === null ? 'fixed' : 'screen' }) as VideoSurface;
+        const output = coverSurface<VideoOutputConfig>({
+            id: randomUUID(), name, kind, enabled: false, display: display ?? '', fullscreen: true, x: 0, y: 0, surface: surface.id,
+            area: normalizeArea(undefined, surface), density: { ...DEFAULT_DENSITY }, stack: video.outputs.length,
+            grid: flatGrid(), masks: [], blend: noBlend(), mirror: false, rotate: false
+        }, surface);
+        // In a project with a map of this computer the screen chosen goes into it
+        const result = update((current) => ({ ...current, surfaces: [...current.surfaces, surface], outputs: [...current.outputs, output] }));
+        followDisplays();
+        return result;
+    });
+
     router.register('video.addSurface', (params) => {
         const name = requireString(requireObject(params), 'name');
         if (session.video().surfaces.length >= MAX_SURFACES) {
@@ -143,7 +175,12 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
 
     router.register('video.updateSurface', (params) => {
         const input = requireObject(params);
-        const current = knownSurface(requireString(input, 'id'));
+        // A copy: the one of the session is not changed in place
+        const current = { ...knownSurface(requireString(input, 'id')) };
+        // "measured" turns a simple surface into one measured by hand
+        if (input.measured === true) {
+            delete current.simple;
+        }
         const surface = normalizeSurface({ ...current, name: optionalString(input, 'name')?.trim() || current.name, width: input.width ?? current.width, height: input.height ?? current.height }) as VideoSurface;
         return update((video) => ({ ...video, surfaces: video.surfaces.map((item) => item.id === surface.id ? surface : item) }));
     });
@@ -152,6 +189,43 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
     router.register('video.removeSurface', (params) => {
         const { id } = knownSurface(requireString(requireObject(params), 'id'));
         return update((video) => ({ ...video, surfaces: video.surfaces.filter((item) => item.id !== id), outputs: video.outputs.filter((output) => output.surface !== id) }));
+    });
+
+    const screenPixels = (id: string): { width: number; height: number } | null => {
+        const displays = hardware().listDisplays();
+        const display = displays.find((item) => item.id === id) ?? displays.find((item) => item.primary);
+        return display === undefined ? null : { width: display.width, height: display.height };
+    };
+    /**
+     * Brings the simple surfaces that follow a screen to its pixels, in the map
+     * of this computer: the project is not changed by the screens plugged in.
+     */
+    function followDisplays(): void {
+        if (session.summary() === null || !session.hasHardwareMap) {
+            return;
+        }
+        const map = currentHardwareMap(session);
+        let changed = false;
+        for (const surface of session.video().surfaces.filter((item) => item.simple === 'screen')) {
+            const output = session.video().outputs.find((item) => item.surface === surface.id);
+            const pixels = output === undefined ? null : screenPixels(map.video[output.id]?.display ?? '');
+            const stored = session.hardwareMap().video[output?.id ?? '']?.size;
+            if (output !== undefined && pixels !== null && (stored?.width !== pixels.width || stored.height !== pixels.height)) {
+                map.video[output.id] = { ...map.video[output.id], size: pixels };
+                changed = true;
+            }
+        }
+        if (changed) {
+            session.setHardwareMap(map);
+            bus.emit('hardware.changed', {});
+        }
+    }
+    hardware().onDisplaysChanged?.(followDisplays);
+    session.onContentChange((part) => {
+        // Also after another screen is chosen in the map; once up to date nothing changes
+        if (part === 'all' || part === 'video') {
+            queueMicrotask(followDisplays);
+        }
     });
 
     router.register('video.get', () => session.video());
@@ -166,6 +240,9 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             throw new EngineError('too-many-outputs', 'No more video outputs');
         }
         const surface = knownSurface(requireString(input, 'surface'));
+        if (surface.simple !== undefined) {
+            throw new EngineError('invalid-params', 'A simple surface has its one output');
+        }
         const base: VideoOutputConfig = {
             id: randomUUID(), name: requireString(input, 'name'), kind: 'screen', enabled: false, display: '', fullscreen: true,
             x: 0, y: 0, surface: surface.id, area: normalizeArea(undefined, surface), density: { ...DEFAULT_DENSITY }, stack: session.video().outputs.length, grid: flatGrid(), masks: [], blend: noBlend(), mirror: false, rotate: false

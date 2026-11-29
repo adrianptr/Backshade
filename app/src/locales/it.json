@@ -589,7 +589,7 @@
       "addOutput": "Aggiungi uscita",
       "settings": "Impostazioni uscita",
       "defaultName": "Uscita {number}",
-      "empty": "Nessuna superficie di uscita: aggiungine una, imposta le misure, poi aggiungi le uscite al suo interno.",
+      "empty": "Nessuna superficie di uscita: aggiungi uno schermo per un dispositivo singolo, oppure una superficie da misurare e dividere tra più uscite.",
       "transition": "Transizione",
       "take": "Take",
       "takeAll": "Take su tutte",
@@ -694,7 +694,15 @@
       "lengthUnit": "Unità",
       "fromLeft": "Da sinistra",
       "fromTop": "Dall'alto",
-      "wholeSurface": "Copri tutta la superficie"
+      "wholeSurface": "Copri tutta la superficie",
+      "addSimple": "Aggiungi schermo",
+      "simpleTitle": "Superficie su una sola uscita",
+      "simpleSize": "Dimensioni da",
+      "fixedResolution": "Una risoluzione fissa",
+      "simpleHint": "Superficie e uscita prendono le proporzioni dello schermo, a schermo intero, senza nulla da misurare.",
+      "followsScreen": "Segue il suo schermo: {width} x {height} pixel.",
+      "fixedPixels": "Risoluzione fissa: {width} x {height} pixel.",
+      "makeMeasured": "Misurala invece in cm"
     },
     "gobos": {
       "title": "Gobo di testo",

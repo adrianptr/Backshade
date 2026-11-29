@@ -589,7 +589,7 @@
       "addOutput": "Add output",
       "settings": "Output settings",
       "defaultName": "Output {number}",
-      "empty": "No output surface: add one, set its measures, then add the outputs in it.",
+      "empty": "No output surface: add a screen for a single device, or a surface to measure and split among more outputs.",
       "transition": "Transition",
       "take": "Take",
       "takeAll": "Take all",
@@ -694,7 +694,15 @@
       "lengthUnit": "Unit",
       "fromLeft": "From the left",
       "fromTop": "From the top",
-      "wholeSurface": "Cover the whole surface"
+      "wholeSurface": "Cover the whole surface",
+      "addSimple": "Add screen",
+      "simpleTitle": "Surface on one output",
+      "simpleSize": "Dimensions from",
+      "fixedResolution": "A fixed resolution",
+      "simpleHint": "The surface and its output take the proportions of the screen, fullscreen, with nothing to measure.",
+      "followsScreen": "Follows its screen: {width} x {height} pixels.",
+      "fixedPixels": "Fixed resolution: {width} x {height} pixels.",
+      "makeMeasured": "Measure it in cm instead"
     },
     "gobos": {
       "title": "Text gobos",

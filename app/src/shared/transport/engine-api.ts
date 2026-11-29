@@ -584,7 +584,9 @@ export interface EngineMethods {
     'video.listInputs': { params: undefined; result: VideoInput[] };
     /** Output surfaces; removing one removes its outputs */
     'video.addSurface': { params: { name: string }; result: ShowVideo };
-    'video.updateSurface': { params: { id: string; name?: string; width?: number; height?: number }; result: ShowVideo };
+    'video.updateSurface': { params: { id: string; name?: string; width?: number; height?: number; measured?: boolean }; result: ShowVideo };
+    /** A surface all on one output: a screen it follows, or (display null) a fixed resolution in pixels */
+    'video.addSimpleSurface': { params: { name: string; kind: 'screen' | 'projector' | 'ledwall'; display: string | null; width?: number; height?: number }; result: ShowVideo };
     'video.removeSurface': { params: { id: string }; result: ShowVideo };
     /** Adds a video output (unsaved change) */
     'video.addOutput': { params: Partial<Omit<VideoOutputConfig, 'id' | 'name' | 'surface'>> & { name: string; surface: string }; result: ShowVideo };

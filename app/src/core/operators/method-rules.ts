@@ -179,6 +179,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'video.addOutput': edit('video'),
     'video.updateOutput': edit('video'),
     'video.removeOutput': edit('video'),
+    'video.addSimpleSurface': edit('video'),
     'video.addSurface': edit('video'),
     'video.updateSurface': edit('video'),
     'video.removeSurface': edit('video'),

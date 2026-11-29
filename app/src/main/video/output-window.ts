@@ -23,8 +23,9 @@ export function listDisplays(): VideoDisplay[] {
     return screen.getAllDisplays().map((display, index) => ({
         id: String(display.id),
         label: display.label !== '' ? display.label : `Display ${index + 1}`,
-        width: display.size.width,
-        height: display.size.height,
+        // The real pixels, also on a scaled desktop
+        width: Math.round(display.size.width * display.scaleFactor),
+        height: Math.round(display.size.height * display.scaleFactor),
         primary: display.id === primary
     }));
 }

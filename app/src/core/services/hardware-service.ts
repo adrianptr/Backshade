@@ -12,6 +12,7 @@ import {
     trackBusKey,
     type HardwareMap
 } from '../../shared/hardware/hardware-map';
+import { simplePixels } from '../../shared/video/surface';
 import { matrixSegments } from '../../shared/patch/matrix';
 import type { ShowSession } from '../shows/show-session';
 import type { EventBus } from '../transport/event-bus';
@@ -24,6 +25,10 @@ export function currentHardwareMap(session: ShowSession): HardwareMap {
     for (const output of session.video().outputs) {
         const { display, fullscreen, x, y, density } = output;
         map.video[output.id] = { display, fullscreen, x, y, density: { ...density } };
+        const surface = session.video().surfaces.find((item) => item.id === output.surface);
+        if (surface?.simple === 'screen') {
+            map.video[output.id].size = simplePixels(surface);
+        }
     }
     map.audio[PLAYER_BUS_KEY] = session.audio().device;
     for (const track of session.timelines().timelines.flatMap((timeline) => timeline.tracks)) {
