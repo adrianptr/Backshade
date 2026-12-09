@@ -11,6 +11,7 @@ import { normalizeMemories } from '../../shared/console/memories';
 import { normalizeGrid } from '../../shared/grid/grid';
 import { normalizeTimelines } from '../../shared/timeline/timeline';
 import { upgradeVideoPresets } from '../../shared/video/legacy-presets';
+import { assignPresetSurfaces } from '../../shared/video/preset-surfaces';
 import { normalizeVideo } from '../../shared/video/video';
 import { normalizeMixers } from '../../shared/mixers/mixers';
 import { normalizeMidi } from '../../shared/midi/midi';
@@ -47,7 +48,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
     if (document.formatVersion > SHOW_FORMAT_VERSION) {
         throw new EngineError('newer-show-format', `Show created with a newer version of Backshade: ${file}`);
     }
-    return {
+    return assignPresetSurfaces({
         ...(document as ShowDocument),
         contexts: normalizeContexts(document.contexts),
         settings: normalizeShowSettings(document.settings),
@@ -62,7 +63,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
         stage: normalizeStage(document.stage),
         timelines: normalizeTimelines(document.timelines),
         operators: normalizeOperators(document.operators)
-    };
+    });
 }
 
 /**

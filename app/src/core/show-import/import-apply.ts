@@ -310,7 +310,7 @@ export function planImport(
         if (chosen('videoPreset', preset.id)) {
             const id = randomUUID();
             videoIds.set(preset.id, id);
-            editVideo().presets.push({ ...preset, id, layers: preset.layers.map(moveLayer) });
+            editVideo().presets.push({ ...preset, id, surface: surfaceIds.get(preset.surface) ?? preset.surface, layers: preset.layers.map(moveLayer) });
             done();
         }
     }

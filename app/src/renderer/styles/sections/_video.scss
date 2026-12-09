@@ -132,7 +132,7 @@ body.video-output {
 .gobo-panel__preview,
 .timer-panel__preview {
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--output-ratio, 16 / 9);
     border-radius: $radius-square-key;
 }
 
@@ -393,6 +393,8 @@ body.video-output .blend-layer {
 // Handles of the chosen layer over the picture of a preset
 .preset-panel__picture {
     position: relative;
+    // In the proportions of the surface, never taller than half the window
+    width: min(100%, calc(50vh * var(--output-number, 1.7778)));
 }
 
 .layer-handles {

@@ -152,6 +152,9 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
     }
     for (const preset of from.video.presets) {
         const requires = new Set<string>(layerFiles(preset.layers).flatMap(mediaKey));
+        if (from.video.surfaces.some((item) => item.id === preset.surface)) {
+            requires.add(importKey('videoSurface', preset.surface));
+        }
         for (const layer of preset.layers) {
             if (layer.source?.kind === 'gobo') {
                 requires.add(importKey('gobo', layer.source.gobo));

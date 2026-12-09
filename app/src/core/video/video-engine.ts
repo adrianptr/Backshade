@@ -111,7 +111,7 @@ export class VideoEngine {
         const result: Record<string, OutputComposition> = {};
         for (const { id } of this.surfaces()) {
             const state = this.state(id);
-            const preview = this.fromPreset(state.preview);
+            const preview = this.fromPreset(state.preview, id);
             result[id] = {
                 program: structuredClone(state.program.layers),
                 preview: preview.layers,
@@ -205,7 +205,9 @@ export class VideoEngine {
 
     /** Prepares a preset on a surface, or nothing */
     setPreview(surfaceId: string, presetId: string | null): void {
-        if (this.surfaces().some((surface) => surface.id === surfaceId)) {
+        const preset = this.video()?.presets.find((item) => item.id === presetId);
+        // Only the presets of the surface can be prepared on it
+        if (this.surfaces().some((surface) => surface.id === surfaceId) && (presetId === null || preset?.surface === surfaceId)) {
             this.state(surfaceId).preview = presetId;
             this.announce();
         }
@@ -231,7 +233,7 @@ export class VideoEngine {
                 continue;
             }
             const state = this.state(id);
-            state.program = this.fromPreset(state.preview);
+            state.program = this.fromPreset(state.preview, id);
             state.owner = null;
             state.bar = null;
             this.send(id, seconds, this.chosen);
@@ -254,7 +256,7 @@ export class VideoEngine {
         if (progress <= 0.001) {
             state.bar = null;
         } else if (progress >= 0.999) {
-            const next = state.bar?.next ?? this.fromPreset(state.preview);
+            const next = state.bar?.next ?? this.fromPreset(state.preview, surfaceId);
             // The videos of the new picture go on from where they are
             state.sources = next.layers.map((layer, index) => ({ key: JSON.stringify(layer.source), since: state.bar?.since[index] ?? Date.now() }));
             state.program = next;
@@ -262,7 +264,7 @@ export class VideoEngine {
             state.bar = null;
             state.rest = state.rest === 0 ? 1 : 0;
         } else {
-            const next = state.bar?.next ?? this.fromPreset(state.preview);
+            const next = state.bar?.next ?? this.fromPreset(state.preview, surfaceId);
             state.bar = { next, position: progress, since: state.bar?.since ?? next.layers.map(() => Date.now()) };
         }
         this.send(surfaceId, 0, this.chosen);
@@ -272,7 +274,7 @@ export class VideoEngine {
     /** Scene or cue on: its presets on the surfaces, with its fade in (seconds) */
     startFromScene(key: string, programs: Record<string, string>, fadeIn: number): void {
         for (const { id } of this.surfaces()) {
-            const program = this.fromPreset(programs[id] ?? null);
+            const program = this.fromPreset(programs[id] ?? null, id);
             if (program.preset === null) {
                 continue;
             }
@@ -350,7 +352,7 @@ export class VideoEngine {
     private state(surfaceId: string): SurfaceRuntime {
         let state = this.runtime.get(surfaceId);
         if (state === undefined) {
-            state = { program: this.fromPreset(null), preview: null, style: MIX, rest: 0, bar: null, owner: null, transition: 0, sources: [] };
+            state = { program: this.fromPreset(null, surfaceId), preview: null, style: MIX, rest: 0, bar: null, owner: null, transition: 0, sources: [] };
             this.runtime.set(surfaceId, state);
         }
         return state;
@@ -373,9 +375,9 @@ export class VideoEngine {
         }
     }
 
-    /** A copy of a preset as it is now; empty for none or for one that is gone */
-    private fromPreset(presetId: string | null): ProgramState {
-        const preset = this.video()?.presets.find((item) => item.id === presetId);
+    /** A copy of a preset as it is now; empty for none, for one that is gone or one of another surface */
+    private fromPreset(presetId: string | null, surfaceId: string): ProgramState {
+        const preset = this.video()?.presets.find((item) => item.id === presetId && item.surface === surfaceId);
         return { preset: preset?.id ?? null, layers: normalizeLayers(preset?.layers, MAX_VIDEO_LAYERS) };
     }
 
@@ -389,7 +391,7 @@ export class VideoEngine {
                 return;
             }
         } else {
-            this.timeline.set(surfaceId, this.fromPreset(presetId));
+            this.timeline.set(surfaceId, this.fromPreset(presetId, surfaceId));
         }
         this.send(surfaceId, transition, MIX);
     }

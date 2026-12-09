@@ -194,7 +194,7 @@ export class VideoSection extends Stack {
             return key;
         });
         this.outputKeys.append(...this.outputButtons);
-        this.presetPanel?.show(this.video, this.media, this.inputs, this.timerStates, this.context);
+        this.presetPanel?.show(this.video, surface, this.media, this.inputs, this.timerStates, this.context);
         this.goboPanel?.show(this.video.gobos, this.media);
         this.timerPanel?.show(this.video.timers, this.timerStates);
         this.surfaceSettings.element.hidden = surface === null;
@@ -228,7 +228,7 @@ export class VideoSection extends Stack {
         this.monitors = { preview: preview.monitor, program: program.monitor };
         this.showProgram(composition, true);
         // The presets to prepare on this surface, under the monitors
-        this.sendKeys = [null, ...this.video.presets.map((preset) => preset.id)].map((id) => {
+        this.sendKeys = [null, ...this.video.presets.filter((preset) => preset.surface === surface.id).map((preset) => preset.id)].map((id) => {
             const key = new Key({ label: this.presetName(id), state: composition?.previewPreset === id ? 'active' : 'normal' });
             key.onPress(() => void engine().request('video.setPreview', { surface: surface.id, preset: id }).catch(showError));
             return { id, key };

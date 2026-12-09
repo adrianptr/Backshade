@@ -185,10 +185,10 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
         return update((video) => ({ ...video, surfaces: video.surfaces.map((item) => item.id === surface.id ? surface : item) }));
     });
 
-    // The outputs of a surface go away with it
+    // The outputs and the presets of a surface go away with it
     router.register('video.removeSurface', (params) => {
         const { id } = knownSurface(requireString(requireObject(params), 'id'));
-        return update((video) => ({ ...video, surfaces: video.surfaces.filter((item) => item.id !== id), outputs: video.outputs.filter((output) => output.surface !== id) }));
+        return update((video) => ({ ...video, surfaces: video.surfaces.filter((item) => item.id !== id), outputs: video.outputs.filter((output) => output.surface !== id), presets: video.presets.filter((preset) => preset.surface !== id) }));
     });
 
     const screenPixels = (id: string): { width: number; height: number } | null => {
@@ -348,6 +348,9 @@ export function registerVideoService(router: RequestRouter, bus: EventBus, sessi
             throw new EngineError('invalid-params', 'Invalid video preset');
         }
         return update((video) => {
+            if (!video.surfaces.some((surface) => surface.id === preset.surface)) {
+                throw new EngineError('surface-not-found', `Surface not found: ${preset.surface}`);
+            }
             const exists = video.presets.some((item) => item.id === preset.id);
             if (!exists && video.presets.length >= MAX_VIDEO_PRESETS) {
                 throw new EngineError('invalid-params', 'No more video presets');

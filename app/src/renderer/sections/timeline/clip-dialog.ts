@@ -53,7 +53,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         } else if (track.kind === 'audio') {
             options.push(...context.media.filter((item) => item.kind === 'audio').map((item) => ({ value: `audio:${item.file}`, label: item.name })));
         } else if (track.kind === 'video') {
-            options.push(...context.video.presets.map((preset) => ({ value: `preset:${preset.id}`, label: preset.name })));
+            options.push(...context.video.presets.filter((preset) => preset.surface === track.output).map((preset) => ({ value: `preset:${preset.id}`, label: preset.name })));
         }
         const source = new SelectField<string>({ label: t('timeline.source'), options, value: sourceValue(clip.source) || options[0]?.value || '' });
         // Mixer tracks: the number of the scene of the mixer of the track

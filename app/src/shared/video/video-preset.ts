@@ -12,6 +12,8 @@ export const PRESET_NAME_MAX_LENGTH = 60;
 export interface VideoPreset {
     id: string;
     name: string;
+    /** Surface the preset belongs to (decided by the human on 2026-11-29); empty in older files, given one when the project is read */
+    surface: string;
     /** From the bottom */
     layers: LayerState[];
 }
@@ -26,6 +28,7 @@ export function normalizeVideoPreset(value: unknown): VideoPreset | null {
     return {
         id: input.id,
         name: typeof input.name === 'string' ? input.name.slice(0, PRESET_NAME_MAX_LENGTH) : 'Preset',
+        surface: typeof input.surface === 'string' ? input.surface.slice(0, 100) : '',
         layers: (layers.length === 0 ? [undefined] : layers).map(normalizeLayer)
     };
 }

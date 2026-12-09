@@ -1,6 +1,7 @@
 /**
- * Presets of the video switcher: keys choose one, whose picture, name and
- * layers are edited below. Layers are dragged to move them in the stack, the
+ * Presets of the video switcher on the chosen surface: keys choose one, whose
+ * picture (in the proportions of the surface), name and layers are edited
+ * below. A preset belongs to one surface and can be copied to another. Layers are dragged to move them in the stack, the
  * top one first. The layer chosen with "Place and adjust" has handles on the
  * picture and its values below. Changes are saved at once; what is on air
  * stays as it was sent.
@@ -8,6 +9,7 @@
 
 import { Key, Label, Panel, Stack, TextField, makeSortable } from '../../../shared/framework/ts/index.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
+import type { VideoSurface } from '../../../shared/video/surface.js';
 import type { TimerState } from '../../../shared/video/show-timer.js';
 import type { GoboContext } from '../../../shared/video/text-gobo.js';
 import { MAX_VIDEO_PRESETS, normalizeVideoPreset, PRESET_NAME_MAX_LENGTH, type VideoPreset } from '../../../shared/video/video-preset.js';
@@ -34,6 +36,7 @@ export class PresetPanel extends Panel {
     private editor: Stack | null = null;
     private preview: CompositionView | null = null;
     private video: ShowVideo | null = null;
+    private surface: VideoSurface | null = null;
     private media: MediaItem[] = [];
     private inputs: VideoInput[] = [];
     private timerStates: Record<string, TimerState> = {};
@@ -52,40 +55,59 @@ export class PresetPanel extends Panel {
     constructor() {
         super({ title: t('video.presets'), classes: ['preset-panel'] });
         this.add = new Key({ label: t('video.addPreset'), icon: 'plus' });
-        this.add.onPress(() => this.create({ name: t('video.presetDefault', { number: (this.video?.presets.length ?? 0) + 1 }), layers: [{ ...EMPTY_LAYER }] }));
+        this.add.onPress(() => {
+            if (this.surface !== null) {
+                this.create({ name: t('video.presetDefault', { number: this.presets().length + 1 }), surface: this.surface.id, layers: [{ ...EMPTY_LAYER }] });
+            }
+        });
         markEdit(this.add);
         this.append(new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.keysRow, this.add] }), this.editorHolder);
         // A change still waiting is saved before leaving
         this.track(() => this.flush());
     }
 
-    show(video: ShowVideo, media: readonly MediaItem[], inputs: readonly VideoInput[], timerStates: Record<string, TimerState>, context: GoboContext): void {
+    /** Presets of the chosen surface */
+    private presets(): VideoPreset[] {
+        return this.video?.presets.filter((preset) => preset.surface === this.surface?.id) ?? [];
+    }
+
+    /** @param surface - The surface whose presets are shown, null for none */
+    show(video: ShowVideo, surface: VideoSurface | null, media: readonly MediaItem[], inputs: readonly VideoInput[], timerStates: Record<string, TimerState>, context: GoboContext): void {
+        if (surface?.id !== this.surface?.id) {
+            // Another surface has other presets
+            this.flush();
+            this.selected = null;
+            this.placing = null;
+            this.built = '';
+        }
         this.video = video;
+        this.surface = surface;
+        const presets = this.presets();
         this.media = [...media];
         this.inputs = [...inputs];
         this.timerStates = timerStates;
         this.context = context;
-        const chosen = video.presets.find((preset) => preset.id === this.selected) ?? video.presets[0] ?? null;
+        const chosen = presets.find((preset) => preset.id === this.selected) ?? presets[0] ?? null;
         this.selected = chosen?.id ?? null;
         this.keys.forEach((key) => key.destroy());
-        this.keys = video.presets.map((preset) => {
+        this.keys = presets.map((preset) => {
             const key = new Key({ label: preset.name, state: preset.id === this.selected ? 'active' : 'normal' });
             key.onPress(() => {
                 this.flush();
                 this.selected = preset.id;
                 this.placing = null;
-                this.show(video, this.media, this.inputs, this.timerStates, this.context);
+                this.show(video, this.surface, this.media, this.inputs, this.timerStates, this.context);
             });
             return key;
         });
         this.keysRow.append(...this.keys);
-        this.add.setDisabled(video.presets.length >= MAX_VIDEO_PRESETS);
+        this.add.setDisabled(surface === null || video.presets.length >= MAX_VIDEO_PRESETS);
         // While changes are on their way the engine is behind the editor
         if ((this.timer !== null || this.saving > 0) && this.draft !== null && chosen?.id === this.draft.id) {
             return;
         }
         // The change just made here keeps the editor, with the focus where it is
-        const signature = JSON.stringify([chosen, video.gobos, video.timers, this.media, this.inputs]);
+        const signature = JSON.stringify([chosen, surface, video.surfaces.length, video.gobos, video.timers, this.media, this.inputs]);
         if (signature !== this.built) {
             this.built = signature;
             this.build(chosen);
@@ -124,7 +146,7 @@ export class PresetPanel extends Panel {
         const preset = normalizeVideoPreset({ ...this.draft, ...change }) as VideoPreset;
         this.draft = preset;
         // Built from what it will be: coming back from the engine it is the same
-        this.built = JSON.stringify([preset, this.video.gobos, this.video.timers, this.media, this.inputs]);
+        this.built = JSON.stringify([preset, this.surface, this.video.surfaces.length, this.video.gobos, this.video.timers, this.media, this.inputs]);
         this.preview?.show(preset.layers, 0);
         if (this.timer !== null) {
             window.clearTimeout(this.timer);
@@ -144,6 +166,7 @@ export class PresetPanel extends Panel {
             return;
         }
         const preview = new CompositionView(['gobo-panel__preview'], isRemote());
+        preview.element.style.setProperty('--output-ratio', `${this.surface?.width ?? 16} / ${this.surface?.height ?? 9}`);
         preview.setGobos(video.gobos, this.context);
         preview.setTimers(video.timers, this.timerStates);
         preview.show(preset.layers, 0);
@@ -201,7 +224,21 @@ export class PresetPanel extends Panel {
         removeLayer.setDisabled(preset.layers.length <= 1);
         removeLayer.onPress(() => rebuild(layers().slice(0, -1)));
         const duplicate = new Key({ label: t('video.duplicatePreset') });
-        duplicate.onPress(() => this.create({ name: this.draft?.name ?? preset.name, layers: structuredClone(layers()) }));
+        duplicate.onPress(() => this.create({ name: this.draft?.name ?? preset.name, surface: preset.surface, layers: structuredClone(layers()) }));
+        // A copy on another surface keeps the layers, placed by the proportions of the picture
+        const others = video.surfaces.filter((item) => item.id !== preset.surface);
+        const copy = new Key({ label: t('video.copyPreset') });
+        copy.setDisabled(others.length === 0);
+        copy.onPress(() => void askChoice(t('video.copyPresetTitle'), t('video.copyPresetMessage', { name: preset.name }), [
+            { id: 'cancel', label: t('common.cancel') },
+            ...others.map((item) => ({ id: item.id, label: item.name }))
+        ]).then((answer) => {
+            const target = others.find((item) => item.id === answer);
+            if (target !== undefined) {
+                this.flush();
+                void engine().request('video.savePreset', { preset: { id: crypto.randomUUID(), name: this.draft?.name ?? preset.name, surface: target.id, layers: structuredClone(layers()) } }).catch(showError);
+            }
+        }));
         const remove = new Key({ label: t('common.delete'), icon: 'trash-2', armed: true });
         remove.onPress(() => void askChoice(t('video.deletePresetTitle'), t('video.deletePresetConfirm', { name: preset.name }), [
             { id: 'cancel', label: t('common.cancel') },
@@ -219,6 +256,7 @@ export class PresetPanel extends Panel {
         }));
 
         const picture = new Stack({ classes: ['preset-panel__picture'], children: [preview, handles] });
+        picture.element.style.setProperty('--output-number', String(this.surface === null ? 16 / 9 : this.surface.width / this.surface.height));
         markEdit(handles);
 
         this.editor = new Stack({
@@ -231,7 +269,7 @@ export class PresetPanel extends Panel {
                 new Stack({
                     gap: 8,
                     classes: ['gobo-panel__fields'],
-                    children: [name, list, ...(adjust === null ? [] : [adjust]), new Stack({ direction: 'row', gap: 8, wrap: true, children: [addLayer, removeLayer, duplicate, remove] })]
+                    children: [name, list, ...(adjust === null ? [] : [adjust]), new Stack({ direction: 'row', gap: 8, wrap: true, children: [addLayer, removeLayer, duplicate, copy, remove] })]
                 })
             ]
         });
