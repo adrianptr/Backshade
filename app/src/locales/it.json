@@ -1673,6 +1673,14 @@
       "leave": "Lascia",
       "associateTitle": "Segui {name}",
       "pinHint": "PIN di un operatore del client",
+      "copy": {
+        "none": "Progetto non ancora copiato",
+        "syncing": "Copia del progetto: file {done} di {total}",
+        "ready": "Copia del progetto aggiornata",
+        "failed": "Copia non riuscita: {problem}",
+        "live": "stato live ricevuto",
+        "noLive": "nessuno stato live ancora"
+      },
       "states": {
         "linked": "Collegato a {name}, dormiente",
         "connecting": "Collegamento",

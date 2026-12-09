@@ -8,6 +8,8 @@ import { app } from 'electron';
 import { createEngine } from '../../core/engine/engine';
 import { machineIdentity } from '../../core/network/machine';
 import { registerDirectionService } from '../../core/services/direction-service';
+import { collectLive } from '../../core/live/live-parts';
+import { sessionTime } from '../../core/network/clock';
 import { registerRedundancyService } from '../../core/services/redundancy-service';
 import { registerRemoteService } from '../../core/services/remote-service';
 import { startCloseGuard } from '../services/close-guard-service';
@@ -36,6 +38,7 @@ export function startEngine(): void {
     const redundancy = registerRedundancyService(router, bus, session, remoteAccess.search, () => machineIdentity().name);
     engine.live.timeline.setRemote(direction.sink);
     remoteAccess.setDirecting(direction.directing);
+    remoteAccess.redundancies.setLive(() => collectLive(engine.live, sessionTime()));
 
     // At quit the recovery copy stays only if there are unsaved changes
     app.on('before-quit', () => {

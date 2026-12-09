@@ -8,11 +8,21 @@
  * several redundancies, in the order they linked.
  */
 
+import type { LiveSnapshot } from '../live/live-snapshot.js';
 import { listContexts, type ProjectContext } from '../show/contexts.js';
 import { normalizePlace, type ClientPlace } from '../direction/direction-clients.js';
 
 /** Path of the channel on the web server of a client */
 export const REDUNDANCY_PATH = '/api/redundancy';
+
+/** Routes of the HTTP server a redundancy takes the files of the project from, with the ticket of its link */
+export const REDUNDANCY_FILES_PATH = '/api/redundancy-files/';
+export const REDUNDANCY_TICKET_HEADER = 'x-redundancy-ticket';
+
+/** What a client tells a linked redundancy besides the answers: the files changed, the live state */
+export type RedundancyNotice =
+    | { type: 'files'; ticket: string }
+    | { type: 'live'; snapshot: LiveSnapshot };
 
 /** Most redundancies a client keeps linked */
 export const MAX_REDUNDANCIES = 4;

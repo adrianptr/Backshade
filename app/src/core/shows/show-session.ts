@@ -68,6 +68,8 @@ export class ShowSession {
     /**
      * Registers a listener for the changes of the show content (patch, output).
      */
+    private readonly savedListeners: Array<() => void> = [];
+
     onContentChange(listener: ContentChangeListener): void {
         this.contentListeners.push(listener);
     }
@@ -150,7 +152,13 @@ export class ShowSession {
         showFiles.removeAutosave(show.folder);
         show.dirty = false;
         this.notify();
+        this.savedListeners.forEach((listener) => listener());
         return this.requireSummary();
+    }
+
+    /** Tells every time the show is saved */
+    onSaved(listener: () => void): void {
+        this.savedListeners.push(listener);
     }
 
     /**

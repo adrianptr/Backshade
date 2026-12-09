@@ -70,7 +70,8 @@ export class RedundancySection extends Stack {
             this.follows.append(this.row([
                 new Stack({ children: [
                     new Label({ text: target.name || target.id, weight: 'medium' }),
-                    new Label({ text: `${contextNames(target.contexts)} - ${t(`redundancy.states.${state.state}` as never, { name: target.client.name })}${reason}${latency}`, size: 'small', tone: 'secondary' })
+                    new Label({ text: `${contextNames(target.contexts)} - ${t(`redundancy.states.${state.state}` as never, { name: target.client.name })}${reason}${latency}`, size: 'small', tone: 'secondary' }),
+                    ...(state.state === 'linked' ? [new Label({ text: this.copyText(state), size: 'small', tone: state.copy.state === 'failed' ? 'accent' : 'secondary' })] : [])
                 ] }),
                 ...keys,
                 leave
@@ -96,6 +97,15 @@ export class RedundancySection extends Stack {
             rows.push(this.row([new Label({ text: t('redundancy.noneFound'), size: 'small', tone: 'secondary' })]));
         }
         rows.forEach((row) => this.available.append(row));
+    }
+
+    /** What the copy of the project and the live state are doing */
+    private copyText(state: RedundancyState): string {
+        const copy = state.copy;
+        const text = copy.state === 'syncing' ? t('redundancy.copy.syncing', { done: String(copy.done), total: String(copy.total) })
+            : copy.state === 'failed' ? t('redundancy.copy.failed', { problem: copy.problem ?? '' })
+                : copy.state === 'ready' ? t('redundancy.copy.ready') : t('redundancy.copy.none');
+        return `${text} - ${t(copy.live ? 'redundancy.copy.live' : 'redundancy.copy.noLive')}`;
     }
 
     private row(children: Array<Label | Key | Stack>): Stack {

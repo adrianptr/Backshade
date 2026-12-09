@@ -22,6 +22,8 @@ export type ClientState = 'connecting' | 'linked' | 'refused' | 'closed';
 export interface ClientHandlers {
     welcome(project: AnnouncedProject): void;
     definitions(definitions: ProjectDefinitions): void;
+    /** Any other message of the client (a redundancy gets its files and live state) */
+    other?(message: { type: string }): void;
     /** The state changed; the reason is given for a refusal */
     state(state: ClientState, reason?: RefusalReason | 'unreachable'): void;
 }
@@ -83,6 +85,12 @@ export class DirectionClient {
         socket.onclose = () => this.change(this.state === 'refused' ? 'refused' : 'closed', this.state === 'linked' ? undefined : this.reason ?? 'unreachable');
     }
 
+    /** HTTP address of the web server of the client, for a path on it */
+    url(path: string): string {
+        const address = this.address.replace(/^::ffff:/, '');
+        return `http://${address.includes(':') ? `[${address}]` : address}:${this.port}${path}`;
+    }
+
     private receive(text: string): void {
         if (text.length > MAX_MESSAGE_LENGTH) {
             this.change('closed');
@@ -113,6 +121,8 @@ export class DirectionClient {
             if (definitions !== null) {
                 this.handlers.definitions(definitions);
             }
+        } else if (typeof (message as { type?: unknown }).type === 'string') {
+            this.handlers.other?.(message as { type: string });
         }
     }
 

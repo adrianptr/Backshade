@@ -28,7 +28,7 @@ function localAddresses(): string[] {
 /**
  * Registers the service and starts the web server.
  */
-export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void; search: () => Promise<DiscoveredInstance[]>; setDirecting: (directing: () => boolean) => void } {
+export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void; search: () => Promise<DiscoveredInstance[]>; setDirecting: (directing: () => boolean) => void; redundancies: RedundancyLinks } {
     const direction = new DirectionLink(session, bus, router);
     const redundancies = new RedundancyLinks(session, bus);
     const server = new WebServer(new RemoteClients(router, bus, () => session.summary() !== null), uploads, direction, redundancies);
@@ -49,6 +49,7 @@ export function registerRemoteService(router: RequestRouter, bus: EventBus, sess
     discovery.start();
     return {
         search: () => discovery.search(),
+        redundancies,
         setDirecting: (directing) => {
             discovery.directing = directing;
         },

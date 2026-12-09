@@ -7,10 +7,15 @@
  * project, the PIN only on this computer.
  */
 
+import path from 'node:path';
 import type { AnnouncedProject, RefusalReason } from '../../shared/direction/direction';
-import { REDUNDANCY_PATH, type RedundancyTarget } from '../../shared/redundancy/redundancy';
-import type { RedundancyState } from '../../shared/redundancy/redundancy-state';
+import type { LiveSnapshot } from '../../shared/live/live-snapshot';
+import { REDUNDANCY_FILES_PATH, REDUNDANCY_PATH, REDUNDANCY_TICKET_HEADER, type RedundancyTarget } from '../../shared/redundancy/redundancy';
+import type { RedundancyCopy, RedundancyState } from '../../shared/redundancy/redundancy-state';
 import type { DiscoveredInstance } from '../../shared/remote/instance';
+import { sessionTime } from '../network/clock';
+import { copyProblem, updateCopy, type Download, type ShowManifest } from '../network/show-files-sync';
+import { environment } from '../platform/environment';
 import { DirectionClient } from '../direction/direction-client';
 import { readPin, removePin, writePin } from '../direction/direction-pins';
 import type { ShowSession } from '../shows/show-session';
@@ -31,7 +36,33 @@ const ERRORS: Record<RefusalReason | 'unreachable', [string, string]> = {
     unreachable: ['unreachable', 'The client cannot be reached']
 };
 
+/** Folder of the copy of a project of a client, in the documents of the user */
+export function copyFolderOf(projectId: string): string {
+    return path.join(environment().documentsDir, 'Sessions', projectId.replace(/[^A-Za-z0-9_-]/g, '_'));
+}
+
+/** Checks a manifest sent by a client */
+function readManifest(value: unknown): ShowManifest | null {
+    const input = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+    if (typeof input.show !== 'string' || typeof input.savedAt !== 'string' || !Array.isArray(input.files)) {
+        return null;
+    }
+    const files: ShowManifest['files'] = [];
+    for (const raw of input.files) {
+        const file = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+        if (typeof file.path === 'string' && typeof file.size === 'number' && typeof file.hash === 'string' && /^[0-9a-f]{64}$/.test(file.hash)) {
+            files.push({ path: file.path, size: file.size, hash: file.hash });
+        }
+    }
+    return { show: input.show, name: typeof input.name === 'string' ? input.name : '', savedAt: input.savedAt, files };
+}
+
 export class RedundancyManager {
+    private copy: RedundancyCopy = { state: 'none', done: 0, total: 0, live: false };
+    /** Last picture of the live state of the client, with the instant it came (session time of this computer) */
+    private latest: { snapshot: LiveSnapshot; receivedAt: number } | null = null;
+    private syncing = false;
+    private resync: string | null = null;
     private link: DirectionClient | null = null;
     private found: DiscoveredInstance[] = [];
     private timer: NodeJS.Timeout | null = null;
@@ -136,8 +167,95 @@ export class RedundancyManager {
                 }
             },
             definitions: () => undefined,
-            state: () => this.told()
+            other: (message) => this.notice(message),
+            state: (state) => {
+                if (state === 'closed' || state === 'refused') {
+                    this.latest = null;
+                    this.copy = { ...this.copy, live: false };
+                }
+                this.told();
+            }
         }, REDUNDANCY_PATH);
+    }
+
+    /** The last live state of the client, and how old it is in milliseconds on the clock of the client */
+    live(): { snapshot: LiveSnapshot; age: number } | null {
+        if (this.latest === null || this.link === null) {
+            return null;
+        }
+        return { snapshot: this.latest.snapshot, age: Math.max(0, sessionTime() - this.latest.receivedAt) };
+    }
+
+    /** What the client tells besides the answers */
+    private notice(message: { type: string }): void {
+        if (message.type === 'live') {
+            const snapshot = (message as { snapshot?: LiveSnapshot }).snapshot;
+            if (snapshot !== undefined && snapshot !== null && typeof snapshot === 'object') {
+                const first = this.latest === null;
+                this.latest = { snapshot, receivedAt: sessionTime() };
+                if (first) {
+                    this.copy = { ...this.copy, live: true };
+                    this.told();
+                }
+            }
+        } else if (message.type === 'files' && typeof (message as { ticket?: unknown }).ticket === 'string') {
+            void this.sync((message as unknown as { ticket: string }).ticket);
+        }
+    }
+
+    /** Brings the copy of the project of the client up to its last save, one update at a time */
+    private async sync(ticket: string): Promise<void> {
+        const target = this.target();
+        const link = this.link;
+        if (target === null || link === null) {
+            return;
+        }
+        if (this.syncing) {
+            this.resync = ticket;
+            return;
+        }
+        this.syncing = true;
+        const folder = copyFolderOf(target.id);
+        const headers = { [REDUNDANCY_TICKET_HEADER]: ticket };
+        try {
+            const answer = await fetch(link.url(`${REDUNDANCY_FILES_PATH}manifest`), { headers });
+            const manifest = answer.ok ? readManifest(await answer.json()) : null;
+            if (manifest === null) {
+                throw new Error(`Manifest refused (${answer.status})`);
+            }
+            const download: Download = async (name, from) => {
+                const response = await fetch(link.url(`${REDUNDANCY_FILES_PATH}file?name=${encodeURIComponent(name)}`), { headers: { ...headers, ...(from > 0 ? { range: `bytes=${from}-` } : {}) } });
+                if (!response.ok || response.body === null) {
+                    throw new Error(`File refused (${response.status}): ${name}`);
+                }
+                return { body: response.body, from: response.status === 206 ? from : 0 };
+            };
+            let told = 0;
+            // With nothing to take it only checks the index, without telling
+            await updateCopy(folder, manifest, download, (progress) => {
+                if (progress.total > 0) {
+                    this.copy = { ...this.copy, state: 'syncing', done: progress.done, total: progress.total };
+                    // Not at every piece of a large file
+                    if (Date.now() - told > 500) {
+                        told = Date.now();
+                        this.told();
+                    }
+                }
+            });
+            this.copy = { ...this.copy, state: 'ready', savedAt: manifest.savedAt, done: 0, total: 0 };
+            delete this.copy.problem;
+        } catch (error) {
+            const problem = copyProblem(error, folder, '');
+            this.copy = { ...this.copy, state: 'failed', problem: `${problem.kind}${problem.detail === '' ? '' : `: ${problem.detail}`}` };
+        } finally {
+            this.syncing = false;
+        }
+        this.told();
+        const again = this.resync;
+        this.resync = null;
+        if (again !== null) {
+            void this.sync(again);
+        }
     }
 
     /** Links to the client of an instance with the PIN of one of its operators, and follows its project */
@@ -201,6 +319,7 @@ export class RedundancyManager {
             ...(link?.state === 'linked' && link.clock.known ? { latency: Math.round(link.clock.latency * 10) / 10 } : {}),
             candidates: candidates.map((item) => ({ name: item.name, address: item.address, port: item.port })),
             available: this.found,
+            copy: this.copy,
             pinKnown: target !== null && readPin(this.ownId(), target.id) !== null
         };
     }

@@ -1673,6 +1673,14 @@
       "leave": "Leave",
       "associateTitle": "Follow {name}",
       "pinHint": "PIN of an operator of the client",
+      "copy": {
+        "none": "Project not copied yet",
+        "syncing": "Copying the project: file {done} of {total}",
+        "ready": "Copy of the project up to date",
+        "failed": "Copy failed: {problem}",
+        "live": "live state received",
+        "noLive": "no live state yet"
+      },
       "states": {
         "linked": "Linked to {name}, dormant",
         "connecting": "Linking",

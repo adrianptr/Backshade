@@ -87,6 +87,9 @@ export class WebServer {
             await this.upload(request, response, url.pathname.slice(UPLOAD_PATH.length), address);
             return;
         }
+        if (await this.redundancies.serve(request, response, url)) {
+            return;
+        }
         if (request.method !== 'GET' && request.method !== 'HEAD') {
             sendStatus(response, 405);
             return;

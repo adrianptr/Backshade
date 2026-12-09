@@ -23,6 +23,19 @@ export type RedundancyLinkState =
     /** Nobody on the network has the project open, or no client is chosen */
     | 'absent';
 
+/** The copy of the project of the client kept by the redundancy (26.2) */
+export interface RedundancyCopy {
+    /** none: nothing taken yet; syncing: files are being taken; ready: the copy is the project as last saved; failed: see problem */
+    state: 'none' | 'syncing' | 'ready' | 'failed';
+    /** Save of the client the copy comes from */
+    savedAt?: string;
+    done: number;
+    total: number;
+    problem?: string;
+    /** The live state of the client is being received */
+    live: boolean;
+}
+
 export interface RedundancyState {
     /** The client it is associated to, null for none yet */
     target: RedundancyTarget | null;
@@ -34,6 +47,7 @@ export interface RedundancyState {
     candidates: ClientPlace[];
     /** Instances of the network that can be chosen as the client */
     available: DiscoveredInstance[];
+    copy: RedundancyCopy;
     /** A PIN is kept on this computer to enter by itself */
     pinKnown: boolean;
 }
