@@ -407,10 +407,33 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 - [x] 26.2 Project, media (versioned copy) and live state kept in sync, outputs off (the copy is taken; the live state is stored and applied at the takeover, 26.3)
 - [ ] 26.3 Takeover without a break when the client stops, told to the Direction; the client coming back becomes the redundancy. Decided on 2026-12-09: no break, so the redundancy runs the copy in a second engine kept in standby. Steps:
   - [x] 26.3.1 Hardware given to an engine (not only the global one) and a standby mode: the second engine opens the copy of the project of the client, follows its live state (restored every second with its age) and drives nothing (DMX, Art-Net, mixers, sound, video windows off)
-  - [ ] 26.3.2 Detection of the silence of the client (a few seconds) and takeover: the standby engine gets the hardware and the outputs, the windows, the web server and the services of the machine move to it, the Direction finds it by the project id and links again
+  - [x] 26.3.2 Detection of the silence of the client (a few seconds) and takeover: the standby engine gets the hardware and the outputs, the windows, the web server and the services of the machine move to it, the Direction finds it by the project id and links again
   - [ ] 26.3.3 The client coming back finds the other instance already directing its project and becomes its redundancy
   - [ ] 26.3.4 Several redundancies in order: the next one takes over if the first is lost
 - [ ] 26.4 Redundancy of the Direction, which takes back the connections of the clients
+
+## Known limits (to review)
+
+Collected on 2026-12-09 from Phases 25 and 26, to be reviewed together as soon as possible (a limit that is solved is ticked and removed from here).
+
+Takeover (26.3):
+- [ ] Sounds playing on the client do not resume at the takeover (the playback of the standby engine drops the commands).
+- [ ] A client whose project is closed on purpose is also taken over: there is no goodbye message that tells the redundancy to stay dormant.
+- [ ] The silence before the takeover is about 9 seconds (7 of heartbeat of the client, 2 of wait): the heartbeat of a redundancy link could be shorter.
+- [ ] Audio devices and video windows open after the wake, not instantly.
+- [ ] The copy is the last saved version of the client plus its live state of 1 second ago: changes not saved and not in the live picture are lost.
+- [ ] The old engine of the machine is stopped before the takeover and its unsaved recovery copy is kept, but its project is not reachable until the application is restarted.
+
+Direction (25):
+- [ ] Open and close projects on the clients, fades of light clips, automation tracks of clients and buttons to send commands by hand (25.4.1).
+- [ ] The lost-link notice waits 3 seconds to ignore the temporary link of an association.
+
+Redundancy (26):
+- [ ] The client does not show its redundancies in its interface.
+- [ ] Several redundancies in order are not yet used for the takeover (26.3.4).
+
+Checks:
+- [ ] The interfaces of Phases 25 and 26 were never opened by eye: the live tests in TESTING.md are all open, and nothing was tried on two real computers.
 
 ## Phase 27 - Checks of the new structure
 

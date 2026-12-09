@@ -19,12 +19,15 @@ import { environment } from '../platform/environment';
 import { StandbyEngine } from './standby-engine';
 import { DirectionClient } from '../direction/direction-client';
 import { readPin, removePin, writePin } from '../direction/direction-pins';
+import type { EngineParts } from '../engine/engine';
 import type { ShowSession } from '../shows/show-session';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
 
 /** Time between two searches of the network */
 const SEARCH_EVERY_MS = 5000;
+/** Silence of a linked client (after its own heartbeat is missed) before the redundancy takes over */
+const TAKEOVER_MS = 2000;
 /** Time to wait for a client that was asked to link */
 const LINK_WAIT_MS = 6000;
 
@@ -63,7 +66,10 @@ export class RedundancyManager {
     /** Last picture of the live state of the client, with the instant it came (session time of this computer) */
     private latest: { snapshot: LiveSnapshot; receivedAt: number } | null = null;
     /** The copy open in a second engine, following the client */
-    readonly standby = new StandbyEngine();
+    readonly standby: StandbyEngine;
+    /** Gets the engine that takes over (still in standby: the receiver wakes it), to be put in place of the one of the machine (26.3.2) */
+    handover: ((engine: EngineParts) => void) | null = null;
+    private lostTimer: NodeJS.Timeout | null = null;
     private syncing = false;
     private resync: string | null = null;
     private link: DirectionClient | null = null;
@@ -77,6 +83,7 @@ export class RedundancyManager {
         private readonly search: () => Promise<DiscoveredInstance[]>,
         private readonly instanceName: () => string
     ) {
+        this.standby = new StandbyEngine(instanceName);
         session.onContentChange((part) => {
             if (part === 'all' || part === 'contexts') {
                 this.follow();
@@ -110,6 +117,7 @@ export class RedundancyManager {
     }
 
     stop(): void {
+        this.clearLost();
         this.standby.stop();
         this.link?.stop();
         this.link = null;
@@ -162,8 +170,9 @@ export class RedundancyManager {
     }
 
     private connect(projectId: string, address: string, port: number, name: string, pin: string): void {
+        let wasLinked = false;
         this.link?.stop();
-        this.link = new DirectionClient(address, port, { id: this.ownId(), name: this.instanceName() }, pin, {
+        const link: DirectionClient = this.link = new DirectionClient(address, port, { id: this.ownId(), name: this.instanceName() }, pin, {
             welcome: (project) => {
                 const target = this.target();
                 if (project.id === projectId && target !== null) {
@@ -173,13 +182,46 @@ export class RedundancyManager {
             definitions: () => undefined,
             other: (message) => this.notice(message),
             state: (state) => {
+                if (state === 'linked') {
+                    wasLinked = true;
+                    this.clearLost();
+                }
                 if (state === 'closed' || state === 'refused') {
                     this.latest = null;
                     this.copy = { ...this.copy, live: false };
                 }
+                if (state === 'closed' && wasLinked && link === this.link) {
+                    this.armTakeover();
+                }
                 this.told();
             }
         }, REDUNDANCY_PATH);
+    }
+
+    private clearLost(): void {
+        if (this.lostTimer !== null) {
+            clearTimeout(this.lostTimer);
+            this.lostTimer = null;
+        }
+    }
+
+    /** The client that was linked is silent: if it does not come back at once, the redundancy takes over */
+    private armTakeover(): void {
+        if (this.lostTimer !== null || this.handover === null || this.standby.parts() === null) {
+            return;
+        }
+        this.lostTimer = setTimeout(() => {
+            this.lostTimer = null;
+            if (!this.active() || this.link?.state === 'linked') {
+                return;
+            }
+            const engine = this.standby.takeOver();
+            if (engine !== null) {
+                this.stop();
+                this.handover?.(engine);
+            }
+        }, TAKEOVER_MS);
+        this.lostTimer.unref();
     }
 
     /** The last live state of the client, and how old it is in milliseconds on the clock of the client */
@@ -308,6 +350,7 @@ export class RedundancyManager {
     /** Leaves the client */
     dissociate(): void {
         const target = this.target();
+        this.clearLost();
         this.link?.stop();
         this.link = null;
         this.standby.stop();

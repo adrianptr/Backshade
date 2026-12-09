@@ -8,12 +8,14 @@
  * the client was and only has to be given the outputs (26.3.2).
  */
 
-import { NO_HARDWARE } from '../platform/hardware';
 import { createEngine, type EngineParts } from '../engine/engine';
 import { restoreLive } from '../live/live-parts';
 import type { LiveSnapshot } from '../../shared/live/live-snapshot';
 
 export class StandbyEngine {
+    /** @param machineName - Name of this computer, for the edit locks */
+    constructor(private readonly machineName: () => string) {}
+
     private engine: EngineParts | null = null;
     /** Folder of the copy the engine has open */
     private folder: string | null = null;
@@ -33,7 +35,7 @@ export class StandbyEngine {
         if (this.engine !== null && this.folder === folder && this.version === version) {
             return false;
         }
-        this.engine ??= createEngine(() => 'standby', false, { hardware: NO_HARDWARE, standby: true });
+        this.engine ??= createEngine(this.machineName, false, { standby: true });
         this.engine.session.open(folder);
         this.folder = folder;
         this.version = version;
@@ -48,6 +50,23 @@ export class StandbyEngine {
         if (this.engine !== null && this.engine.session.summary() !== null) {
             restoreLive(this.engine.live, snapshot, age);
         }
+    }
+
+    /**
+     * The client is lost: the engine is handed over to the machine, which
+     * calls its wake() once the hardware is free (the engine of the machine
+     * has to let it go first).
+     * @returns the engine, null when no copy was open
+     */
+    takeOver(): EngineParts | null {
+        const engine = this.engine;
+        if (engine === null || engine.session.summary() === null) {
+            return null;
+        }
+        this.engine = null;
+        this.folder = null;
+        this.version = null;
+        return engine;
     }
 
     /** Drops the engine, as when the redundancy leaves its client */

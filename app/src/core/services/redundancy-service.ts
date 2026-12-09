@@ -4,6 +4,7 @@
  */
 
 import type { DiscoveredInstance } from '../../shared/remote/instance';
+import type { EngineParts } from '../engine/engine';
 import type { StandbyEngine } from '../redundancy/standby-engine';
 import { RedundancyManager } from '../redundancy/redundancy-manager';
 import type { ShowSession } from '../shows/show-session';
@@ -17,7 +18,7 @@ import type { RequestRouter } from '../transport/request-router';
  * @param search - Looks for the instances on the network
  * @param instanceName - Name of this computer on the network
  */
-export function registerRedundancyService(router: RequestRouter, bus: EventBus, session: ShowSession, search: () => Promise<DiscoveredInstance[]>, instanceName: () => string): { stop: () => void; standby: StandbyEngine } {
+export function registerRedundancyService(router: RequestRouter, bus: EventBus, session: ShowSession, search: () => Promise<DiscoveredInstance[]>, instanceName: () => string): { stop: () => void; standby: StandbyEngine; onTakeover: (handover: (engine: EngineParts) => void) => void } {
     const manager = new RedundancyManager(session, bus, search, instanceName);
     router.register('redundancy.getState', () => manager.state());
     router.register('redundancy.search', async () => {
@@ -37,5 +38,11 @@ export function registerRedundancyService(router: RequestRouter, bus: EventBus, 
         manager.dissociate();
         return manager.state();
     });
-    return { stop: () => manager.stop(), standby: manager.standby };
+    return {
+        stop: () => manager.stop(),
+        standby: manager.standby,
+        onTakeover: (handover) => {
+            manager.handover = handover;
+        }
+    };
 }

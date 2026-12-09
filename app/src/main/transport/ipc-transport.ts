@@ -21,7 +21,7 @@ function isTrustedSender(event: IpcMainInvokeEvent): boolean {
 /**
  * Connects the IPC transport to the request router and to the event bus.
  */
-export function attachIpcTransport(router: RequestRouter, bus: EventBus): void {
+export function attachIpcTransport(router: RequestRouter, bus: EventBus): () => void {
     // Every page is a client of its own: what it holds is released when it closes or loads again
     const followed = new Set<number>();
     const clientOf = (contents: WebContents): string => {
@@ -57,11 +57,16 @@ export function attachIpcTransport(router: RequestRouter, bus: EventBus): void {
         return router.handle(message, { transport: 'ipc', client: clientOf(event.sender) });
     });
 
-    bus.addSink((message) => {
+    const removeSink = bus.addSink((message) => {
         for (const contents of webContents.getAllWebContents()) {
             if (!contents.isDestroyed() && appProtocol.isInternalUrl(contents.getURL())) {
                 contents.send(EVENT_CHANNEL, message);
             }
         }
     });
+
+    return () => {
+        ipcMain.removeHandler(REQUEST_CHANNEL);
+        removeSink();
+    };
 }

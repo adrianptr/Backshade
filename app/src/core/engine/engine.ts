@@ -7,7 +7,7 @@
  */
 
 import { FixtureLibrary } from '../fixtures/fixture-library';
-import { hardware, type Hardware, type Playback } from '../platform/hardware';
+import { hardware, SwitchableHardware, type Hardware, type Playback } from '../platform/hardware';
 import type { LiveParts } from '../live/live-parts';
 import { registerAppInfoService } from '../services/app-info-service';
 import { registerAttributeService } from '../services/attribute-service';
@@ -64,6 +64,8 @@ export interface EngineParts {
     uploads: Uploads;
     /** The live parts of the show, for the machines that run it too */
     live: LiveParts;
+    /** A standby engine takes over: it gets the hardware of the machine and drives the outputs (26.3.2) */
+    wake: () => void;
     /** Saves the recovery copy if needed and closes the show and the outputs */
     stop: () => void;
 }
@@ -74,7 +76,10 @@ export interface EngineParts {
  * @param followLocales - Tells the changes of the language packs (not in the threads of the shows: the main thread does)
  */
 export function createEngine(machineName: (context: RequestContext) => string, followLocales = true, options: EngineOptions = {}): EngineParts {
-    const machine = (): Hardware => options.hardware ?? hardware();
+    const standby = options.standby === true;
+    // A standby engine starts without hardware and is given the machine's at the takeover
+    const switchable = standby ? new SwitchableHardware(options.hardware) : null;
+    const machine = (): Hardware => switchable ?? options.hardware ?? hardware();
     const router = new RequestRouter();
     const bus = new EventBus();
     const session = new ShowSession((show) => bus.emit('show.changed', { show }));
@@ -86,7 +91,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     registerShowService(router, bus, session, library, operators);
     registerFixtureService(router, bus, session, library);
     registerPatchService(router, bus, session, library);
-    const output = registerOutputService(router, bus, session, library, machine, options.standby === true);
+    const output = registerOutputService(router, bus, session, library, machine, standby);
     const desk = registerConsoleService(router, bus, session, library, output.engine);
     registerAttributeService(router, bus, session, library, desk);
     const groupLevels = registerGroupService(router, bus, session, output.engine, desk);
@@ -96,7 +101,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const video = videoRuntime.engine;
     const matrices = registerMatrixService(router, bus, session, output.engine, desk);
     const mixers = registerMixerService(router, bus, session, playback);
-    if (options.standby === true) {
+    if (standby) {
         // The mixers of the project are not reached while the engine only follows
         mixers.setHardware(() => false);
     }
@@ -128,6 +133,18 @@ export function createEngine(machineName: (context: RequestContext) => string, f
         playback,
         mixers,
         uploads,
+        wake: () => {
+            if (switchable === null) {
+                return;
+            }
+            switchable.activate(hardware());
+            mixers.setHardware(() => true);
+            output.silence(false);
+            video.sync();
+            if (!followLocales) {
+                startLocaleService(bus);
+            }
+        },
         live: { output: output.engine, desk, groups: groupLevels.levels, matrices, player, cues, timeline, video, timers: videoRuntime.timers, audio },
         stop: () => {
             session.autosave();
