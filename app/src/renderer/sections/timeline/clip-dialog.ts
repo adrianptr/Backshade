@@ -33,6 +33,7 @@ function sourceValue(source: ClipSource): string {
     switch (source.kind) {
         case 'scene': return `scene:${source.id}`;
         case 'chaser': return `chaser:${source.id}`;
+        case 'efx': return `efx:${source.id}`;
         case 'audio': return `audio:${source.file}`;
         case 'item': return `item:${source.item}`;
         case 'mixer': return `mixer:${source.number}`;
@@ -56,6 +57,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             if (track.kind === 'light') {
                 options.push(...(told?.lights?.scenes ?? []).map((scene) => ({ value: `scene:${scene.id}`, label: `S${scene.slot} ${scene.name}` })));
                 options.push(...(told?.lights?.chasers ?? []).map((chaser) => ({ value: `chaser:${chaser.id}`, label: `C${chaser.slot} ${chaser.name}` })));
+                options.push(...(told?.lights?.efx ?? []).map((item) => ({ value: `efx:${item.id}`, label: `E${item.slot} ${item.name}` })));
             } else if (track.kind === 'audio') {
                 options.push(...items.map((item) => ({ value: `item:${item.id}`, label: item.name })));
             } else if (track.kind === 'video') {
@@ -64,6 +66,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         } else if (track.kind === 'light') {
             options.push(...context.memories.scenes.map((scene) => ({ value: `scene:${scene.id}`, label: `S${scene.slot} ${scene.name}` })));
             options.push(...context.memories.chasers.map((chaser) => ({ value: `chaser:${chaser.id}`, label: `C${chaser.slot} ${chaser.name}` })));
+            options.push(...context.efx.map((item) => ({ value: `efx:${item.id}`, label: `E${item.slot} ${item.name}` })));
         } else if (track.kind === 'audio') {
             options.push(...context.media.filter((item) => item.kind === 'audio').map((item) => ({ value: `audio:${item.file}`, label: item.name })));
         } else if (track.kind === 'video') {
@@ -147,7 +150,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             if (value === '') {
                 return null;
             }
-            if (kind === 'scene' || kind === 'chaser') {
+            if (kind === 'scene' || kind === 'chaser' || kind === 'efx') {
                 return { kind, id: rest };
             }
             if (kind === 'audio') {

@@ -17,6 +17,8 @@ export const TRACK_KINDS: readonly TrackKind[] = ['light', 'audio', 'video', 'au
 export type ClipSource =
     | { kind: 'scene'; id: string }
     | { kind: 'chaser'; id: string }
+    /** A movement effect (Phase 17): on from the start of the clip to its end */
+    | { kind: 'efx'; id: string }
     | { kind: 'audio'; file: string; volume: number }
     | { kind: 'preset'; preset: string }
     /** A playlist item of the project of a client (a Direction): the client plays it from its own files */
@@ -111,7 +113,7 @@ export const TRACK_HEIGHT = { default: 64, min: 32, max: 256 } as const;
 
 /** Kinds of clip accepted by each kind of track */
 export const TRACK_SOURCES: Readonly<Record<TrackKind, readonly ClipSource['kind'][]>> = {
-    light: ['scene', 'chaser'],
+    light: ['scene', 'chaser', 'efx'],
     audio: ['audio', 'item'],
     video: ['preset'],
     automation: [],
@@ -193,6 +195,7 @@ function readSource(value: unknown): ClipSource | null {
     switch (input.kind) {
         case 'scene':
         case 'chaser':
+        case 'efx':
             return typeof input.id === 'string' && input.id !== '' ? { kind: input.kind, id: input.id } : null;
         case 'audio':
             return typeof input.file === 'string' && input.file !== '' ? { kind: 'audio', file: input.file, volume: num(input.volume, 0, 1, 1) } : null;

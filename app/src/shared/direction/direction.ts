@@ -53,7 +53,8 @@ export const DIRECTED_METHODS = [
     'console.setGroupLevel',
     'mixers.recall',
     'automation.ramp',
-    'automation.stop'
+    'automation.stop',
+    'efx.setActive'
 ] as const;
 
 /** What a ramp moves on a client: what an automation track moves, or the level of a chaser */

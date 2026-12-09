@@ -136,6 +136,7 @@ export class MidiSettings extends Panel {
         switch (target.kind) {
             case 'scene': return t('midi.targets.scene', { name: this.memories.scenes.find((scene) => scene.id === target.id)?.name ?? t('grid.missing') });
             case 'chaser': return t('midi.targets.chaser', { name: this.memories.chasers.find((chaser) => chaser.id === target.id)?.name ?? t('grid.missing') });
+            case 'efx': return t('midi.targets.efx');
             case 'cue': return t(`grid.cueActions.${target.action}`);
             case 'master': return t(`grid.masters.${target.master}`);
             case 'group': return t('midi.targets.group');

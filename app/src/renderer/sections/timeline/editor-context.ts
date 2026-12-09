@@ -7,6 +7,7 @@
 import type { AudioDevice } from '../../../shared/audio/audio.js';
 import type { MemoriesSummary } from '../../../shared/console/memories.js';
 import type { FixtureGroup } from '../../../shared/patch/groups.js';
+import type { Efx } from '../../../shared/efx/efx.js';
 import type { ClipSource, Clip, AutomationTarget } from '../../../shared/timeline/timeline.js';
 import type { MediaItem } from '../../../shared/transport/engine-api.js';
 import type { ShowVideo } from '../../../shared/video/video.js';
@@ -17,6 +18,8 @@ import { t } from '../../i18n/i18n.js';
 export interface EditorContext {
     memories: MemoriesSummary;
     groups: FixtureGroup[];
+    /** Movement effects of the show */
+    efx: Efx[];
     media: MediaItem[];
     video: ShowVideo;
     devices: AudioDevice[];
@@ -32,6 +35,7 @@ export interface EditorContext {
 export const EMPTY_CONTEXT: EditorContext = {
     memories: { scenes: [], chasers: [], cues: [] },
     groups: [],
+    efx: [],
     media: [],
     video: { surfaces: [], outputs: [], presets: [], gobos: [], timers: [] },
     devices: [],
@@ -55,6 +59,8 @@ export function sourceName(source: ClipSource, context: EditorContext): string {
             ?? definitions.flatMap((item) => item.lights?.scenes ?? []).find((scene) => scene.id === source.id)?.name ?? t('grid.missing');
         case 'chaser': return context.memories.chasers.find((chaser) => chaser.id === source.id)?.name
             ?? definitions.flatMap((item) => item.lights?.chasers ?? []).find((chaser) => chaser.id === source.id)?.name ?? t('grid.missing');
+        case 'efx': return context.efx.find((item) => item.id === source.id)?.name
+            ?? definitions.flatMap((item) => item.lights?.efx ?? []).find((item) => item.id === source.id)?.name ?? t('grid.missing');
         case 'audio': return fileName(source.file);
         case 'item': return definitions.flatMap((item) => item.audio?.items ?? []).find((item) => item.id === source.item)?.name ?? t('grid.missing');
         case 'mixer': return t('mixers.sceneNumber', { number: source.number });

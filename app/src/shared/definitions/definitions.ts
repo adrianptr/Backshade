@@ -39,6 +39,12 @@ export interface ChaserDefinition {
     bpm: number;
 }
 
+export interface EfxDefinition {
+    id: string;
+    slot: number;
+    name: string;
+}
+
 export interface CueDefinition {
     id: string;
     number: number;
@@ -55,6 +61,7 @@ export interface GroupDefinition {
 export interface LightsDefinitions {
     scenes: SceneDefinition[];
     chasers: ChaserDefinition[];
+    efx: EfxDefinition[];
     cues: CueDefinition[];
     groups: GroupDefinition[];
 }
@@ -145,6 +152,7 @@ export function buildDefinitions(document: ShowDocument): ProjectDefinitions {
         result.lights = {
             scenes: document.memories.scenes.map((scene) => ({ id: scene.id, slot: scene.slot, name: scene.name, fadeIn: scene.fadeIn, fadeOut: scene.fadeOut })),
             chasers: document.memories.chasers.map((chaser) => ({ id: chaser.id, slot: chaser.slot, name: chaser.name, steps: chaser.steps.length, bpm: chaser.bpm })),
+            efx: document.efx.efx.map((item) => ({ id: item.id, slot: item.slot, name: item.name })),
             cues: document.memories.cues.map((cue) => ({ id: cue.id, number: cue.number, scene: cue.scene, note: cue.note })),
             groups: document.patch.groups.map((group) => ({ id: group.id, number: group.number, name: group.name }))
         };
@@ -197,6 +205,7 @@ export function normalizeDefinitions(value: unknown): ProjectDefinitions | null 
         result.lights = {
             scenes: known(list(lights.scenes)).map((item) => ({ id: id(item.id), slot: number(item.slot), name: text(item.name, 60), fadeIn: number(item.fadeIn), fadeOut: number(item.fadeOut) })),
             chasers: known(list(lights.chasers)).map((item) => ({ id: id(item.id), slot: number(item.slot), name: text(item.name, 60), steps: number(item.steps), bpm: number(item.bpm, 120) })),
+            efx: known(list(lights.efx)).map((item) => ({ id: id(item.id), slot: number(item.slot), name: text(item.name, 60) })),
             cues: known(list(lights.cues)).map((item) => ({ id: id(item.id), number: number(item.number), scene: id(item.scene), note: text(item.note) })),
             groups: known(list(lights.groups)).map((item) => ({ id: id(item.id), number: number(item.number), name: text(item.name, 60) }))
         };

@@ -37,6 +37,7 @@ export type WidgetLink =
     | { kind: 'none' }
     | { kind: 'scene'; id: string }
     | { kind: 'chaser'; id: string }
+    | { kind: 'efx'; id: string }
     | { kind: 'cue'; action: CueAction }
     | { kind: 'master'; master: GridMaster }
     | { kind: 'group'; id: string }
@@ -60,13 +61,13 @@ export function linkContext(kind: LinkKind): ProjectContext | null {
 
 /** Links each widget type accepts */
 export const WIDGET_LINKS: Readonly<Record<WidgetType, readonly LinkKind[]>> = {
-    key: ['scene', 'chaser', 'cue', 'group', 'channel', 'desk', 'audio', 'timer', 'none'],
+    key: ['scene', 'chaser', 'efx', 'cue', 'group', 'channel', 'desk', 'audio', 'timer', 'none'],
     fader: ['scene', 'chaser', 'master', 'group', 'channel', 'none'],
     knob: ['scene', 'chaser', 'master', 'group', 'channel', 'none'],
     colorPicker: ['group'],
     xyPad: ['group'],
     label: ['none'],
-    monitor: ['cue', 'scene', 'chaser', 'master', 'group', 'channel', 'audio', 'timer']
+    monitor: ['cue', 'scene', 'chaser', 'efx', 'master', 'group', 'channel', 'audio', 'timer']
 };
 
 /** Widget placed on a page */
@@ -121,6 +122,7 @@ export function normalizeLink(value: unknown): WidgetLink {
     switch (input.kind) {
         case 'scene':
         case 'chaser':
+        case 'efx':
         case 'group':
             return typeof input.id === 'string' && input.id !== '' ? { kind: input.kind, id: input.id } : { kind: 'none' };
         case 'cue':

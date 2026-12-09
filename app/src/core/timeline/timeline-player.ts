@@ -34,6 +34,8 @@ export interface TimelinePlayerContext {
     onState: (state: TimelineState) => void;
     /** Recalls a scene of an external mixer (mixer tracks) */
     recallMixer?: (mixer: string, number: number) => void;
+    /** Starts and stops a movement effect (EFX clips of the light tracks) */
+    setEfx?: (id: string, on: boolean) => void;
 }
 
 const TICK_MS = 25;
@@ -52,6 +54,8 @@ export class TimelinePlayer {
     private goMode = false;
     private timer: NodeJS.Timeout | null = null;
     private readonly lightClips = new Set<string>();
+    /** EFX started by the clips under the playhead: clip to EFX */
+    private readonly efxClips = new Map<string, string>();
     /** Video clip on air on each track */
     private readonly videoTracks = new Map<string, { clip: string; output: string; fadeOut: number }>();
     private readonly automation = new Map<string, number>();
@@ -362,6 +366,7 @@ export class TimelinePlayer {
             return;
         }
         const lights = new Set<string>();
+        const efx = new Map<string, string>();
         const audio = new Set<string>();
         const videoTracks = new Set<string>();
         for (const track of timeline.tracks) {
@@ -372,7 +377,14 @@ export class TimelinePlayer {
                 this.applyAutomation(track, position);
                 continue;
             }
-            const active = track.clips.filter((clip) => clipLevel(clip, position) > 0 || (clip.fadeIn === 0 && position >= clip.start && position < clip.start + clip.duration));
+            if (track.kind === 'light') {
+                for (const clip of track.clips) {
+                    if (clip.source.kind === 'efx' && position >= clip.start && position < clip.start + clip.duration) {
+                        efx.set(clip.id, clip.source.id);
+                    }
+                }
+            }
+            const active = track.clips.filter((clip) => clip.source.kind !== 'efx' && clipLevel(clip, position) > 0 || (clip.fadeIn === 0 && position >= clip.start && position < clip.start + clip.duration));
             if (track.kind === 'light') {
                 for (const clip of active) {
                     lights.add(clip.id);
@@ -409,6 +421,7 @@ export class TimelinePlayer {
         }
         this.lightClips.clear();
         lights.forEach((id) => this.lightClips.add(id));
+        this.applyEfx(efx);
         for (const id of this.context.audio.playing()) {
             if (!audio.has(id)) {
                 this.context.audio.stop(id);
@@ -421,6 +434,25 @@ export class TimelinePlayer {
                 if (![...this.videoTracks].some(([other, item]) => videoTracks.has(other) && item.output === shown.output)) {
                     this.context.video.setTimelinePreset(shown.output, null, shown.fadeOut);
                 }
+            }
+        }
+    }
+
+    /** Starts the EFX of the clips that came under the playhead and stops those whose clip is over */
+    private applyEfx(now: Map<string, string>): void {
+        for (const [clip, id] of [...this.efxClips]) {
+            if (!now.has(clip)) {
+                this.efxClips.delete(clip);
+                // Another clip may keep the same EFX on
+                if (![...now.values()].includes(id)) {
+                    this.context.setEfx?.(id, false);
+                }
+            }
+        }
+        for (const [clip, id] of now) {
+            if (!this.efxClips.has(clip)) {
+                this.efxClips.set(clip, id);
+                this.context.setEfx?.(id, true);
             }
         }
     }
@@ -452,6 +484,7 @@ export class TimelinePlayer {
             this.context.memory.setClipLevel(id, 0);
         }
         this.lightClips.clear();
+        this.applyEfx(new Map());
         this.context.audio.stopAll();
         for (const { output } of this.videoTracks.values()) {
             this.context.video.setTimelinePreset(output, null, 0);

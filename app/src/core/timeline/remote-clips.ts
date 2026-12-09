@@ -87,6 +87,10 @@ function plan(track: Track, clip: Clip): Plan | null {
     if (source.kind === 'scene' || source.kind === 'chaser') {
         return light(clip, source.kind, source.id);
     }
+    if (source.kind === 'efx') {
+        const off: DirectedCommand[] = [{ method: 'efx.setActive', params: { id: source.id, on: false } }];
+        return simple(clip, [{ method: 'efx.setActive', params: { id: source.id, on: true } }], off, off);
+    }
     if (source.kind === 'item') {
         // The item ends by itself; only a stop in the middle needs a command
         return simple(clip, [{ method: 'audio.play', params: { id: source.item } }], [], [{ method: 'audio.stop' }]);

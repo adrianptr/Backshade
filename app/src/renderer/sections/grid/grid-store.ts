@@ -12,6 +12,7 @@ import type { ShowTimer, TimerState } from '../../../shared/video/show-timer.js'
 import type { CueStackState } from '../../../shared/console/cue-stack.js';
 import type { MemoriesState, MemoriesSummary } from '../../../shared/console/memories.js';
 import type { FixtureGroup } from '../../../shared/patch/groups.js';
+import type { EfxState, ShowEfx } from '../../../shared/efx/efx.js';
 import type { OutputState } from '../../../shared/transport/engine-api.js';
 import { showError } from '../../dialogs/show-error.js';
 import { onOutputState, outputState } from '../../output/output-store.js';
@@ -23,6 +24,8 @@ export class GridStore {
     memories: MemoriesSummary = { scenes: [], chasers: [], cues: [] };
     playback: MemoriesState = { active: [], selectedChaser: null };
     cues: CueStackState = { current: null, next: null, paused: false, fade: null, follow: null };
+    efx: ShowEfx = { efx: [], shapes: [], presets: [] };
+    efxState: EfxState = { active: [] };
     groups: FixtureGroup[] = [];
     groupLevels: Record<string, number> = {};
     audio: ShowAudio | null = null;
@@ -43,6 +46,8 @@ export class GridStore {
             on('memories.stateChanged', ({ state }) => this.set(() => { this.playback = state; })),
             on('cues.stateChanged', ({ state }) => this.set(() => { this.cues = state; })),
             on('console.groupLevelsChanged', ({ levels }) => this.set(() => { this.groupLevels = levels; })),
+            on('efx.changed', () => void this.loadEfx()),
+            on('efx.stateChanged', ({ state }) => this.set(() => { this.efxState = state; })),
             on('patch.changed', () => void this.loadGroups()),
             on('audio.changed', () => void engine().request('audio.get').then((audio) => this.set(() => { this.audio = audio; })).catch(showError)),
             on('audio.stateChanged', ({ state }) => this.set(() => { this.audioPlayback = state; })),
@@ -122,6 +127,15 @@ export class GridStore {
         }
     }
 
+    private async loadEfx(): Promise<void> {
+        try {
+            const efx = await engine().request('efx.get');
+            this.set(() => { this.efx = efx; });
+        } catch (error) {
+            await showError(error);
+        }
+    }
+
     private async loadGroups(): Promise<void> {
         try {
             const groups = await engine().request('patch.getGroups');
@@ -133,7 +147,7 @@ export class GridStore {
 
     private async load(): Promise<void> {
         try {
-            const [desk, memories, playback, cues, groups, groupLevels, output, audio, audioPlayback, video, timerStates] = await Promise.all([
+            const [desk, memories, playback, cues, groups, groupLevels, output, audio, audioPlayback, video, timerStates, efx, efxState] = await Promise.all([
                 engine().request('console.getState'),
                 engine().request('memories.get'),
                 engine().request('memories.getState'),
@@ -144,9 +158,11 @@ export class GridStore {
                 engine().request('audio.get'),
                 engine().request('audio.getState'),
                 engine().request('video.get'),
-                engine().request('video.getTimers')
+                engine().request('video.getTimers'),
+                engine().request('efx.get'),
+                engine().request('efx.getState')
             ]);
-            this.set(() => Object.assign(this, { desk, memories, playback, cues, groups, groupLevels, output, audio, audioPlayback, timers: video.timers, timerStates }));
+            this.set(() => Object.assign(this, { desk, memories, playback, cues, groups, groupLevels, output, audio, audioPlayback, timers: video.timers, timerStates, efx, efxState }));
         } catch (error) {
             await showError(error);
         }

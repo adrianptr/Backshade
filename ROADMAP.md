@@ -322,8 +322,8 @@ Decided by the human on 2026-12-09: an EFX moves the fixtures it names (patched 
 
 - [x] 17.1 EFX engine (headless tested; no editor UI yet, that is 17.6) and the ready shapes: the fixtures follow a closed path in pan and tilt (16-bit where available) with size, rotation, speed (also following the shared tempo), direction, loop, bounce or one shot, the offset between fixtures, and the centre (around where the fixtures already point, or a centre of its own); circle, eight, line, square, triangle, diamond and Lissajous curves (17.2 and 17.4 with it); saved in the show; started and stopped with a fade of the size
 - [x] 17.3 Shapes of the user (closed path of points on a pan/tilt square, optionally a smooth curve) and presets of parameters, saved in the show and reused (data and engine headless tested; the drawing on the square is in the editor of 17.6)
-- [ ] 17.5 EFX as memories with their own keys (a bank of 12), started and stopped like scenes and chasers, usable in the grid, from the Direction (definitions, directed commands, clips of the light tracks) and MIDI; scenes can also start an EFX
-- [ ] 17.6 Editor with a preview of the paths of the chosen fixtures, and the 3D stage following them
+- [x] 17.5 EFX started and stopped like scenes and chasers: grid keys and monitors, MIDI keys, EFX clips on the light tracks (also the tracks of the clients of a Direction, with the EFX listed in their definitions and the directed command `efx.setActive`), scenes that start EFX, and the picture of the running show for a redundancy (headless tested). The panel with the bank of 12 keys is part of the editor (17.6)
+- [ ] 17.6 Editor (with the panel of the bank of 12 keys, from 17.5) with a preview of the paths of the chosen fixtures, and the 3D stage following them
 - [ ] 17.7 Demo project and import from other shows
 
 ## Phase 18 - Detachable sections

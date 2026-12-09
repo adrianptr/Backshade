@@ -107,9 +107,9 @@ export function createEngine(machineName: (context: RequestContext) => string, f
         // The mixers of the project are not reached while the engine only follows
         mixers.setHardware(() => false);
     }
-    const player = registerMemoryService(router, bus, session, desk, output.engine, matrices, audio, video, mixers);
+    const player = registerMemoryService(router, bus, session, desk, output.engine, matrices, audio, video, mixers, efx);
     const cues = registerCueService(router, bus, session, player);
-    const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, mixers });
+    const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, mixers, efx });
     efx.setTempoSource(() => timeline.tempo());
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timeline);
@@ -150,7 +150,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
                 startLocaleService(bus);
             }
         },
-        live: { output: output.engine, desk, groups: groupLevels.levels, matrices, player, cues, timeline, video, timers: videoRuntime.timers, audio },
+        live: { output: output.engine, desk, groups: groupLevels.levels, matrices, player, cues, timeline, efx, video, timers: videoRuntime.timers, audio },
         stop: () => {
             session.autosave();
             session.dispose();

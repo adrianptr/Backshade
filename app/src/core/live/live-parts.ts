@@ -7,6 +7,7 @@ import type { LiveSnapshot } from '../../shared/live/live-snapshot';
 import type { AudioEngine } from '../audio/audio-engine';
 import type { CueStack } from '../console/cue-stack';
 import type { GroupLevels } from '../console/group-levels';
+import type { EfxPlayer } from '../efx/efx-player';
 import type { MemoryPlayer } from '../console/memory-player';
 import type { PresetDesk } from '../console/preset-desk';
 import type { MatrixLive } from '../matrix/matrix-live';
@@ -23,6 +24,7 @@ export interface LiveParts {
     player: MemoryPlayer;
     cues: CueStack;
     timeline: TimelinePlayer;
+    efx: EfxPlayer;
     video: VideoEngine;
     timers: TimerClock;
     audio: AudioEngine;
@@ -39,6 +41,7 @@ export function collectLive(parts: LiveParts, at: number): LiveSnapshot {
         player: parts.player.snapshot(),
         cues: parts.cues.snapshot(),
         timeline: parts.timeline.snapshot(),
+        efx: parts.efx.snapshot(),
         video: parts.video.snapshot(),
         timers: parts.timers.snapshot(),
         audio: parts.audio.snapshot()
@@ -59,6 +62,7 @@ export function restoreLive(parts: LiveParts, live: LiveSnapshot, age: number): 
     parts.timeline.restore(live.timeline, age);
     parts.matrices.restore(live.matrices, age);
     parts.output.mixer.restore(live.mixer);
+    parts.efx.restore(Array.isArray(live.efx) ? live.efx : []);
     parts.player.restore(live.player, age);
     parts.cues.restore(live.cues, age);
 }

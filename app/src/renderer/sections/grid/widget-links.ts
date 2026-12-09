@@ -26,6 +26,7 @@ export function linkName(link: WidgetLink, store: GridStore): string {
     switch (link.kind) {
         case 'scene': return store.memories.scenes.find((scene) => scene.id === link.id)?.name ?? t('grid.missing');
         case 'chaser': return store.memories.chasers.find((chaser) => chaser.id === link.id)?.name ?? t('grid.missing');
+        case 'efx': return store.efx.efx.find((item) => item.id === link.id)?.name ?? t('grid.missing');
         case 'group': return store.groups.find((group) => group.id === link.id)?.name ?? t('grid.missing');
         case 'cue': return t(`grid.cueActions.${link.action}`);
         case 'master': return t(`grid.masters.${link.master}`);
@@ -93,6 +94,8 @@ export function linkActive(link: WidgetLink, store: GridStore): boolean {
         case 'scene':
         case 'chaser':
             return store.playback.active.some((item) => item.id === link.id);
+        case 'efx':
+            return store.efxState.active.some((item) => item.id === link.id);
         case 'desk':
             return link.action === 'blackout' ? store.output?.blackout === true
                 : link.action === 'fullOn' ? store.desk?.fullOn === true
@@ -125,6 +128,11 @@ export function pressLink(link: WidgetLink, store: GridStore, down: boolean): vo
         case 'chaser':
             if (down) {
                 report(engine().request('memories.setActive', { kind: link.kind, id: link.id, on: !linkActive(link, store) }));
+            }
+            break;
+        case 'efx':
+            if (down) {
+                report(engine().request('efx.setActive', { id: link.id, on: !linkActive(link, store) }));
             }
             break;
         case 'cue':
@@ -192,6 +200,8 @@ export function monitorText(link: WidgetLink, store: GridStore): string {
                 ? t('grid.monitorTempo', { bpm: chaser.bpm.toFixed(1) })
                 : t('grid.monitorStep', { bpm: chaser.bpm.toFixed(1), step: playing.step + 1, count: chaser.steps.length });
         }
+        case 'efx':
+            return linkActive(link, store) ? t('grid.on') : t('grid.off');
         case 'scene':
             return linkActive(link, store) ? formatControlValue('fader', linkLevel(link, store) ?? 0) : t('grid.off');
         case 'timer': {

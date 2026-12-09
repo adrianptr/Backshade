@@ -498,6 +498,7 @@
         "none": "Nothing",
         "scene": "Scene",
         "chaser": "Chaser",
+        "efx": "EFX",
         "cue": "Cue list",
         "master": "Master",
         "group": "Group",
@@ -509,6 +510,7 @@
       "noTargets": {
         "scene": "There are no scenes yet: record them in the Console section.",
         "chaser": "There are no chasers yet: create them in the Console section.",
+        "efx": "There are no EFX yet: create them in the Lights section.",
         "group": "There are no groups yet: create them in the Patch section.",
         "timer": "There are no timers yet: create them in the Video section."
       },
@@ -532,6 +534,7 @@
       },
       "channelName": "U{universe} {channel}",
       "missing": "Missing",
+      "on": "On",
       "off": "Off",
       "monitorCue": "{current} / next {next}",
       "monitorTempo": "{bpm} bpm",
@@ -1272,6 +1275,7 @@
       "chaserTitle": "Chaser {code}",
       "name": "Name",
       "fadeIn": "Fade in",
+      "startsEfx": "Starts these EFX",
       "fadeOut": "Fade out",
       "channelCount": "{count} channels recorded",
       "deleteSceneTitle": "Delete the scene",
@@ -1476,6 +1480,7 @@
       "targets": {
         "scene": "Scene {name}",
         "chaser": "Chaser {name}",
+        "efx": "EFX key",
         "group": "Group fader",
         "timer": "Timer command"
       },

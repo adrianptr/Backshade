@@ -67,6 +67,7 @@ export function openWidgetDialog(widget: GridWidget, isNew: boolean, page: GridP
             switch (kind) {
                 case 'scene': return store.memories.scenes.map((scene) => ({ value: scene.id, label: `S${scene.slot} ${scene.name}` }));
                 case 'chaser': return store.memories.chasers.map((chaser) => ({ value: chaser.id, label: `C${chaser.slot} ${chaser.name}` }));
+                case 'efx': return store.efx.efx.map((item) => ({ value: item.id, label: `E${item.slot} ${item.name}` }));
                 case 'group': return store.groups.map((group) => ({ value: group.id, label: `${group.number} ${group.name}` }));
                 case 'timer': return store.timers.map((timer) => ({ value: timer.id, label: timer.name }));
                 case 'cue': return CUE_ACTIONS.map((action) => ({ value: action, label: t(`grid.cueActions.${action}`) }));
@@ -79,7 +80,7 @@ export function openWidgetDialog(widget: GridWidget, isNew: boolean, page: GridP
         const currentTarget = (): string => {
             const link = widget.link;
             switch (link.kind) {
-                case 'scene': case 'chaser': case 'group': case 'timer': return link.id;
+                case 'scene': case 'chaser': case 'efx': case 'group': case 'timer': return link.id;
                 case 'cue': case 'desk': case 'audio': return link.action;
                 case 'master': return link.master;
                 default: return '';
@@ -90,11 +91,11 @@ export function openWidgetDialog(widget: GridWidget, isNew: boolean, page: GridP
             const options = targetOptions(kind);
             const keep = options.some((option) => option.value === currentTarget()) ? currentTarget() : options[0]?.value ?? '';
             target.setOptions(options, keep);
-            target.element.hidden = options.length === 0 && kind !== 'scene' && kind !== 'chaser' && kind !== 'group';
+            target.element.hidden = options.length === 0 && kind !== 'scene' && kind !== 'chaser' && kind !== 'efx' && kind !== 'group';
             channelRow.element.hidden = kind !== 'channel';
             timerAction.element.hidden = kind !== 'timer' || type !== 'key';
-            const empty = (kind === 'scene' || kind === 'chaser' || kind === 'group' || kind === 'timer') && options.length === 0;
-            hint.setText(empty ? t(`grid.noTargets.${kind as 'scene' | 'chaser' | 'group' | 'timer'}`) : '');
+            const empty = (kind === 'scene' || kind === 'chaser' || kind === 'efx' || kind === 'group' || kind === 'timer') && options.length === 0;
+            hint.setText(empty ? t(`grid.noTargets.${kind as 'scene' | 'chaser' | 'efx' | 'group' | 'timer'}`) : '');
         };
         // The select starts empty: the kind of the widget is kept here until the options exist
         let chosenKind: LinkKind = widget.link.kind;
@@ -133,7 +134,7 @@ export function openWidgetDialog(widget: GridWidget, isNew: boolean, page: GridP
             const kind = linkKind.value;
             const value = target.value;
             switch (kind) {
-                case 'scene': case 'chaser': case 'group': return value === '' ? { kind: 'none' } : { kind, id: value };
+                case 'scene': case 'chaser': case 'efx': case 'group': return value === '' ? { kind: 'none' } : { kind, id: value };
                 case 'cue': return { kind: 'cue', action: value as CueAction };
                 case 'master': return { kind: 'master', master: value as GridMaster };
                 case 'desk': return { kind: 'desk', action: value as DeskAction };

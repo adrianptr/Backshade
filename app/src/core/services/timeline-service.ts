@@ -16,6 +16,7 @@ import type { Playback } from '../platform/hardware';
 import type { ShowSession } from '../shows/show-session';
 import { Ramps } from '../timeline/ramps';
 import { TimelineAudio } from '../timeline/timeline-audio';
+import type { EfxPlayer } from '../efx/efx-player';
 import { TimelinePlayer } from '../timeline/timeline-player';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
@@ -37,6 +38,8 @@ export interface TimelineTargets {
     groupLevels: GroupLevelAccess;
     /** External mixers, recalled by the mixer tracks */
     mixers: MixerRecaller;
+    /** Movement effects, started by the EFX clips */
+    efx: Pick<EfxPlayer, 'setActive'>;
 }
 
 /**
@@ -66,6 +69,7 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
         audio,
         automation,
         onState: (state) => bus.emit('timeline.stateChanged', { state }),
+        setEfx: (id, on) => targets.efx.setActive(id, on),
         recallMixer: (mixer, number) => {
             if (session.covers('audio')) {
                 targets.mixers.recall({ mixer, number });

@@ -78,6 +78,8 @@ export interface Scene {
     video: Record<string, string>;
     /** Scene of an external mixer recalled when the scene goes on, null for none; missing in older files */
     mixer: MixerRecall | null;
+    /** Movement effects (EFX) started with the scene and stopped with it; missing in older files */
+    efx: string[];
 }
 
 /** Chaser: scenes played one after the other */
@@ -239,7 +241,8 @@ export function normalizeMemories(value: unknown): ShowMemories {
             matrices: normalizeMatrixEffects(entry.matrices),
             audio: typeof entry.audio === 'string' && entry.audio !== '' ? entry.audio : null,
             video: readVideo(entry.video),
-            mixer: normalizeRecall(entry.mixer)
+            mixer: normalizeRecall(entry.mixer),
+            efx: Array.isArray(entry.efx) ? [...new Set(entry.efx.filter((id): id is string => typeof id === 'string' && id !== ''))].slice(0, 12) : []
         });
     }
 

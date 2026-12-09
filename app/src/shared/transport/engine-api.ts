@@ -563,7 +563,7 @@ export interface EngineMethods {
      */
     'memories.recordScene': { params: { slot: number; name: string }; result: SceneSummary };
     /** Changes the name and fades of a scene (unsaved change) */
-    'memories.updateScene': { params: { id: string; name: string; fadeIn: number; fadeOut: number; mixer?: MixerRecall | null; mapping?: Record<string, string> }; result: SceneSummary };
+    'memories.updateScene': { params: { id: string; name: string; fadeIn: number; fadeOut: number; mixer?: MixerRecall | null; efx?: string[]; mapping?: Record<string, string> }; result: SceneSummary };
     /** Deletes a scene and removes it from the chaser steps (unsaved change) */
     'memories.deleteScene': { params: { id: string }; result: undefined };
     /** Creates (without id) or changes a chaser (unsaved change) */

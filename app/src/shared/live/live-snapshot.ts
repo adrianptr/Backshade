@@ -116,6 +116,8 @@ export interface LiveSnapshot {
     player: PlayerSnapshot;
     cues: CuesSnapshot;
     timeline: TimelineSnapshot;
+    /** Movement effects on */
+    efx: string[];
     video: VideoSnapshot;
     audio: AudioSnapshot | null;
     timers: Record<string, TimerState>;

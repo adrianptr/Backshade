@@ -4,7 +4,8 @@
  * from the chasers and cues that use it.
  */
 
-import { Dialog, Key, Label, NumberField, SelectField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
+import { Checkbox, Dialog, Key, Label, NumberField, SelectField, Stack, TextField, TimeField } from '../../../shared/framework/ts/index.js';
+import type { Efx } from '../../../shared/efx/efx.js';
 import { MIXER_PROFILES, type ShowMixer } from '../../../shared/mixers/mixers.js';
 import { MEMORY_NAME_MAX_LENGTH, type SceneSummary } from '../../../shared/console/memories.js';
 import { FADE_LIMITS } from '../../../shared/show/show-settings.js';
@@ -43,12 +44,12 @@ async function removeScene(scene: SceneSummary, usedBy: number): Promise<boolean
  * @param usedBy - Number of chasers and cues that use the scene
  */
 export function openSceneDialog(scene: SceneSummary, usedBy: number): void {
-    void engine().request('mixers.get')
-        .then(({ mixers }) => buildSceneDialog(scene, usedBy, showCovers('audio') ? mixers : []))
+    void Promise.all([engine().request('mixers.get'), engine().request('efx.get')])
+        .then(([{ mixers }, efx]) => buildSceneDialog(scene, usedBy, showCovers('audio') ? mixers : [], showCovers('lights') ? efx.efx : []))
         .catch(showError);
 }
 
-function buildSceneDialog(scene: SceneSummary, usedBy: number, mixers: ShowMixer[]): void {
+function buildSceneDialog(scene: SceneSummary, usedBy: number, mixers: ShowMixer[], efxList: Efx[]): void {
     const dialog = new Dialog({ title: t('memories.sceneTitle', { code: memoryCode('scene', scene.slot) }) });
     const name = new TextField({ label: t('memories.name'), value: scene.name, maxLength: MEMORY_NAME_MAX_LENGTH });
     const fadeIn = new TimeField({ label: t('memories.fadeIn'), value: scene.fadeIn, min: FADE_LIMITS.min, max: FADE_LIMITS.max, labels: timePickerLabels() });
@@ -68,11 +69,15 @@ function buildSceneDialog(scene: SceneSummary, usedBy: number, mixers: ShowMixer
     mixer.onChange(showNumber);
     showNumber();
 
+    // Movement effects started with the scene
+    const efxChecks = efxList.map((item) => ({ id: item.id, check: new Checkbox({ label: `E${item.slot} ${item.name}`, checked: scene.efx.includes(item.id) }) }));
+
     dialog.append(
         new Label({ text: t('memories.channelCount', { count: scene.channelCount }), tone: 'secondary', size: 'small' }),
         name,
         new Stack({ direction: 'row', gap: 8, wrap: true, children: [fadeIn, fadeOut] }),
-        ...(mixers.length > 0 ? [new Stack({ direction: 'row', gap: 8, wrap: true, children: [mixer, number] })] : [])
+        ...(mixers.length > 0 ? [new Stack({ direction: 'row', gap: 8, wrap: true, children: [mixer, number] })] : []),
+        ...(efxChecks.length > 0 ? [new Label({ text: t('memories.startsEfx'), tone: 'secondary', size: 'small' }), new Stack({ direction: 'row', gap: 8, wrap: true, children: efxChecks.map((item) => item.check) })] : [])
     );
 
     const apply = async (): Promise<void> => {
@@ -83,6 +88,7 @@ function buildSceneDialog(scene: SceneSummary, usedBy: number, mixers: ShowMixer
             await engine().request('memories.updateScene', {
                 id: scene.id, name: name.value.trim() || scene.name, fadeIn: fadeIn.value, fadeOut: fadeOut.value,
                 ...(showCovers('audio') ? { mixer: recall } : {}),
+                ...(showCovers('lights') && efxChecks.length > 0 ? { efx: efxChecks.filter((item) => item.check.checked).map((item) => item.id) } : {}),
             });
             dialog.close();
         } catch (error) {

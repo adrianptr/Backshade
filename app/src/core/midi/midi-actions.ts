@@ -111,6 +111,8 @@ export class MidiActions {
             case 'scene':
             case 'chaser':
                 return (await this.call('memories.getState')).active.some((item) => item.id === target.id);
+            case 'efx':
+                return (await this.call('efx.getState')).active.some((item) => item.id === target.id);
             case 'desk':
                 if (target.action === 'blackout') {
                     return (await this.call('output.getState')).blackout;
@@ -186,6 +188,12 @@ export class MidiActions {
                 if (down) {
                     const active = (await this.call('memories.getState')).active.some((item) => item.id === link.id);
                     await this.call('memories.setActive', { kind: link.kind, id: link.id, on: !active });
+                }
+                break;
+            case 'efx':
+                if (down) {
+                    const active = (await this.call('efx.getState')).active.some((item) => item.id === link.id);
+                    await this.call('efx.setActive', { id: link.id, on: !active });
                 }
                 break;
             case 'cue':

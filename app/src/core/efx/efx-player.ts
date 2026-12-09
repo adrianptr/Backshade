@@ -108,6 +108,32 @@ export class EfxPlayer {
         this.announce();
     }
 
+    /** Identifiers of the EFX on, for the picture of the running show */
+    snapshot(): string[] {
+        return this.state().active.map((item) => item.id);
+    }
+
+    /**
+     * Takes the EFX of another machine as they are: the ones on start at full size, the others stop.
+     * The path begins again from its start (the picture carries no phase).
+     */
+    restore(ids: readonly string[]): void {
+        for (const item of [...this.running]) {
+            if (!ids.includes(item.efx.id)) {
+                this.drop(item);
+            }
+        }
+        for (const id of ids) {
+            const efx = this.context.efx()?.efx.find((entry) => entry.id === id);
+            if (efx !== undefined && !this.running.some((item) => item.efx.id === id)) {
+                const began = this.now();
+                this.running.push({ efx, began, leaving: false, size: 1, sized: began, moved: this.movedBy(efx) });
+            }
+        }
+        this.follow();
+        this.announce();
+    }
+
     /** Stops every EFX at once (the show closes or changes) */
     stopAll(): void {
         [...this.running].forEach((item) => this.drop(item));

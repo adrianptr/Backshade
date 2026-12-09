@@ -33,6 +33,7 @@ import type { VideoEngine } from '../video/video-engine';
 import type { OutputEngine } from '../output/output-engine';
 import type { ShowSession } from '../shows/show-session';
 import { EngineError } from '../transport/engine-error';
+import type { EfxPlayer } from '../efx/efx-player';
 import type { EventBus } from '../transport/event-bus';
 import {
     optionalBoolean,
@@ -85,7 +86,8 @@ export function registerMemoryService(
     live: MatrixLive,
     audio: AudioEngine,
     video: VideoEngine,
-    mixers: MixerRecaller
+    mixers: MixerRecaller,
+    efx: Pick<EfxPlayer, 'setActive'>
 ): MemoryPlayer {
     const memoriesOf = (): ShowMemories | null => session.summary() === null ? null : session.memories();
     const player = new MemoryPlayer({
@@ -105,8 +107,12 @@ export function registerMemoryService(
                 if (scene.mixer !== null && session.covers('audio')) {
                     mixers.recall(scene.mixer);
                 }
+                if (session.covers('lights')) {
+                    scene.efx.forEach((id) => efx.setActive(id, true));
+                }
             },
             stop: (key, fadeOut) => {
+                session.memories().scenes.find((item) => item.id === key)?.efx.forEach((id) => efx.setActive(id, false));
                 audio.stopFromScene(key, fadeOut);
                 video.stopFromScene(key, fadeOut);
             },
@@ -172,7 +178,7 @@ export function registerMemoryService(
             : existing?.video ?? {};
         const song = session.covers('audio') ? audio.state().item : existing?.audio ?? null;
         const scene: Scene = existing === undefined
-            ? { id: randomUUID(), slot, name, fadeIn: settings.fadeInSeconds, fadeOut: settings.fadeOutSeconds, levels, matrices: live.effects(), audio: song, video: videoPrograms, mixer: null }
+            ? { id: randomUUID(), slot, name, fadeIn: settings.fadeInSeconds, fadeOut: settings.fadeOutSeconds, levels, matrices: live.effects(), audio: song, video: videoPrograms, mixer: null, efx: [] }
             : { ...existing, levels, matrices: live.effects(), audio: song, video: videoPrograms };
         update((memories) => ({ ...memories, scenes: [...memories.scenes.filter((item) => item.id !== scene.id), scene].sort((a, b) => a.slot - b.slot) }));
         return sceneSummary(scene);
@@ -186,6 +192,10 @@ export function registerMemoryService(
             scene.mixer = null;
         } else if (input.mixer !== undefined) {
             scene.mixer = normalizeRecall(input.mixer);
+        }
+        // EFX started with the scene: missing to keep them
+        if (Array.isArray(input.efx)) {
+            scene.efx = [...new Set(input.efx.filter((id): id is string => typeof id === 'string' && id !== ''))].slice(0, 12);
         }
         update((memories) => ({ ...memories, scenes: memories.scenes.map((item) => item.id === scene.id ? scene : item) }));
         return sceneSummary(scene);
