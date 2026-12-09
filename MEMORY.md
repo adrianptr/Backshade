@@ -665,7 +665,7 @@ Status: Confirmed (2026-11-23).
 
 Status: Confirmed (2026-11-23).
 
-## Dependencies (proposed)
+## Dependencies
 
 Principle: as few dependencies as possible.
 
@@ -693,7 +693,7 @@ Features built with native APIs, without extra dependencies:
 - MIDI for mixers and controllers: Chromium Web MIDI API.
 
 
-Status: Proposed.
+Status: Confirmed by the human on 2026-12-09 (all the table, including electron-builder, Astro and Tailwind CSS, to be installed in Phases 11 and 12).
 
 ## Show format
 
@@ -731,13 +731,13 @@ Single scale of multiples of 4: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64` px, plus 
 - **Use** (compact layout of 2026-11-28): 8 px around and between the regions of the window and between rows of keys; 12 px inside panels and between the groups of a section; 16 px inside dialogs; 4 px between a label and its control, between the rows of a list and inside the small widgets.
 - **Sizes** (with a mouse): keys 40 px high (large 48 px, at least 80 px wide), tabs of the sections 40 px, fields 40 px, list rows at least 40 px, compact faders 128 px. Keys and tabs keep a hit area of 48 px with an invisible border.
 
-Status: Confirmed (scale and compact layout), Proposed (use and sizes).
+Status: Confirmed (scale and compact layout; use and sizes confirmed on 2026-12-09).
 
 ### Colors
 
 Dark theme only. Neutral dark greys for surfaces, a single accent color for active states and desaturated status colors (green, amber, red) only for functional indicators. No glow. Gradients and shadows only on realistic controls (see Visual model).
 
-Status: Proposed (dark theme, no glow and realistic controls confirmed on 2026-11-22).
+Status: Confirmed (dark theme, no glow and realistic controls on 2026-11-22; the rest on 2026-12-09).
 
 ### Typography
 
@@ -745,7 +745,7 @@ Status: Proposed (dark theme, no glow and realistic controls confirmed on 2026-1
 - Two weights only: 400 and 500.
 - No uppercase text (`text-transform: uppercase` is forbidden).
 
-Status: Proposed.
+Status: Confirmed (2026-12-09).
 
 ### Icons
 
@@ -1356,3 +1356,7 @@ Status: Confirmed.
 - **EFX in the demos and in the import (17.7, 2026-12-09):** the EFX of the templates have fixed identifiers (`demo-efx-circle`, `demo-efx-eight`, `demo-efx-heart`) so the Direction demo can place the clip of `demo-efx-eight` on the light track of its client and list the three in the cached definitions. The import has the kind `efx` in the category `efx`: it needs the fixtures and groups it moves, collides on the slot (add moves it to the first free slot, replace keeps the identifier of the EFX replaced), brings the shape of the user it uses unless the show has a shape with the same identifier, and a scene imported starts only the EFX imported with it.
 - **OSC control surfaces (16.3.1, 2026-12-09, decided by the human):** mappings with learning, like MIDI, and feedback to the surface. `ShowOsc {surfaces, mappings}` in show.json under `osc` (`shared/osc/osc.ts`): a surface has a name, the UDP port it sends to on this workstation (`listenPort`, unique) and the address and port it listens on for the feedback; a mapping ties (surface, address) to the same `MidiTarget` as MIDI, in mode button or level. `OscInput` opens one dgram socket per surface and sends the feedback from the same socket; `parseOsc` reads messages and bundles (value of the first numeric argument; true/false as 1/0; no argument is a trigger); `OscEngine` runs press (value above 0 down, 0 release) and level (0..1) through `MidiActions`, and sends the state about 10 times per second only when it changes (a level moved from the surface is not sent back for 400 ms). The learn mode is the one of the MIDI layer: `MidiEngine.takePending()` hands the control chosen to the OSC mapping that receives the next message. A standby engine opens no port until it wakes. The actions run as the operator who entered on this workstation, like MIDI. No dependency.
 - **Stream Deck (16.3.2, 2026-12-09, decided by the human: our own component, no dependency, second generation family):** the playback window hosts the devices over WebHID (`renderer/playback/hid-host.ts`, with the few WebHID types written there because the TypeScript library has none); the main process grants the `hid` permission and lists only Elgato devices (vendor 0x0fd9) of the internal windows without asking (`setDevicePermissionHandler`). The protocol is pure functions in `shared/hid/stream-deck.ts` (input report 1 with the kind 0, the number of keys on two bytes then a byte per key; output report 2 with the 7 byte header 0x07, key, last, length, page, 1016 bytes of JPEG per report; feature report 3 for brightness 0x08 and reset 0x02; JPEG turned by 180 degrees), checked with simulated tests only. Models: 0x006d, 0x0080, 0x00a5 (5x3, 72 px), 0x006c, 0x008f (XL 8x4, 96 px), 0x009a (Neo 4x2, 96 px; its flip is unverified). `ShowHid {mappings}` in show.json under `hid` (device name, key from 0, target); learn shares the MIDI mode (`takePending`); `HidEngine` computes the faces about five times per second (text of the target from `targetLabel`, in English, lit when the target is on) and sends only the changes; the playback window draws them on a canvas and sends the JPEG. Two devices of the same model are told apart by the order they were found. The Elgato application must be closed: one program at a time holds the device.
+
+## Responsive layout (10.3)
+
+- Breakpoints: 1024 px (tablet) and 720 px (phone), all in `app/src/renderer/styles/shell/_responsive.scss`. Below them the top bar and the status bar scroll sideways, the status text and credit are hidden, panels flow in columns and wrap their rows; the preset strips keep a fixed column width and scroll sideways. Clickable list rows never shrink (`flex-shrink: 0`), so a scroll container scrolls instead of overlapping rows.

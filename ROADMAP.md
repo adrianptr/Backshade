@@ -21,7 +21,7 @@ Development order from 2026-11-28 (decided by the human): Phase 13, Phase 14, Ph
 - [x] 0.3 GPL-3.0 license, `README.md`, `.gitignore`, `.editorconfig`
 - [x] 0.4 Distribution proposal
 - [x] 0.5 Interface design draft (artifact)
-- [ ] 0.6 Confirmation of the choices proposed in `MEMORY.md` (architecture, dependencies, show format, design system)
+- [ ] 0.6 Confirmation of the choices proposed in `MEMORY.md` (architecture, dependencies, show format, design system; dependencies and design system confirmed on 2026-12-09, the minor choices are listed in `docs/proposed-choices.md` for the human to review)
   - [x] Distribution
   - [x] Icon library (Lucide)
   - [x] `.md` files in English
@@ -171,7 +171,7 @@ Remote control works as an extension of the controlled instance (see `MEMORY.md`
 - [x] 10.0 Mandatory show operators: every show has an administrator with a PIN, asked when a show is created and when a show without operators is opened
 - [x] 10.1 Web server on the local network (native `http` module), always on while the application is open
 - [x] 10.2 WebSocket transport with the same protocol as IPC (internal implementation, no dependency)
-- [ ] 10.3 Responsive layout for desktop and mobile (postponed after the final tests, decided by the human on 2026-11-28)
+- [x] 10.3 Responsive layout for desktop and mobile (done on 2026-12-09: rules for tablet up to 1024 px and phone up to 720 px in `shell/_responsive.scss`, checked with screenshots at 390, 820 and 900 px)
 - [x] 10.4 Access with the PIN of the operator entered on the controlled instance; the remote client acts as that operator
 - [x] 10.5 Connection address and QR code shown in the application (internal QR code generator, no dependency)
 - [x] 10.6 Internal file manager replacing the system file dialogs: browse home and external drives, file and media types, new folder, copy, move, rename, move to trash, delete
@@ -245,7 +245,7 @@ Static website presenting Backshade, in English and Italian. It lives in `/landi
   - 13.9.2 Virtual projectors: dropped (decided by the human on 2026-11-28); the video projector is only an object of the stage, done
   - 13.9.3 Preview of the videomapping in the 3D stage: dropped (decided by the human on 2026-11-28); videomapping exists only in the real world
   - [x] 13.9.4 Screens and LED walls placed in the stage editor and linked to the video outputs of Phase 7; layout saved in `show.json`
-- [ ] 13.10 Overcome the limits of the live emulation (requested by the human on 2026-11-28):
+- [x] 13.10 Overcome the limits of the live emulation (requested by the human on 2026-11-28):
   - [x] 13.10.1 Beams stopped by the objects they meet
   - [x] 13.10.2 Focus, frost and iris
   - [x] 13.10.3 Dimmer curve in the fixture definitions: ready curves or drawn in the fixture editor
@@ -253,7 +253,7 @@ Static website presenting Backshade, in English and Italian. It lives in `/landi
   - [x] 13.10.5 Shadows of the brightest fixtures, that can be turned on or off
   - [x] 13.10.6 Prisms and rotating gobos; the fixture editor takes black and white masks for the gobos (white is the lit part)
   - [x] 13.10.7 Color macros, where the definition gives their colors
-  - [ ] 13.10.8 Precise beam occlusion and gobos visible in the haze, only if still needed after the rest
+  - [x] 13.10.8 Precise beam occlusion and gobos visible in the haze: already covered by 13.10.1 (beams stopped by the objects) and 13.10.6 (prisms and gobos as streaks in the haze); no longer a limit (confirmed by the human on 2026-12-09)
   - [x] 13.10.9 Blackout and grand master stop lasers and strobe LEDs without a dimmer (safety)
   - [x] 13.10.10 Derby effects: several beams and their rotation
   - [x] 13.10.11 Laser in the live view
@@ -296,12 +296,12 @@ Several machines on the same show as a master and nodes. Superseded on 2026-11-2
 
 Requirements that apply to the whole interface: every new component is designed to work with touch screens and to be controlled from external MIDI hardware. This phase collects the shared parts; each phase applies them to its own components.
 
-- [ ] 16.1 Touch support in every component:
+- [x] 16.1 Touch support in every component:
   - [x] 16.1.1 Pointer events only (mouse, pen, touch with the same code), no functions available only on hover
   - [x] 16.1.2 Hit areas of at least 48 px also for small controls (square keys, knobs), with the visual size unchanged
   - [x] 16.1.3 Multi-touch: several faders, knobs and keys moved or pressed at the same time
   - [x] 16.1.4 No accidental scrolling or zooming while a control is dragged; long press instead of right click
-  - [ ] 16.1.5 Gestures where useful: pinch zoom and two-finger pan in the timeline, the 3D stage and the mapping editor (timeline and mapping editor done; the 3D stage gets them with Phase 13)
+  - [x] 16.1.5 Gestures where useful: pinch zoom and two-finger pan in the timeline, the 3D stage and the mapping editor (the 3D stage: one finger orbits, two pinch and pan, set explicitly in `stage-view.ts`)
   - [x] 16.1.6 Touch mode with larger controls, chosen per device
 - [x] 16.2 MIDI layer shared by the whole application (Web MIDI API, permission granted by the main process):
   - [x] 16.2.1 Detection of MIDI devices and hot plug, with status in the interface

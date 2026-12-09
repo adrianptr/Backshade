@@ -347,3 +347,7 @@ How to use it:
 ## 24. Stream Deck (16.3.2)
 
 - [ ] With a real Stream Deck (MK.2, XL or Neo) and the Elgato application closed: the device is listed in the show settings; MIDI learn, a scene, a key of the device: the key shows the name of the scene and lights when it is on; pressing it turns the scene on and off; the images are the right way up (if they are upside down or mirrored, tell me the model: the rotation of the Neo is unverified); a master or a group (momentary) works while the key is held; unplugging and plugging the device brings the faces back; the Elgato application open at the same time leaves the device unusable
+
+## 25. Responsive layout (10.3)
+
+- [ ] Open the web interface from a phone (or narrow the window below 720 px): the top bar and the section tabs scroll sideways, the Console shows the presets scrolling sideways with the masters below, memories in rows of 4 keys, cues in a column with the playback keys below; on a tablet (up to 1024 px) the status bar shows only the section tabs and the memory keys come in rows of 6; in the New project dialog the list of templates scrolls without overlapping rows

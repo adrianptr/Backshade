@@ -74,6 +74,8 @@ export class StageView extends Component<HTMLDivElement> {
         this.orbit.addEventListener('change', () => this.draw());
         // The middle button orbits; with Shift the controls pan instead
         this.orbit.zoomToCursor = true;
+        // Touch: one finger orbits, two fingers pinch to zoom and drag to pan
+        this.orbit.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
         this.setTool('select');
         let middle = 0;
         this.listen(this.renderer.domElement, 'pointerdown', (event) => {

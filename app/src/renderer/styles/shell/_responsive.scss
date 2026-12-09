@@ -1,0 +1,127 @@
+// Narrow windows (tablet and phone, for example the web interface on the local network)
+@use 'shared/framework/scss/tokens' as *;
+
+// Rows of list items inside scroll containers never shrink: they scroll instead of overlapping
+.list-item {
+    flex-shrink: 0;
+}
+
+// Except where a row shares the line with other keys
+.cue-row__item {
+    flex-shrink: 1;
+}
+
+// Tablet
+@media (max-width: 1024px) {
+    .memory-row__keys {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        row-gap: space(8);
+    }
+
+    .cue-panel__controls {
+        flex-basis: space(64) * 4;
+    }
+
+    // Status bar: the section tabs get the whole width
+    .status-bar {
+        display: block;
+        overflow-x: auto;
+
+        > :first-child,
+        > :last-child {
+            display: none;
+        }
+    }
+
+    .top-bar {
+        overflow-x: auto;
+    }
+
+    .brand-block {
+        flex-shrink: 0;
+    }
+}
+
+// Phone and narrow windows
+@media (max-width: 720px) {
+    .app-shell {
+        padding: space(4) space(4) 0;
+    }
+
+    // Top bar: the keys scroll sideways instead of squeezing the displays
+    .top-bar {
+        padding: space(4);
+        overflow-x: auto;
+
+        > .stack {
+            flex: 0 0 auto;
+            min-width: min-content;
+        }
+    }
+
+    .brand-block__names {
+        max-width: space(64) * 2;
+    }
+
+    .status-bar {
+        padding: 0;
+    }
+
+    // Console desk: the masters go below the presets, which scroll sideways
+    .console-section__desk {
+        flex-direction: column;
+    }
+
+    .preset-surface {
+        min-width: 0;
+    }
+
+    .preset-surface > .panel__body {
+        overflow-x: auto;
+    }
+
+    .preset-row__strips {
+        grid-template-columns: repeat(12, space(64));
+        flex: 0 0 auto;
+    }
+
+    .desk-controls {
+        flex: 0 0 auto;
+    }
+
+    // Panels flow in a column and their rows wrap
+    .panel__body > .stack--row {
+        flex-wrap: wrap;
+    }
+
+    .memory-row {
+        flex-wrap: wrap;
+    }
+
+    .memory-row__title {
+        flex-basis: 100%;
+        justify-content: flex-start;
+    }
+
+    .memory-row__keys {
+        flex-basis: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .cue-panel__layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cue-panel__controls {
+        flex: 0 0 auto;
+    }
+
+    .cue-row__item {
+        grid-template-columns: space(32) minmax(0, 1fr);
+
+        > :nth-child(n + 3) {
+            display: none;
+        }
+    }
+}
