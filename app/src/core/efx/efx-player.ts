@@ -15,7 +15,7 @@ import type { CustomShape, Efx, EfxState, ShowEfx } from '../../shared/efx/efx';
 import type { PatchedFixture, ShowPatch } from '../../shared/patch/patch';
 import type { DmxMixer } from '../output/dmx-mixer';
 import type { UniverseMapLookup } from '../console/preset-desk';
-import { cyclesRun, efxOffset, pathPosition } from './efx-math';
+import { cyclesRun, efxOffset, pathPosition } from '../../shared/efx/efx-math';
 
 /** Prefix of the sources of the mixer written by the EFX */
 export const EFX_SOURCE_PREFIX = 'efx:';

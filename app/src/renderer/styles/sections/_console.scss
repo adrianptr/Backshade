@@ -269,3 +269,16 @@
     height: 100%;
     background: color('accent');
 }
+
+// EFX dialog: form on the left, preview and fixtures beside it
+.efx-form {
+    flex: 1 1 space(64) * 6;
+    min-width: 0;
+}
+
+.efx-targets .panel__body {
+    gap: 0;
+    padding: space(4) 0;
+    max-height: space(64) * 5;
+    overflow-y: auto;
+}

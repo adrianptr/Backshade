@@ -96,6 +96,7 @@ export { Knob, type KnobOptions } from './controls/knob.js';
 export { Checkbox, type CheckboxOptions } from './controls/checkbox.js';
 export { trackPointerDrag } from './controls/pointer-drag.js';
 export { CurveEditor, type CurveEditorOptions, type CurveEditorPoint } from './controls/curve-editor.js';
+export { PathEditor, type PathEditorOptions, type PathEditorPoint } from './controls/path-editor.js';
 export { Fader, type FaderOptions } from './controls/fader.js';
 export { LinearSlider } from './controls/linear-slider.js';
 export { JogWheel, type JogWheelOptions } from './controls/jog-wheel.js';

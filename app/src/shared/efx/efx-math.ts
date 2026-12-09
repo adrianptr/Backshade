@@ -4,7 +4,7 @@
  * gives to one of its fixtures. Pure functions, no state.
  */
 
-import type { CustomShape, Efx, EfxLissajous } from '../../shared/efx/efx';
+import type { CustomShape, Efx, EfxLissajous } from './efx.js';
 
 type Point = readonly [number, number];
 
