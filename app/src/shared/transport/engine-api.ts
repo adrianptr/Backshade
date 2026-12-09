@@ -21,6 +21,7 @@ import type { TextGobo } from '../video/text-gobo.js';
 import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
 import type { ProjectDefinitions } from '../definitions/definitions.js';
+import type { EfxState, ShowEfx } from '../efx/efx.js';
 import type { DirectionLinkInfo, RampTarget } from '../direction/direction.js';
 import type { RedundancyLinkInfo } from '../redundancy/redundancy.js';
 import type { RedundancyState } from '../redundancy/redundancy-state.js';
@@ -705,6 +706,13 @@ export interface EngineMethods {
     /** Loads a timeline in the player, stopped at its start */
     'timeline.load': { params: { id: string }; result: TimelineState };
     /** Play, pause, play or pause, stop, move the playhead to a time in seconds, Go (play to the next stop marker) or Back (previous marker) */
+    /** Movement effects of the open show */
+    'efx.get': { params: undefined; result: ShowEfx };
+    /** Replaces the movement effects, checked by the engine */
+    'efx.set': { params: { efx: ShowEfx }; result: ShowEfx };
+    'efx.getState': { params: undefined; result: EfxState };
+    'efx.setActive': { params: { id: string; on: boolean }; result: EfxState };
+    'efx.stopAll': { params: undefined; result: EfxState };
     /** Moves a level from a value to another in some seconds; sent by a Direction to a client (25.4.1) */
     'automation.ramp': { params: { target: RampTarget; from: number; to: number; seconds: number }; result: undefined };
     'automation.stop': { params: undefined; result: undefined };
@@ -875,6 +883,8 @@ export interface EngineEvents {
     'timeline.stateChanged': { state: TimelineState };
     /** The pages of the virtual console have changed */
     'grid.changed': Record<string, never>;
+    'efx.changed': Record<string, never>;
+    'efx.stateChanged': { state: EfxState };
     'stage.changed': Record<string, never>;
     /** The intensity levels of the fixture groups have changed */
     'console.groupLevelsChanged': { levels: Record<string, number> };

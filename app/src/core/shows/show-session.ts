@@ -13,6 +13,7 @@ import type { ProjectContext } from '../../shared/show/contexts';
 import { SHOW_FOLDER_EXTENSION, type ShowDocument } from '../../shared/show/show-document';
 import type { ShowAudio } from '../../shared/audio/audio';
 import type { ShowMemories } from '../../shared/console/memories';
+import type { ShowEfx } from '../../shared/efx/efx';
 import type { ShowGrid } from '../../shared/grid/grid';
 import type { ShowTimelines } from '../../shared/timeline/timeline';
 import type { ShowVideo } from '../../shared/video/video';
@@ -47,7 +48,7 @@ export type ShowChangeListener = (show: ShowSummary | null) => void;
 export type SessionOpenResult = Omit<OpenShowResult, 'missingFixtures'>;
 
 /** Part of the show content that changed; "all" when the show is opened, closed or recovered */
-export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'direction' | 'redundancy' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
+export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'efx' | 'audio' | 'video' | 'mixers' | 'direction' | 'redundancy' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
 
 /** Function called when a part of the show content may have changed */
 export type ContentChangeListener = (part: ContentPart) => void;
@@ -513,6 +514,23 @@ export class ShowSession {
         show.dirty = true;
         this.notify();
         this.notifyContent('operators');
+    }
+
+    /** Movement effects of the open show */
+    efx(): ShowEfx {
+        return this.requireOpen().document.efx;
+    }
+
+    /** Replaces the movement effects; the change must be saved */
+    setEfx(efx: ShowEfx): void {
+        const show = this.requireOpen();
+        if (JSON.stringify(efx) === JSON.stringify(show.document.efx)) {
+            return;
+        }
+        show.document = { ...show.document, efx };
+        show.dirty = true;
+        this.notify();
+        this.notifyContent('efx');
     }
 
     /**

@@ -6,6 +6,7 @@
 
 import type { ShowAudio } from '../audio/audio.js';
 import type { ShowMemories } from '../console/memories.js';
+import type { ShowEfx } from '../efx/efx.js';
 import type { ShowGrid } from '../grid/grid.js';
 import type { ShowTimelines } from '../timeline/timeline.js';
 import type { ShowVideo } from '../video/video.js';
@@ -52,6 +53,8 @@ export interface ShowDocument {
     memories: ShowMemories;
     /** Pages of the virtual console; missing in older files, completed when reading */
     grid: ShowGrid;
+    /** Movement effects of the moving heads; missing in older files, completed when reading */
+    efx: ShowEfx;
     /** Audio player and playlist; missing in older files, completed when reading */
     audio: ShowAudio;
     /** Video outputs; missing in older files, completed when reading */

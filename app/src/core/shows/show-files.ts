@@ -8,6 +8,7 @@ import path from 'node:path';
 import { SHOW_FORMAT_VERSION, type ShowDocument } from '../../shared/show/show-document';
 import { normalizeAudio } from '../../shared/audio/audio';
 import { normalizeMemories } from '../../shared/console/memories';
+import { normalizeEfx } from '../../shared/efx/efx';
 import { normalizeGrid } from '../../shared/grid/grid';
 import { normalizeTimelines } from '../../shared/timeline/timeline';
 import { upgradeVideoPresets } from '../../shared/video/legacy-presets';
@@ -58,6 +59,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
         output: normalizeOutput(document.output),
         memories: normalizeMemories(document.memories),
         grid: normalizeGrid(document.grid),
+        efx: normalizeEfx(document.efx),
         audio: normalizeAudio(document.audio),
         video: normalizeVideo(document.video),
         mixers: normalizeMixers(document.mixers),

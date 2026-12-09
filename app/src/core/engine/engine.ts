@@ -14,6 +14,7 @@ import { registerAttributeService } from '../services/attribute-service';
 import { registerAudioService } from '../services/audio-service';
 import { registerConsoleService } from '../services/console-service';
 import { registerCueService } from '../services/cue-service';
+import { registerEfxService } from '../services/efx-service';
 import { registerFileService } from '../services/file-service';
 import { registerFixtureService } from '../services/fixture-service';
 import { registerGridService } from '../services/grid-service';
@@ -99,6 +100,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const audio = registerAudioService(router, bus, session, playback);
     const videoRuntime = registerVideoService(router, bus, session, () => audio.videoInputs(), machine);
     const video = videoRuntime.engine;
+    const efx = registerEfxService(router, bus, session, library, output.engine.mixer, (universe) => output.engine.universeMap(universe));
     const matrices = registerMatrixService(router, bus, session, output.engine, desk);
     const mixers = registerMixerService(router, bus, session, playback);
     if (standby) {
@@ -108,6 +110,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const player = registerMemoryService(router, bus, session, desk, output.engine, matrices, audio, video, mixers);
     const cues = registerCueService(router, bus, session, player);
     const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, mixers });
+    efx.setTempoSource(() => timeline.tempo());
     registerGridService(router, bus, session);
     registerMidiService(router, bus, session, playback, timeline);
     registerHardwareService(router, bus, session);

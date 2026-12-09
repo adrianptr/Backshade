@@ -331,3 +331,7 @@ How to use it:
 ## 21. Edit locks
 
 - [ ] Edit locks with two operators on the same computer and remote clients (a phone and a tablet): opening the same scene, cue, fixture, mapping, universe or mixer, the second sees who is editing it and cannot change it; the same timeline shown on both, the grid in edit mode and the 3D stage in setup are held by the first, and the second can edit as soon as the first leaves; closing the window or locking the phone frees what it held within some seconds.
+
+## 22. EFX (17.1, engine only)
+
+- [ ] With moving heads patched, start an EFX through the engine API: pan and tilt follow the chosen shape around the centre, the size grows with the fade in and shrinks with the fade out, then the fixtures return to the values of the other sources (the editor and the keys come with 17.5 and 17.6)
