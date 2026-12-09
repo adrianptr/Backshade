@@ -22,6 +22,7 @@ import type { TextGobo } from '../video/text-gobo.js';
 import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
 import type { ProjectDefinitions } from '../definitions/definitions.js';
+import type { DirectionLinkInfo } from '../direction/direction.js';
 import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
 import type { Chaser, ChaserDirection, Cue, MemoriesState, MemoriesSummary, MemoryKind, SceneSummary } from '../console/memories.js';
 import type { ChannelLabel, PresetDeskState, PresetLevels, PresetMaster, PresetMode, PresetRow } from '../console/preset-desk.js';
@@ -306,6 +307,8 @@ export interface EngineMethods {
     'definitions.export': { params: { file: string }; result: string };
     /** Reads a .bdefs file, checked, for the Direction */
     'definitions.read': { params: { file: string }; result: ProjectDefinitions };
+    /** Direction this client is linked to, null for none */
+    'direction.getLink': { params: undefined; result: DirectionLinkInfo | null };
     /** Opens the multiview window of the video surfaces (desktop only) */
     'multiview.open': { params: undefined; result: undefined };
     /** Measures an .obj before importing it */
@@ -820,6 +823,8 @@ export interface EngineEvents {
     'video.timersChanged': { states: Record<string, TimerState> };
     /** Program or preview of the video outputs have changed */
     'video.transitionChanged': { settings: SwitcherSettings };
+    /** This client was linked to a Direction, or lost it */
+    'direction.linkChanged': { direction: DirectionLinkInfo | null };
     /** The definitions may have changed (told once for a series of changes) */
     'definitions.changed': Record<string, never>;
     'video.stateChanged': { compositions: Record<string, OutputComposition> };

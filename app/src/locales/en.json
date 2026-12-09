@@ -1614,6 +1614,9 @@
       "progress": "File {number} of {count}",
       "done": "{number} of {count} files sent."
     },
+    "direction": {
+      "linked": "Directed by {name}"
+    },
     "multiview": {
       "title": "Multiview",
       "open": "Open the multiview",

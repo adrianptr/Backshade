@@ -22,6 +22,7 @@ import { BrandBlock } from './brand-block.js';
 import { FullScreenKey } from './fullscreen-key.js';
 import { MidiKey } from './midi-key.js';
 import { OperatorKey } from './operator-key.js';
+import { DirectionIndicator } from './direction-indicator.js';
 import { MultiviewKey } from './multiview-key.js';
 import { StageKey } from './stage-key.js';
 import type { SectionNavigation } from './section-navigation.js';
@@ -70,6 +71,7 @@ export class TopBar extends Panel {
                 this.tempo,
                 new BlackoutKey(),
                 new MidiKey(),
+                new DirectionIndicator(),
                 new MultiviewKey(),
                 new StageKey(),
                 new OperatorKey(),

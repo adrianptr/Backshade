@@ -5,11 +5,13 @@
  */
 
 import os from 'node:os';
+import { DirectionLink } from '../direction/direction-link';
 import { Discovery } from '../network/discovery';
 import { RemoteClients } from '../remote/remote-clients';
 import type { Uploads } from '../remote/uploads';
 import { WebServer } from '../remote/web-server';
 import { readSettings } from '../settings/app-settings';
+import type { ShowSession } from '../shows/show-session';
 import type { EventBus } from '../transport/event-bus';
 import type { RequestRouter } from '../transport/request-router';
 
@@ -24,15 +26,20 @@ function localAddresses(): string[] {
 /**
  * Registers the service and starts the web server.
  */
-export function registerRemoteService(router: RequestRouter, bus: EventBus, showOpen: () => boolean, uploads: Uploads): { stop: () => void } {
-    const server = new WebServer(new RemoteClients(router, bus, showOpen), uploads);
+export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void } {
+    const direction = new DirectionLink(session, bus);
+    const server = new WebServer(new RemoteClients(router, bus, () => session.summary() !== null), uploads, direction);
+    router.register('direction.getLink', () => direction.current());
     // The windows of the computer always use it; remote clients ask their connection
     router.register('remote.claim', () => ({ granted: true }));
     router.register('remote.getInfo', () => ({
         port: server.port,
         addresses: server.port === null ? [] : localAddresses().map((address) => `http://${address}:${server.port}`)
     }));
-    const discovery = new Discovery(() => readSettings().instanceName, () => server.port);
+    const discovery = new Discovery(() => readSettings().instanceName, () => server.port, () => {
+        const show = session.summary();
+        return show === null ? null : { id: show.id, name: show.name, contexts: [...show.contexts] };
+    });
     router.register('remote.discover', () => discovery.search());
     server.start();
     discovery.start();

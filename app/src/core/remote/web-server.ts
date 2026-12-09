@@ -14,6 +14,8 @@ import type { Duplex } from 'node:stream';
 import { handleLocaleRequest } from '../web/locale-routes';
 import { handleShowMediaRequest } from '../web/show-media-route';
 import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol';
+import { DIRECTION_PATH } from '../../shared/direction/direction';
+import type { DirectionLink } from '../direction/direction-link';
 import type { Uploads } from './uploads';
 import type { RemoteClients } from './remote-clients';
 import { sendFetchResponse, sendJson, sendStatus, sendWebFile } from './web-files';
@@ -33,7 +35,7 @@ export class WebServer {
 
     private readonly uploads: Uploads;
 
-    constructor(clients: RemoteClients, uploads: Uploads) {
+    constructor(clients: RemoteClients, uploads: Uploads, private readonly direction: DirectionLink) {
         this.clients = clients;
         this.uploads = uploads;
     }
@@ -137,6 +139,16 @@ export class WebServer {
 
     private upgrade(request: IncomingMessage, socket: Duplex): void {
         const url = new URL(request.url ?? '/', 'http://localhost');
+        // The channel of a Direction: another Backshade, never a page of a browser (which always sends an Origin)
+        if (url.pathname === DIRECTION_PATH) {
+            const link = isOwnHost(request) && request.headers.origin === undefined ? WebSocketConnection.accept(request, socket) : null;
+            if (link === null) {
+                socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+            } else {
+                this.direction.add(link, request.socket.remoteAddress ?? '');
+            }
+            return;
+        }
         if (url.pathname !== '/api/socket' || !isOwnHost(request) || !isOwnOrigin(request)) {
             socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
             return;

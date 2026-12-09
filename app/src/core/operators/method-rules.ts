@@ -191,6 +191,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'video.saveGobo': edit('video'),
     'audio.setLengths': edit('audio'),
     'definitions.get': OPERATOR,
+    'direction.getLink': OPERATOR,
     'definitions.export': OPERATOR,
     'definitions.read': OPERATOR,
     'video.deleteGobo': edit('video'),

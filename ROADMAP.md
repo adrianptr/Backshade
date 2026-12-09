@@ -394,6 +394,8 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
   - [x] 25.1.1 One format for every client, built from the project, `definitions.get` and `definitions.changed`, export to a .bdefs file of BSON and its reading (decided by the human on 2026-11-29); playlist items keep the length of their file
   - [ ] 25.1.2 Given live to the associated Direction (with 25.2)
 - [ ] 25.2 List of the clients on the network, association of the chosen ones, import of definition files; association by project id, automatic or by hand when ambiguous; indicator for definitions without a client on the network
+  - [x] 25.2.1 Client side: the announcement tells the project (id, name, contexts) and whether it is a Direction; a channel of its own on the web server that a Direction enters with the PIN of an operator and that gets the definitions live; one Direction at a time; the client shows that it is directed (decided by the human on 2026-11-29)
+  - [ ] 25.2.2 Direction side: the list of the clients, association (by hand, and by itself when the project id matches), the definition files imported, indicator for definitions without a client
 - [ ] 25.3 Timeline only here, with the tracks of the associated clients; the timelines of older shows are kept for projects with Direction
 - [ ] 25.4 Commands to the clients (open, close, start and stop their projects, scenes, cues, playlist, presets) at instants of a common network clock; a client that loses the Direction goes on
 - [ ] 25.5 One Direction per network: others refused, except its redundancy taking over
