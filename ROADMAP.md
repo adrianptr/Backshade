@@ -444,4 +444,4 @@ Checks:
 ## Phase 27 - Checks of the new structure
 
 - [ ] 27.1 Tests on several real computers: lights, audio, video, gobo and direction on separate machines, with redundancy
-- [ ] 27.2 Demo projects for each context and a demo of a whole networked show
+- [x] 27.2 Demo projects for each context and a demo of a whole networked show (templates Demo Lights, Audio, Video, Gobo, Direction and Redundancy, all keeping their identity; decided on 2026-12-09)

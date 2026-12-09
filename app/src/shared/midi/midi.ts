@@ -118,11 +118,6 @@ export interface MidiState {
     devices: MidiDevice[];
 }
 
-/** Targets that are levels (faders and knobs); the others are keys */
-export function isLevelTarget(target: MidiTarget): boolean {
-    return target.kind === 'master' || target.kind === 'group' || (target.kind === 'switcher' && target.action === 'bar');
-}
-
 /** Same message of a mapping */
 export function sameInput(a: MidiInputKey, b: MidiInputKey): boolean {
     return a.device === b.device && a.kind === b.kind && a.channel === b.channel && (a.kind === 'pitch' || a.number === b.number);

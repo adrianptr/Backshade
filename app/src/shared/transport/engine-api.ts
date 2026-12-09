@@ -117,6 +117,8 @@ export interface TemplateInfo {
     source: 'bundled' | 'user';
     /** Contexts proposed for a new project, none to leave the choice to the user */
     contexts: ProjectContext[];
+    /** A new project keeps the identifier, contexts and operator of the template (the demos of a network, 27.2) */
+    keepIdentity?: boolean;
 }
 
 /** Media of a show */
@@ -399,7 +401,7 @@ export interface EngineMethods {
     /** Open show, or null */
     'show.getCurrent': { params: undefined; result: ShowSummary | null };
     /** Creates a show from a template with its contexts and its first operator, who enters, and opens it */
-    'show.create': { params: { name: string; folder: string; templateId: string; contexts: ProjectContext[]; operator: { name: string; pin: string } }; result: OpenShowResult };
+    'show.create': { params: { name: string; folder: string; templateId: string; contexts?: ProjectContext[]; operator?: { name: string; pin: string } }; result: OpenShowResult };
     /** Changes what the open project covers (at least one available context) */
     'show.setContexts': { params: { contexts: ProjectContext[] }; result: ShowSummary };
     /** Opens the show of a folder */

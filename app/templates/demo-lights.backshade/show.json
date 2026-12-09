@@ -1,0 +1,3473 @@
+{
+  "formatVersion": 1,
+  "id": "7c1a2b3d-1111-4a11-8a11-0000000000a1",
+  "name": "Demo Lights",
+  "createdAt": "2026-12-09T09:00:00.000Z",
+  "modifiedAt": "2026-12-09T09:00:00.000Z",
+  "createdWith": "0.0.0",
+  "contexts": [
+    "lights"
+  ],
+  "settings": {
+    "description": "Network demo, lights client: fixtures and an LED wall, scenes, chasers, cues, a virtual console and the 3D stage. Work with Demo Direction on another computer. It keeps its project id and has the operator Demo with PIN 0000.",
+    "notes": "",
+    "timecodeRate": "25",
+    "fadeInSeconds": 0,
+    "fadeOutSeconds": 0
+  },
+  "patch": {
+    "fixtures": [
+      {
+        "id": "dfc19534-c235-4440-bc38-c8636693ab0a",
+        "number": 1,
+        "name": "Wash 1",
+        "definition": "chauvet/rogue-r2-wash",
+        "mode": "17 Channel",
+        "channelCount": 17,
+        "universe": 1,
+        "address": 1
+      },
+      {
+        "id": "7aa18b56-2c9c-431e-8b38-8d8e6014d7f8",
+        "number": 2,
+        "name": "Wash 2",
+        "definition": "chauvet/rogue-r2-wash",
+        "mode": "17 Channel",
+        "channelCount": 17,
+        "universe": 1,
+        "address": 18
+      },
+      {
+        "id": "00d46836-0514-4d31-8ec9-0e581b1ffebe",
+        "number": 3,
+        "name": "Wash 3",
+        "definition": "chauvet/rogue-r2-wash",
+        "mode": "17 Channel",
+        "channelCount": 17,
+        "universe": 1,
+        "address": 35
+      },
+      {
+        "id": "4e8645ef-b1df-4723-a2c8-1732a4a5fd3a",
+        "number": 4,
+        "name": "Wash 4",
+        "definition": "chauvet/rogue-r2-wash",
+        "mode": "17 Channel",
+        "channelCount": 17,
+        "universe": 1,
+        "address": 52
+      },
+      {
+        "id": "a93fb2c1-76d7-4c64-9ea7-4fe762c67ac1",
+        "number": 11,
+        "name": "Beam 1",
+        "definition": "chauvet/intimidator-beam-q60",
+        "mode": "12 Channel",
+        "channelCount": 12,
+        "universe": 1,
+        "address": 81
+      },
+      {
+        "id": "5be64e5a-771b-46a4-ab10-f275ab34be38",
+        "number": 12,
+        "name": "Beam 2",
+        "definition": "chauvet/intimidator-beam-q60",
+        "mode": "12 Channel",
+        "channelCount": 12,
+        "universe": 1,
+        "address": 93
+      },
+      {
+        "id": "13b676a2-3ab1-46da-a8ff-78938e2739ca",
+        "number": 13,
+        "name": "Beam 3",
+        "definition": "chauvet/intimidator-beam-q60",
+        "mode": "12 Channel",
+        "channelCount": 12,
+        "universe": 1,
+        "address": 105
+      },
+      {
+        "id": "621944a7-8554-4a63-b2cc-6bc5d8653bdf",
+        "number": 14,
+        "name": "Beam 4",
+        "definition": "chauvet/intimidator-beam-q60",
+        "mode": "12 Channel",
+        "channelCount": 12,
+        "universe": 1,
+        "address": 117
+      },
+      {
+        "id": "b7833945-91cd-43c1-86ea-4893009a77c6",
+        "number": 21,
+        "name": "Par 1",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 141
+      },
+      {
+        "id": "285d2058-9ea0-4ed1-8a9f-0933ff7aec5c",
+        "number": 22,
+        "name": "Par 2",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 148
+      },
+      {
+        "id": "90d6d6e7-d83a-42c9-9e66-0121d8ad6050",
+        "number": 23,
+        "name": "Par 3",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 155
+      },
+      {
+        "id": "5f54fc6f-806a-437d-9e3b-0fdcd85cdd23",
+        "number": 24,
+        "name": "Par 4",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 162
+      },
+      {
+        "id": "5c3aa8da-e483-4a56-a38c-d7a273a22e4f",
+        "number": 25,
+        "name": "Par 5",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 169
+      },
+      {
+        "id": "2dab5997-9fc8-465e-b8f5-dd2fe062db59",
+        "number": 26,
+        "name": "Par 6",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 176
+      },
+      {
+        "id": "7f304bb2-f2d5-4733-8bde-643555072a8a",
+        "number": 27,
+        "name": "Par 7",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 183
+      },
+      {
+        "id": "bd15fa3d-d84f-42a6-ac79-c6c8e0e83304",
+        "number": 28,
+        "name": "Par 8",
+        "definition": "chauvet/slimpar-pro-h-usb",
+        "mode": "7 Channel",
+        "channelCount": 7,
+        "universe": 1,
+        "address": 190
+      },
+      {
+        "id": "7f819c12-2d28-4bac-a37e-e523502bb6e9",
+        "number": 31,
+        "name": "Bar 1",
+        "definition": "chauvet/colorband-t3-usb",
+        "mode": "9 Channel",
+        "channelCount": 9,
+        "universe": 2,
+        "address": 1
+      },
+      {
+        "id": "971a0843-0a34-4caa-ac21-70e9d0820696",
+        "number": 32,
+        "name": "Bar 2",
+        "definition": "chauvet/colorband-t3-usb",
+        "mode": "9 Channel",
+        "channelCount": 9,
+        "universe": 2,
+        "address": 10
+      },
+      {
+        "id": "dc0095f8-cf4e-4527-ad2f-29c12dd7c311",
+        "number": 33,
+        "name": "Bar 3",
+        "definition": "chauvet/colorband-t3-usb",
+        "mode": "9 Channel",
+        "channelCount": 9,
+        "universe": 2,
+        "address": 19
+      },
+      {
+        "id": "c5ab4159-be6e-4cf3-af33-ee43294fa9b7",
+        "number": 34,
+        "name": "Bar 4",
+        "definition": "chauvet/colorband-t3-usb",
+        "mode": "9 Channel",
+        "channelCount": 9,
+        "universe": 2,
+        "address": 28
+      },
+      {
+        "id": "1e7ed245-9361-5658-bf71-d3a6d1fb2a18",
+        "number": 51,
+        "name": "Quad",
+        "definition": "stairville/stage-quad-led-bundle-rgb-ww",
+        "mode": "18 channels",
+        "channelCount": 18,
+        "universe": 2,
+        "address": 101
+      },
+      {
+        "id": "3d349638-480c-512c-bd12-2ab016efa2bf",
+        "number": 52,
+        "name": "BossFx",
+        "definition": "stairville/led-bossfx-1-pro-bundle",
+        "mode": "28 channels",
+        "channelCount": 28,
+        "universe": 2,
+        "address": 121
+      },
+      {
+        "id": "ab2457f9-c6c1-53b8-8261-a62053e08467",
+        "number": 61,
+        "name": "Gobo 1",
+        "definition": "generic/gobo-moving-head",
+        "mode": "12 channels",
+        "channelCount": 12,
+        "universe": 2,
+        "address": 151
+      },
+      {
+        "id": "699fcda7-b2d5-51bf-ae9d-5e6b18b58f51",
+        "number": 62,
+        "name": "Gobo 2",
+        "definition": "generic/gobo-moving-head",
+        "mode": "12 channels",
+        "channelCount": 12,
+        "universe": 2,
+        "address": 163
+      }
+    ],
+    "matrices": [
+      {
+        "number": 41,
+        "name": "LED wall",
+        "width": 32,
+        "height": 16,
+        "pixelType": "rgb",
+        "startCorner": "topLeft",
+        "direction": "rows",
+        "snake": true,
+        "universe": 3,
+        "address": 1,
+        "id": "b69837c7-b2fb-4d14-844c-f3978326a4c3"
+      }
+    ],
+    "groups": [
+      {
+        "id": "32397bb7-2d41-4f29-8073-1836b65d354c",
+        "number": 1,
+        "name": "Wash",
+        "fixtures": [
+          "dfc19534-c235-4440-bc38-c8636693ab0a",
+          "7aa18b56-2c9c-431e-8b38-8d8e6014d7f8",
+          "00d46836-0514-4d31-8ec9-0e581b1ffebe",
+          "4e8645ef-b1df-4723-a2c8-1732a4a5fd3a"
+        ]
+      },
+      {
+        "id": "e6be3996-a88a-4acf-91ad-d60c6df7cc2d",
+        "number": 2,
+        "name": "Pars",
+        "fixtures": [
+          "b7833945-91cd-43c1-86ea-4893009a77c6",
+          "285d2058-9ea0-4ed1-8a9f-0933ff7aec5c",
+          "90d6d6e7-d83a-42c9-9e66-0121d8ad6050",
+          "5f54fc6f-806a-437d-9e3b-0fdcd85cdd23",
+          "5c3aa8da-e483-4a56-a38c-d7a273a22e4f",
+          "2dab5997-9fc8-465e-b8f5-dd2fe062db59",
+          "7f304bb2-f2d5-4733-8bde-643555072a8a",
+          "bd15fa3d-d84f-42a6-ac79-c6c8e0e83304"
+        ]
+      },
+      {
+        "id": "204767e8-a5df-497f-867d-8c20f05f96ed",
+        "number": 3,
+        "name": "Beams",
+        "fixtures": [
+          "a93fb2c1-76d7-4c64-9ea7-4fe762c67ac1",
+          "5be64e5a-771b-46a4-ab10-f275ab34be38",
+          "13b676a2-3ab1-46da-a8ff-78938e2739ca",
+          "621944a7-8554-4a63-b2cc-6bc5d8653bdf"
+        ]
+      }
+    ]
+  },
+  "output": {
+    "frameRate": 40,
+    "universes": []
+  },
+  "memories": {
+    "scenes": [
+      {
+        "id": "a855ac35-269f-4d54-ad24-51ba87f5cdba",
+        "slot": 1,
+        "name": "Warm open",
+        "fadeIn": 3,
+        "fadeOut": 2,
+        "levels": [
+          {
+            "universe": 1,
+            "channels": [
+              [
+                1,
+                128
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                89
+              ],
+              [
+                4,
+                153
+              ],
+              [
+                6,
+                153
+              ],
+              [
+                8,
+                255
+              ],
+              [
+                9,
+                128
+              ],
+              [
+                10,
+                26
+              ],
+              [
+                18,
+                128
+              ],
+              [
+                19,
+                0
+              ],
+              [
+                20,
+                89
+              ],
+              [
+                21,
+                153
+              ],
+              [
+                23,
+                153
+              ],
+              [
+                25,
+                255
+              ],
+              [
+                26,
+                128
+              ],
+              [
+                27,
+                26
+              ],
+              [
+                35,
+                128
+              ],
+              [
+                36,
+                0
+              ],
+              [
+                37,
+                89
+              ],
+              [
+                38,
+                153
+              ],
+              [
+                40,
+                153
+              ],
+              [
+                42,
+                255
+              ],
+              [
+                43,
+                128
+              ],
+              [
+                44,
+                26
+              ],
+              [
+                52,
+                128
+              ],
+              [
+                53,
+                0
+              ],
+              [
+                54,
+                89
+              ],
+              [
+                55,
+                153
+              ],
+              [
+                57,
+                153
+              ],
+              [
+                59,
+                255
+              ],
+              [
+                60,
+                128
+              ],
+              [
+                61,
+                26
+              ],
+              [
+                141,
+                204
+              ],
+              [
+                142,
+                255
+              ],
+              [
+                143,
+                115
+              ],
+              [
+                144,
+                13
+              ],
+              [
+                145,
+                153
+              ],
+              [
+                148,
+                204
+              ],
+              [
+                149,
+                255
+              ],
+              [
+                150,
+                115
+              ],
+              [
+                151,
+                13
+              ],
+              [
+                152,
+                153
+              ],
+              [
+                155,
+                204
+              ],
+              [
+                156,
+                255
+              ],
+              [
+                157,
+                115
+              ],
+              [
+                158,
+                13
+              ],
+              [
+                159,
+                153
+              ],
+              [
+                162,
+                204
+              ],
+              [
+                163,
+                255
+              ],
+              [
+                164,
+                115
+              ],
+              [
+                165,
+                13
+              ],
+              [
+                166,
+                153
+              ],
+              [
+                169,
+                204
+              ],
+              [
+                170,
+                255
+              ],
+              [
+                171,
+                115
+              ],
+              [
+                172,
+                13
+              ],
+              [
+                173,
+                153
+              ],
+              [
+                176,
+                204
+              ],
+              [
+                177,
+                255
+              ],
+              [
+                178,
+                115
+              ],
+              [
+                179,
+                13
+              ],
+              [
+                180,
+                153
+              ],
+              [
+                183,
+                204
+              ],
+              [
+                184,
+                255
+              ],
+              [
+                185,
+                115
+              ],
+              [
+                186,
+                13
+              ],
+              [
+                187,
+                153
+              ],
+              [
+                190,
+                204
+              ],
+              [
+                191,
+                255
+              ],
+              [
+                192,
+                115
+              ],
+              [
+                193,
+                13
+              ],
+              [
+                194,
+                153
+              ]
+            ]
+          },
+          {
+            "universe": 2,
+            "channels": [
+              [
+                1,
+                255
+              ],
+              [
+                2,
+                102
+              ],
+              [
+                10,
+                255
+              ],
+              [
+                11,
+                102
+              ],
+              [
+                19,
+                255
+              ],
+              [
+                20,
+                102
+              ],
+              [
+                28,
+                255
+              ],
+              [
+                29,
+                102
+              ]
+            ]
+          }
+        ],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "095614dc-3ad6-4591-877a-b2a94b5614d2",
+        "slot": 2,
+        "name": "Blue wash",
+        "fadeIn": 2,
+        "fadeOut": 2,
+        "levels": [
+          {
+            "universe": 1,
+            "channels": [
+              [
+                1,
+                115
+              ],
+              [
+                2,
+                51
+              ],
+              [
+                3,
+                102
+              ],
+              [
+                4,
+                102
+              ],
+              [
+                6,
+                230
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                9,
+                77
+              ],
+              [
+                10,
+                255
+              ],
+              [
+                18,
+                115
+              ],
+              [
+                19,
+                51
+              ],
+              [
+                20,
+                102
+              ],
+              [
+                21,
+                102
+              ],
+              [
+                23,
+                230
+              ],
+              [
+                25,
+                0
+              ],
+              [
+                26,
+                77
+              ],
+              [
+                27,
+                255
+              ],
+              [
+                35,
+                115
+              ],
+              [
+                36,
+                51
+              ],
+              [
+                37,
+                102
+              ],
+              [
+                38,
+                102
+              ],
+              [
+                40,
+                230
+              ],
+              [
+                42,
+                0
+              ],
+              [
+                43,
+                77
+              ],
+              [
+                44,
+                255
+              ],
+              [
+                52,
+                115
+              ],
+              [
+                53,
+                51
+              ],
+              [
+                54,
+                102
+              ],
+              [
+                55,
+                102
+              ],
+              [
+                57,
+                230
+              ],
+              [
+                59,
+                0
+              ],
+              [
+                60,
+                77
+              ],
+              [
+                61,
+                255
+              ],
+              [
+                141,
+                255
+              ],
+              [
+                142,
+                0
+              ],
+              [
+                143,
+                51
+              ],
+              [
+                144,
+                255
+              ],
+              [
+                148,
+                255
+              ],
+              [
+                149,
+                0
+              ],
+              [
+                150,
+                51
+              ],
+              [
+                151,
+                255
+              ],
+              [
+                155,
+                255
+              ],
+              [
+                156,
+                0
+              ],
+              [
+                157,
+                51
+              ],
+              [
+                158,
+                255
+              ],
+              [
+                162,
+                255
+              ],
+              [
+                163,
+                0
+              ],
+              [
+                164,
+                51
+              ],
+              [
+                165,
+                255
+              ],
+              [
+                169,
+                255
+              ],
+              [
+                170,
+                0
+              ],
+              [
+                171,
+                51
+              ],
+              [
+                172,
+                255
+              ],
+              [
+                176,
+                255
+              ],
+              [
+                177,
+                0
+              ],
+              [
+                178,
+                51
+              ],
+              [
+                179,
+                255
+              ],
+              [
+                183,
+                255
+              ],
+              [
+                184,
+                0
+              ],
+              [
+                185,
+                51
+              ],
+              [
+                186,
+                255
+              ],
+              [
+                190,
+                255
+              ],
+              [
+                191,
+                0
+              ],
+              [
+                192,
+                51
+              ],
+              [
+                193,
+                255
+              ]
+            ]
+          },
+          {
+            "universe": 2,
+            "channels": [
+              [
+                3,
+                255
+              ],
+              [
+                12,
+                255
+              ],
+              [
+                21,
+                255
+              ],
+              [
+                30,
+                255
+              ]
+            ]
+          }
+        ],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "54e910a5-c260-4f16-8aef-8584b53b9cdb",
+        "slot": 3,
+        "name": "Chorus red",
+        "fadeIn": 2,
+        "fadeOut": 2,
+        "levels": [
+          {
+            "universe": 1,
+            "channels": [
+              [
+                1,
+                153
+              ],
+              [
+                2,
+                153
+              ],
+              [
+                3,
+                128
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                6,
+                255
+              ],
+              [
+                8,
+                255
+              ],
+              [
+                18,
+                153
+              ],
+              [
+                19,
+                153
+              ],
+              [
+                20,
+                128
+              ],
+              [
+                21,
+                0
+              ],
+              [
+                23,
+                255
+              ],
+              [
+                25,
+                255
+              ],
+              [
+                35,
+                153
+              ],
+              [
+                36,
+                153
+              ],
+              [
+                37,
+                128
+              ],
+              [
+                38,
+                0
+              ],
+              [
+                40,
+                255
+              ],
+              [
+                42,
+                255
+              ],
+              [
+                52,
+                153
+              ],
+              [
+                53,
+                153
+              ],
+              [
+                54,
+                128
+              ],
+              [
+                55,
+                0
+              ],
+              [
+                57,
+                255
+              ],
+              [
+                59,
+                255
+              ],
+              [
+                141,
+                255
+              ],
+              [
+                142,
+                255
+              ],
+              [
+                148,
+                255
+              ],
+              [
+                149,
+                255
+              ],
+              [
+                155,
+                255
+              ],
+              [
+                156,
+                255
+              ],
+              [
+                162,
+                255
+              ],
+              [
+                163,
+                255
+              ],
+              [
+                169,
+                255
+              ],
+              [
+                170,
+                255
+              ],
+              [
+                176,
+                255
+              ],
+              [
+                177,
+                255
+              ],
+              [
+                183,
+                255
+              ],
+              [
+                184,
+                255
+              ],
+              [
+                190,
+                255
+              ],
+              [
+                191,
+                255
+              ]
+            ]
+          },
+          {
+            "universe": 2,
+            "channels": [
+              [
+                1,
+                255
+              ],
+              [
+                10,
+                255
+              ],
+              [
+                19,
+                255
+              ],
+              [
+                28,
+                255
+              ],
+              [
+                151,
+                128
+              ],
+              [
+                152,
+                90
+              ],
+              [
+                153,
+                255
+              ],
+              [
+                154,
+                255
+              ],
+              [
+                157,
+                55
+              ],
+              [
+                158,
+                40
+              ],
+              [
+                159,
+                200
+              ],
+              [
+                161,
+                128
+              ],
+              [
+                163,
+                128
+              ],
+              [
+                164,
+                90
+              ],
+              [
+                165,
+                255
+              ],
+              [
+                166,
+                255
+              ],
+              [
+                169,
+                55
+              ],
+              [
+                170,
+                40
+              ],
+              [
+                171,
+                200
+              ],
+              [
+                173,
+                128
+              ]
+            ]
+          }
+        ],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "9c83de8f-f233-4a86-a010-b62b32111c0e",
+        "slot": 4,
+        "name": "Beams up",
+        "fadeIn": 2,
+        "fadeOut": 2,
+        "levels": [
+          {
+            "universe": 1,
+            "channels": [
+              [
+                81,
+                77
+              ],
+              [
+                82,
+                179
+              ],
+              [
+                85,
+                255
+              ],
+              [
+                93,
+                77
+              ],
+              [
+                94,
+                179
+              ],
+              [
+                97,
+                255
+              ],
+              [
+                105,
+                77
+              ],
+              [
+                106,
+                179
+              ],
+              [
+                109,
+                255
+              ],
+              [
+                117,
+                77
+              ],
+              [
+                118,
+                179
+              ],
+              [
+                121,
+                255
+              ],
+              [
+                141,
+                77
+              ],
+              [
+                144,
+                153
+              ],
+              [
+                148,
+                77
+              ],
+              [
+                151,
+                153
+              ],
+              [
+                155,
+                77
+              ],
+              [
+                158,
+                153
+              ],
+              [
+                162,
+                77
+              ],
+              [
+                165,
+                153
+              ],
+              [
+                169,
+                77
+              ],
+              [
+                172,
+                153
+              ],
+              [
+                176,
+                77
+              ],
+              [
+                179,
+                153
+              ],
+              [
+                183,
+                77
+              ],
+              [
+                186,
+                153
+              ],
+              [
+                190,
+                77
+              ],
+              [
+                193,
+                153
+              ]
+            ]
+          }
+        ],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "84c023fd-434b-4f29-bad2-47438f026300",
+        "slot": 5,
+        "name": "Front white",
+        "fadeIn": 2,
+        "fadeOut": 2,
+        "levels": [
+          {
+            "universe": 1,
+            "channels": [
+              [
+                141,
+                255
+              ],
+              [
+                142,
+                255
+              ],
+              [
+                143,
+                255
+              ],
+              [
+                144,
+                255
+              ],
+              [
+                146,
+                255
+              ],
+              [
+                148,
+                255
+              ],
+              [
+                149,
+                255
+              ],
+              [
+                150,
+                255
+              ],
+              [
+                151,
+                255
+              ],
+              [
+                153,
+                255
+              ],
+              [
+                155,
+                255
+              ],
+              [
+                156,
+                255
+              ],
+              [
+                157,
+                255
+              ],
+              [
+                158,
+                255
+              ],
+              [
+                160,
+                255
+              ],
+              [
+                162,
+                255
+              ],
+              [
+                163,
+                255
+              ],
+              [
+                164,
+                255
+              ],
+              [
+                165,
+                255
+              ],
+              [
+                167,
+                255
+              ],
+              [
+                169,
+                255
+              ],
+              [
+                170,
+                255
+              ],
+              [
+                171,
+                255
+              ],
+              [
+                172,
+                255
+              ],
+              [
+                174,
+                255
+              ],
+              [
+                176,
+                255
+              ],
+              [
+                177,
+                255
+              ],
+              [
+                178,
+                255
+              ],
+              [
+                179,
+                255
+              ],
+              [
+                181,
+                255
+              ],
+              [
+                183,
+                255
+              ],
+              [
+                184,
+                255
+              ],
+              [
+                185,
+                255
+              ],
+              [
+                186,
+                255
+              ],
+              [
+                188,
+                255
+              ],
+              [
+                190,
+                255
+              ],
+              [
+                191,
+                255
+              ],
+              [
+                192,
+                255
+              ],
+              [
+                193,
+                255
+              ],
+              [
+                195,
+                255
+              ]
+            ]
+          },
+          {
+            "universe": 2,
+            "channels": [
+              [
+                101,
+                255
+              ],
+              [
+                105,
+                255
+              ],
+              [
+                109,
+                255
+              ],
+              [
+                113,
+                255
+              ],
+              [
+                117,
+                255
+              ],
+              [
+                123,
+                255
+              ],
+              [
+                126,
+                255
+              ],
+              [
+                127,
+                255
+              ],
+              [
+                128,
+                255
+              ],
+              [
+                131,
+                255
+              ],
+              [
+                132,
+                255
+              ],
+              [
+                133,
+                255
+              ],
+              [
+                136,
+                255
+              ]
+            ]
+          }
+        ],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "42a7a2a1-768c-4359-a1b5-3a0101f67144",
+        "slot": 6,
+        "name": "Outro amber",
+        "fadeIn": 2,
+        "fadeOut": 2,
+        "levels": [
+          {
+            "universe": 1,
+            "channels": [
+              [
+                141,
+                102
+              ],
+              [
+                142,
+                255
+              ],
+              [
+                143,
+                77
+              ],
+              [
+                145,
+                255
+              ],
+              [
+                148,
+                102
+              ],
+              [
+                149,
+                255
+              ],
+              [
+                150,
+                77
+              ],
+              [
+                152,
+                255
+              ],
+              [
+                155,
+                102
+              ],
+              [
+                156,
+                255
+              ],
+              [
+                157,
+                77
+              ],
+              [
+                159,
+                255
+              ],
+              [
+                162,
+                102
+              ],
+              [
+                163,
+                255
+              ],
+              [
+                164,
+                77
+              ],
+              [
+                166,
+                255
+              ],
+              [
+                169,
+                102
+              ],
+              [
+                170,
+                255
+              ],
+              [
+                171,
+                77
+              ],
+              [
+                173,
+                255
+              ],
+              [
+                176,
+                102
+              ],
+              [
+                177,
+                255
+              ],
+              [
+                178,
+                77
+              ],
+              [
+                180,
+                255
+              ],
+              [
+                183,
+                102
+              ],
+              [
+                184,
+                255
+              ],
+              [
+                185,
+                77
+              ],
+              [
+                187,
+                255
+              ],
+              [
+                190,
+                102
+              ],
+              [
+                191,
+                255
+              ],
+              [
+                192,
+                77
+              ],
+              [
+                194,
+                255
+              ]
+            ]
+          },
+          {
+            "universe": 2,
+            "channels": [
+              [
+                1,
+                204
+              ],
+              [
+                2,
+                51
+              ],
+              [
+                10,
+                204
+              ],
+              [
+                11,
+                51
+              ],
+              [
+                19,
+                204
+              ],
+              [
+                20,
+                51
+              ],
+              [
+                28,
+                204
+              ],
+              [
+                29,
+                51
+              ]
+            ]
+          }
+        ],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "fa07b106-7f2e-4314-9cfd-78aac7013169",
+        "slot": 7,
+        "name": "LED plasma",
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "levels": [],
+        "matrices": {
+          "b69837c7-b2fb-4d14-844c-f3978326a4c3": {
+            "kind": "plasma",
+            "colors": [
+              "#ff2a6d",
+              "#05d9e8",
+              "#f5b700"
+            ],
+            "speed": 0.4,
+            "direction": "right",
+            "angle": 0,
+            "size": 0.5,
+            "text": "",
+            "font": "sans-serif",
+            "mask": null,
+            "media": "",
+            "fit": "fill",
+            "image": null
+          }
+        },
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "000c743d-05d0-423e-9aa0-b32f91ed9d09",
+        "slot": 8,
+        "name": "Doors countdown",
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "levels": [],
+        "matrices": {},
+        "audio": null,
+        "video": {},
+        "mixer": null
+      },
+      {
+        "id": "demo-scene-video-wall",
+        "slot": 9,
+        "name": "Video wall",
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "levels": [],
+        "matrices": {
+          "b69837c7-b2fb-4d14-844c-f3978326a4c3": {
+            "kind": "video",
+            "colors": [],
+            "speed": 0.4,
+            "direction": "right",
+            "angle": 0,
+            "size": 0.5,
+            "text": "",
+            "font": "sans-serif",
+            "mask": null,
+            "media": "",
+            "fit": "fill",
+            "image": null,
+            "video": {
+              "output": "demo-output-feed",
+              "layer": null,
+              "area": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          }
+        },
+        "audio": null,
+        "video": {},
+        "mixer": null
+      }
+    ],
+    "chasers": [
+      {
+        "id": "3af3c74d-afbc-4cb7-b4cd-0e7270579a9f",
+        "slot": 1,
+        "name": "Color loop",
+        "steps": [
+          "095614dc-3ad6-4591-877a-b2a94b5614d2",
+          "54e910a5-c260-4f16-8aef-8584b53b9cdb",
+          "a855ac35-269f-4d54-ad24-51ba87f5cdba"
+        ],
+        "bpm": 128,
+        "fade": 0.3,
+        "direction": "loop",
+        "followTempo": true
+      },
+      {
+        "id": "2f94916d-df33-4c37-9930-00a08bc184d1",
+        "slot": 2,
+        "name": "Bounce",
+        "steps": [
+          "a855ac35-269f-4d54-ad24-51ba87f5cdba",
+          "095614dc-3ad6-4591-877a-b2a94b5614d2",
+          "54e910a5-c260-4f16-8aef-8584b53b9cdb"
+        ],
+        "bpm": 96,
+        "fade": 0.5,
+        "direction": "bounce",
+        "followTempo": false
+      },
+      {
+        "id": "2654b8a2-6255-43f3-9ebb-b99f8e4c56c8",
+        "slot": 3,
+        "name": "Strobe hits",
+        "steps": [
+          "84c023fd-434b-4f29-bad2-47438f026300",
+          "42a7a2a1-768c-4359-a1b5-3a0101f67144"
+        ],
+        "bpm": 240,
+        "fade": 0,
+        "direction": "random",
+        "followTempo": false
+      }
+    ],
+    "cues": [
+      {
+        "id": "affea2bd-1fa4-48b0-9c01-699876b99e29",
+        "number": 1,
+        "scene": "a855ac35-269f-4d54-ad24-51ba87f5cdba",
+        "note": "Doors open",
+        "fadeIn": null,
+        "fadeOut": null,
+        "follow": 5
+      },
+      {
+        "id": "e0e454ac-a5f2-40da-8298-6b59124ed4e1",
+        "number": 2,
+        "scene": "095614dc-3ad6-4591-877a-b2a94b5614d2",
+        "note": "Verse 1",
+        "fadeIn": null,
+        "fadeOut": null,
+        "follow": null
+      },
+      {
+        "id": "6e40e480-6534-4aa3-82fa-bbde7182e7a7",
+        "number": 3,
+        "scene": "54e910a5-c260-4f16-8aef-8584b53b9cdb",
+        "note": "Chorus",
+        "fadeIn": null,
+        "fadeOut": null,
+        "follow": null
+      },
+      {
+        "id": "63d59a72-3932-4518-9c6f-ccc95a3fc7a9",
+        "number": 4,
+        "scene": "9c83de8f-f233-4a86-a010-b62b32111c0e",
+        "note": "Bridge",
+        "fadeIn": null,
+        "fadeOut": null,
+        "follow": null
+      },
+      {
+        "id": "90abbaf2-e45f-4d88-a0db-6cca6275a245",
+        "number": 5,
+        "scene": "42a7a2a1-768c-4359-a1b5-3a0101f67144",
+        "note": "Final song",
+        "fadeIn": null,
+        "fadeOut": null,
+        "follow": null
+      }
+    ]
+  },
+  "grid": {
+    "pages": [
+      {
+        "id": "p1",
+        "name": "Show",
+        "columns": 12,
+        "rows": 6,
+        "widgets": [
+          {
+            "id": "w0",
+            "type": "fader",
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 4,
+            "label": "",
+            "link": {
+              "kind": "group",
+              "id": "32397bb7-2d41-4f29-8073-1836b65d354c"
+            }
+          },
+          {
+            "id": "w1",
+            "type": "fader",
+            "x": 1,
+            "y": 0,
+            "w": 1,
+            "h": 4,
+            "label": "",
+            "link": {
+              "kind": "group",
+              "id": "e6be3996-a88a-4acf-91ad-d60c6df7cc2d"
+            }
+          },
+          {
+            "id": "w2",
+            "type": "fader",
+            "x": 2,
+            "y": 0,
+            "w": 1,
+            "h": 4,
+            "label": "",
+            "link": {
+              "kind": "group",
+              "id": "204767e8-a5df-497f-867d-8c20f05f96ed"
+            }
+          },
+          {
+            "id": "w3",
+            "type": "fader",
+            "x": 3,
+            "y": 0,
+            "w": 1,
+            "h": 4,
+            "label": "",
+            "link": {
+              "kind": "scene",
+              "id": "a855ac35-269f-4d54-ad24-51ba87f5cdba"
+            }
+          },
+          {
+            "id": "w4",
+            "type": "fader",
+            "x": 4,
+            "y": 0,
+            "w": 1,
+            "h": 4,
+            "label": "",
+            "link": {
+              "kind": "master",
+              "master": "grand"
+            }
+          },
+          {
+            "id": "w5",
+            "type": "key",
+            "x": 5,
+            "y": 0,
+            "w": 2,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "scene",
+              "id": "095614dc-3ad6-4591-877a-b2a94b5614d2"
+            }
+          },
+          {
+            "id": "w6",
+            "type": "key",
+            "x": 7,
+            "y": 0,
+            "w": 2,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "scene",
+              "id": "54e910a5-c260-4f16-8aef-8584b53b9cdb"
+            }
+          },
+          {
+            "id": "w7",
+            "type": "key",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "chaser",
+              "id": "3af3c74d-afbc-4cb7-b4cd-0e7270579a9f"
+            }
+          },
+          {
+            "id": "w8",
+            "type": "key",
+            "x": 7,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "label": "Beam flash",
+            "link": {
+              "kind": "group",
+              "id": "204767e8-a5df-497f-867d-8c20f05f96ed"
+            }
+          },
+          {
+            "id": "w9",
+            "type": "key",
+            "x": 9,
+            "y": 0,
+            "w": 3,
+            "h": 2,
+            "label": "",
+            "link": {
+              "kind": "cue",
+              "action": "go"
+            }
+          },
+          {
+            "id": "w10",
+            "type": "monitor",
+            "x": 9,
+            "y": 2,
+            "w": 3,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "cue",
+              "action": "go"
+            }
+          },
+          {
+            "id": "w11",
+            "type": "xyPad",
+            "x": 5,
+            "y": 2,
+            "w": 2,
+            "h": 2,
+            "label": "Wash position",
+            "link": {
+              "kind": "group",
+              "id": "32397bb7-2d41-4f29-8073-1836b65d354c"
+            }
+          },
+          {
+            "id": "w12",
+            "type": "colorPicker",
+            "x": 7,
+            "y": 2,
+            "w": 2,
+            "h": 1,
+            "label": "Pars color",
+            "link": {
+              "kind": "group",
+              "id": "e6be3996-a88a-4acf-91ad-d60c6df7cc2d"
+            }
+          },
+          {
+            "id": "w13",
+            "type": "knob",
+            "x": 7,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "master",
+              "master": "scene"
+            }
+          },
+          {
+            "id": "w14",
+            "type": "key",
+            "x": 9,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "cue",
+              "action": "back"
+            }
+          },
+          {
+            "id": "w15",
+            "type": "key",
+            "x": 10,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "cue",
+              "action": "pause"
+            }
+          },
+          {
+            "id": "w16",
+            "type": "key",
+            "x": 11,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "desk",
+              "action": "blackout"
+            }
+          },
+          {
+            "id": "w18",
+            "type": "monitor",
+            "x": 3,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "chaser",
+              "id": "3af3c74d-afbc-4cb7-b4cd-0e7270579a9f"
+            }
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "Media",
+        "columns": 8,
+        "rows": 4,
+        "widgets": [
+          {
+            "id": "m0",
+            "type": "key",
+            "x": 0,
+            "y": 0,
+            "w": 2,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "scene",
+              "id": "fa07b106-7f2e-4314-9cfd-78aac7013169"
+            }
+          },
+          {
+            "id": "m1",
+            "type": "key",
+            "x": 2,
+            "y": 0,
+            "w": 2,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "scene",
+              "id": "000c743d-05d0-423e-9aa0-b32f91ed9d09"
+            }
+          },
+          {
+            "id": "m9",
+            "type": "fader",
+            "x": 4,
+            "y": 2,
+            "w": 1,
+            "h": 2,
+            "label": "",
+            "link": {
+              "kind": "scene",
+              "id": "fa07b106-7f2e-4314-9cfd-78aac7013169"
+            }
+          },
+          {
+            "id": "m10",
+            "type": "fader",
+            "x": 5,
+            "y": 2,
+            "w": 1,
+            "h": 2,
+            "label": "",
+            "link": {
+              "kind": "master",
+              "master": "grand"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "audio": {
+    "device": "",
+    "volume": 1,
+    "autoAdvance": false,
+    "items": []
+  },
+  "video": {
+    "surfaces": [],
+    "outputs": [],
+    "presets": [],
+    "gobos": [],
+    "timers": []
+  },
+  "mixers": {
+    "mixers": []
+  },
+  "timelines": {
+    "timelines": []
+  },
+  "stage": {
+    "objects": [
+      {
+        "id": "back-truss-1",
+        "model": "truss-2m",
+        "position": [
+          -2,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "back-truss-2",
+        "model": "truss-2m",
+        "position": [
+          0,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "back-truss-3",
+        "model": "truss-2m",
+        "position": [
+          2,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "front-truss-1",
+        "model": "truss-2m",
+        "position": [
+          -2,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "front-truss-2",
+        "model": "truss-2m",
+        "position": [
+          0,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "front-truss-3",
+        "model": "truss-2m",
+        "position": [
+          2,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-7",
+        "model": "deck-2x1",
+        "position": [
+          -2,
+          0,
+          -1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-8",
+        "model": "deck-2x1",
+        "position": [
+          0,
+          0,
+          -1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-9",
+        "model": "deck-2x1",
+        "position": [
+          2,
+          0,
+          -1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-10",
+        "model": "deck-2x1",
+        "position": [
+          -2,
+          0,
+          -0.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-11",
+        "model": "deck-2x1",
+        "position": [
+          0,
+          0,
+          -0.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-12",
+        "model": "deck-2x1",
+        "position": [
+          2,
+          0,
+          -0.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-13",
+        "model": "singer-male",
+        "position": [
+          0,
+          0.4,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-14",
+        "model": "singer-female",
+        "position": [
+          1,
+          0.4,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-15",
+        "model": "amp",
+        "position": [
+          -1.6,
+          0.4,
+          -1.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-16",
+        "model": "bass-amp",
+        "position": [
+          1.6,
+          0.4,
+          -1.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-17",
+        "model": "wedge",
+        "position": [
+          0,
+          0.4,
+          1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-18",
+        "model": "wedge",
+        "position": [
+          1,
+          0.4,
+          1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stage-19",
+        "model": "moving-head-wash",
+        "position": [
+          -2.4,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "dfc19534-c235-4440-bc38-c8636693ab0a",
+        "hungOn": "front-truss-1"
+      },
+      {
+        "id": "stage-20",
+        "model": "moving-head-wash",
+        "position": [
+          -0.8,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "7aa18b56-2c9c-431e-8b38-8d8e6014d7f8",
+        "hungOn": "front-truss-2"
+      },
+      {
+        "id": "stage-21",
+        "model": "moving-head-wash",
+        "position": [
+          0.8,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "00d46836-0514-4d31-8ec9-0e581b1ffebe",
+        "hungOn": "front-truss-2"
+      },
+      {
+        "id": "stage-22",
+        "model": "moving-head-wash",
+        "position": [
+          2.4,
+          3.6,
+          1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "4e8645ef-b1df-4723-a2c8-1732a4a5fd3a",
+        "hungOn": "front-truss-3"
+      },
+      {
+        "id": "stage-23",
+        "model": "moving-head-beam",
+        "position": [
+          -2.4,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "a93fb2c1-76d7-4c64-9ea7-4fe762c67ac1",
+        "hungOn": "back-truss-1"
+      },
+      {
+        "id": "stage-24",
+        "model": "moving-head-beam",
+        "position": [
+          -0.8,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "5be64e5a-771b-46a4-ab10-f275ab34be38",
+        "hungOn": "back-truss-2"
+      },
+      {
+        "id": "stage-25",
+        "model": "moving-head-beam",
+        "position": [
+          0.8,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "13b676a2-3ab1-46da-a8ff-78938e2739ca",
+        "hungOn": "back-truss-2"
+      },
+      {
+        "id": "stage-26",
+        "model": "moving-head-beam",
+        "position": [
+          2.4,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "621944a7-8554-4a63-b2cc-6bc5d8653bdf",
+        "hungOn": "back-truss-3"
+      },
+      {
+        "id": "stage-27",
+        "model": "par",
+        "position": [
+          -2.6,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "b7833945-91cd-43c1-86ea-4893009a77c6",
+        "hungOn": null
+      },
+      {
+        "id": "stage-28",
+        "model": "par",
+        "position": [
+          -1.8,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "285d2058-9ea0-4ed1-8a9f-0933ff7aec5c",
+        "hungOn": null
+      },
+      {
+        "id": "stage-29",
+        "model": "par",
+        "position": [
+          -1.2,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "90d6d6e7-d83a-42c9-9e66-0121d8ad6050",
+        "hungOn": null
+      },
+      {
+        "id": "stage-30",
+        "model": "par",
+        "position": [
+          -0.4,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "5f54fc6f-806a-437d-9e3b-0fdcd85cdd23",
+        "hungOn": null
+      },
+      {
+        "id": "stage-31",
+        "model": "par",
+        "position": [
+          0.4,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "5c3aa8da-e483-4a56-a38c-d7a273a22e4f",
+        "hungOn": null
+      },
+      {
+        "id": "stage-32",
+        "model": "par",
+        "position": [
+          1.2,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "2dab5997-9fc8-465e-b8f5-dd2fe062db59",
+        "hungOn": null
+      },
+      {
+        "id": "stage-33",
+        "model": "par",
+        "position": [
+          1.8,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "7f304bb2-f2d5-4733-8bde-643555072a8a",
+        "hungOn": null
+      },
+      {
+        "id": "stage-34",
+        "model": "par",
+        "position": [
+          2.6,
+          0,
+          -2.4
+        ],
+        "rotation": [
+          -60,
+          0,
+          0
+        ],
+        "fixture": "bd15fa3d-d84f-42a6-ac79-c6c8e0e83304",
+        "hungOn": null
+      },
+      {
+        "id": "deck-front-1",
+        "model": "deck-2x1",
+        "position": [
+          -2,
+          0,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "deck-front-2",
+        "model": "deck-2x1",
+        "position": [
+          0,
+          0,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "deck-front-3",
+        "model": "deck-2x1",
+        "position": [
+          2,
+          0,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "tower-1",
+        "model": "tower-4m",
+        "position": [
+          -3.2,
+          0,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "tower-2",
+        "model": "tower-4m",
+        "position": [
+          3.2,
+          0,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "tower-3",
+        "model": "tower-4m",
+        "position": [
+          -3.2,
+          0,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "tower-4",
+        "model": "tower-4m",
+        "position": [
+          3.2,
+          0,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "riser",
+        "model": "drum-riser",
+        "position": [
+          0,
+          0.4,
+          -0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "drummer",
+        "model": "drummer-male",
+        "position": [
+          0,
+          0.8,
+          -0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "guitarist",
+        "model": "guitarist-male",
+        "position": [
+          -1.4,
+          0.4,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "bassist",
+        "model": "bassist-female",
+        "position": [
+          2.2,
+          0.4,
+          0.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "keyboardist",
+        "model": "keyboardist-female",
+        "position": [
+          -2.4,
+          0.4,
+          -0.6
+        ],
+        "rotation": [
+          0,
+          30,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "guitar-stand",
+        "model": "guitar-stand",
+        "position": [
+          -2.8,
+          0.4,
+          0.6
+        ],
+        "rotation": [
+          0,
+          30,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "monitor-guitar",
+        "model": "wedge",
+        "position": [
+          -1.4,
+          0.4,
+          1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "monitor-bass",
+        "model": "wedge",
+        "position": [
+          2.2,
+          0.4,
+          1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "stairs",
+        "model": "stairs-40",
+        "position": [
+          3.4,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "case",
+        "model": "case-large",
+        "position": [
+          -4,
+          0,
+          -0.8
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "pa-left",
+        "model": "pa-speaker",
+        "position": [
+          -4.2,
+          0,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "pa-right",
+        "model": "pa-speaker",
+        "position": [
+          4.2,
+          0,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "sub-left",
+        "model": "subwoofer",
+        "position": [
+          -4.2,
+          0,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "sub-right",
+        "model": "subwoofer",
+        "position": [
+          4.2,
+          0,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "bar-1",
+        "model": "led-bar",
+        "position": [
+          -2.2,
+          0,
+          1.6
+        ],
+        "rotation": [
+          60,
+          180,
+          0
+        ],
+        "fixture": "7f819c12-2d28-4bac-a37e-e523502bb6e9",
+        "hungOn": null
+      },
+      {
+        "id": "bar-2",
+        "model": "led-bar",
+        "position": [
+          -0.8,
+          0,
+          1.6
+        ],
+        "rotation": [
+          60,
+          180,
+          0
+        ],
+        "fixture": "971a0843-0a34-4caa-ac21-70e9d0820696",
+        "hungOn": null
+      },
+      {
+        "id": "bar-3",
+        "model": "led-bar",
+        "position": [
+          0.8,
+          0,
+          1.6
+        ],
+        "rotation": [
+          60,
+          180,
+          0
+        ],
+        "fixture": "dc0095f8-cf4e-4527-ad2f-29c12dd7c311",
+        "hungOn": null
+      },
+      {
+        "id": "bar-4",
+        "model": "led-bar",
+        "position": [
+          2.2,
+          0,
+          1.6
+        ],
+        "rotation": [
+          60,
+          180,
+          0
+        ],
+        "fixture": "c5ab4159-be6e-4cf3-af33-ee43294fa9b7",
+        "hungOn": null
+      },
+      {
+        "id": "trumpet",
+        "model": "trumpeter-female",
+        "position": [
+          2.6,
+          0.4,
+          -1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "sax",
+        "model": "saxophonist-male",
+        "position": [
+          1.8,
+          0.4,
+          -0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null
+      },
+      {
+        "id": "windup-left",
+        "model": "windup-stand",
+        "position": [
+          -5.2,
+          0,
+          3.4
+        ],
+        "rotation": [
+          0,
+          120,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null,
+        "height": 2.6
+      },
+      {
+        "id": "windup-right",
+        "model": "windup-stand",
+        "position": [
+          5.2,
+          0,
+          3.4
+        ],
+        "rotation": [
+          0,
+          -120,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null,
+        "height": 2.6
+      },
+      {
+        "id": "quad",
+        "model": "stairville-quad",
+        "position": [
+          -5.2,
+          2.338,
+          3.4
+        ],
+        "rotation": [
+          0,
+          120,
+          0
+        ],
+        "fixture": "1e7ed245-9361-5658-bf71-d3a6d1fb2a18",
+        "hungOn": "windup-left",
+        "height": null
+      },
+      {
+        "id": "bossfx",
+        "model": "stairville-bossfx",
+        "position": [
+          5.2,
+          2.37,
+          3.4
+        ],
+        "rotation": [
+          0,
+          -120,
+          0
+        ],
+        "fixture": "3d349638-480c-512c-bd12-2ab016efa2bf",
+        "hungOn": "windup-right",
+        "height": null
+      },
+      {
+        "id": "gobo-1",
+        "model": "moving-head",
+        "position": [
+          -1.6,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "ab2457f9-c6c1-53b8-8261-a62053e08467",
+        "hungOn": "back-truss-1",
+        "height": null
+      },
+      {
+        "id": "gobo-2",
+        "model": "moving-head",
+        "position": [
+          1.6,
+          3.6,
+          -1.8
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "fixture": "699fcda7-b2d5-51bf-ae9d-5e6b18b58f51",
+        "hungOn": "back-truss-3",
+        "height": null
+      },
+      {
+        "id": "lectern",
+        "model": "custom-0000000000000001",
+        "position": [
+          -0.8,
+          0.4,
+          0.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null,
+        "height": null
+      },
+      {
+        "id": "demo-led-wall",
+        "model": "led-wall",
+        "position": [
+          0,
+          1.6,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "fixture": null,
+        "hungOn": "back-truss-2",
+        "height": null,
+        "screen": {
+          "columns": 8,
+          "rows": 4,
+          "moduleWidth": 0.5,
+          "moduleHeight": 0.5,
+          "curve": 30
+        }
+      },
+      {
+        "id": "demo-projection-screen",
+        "model": "projection-screen",
+        "position": [
+          8,
+          0.8,
+          -0.6
+        ],
+        "rotation": [
+          0,
+          -15,
+          0
+        ],
+        "fixture": null,
+        "hungOn": null,
+        "height": null,
+        "screen": {
+          "columns": 2,
+          "rows": 2,
+          "moduleWidth": 1,
+          "moduleHeight": 1,
+          "curve": 0,
+          "fabric": "tulle"
+        }
+      },
+      {
+        "fixture": null,
+        "screen": null,
+        "id": "demo-projector-stand",
+        "model": "windup-stand",
+        "position": [
+          8.85,
+          0,
+          -3.79
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "hungOn": null,
+        "height": 1.7
+      },
+      {
+        "fixture": null,
+        "screen": null,
+        "id": "demo-projector",
+        "model": "projector",
+        "position": [
+          8.85,
+          1.7,
+          -3.79
+        ],
+        "rotation": [
+          0,
+          165,
+          0
+        ],
+        "hungOn": "demo-projector-stand",
+        "height": null
+      }
+    ],
+    "models": [
+      {
+        "id": "custom-0000000000000001",
+        "name": "Lectern",
+        "unit": "cm",
+        "up": "y",
+        "size": [
+          60,
+          118,
+          44
+        ]
+      }
+    ]
+  },
+  "operators": [
+    {
+      "id": "3b6def86-5fa1-46f2-a2d9-999364c87f04",
+      "name": "Demo",
+      "pinSalt": "5be7e34b3f56ec92bb937fbba653b278",
+      "pinHash": "f1ba0a4f0a6ada9d6a0b8f814fa13f8b3fe6a5cdf4e77762f8ac749ca61d5499"
+    }
+  ]
+}

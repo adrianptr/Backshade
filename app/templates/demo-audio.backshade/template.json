@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Demo Audio",
+    "it": "Demo Audio"
+  },
+  "description": {
+    "en": "Network demo, audio client: a playlist of two items and an external mixer. Work with Demo Direction on another computer. It keeps its project id and has the operator Demo with PIN 0000.",
+    "it": "Demo di rete, client audio: una playlist di due elementi e un mixer esterno. Si usa con Demo Direction su un altro computer. Mantiene l'id del progetto e ha l'operatore Demo con PIN 0000."
+  },
+  "keepIdentity": true,
+  "pin": "0000"
+}

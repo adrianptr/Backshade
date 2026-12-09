@@ -83,13 +83,6 @@ export function t(key: TextKey, params?: MessageParams): string {
 }
 
 /**
- * Translates a key read from the DOM, where its type cannot be checked.
- */
-export function translateKey(key: string): string {
-    return t(key as TextKey);
-}
-
-/**
  * Available languages, with the name in the language itself.
  */
 export function availableLocales(): readonly LanguageInfo[] {

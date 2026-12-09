@@ -7,6 +7,7 @@
 import { AVAILABLE_CONTEXTS, aloneContexts, listContexts, type ProjectContext } from '../../shared/show/contexts';
 import type { OpenShowResult } from '../../shared/transport/engine-api';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
+import type { ShowOperator } from '../../shared/show/operators';
 import { newOperator } from '../operators/new-operator';
 import type { OperatorSessionInfo } from './operator-service';
 import { currentHardwareMap } from './hardware-service';
@@ -55,14 +56,22 @@ export function registerShowService(router: RequestRouter, bus: EventBus, sessio
         const input = requireObject(params);
         const template = findTemplate(requireString(input, 'templateId'));
         const folder = requestedFolder(requireString(input, 'folder'), context, session.summary()?.folder ?? null);
-        const contexts = requireContexts(input.contexts);
-        const first = requireObject(input.operator);
-        const pin = requireString(first, 'pin');
-        // Checked before the folder is made: a wrong PIN never leaves a half-made show
-        const operator = newOperator(requireString(first, 'name'), pin);
+        let operator: ShowOperator | null = null;
+        let contexts: ProjectContext[] | null = null;
+        let pin = template.pin ?? '';
+        if (template.keepIdentity !== true) {
+            contexts = requireContexts(input.contexts);
+            const first = requireObject(input.operator);
+            pin = requireString(first, 'pin');
+            // Checked before the folder is made: a wrong PIN never leaves a half-made show
+            operator = newOperator(requireString(first, 'name'), pin);
+        }
         const result = session.create(requireString(input, 'name'), folder, template.folder, TEMPLATE_ONLY_ENTRIES, operator, contexts);
         // Who creates the show is already its operator
-        operators.signIn(context, operator.id, pin);
+        const signedIn = operator ?? session.operators()[0];
+        if (signedIn !== undefined) {
+            operators.signIn(context, signedIn.id, pin);
+        }
         // A show made here uses the devices of this computer as its template proposes
         session.setHardwareMap(currentHardwareMap(session));
         return remember(result);

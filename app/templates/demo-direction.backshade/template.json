@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Demo Direction",
+    "it": "Demo Direction"
+  },
+  "description": {
+    "en": "Network demo, Direction: it directs the four demo clients (lights, audio, video, gobo) with their definitions already loaded and a timeline with a track for each. Open the demo clients on other computers, link them from Clients with PIN 0000, and play. It keeps its project id and has the operator Demo with PIN 0000.",
+    "it": "Demo di rete, Direction: dirige i quattro client demo (luci, audio, video, gobo) con le loro definizioni già caricate e una timeline con una traccia per ciascuno. Apri i client demo su altri computer, collegali da Client con PIN 0000 e fai partire. Mantiene l'id del progetto e ha l'operatore Demo con PIN 0000."
+  },
+  "keepIdentity": true,
+  "pin": "0000"
+}

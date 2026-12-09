@@ -130,9 +130,6 @@ export interface ShowMemories {
     cues: Cue[];
 }
 
-/** Memories of a new show */
-export const EMPTY_MEMORIES: ShowMemories = { scenes: [], chasers: [], cues: [] };
-
 /** Scene without its levels and effects, as the interface lists it */
 export interface SceneSummary extends Omit<Scene, 'levels' | 'matrices' | 'video'> {
     /** Channels recorded, on all the universes */

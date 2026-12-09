@@ -78,9 +78,6 @@ export interface ShowVideo {
     timers: ShowTimer[];
 }
 
-/** Video of a new show */
-export const EMPTY_VIDEO: ShowVideo = { surfaces: [], outputs: [], presets: [], gobos: [], timers: [] };
-
 /** Resolution asked to a video input */
 export type InputQuality = '720p' | '1080p' | '2160p';
 export const INPUT_QUALITIES: readonly InputQuality[] = ['720p', '1080p', '2160p'];
@@ -158,12 +155,6 @@ export interface VideoDisplay {
     width: number;
     height: number;
     primary: boolean;
-}
-
-/** Transition of the Take key */
-export interface VideoTransition {
-    /** Duration in seconds; zero is a cut */
-    duration: number;
 }
 
 const int = (value: unknown, min: number, max: number, fallback: number): number =>

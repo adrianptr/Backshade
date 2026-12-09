@@ -45,8 +45,6 @@ export interface MixerRecall {
     number: number;
 }
 
-export const EMPTY_MIXERS: ShowMixers = { mixers: [] };
-
 /** Most mixers of a show */
 export const MAX_MIXERS = 16;
 

@@ -56,8 +56,6 @@ export interface ShowRedundancy {
     target: RedundancyTarget | null;
 }
 
-export const EMPTY_REDUNDANCY: ShowRedundancy = { target: null };
-
 /** Reads what a file holds */
 export function normalizeRedundancy(value: unknown): ShowRedundancy {
     const input = typeof value === 'object' && value !== null ? (value as Record<string, unknown>).target : null;

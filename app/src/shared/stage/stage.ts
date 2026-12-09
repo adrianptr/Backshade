@@ -52,9 +52,6 @@ export interface ShowStage {
     models: CustomModel[];
 }
 
-/** Empty stage of a new show */
-export const EMPTY_STAGE: ShowStage = { objects: [], models: [] };
-
 const MODEL_ID = /^[a-z0-9-]{1,64}$/;
 
 function vector(value: unknown, limit: number): StageVector {

@@ -19,8 +19,6 @@ export interface Crop {
     height: number;
 }
 
-export const FULL_CROP: Crop = { x: 0, y: 0, width: 1, height: 1 };
-
 /**
  * Perspective transform taking the unit square onto the corners, as the
  * rows of a 3x3 matrix: [x, y, w] = matrix x [u, v, 1], the point being

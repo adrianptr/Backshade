@@ -15,7 +15,6 @@
     "shell": {
       "noShow": "Nessun progetto aperto",
       "navigation": "Sezioni",
-      "logo": "Backshade",
       "fullScreen": "Schermo intero",
       "leaveFullScreen": "Esci da schermo intero",
       "detachSection": "Sposta questa sezione in una finestra a parte",
@@ -34,9 +33,7 @@
       "redundancy": "Ridondanza",
       "gobo": "Gobo",
       "media": "Media",
-      "stage": "Palco 3D",
       "settings": "Impostazioni",
-      "placeholder": "Questa sezione arriverà in una prossima versione.",
       "output": "I/O"
     },
     "start": {
@@ -70,6 +67,7 @@
       "defaultName": "Nuovo progetto",
       "folder": "Cartella",
       "chooseFolder": "Scegli cartella",
+      "keepsIdentity": "Questo modello mantiene l'identificativo del progetto, i contesti e l'operatore (PIN 0000), così i progetti della demo si ritrovano in rete.",
       "template": "Modello",
       "create": "Crea"
     },
@@ -243,9 +241,7 @@
       "apply": "Applica"
     },
     "status": {
-      "ready": "Pronto",
-      "connected": "Connesso a {target}",
-      "disconnected": "Disconnesso"
+      "ready": "Pronto"
     },
     "console": {
       "grid": "Griglia",
@@ -260,10 +256,8 @@
       "channel": "Canale {number}"
     },
     "playback": {
-      "title": "Playback",
       "go": "Go",
-      "pause": "Pausa",
-      "back": "Indietro"
+      "pause": "Pausa"
     },
     "attributes": {
       "dimmer": "Dimmer",
@@ -273,8 +267,7 @@
       "effects": "Effetti",
       "intensity": "Intensità",
       "pan": "Pan",
-      "tilt": "Tilt",
-      "zoom": "Zoom"
+      "tilt": "Tilt"
     },
     "units": {
       "percent": "{value} %",
@@ -1137,7 +1130,6 @@
       "allFound": "Ora tutte le definizioni sono disponibili."
     },
     "output": {
-      "title": "Uscite",
       "master": "Master",
       "grandMaster": "Grand master",
       "blackout": "Blackout",
@@ -1171,7 +1163,6 @@
       "unicastTargets": "Unicast: {targets}",
       "unicastNone": "Unicast: nessun indirizzo",
       "disabled": "Non inviato",
-      "fixtureCount": "{count}",
       "universeTitle": "Universo {number}",
       "universeNumber": "Universo",
       "enabled": "Invia questo universo",
@@ -1189,7 +1180,6 @@
       "addTarget": "Aggiungi",
       "resetDefault": "Destinazione predefinita",
       "monitor": "Monitor DMX",
-      "monitorUniverse": "Universo",
       "monitorEmpty": "Nessun universo da mostrare.",
       "valuesDmx": "0-255",
       "valuesPercent": "%",
@@ -1242,8 +1232,7 @@
       "fullOn": "Full on",
       "blind": "Blind",
       "home": "Home",
-      "blindOn": "Blind: i fader cambiano senza arrivare all'uscita.",
-      "noShow": "Apri un progetto per usare la console."
+      "blindOn": "Blind: i fader cambiano senza arrivare all'uscita."
     },
     "attributesPanel": {
       "title": "Attributi",
@@ -1686,7 +1675,6 @@
       }
     },
     "redundancy": {
-      "title": "Ridondanza",
       "follows": "Client seguito",
       "available": "Trovati in rete",
       "noTarget": "Nessun client: sceglierne uno trovato in rete.",
@@ -1929,8 +1917,6 @@
       "editing": "Modifica",
       "masks": "Maschere",
       "mask": "Maschera {number}",
-      "addRectangle": "Rettangolo",
-      "addEllipse": "Ellisse",
       "noMask": "Nessuna maschera: non si nasconde nulla.",
       "maskEnabled": "Attiva",
       "inverted": "Invertita: mostra solo dentro",
@@ -1980,7 +1966,9 @@
         "y": "Dall'alto",
         "width": "Larghezza",
         "height": "Altezza"
-      }
+      },
+      "addRectangle": "Rettangolo",
+      "addEllipse": "Ellisse"
     },
     "locks": {
       "title": "In modifica",

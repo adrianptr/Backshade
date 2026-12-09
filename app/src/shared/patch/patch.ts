@@ -47,9 +47,6 @@ export interface ShowPatch {
     groups: FixtureGroup[];
 }
 
-/** Empty patch of a new show */
-export const EMPTY_PATCH: ShowPatch = { fixtures: [], matrices: [], groups: [] };
-
 function isInteger(value: unknown, min: number, max: number): value is number {
     return Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
 }

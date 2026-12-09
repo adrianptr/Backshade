@@ -1,0 +1,761 @@
+{
+  "formatVersion": 1,
+  "id": "7c1a2b3d-4444-4a44-8a44-0000000000a4",
+  "name": "Demo Gobo",
+  "createdAt": "2026-12-09T09:00:00.000Z",
+  "modifiedAt": "2026-12-09T09:00:00.000Z",
+  "createdWith": "0.0.0",
+  "contexts": [
+    "gobo"
+  ],
+  "settings": {
+    "description": "Network demo, gobo client: text gobos on a screen, countdowns and a clock. Work with Demo Direction on another computer. It keeps its project id and has the operator Demo with PIN 0000.",
+    "notes": "",
+    "timecodeRate": "25",
+    "fadeInSeconds": 0,
+    "fadeOutSeconds": 0
+  },
+  "patch": {
+    "fixtures": [],
+    "matrices": [],
+    "groups": []
+  },
+  "output": {
+    "frameRate": 40,
+    "universes": []
+  },
+  "memories": {
+    "scenes": [],
+    "chasers": [],
+    "cues": []
+  },
+  "grid": {
+    "pages": [
+      {
+        "id": "p1",
+        "name": "Show",
+        "columns": 12,
+        "rows": 6,
+        "widgets": [
+          {
+            "id": "tm1",
+            "type": "key",
+            "x": 0,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "label": "Countdown",
+            "link": {
+              "kind": "timer",
+              "id": "t1",
+              "action": "toggle"
+            }
+          },
+          {
+            "id": "tm2",
+            "type": "monitor",
+            "x": 2,
+            "y": 5,
+            "w": 3,
+            "h": 1,
+            "label": "",
+            "link": {
+              "kind": "timer",
+              "id": "t1",
+              "action": "toggle"
+            }
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "Media",
+        "columns": 8,
+        "rows": 4,
+        "widgets": [
+          {
+            "id": "m2",
+            "type": "key",
+            "x": 4,
+            "y": 0,
+            "w": 2,
+            "h": 1,
+            "label": "Countdown",
+            "link": {
+              "kind": "timer",
+              "id": "t1",
+              "action": "toggle"
+            }
+          },
+          {
+            "id": "m3",
+            "type": "key",
+            "x": 6,
+            "y": 0,
+            "w": 2,
+            "h": 1,
+            "label": "Reset countdown",
+            "link": {
+              "kind": "timer",
+              "id": "t1",
+              "action": "reset"
+            }
+          },
+          {
+            "id": "m8",
+            "type": "monitor",
+            "x": 0,
+            "y": 2,
+            "w": 4,
+            "h": 2,
+            "label": "",
+            "link": {
+              "kind": "timer",
+              "id": "t1",
+              "action": "toggle"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "audio": {
+    "device": "",
+    "volume": 1,
+    "autoAdvance": false,
+    "items": []
+  },
+  "video": {
+    "surfaces": [
+      {
+        "id": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "name": "Stage",
+        "width": 96,
+        "height": 36
+      },
+      {
+        "id": "demo-output-rear",
+        "name": "Rear screen",
+        "width": 64,
+        "height": 36,
+        "simple": "fixed"
+      },
+      {
+        "id": "demo-output-feed",
+        "name": "Matrix feed",
+        "width": 32,
+        "height": 16
+      }
+    ],
+    "outputs": [
+      {
+        "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "area": {
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 36
+        },
+        "density": {
+          "value": 10,
+          "unit": "ppcm"
+        },
+        "id": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "kind": "projector",
+        "name": "Stage screen",
+        "enabled": false,
+        "display": "",
+        "fullscreen": false,
+        "x": 80,
+        "y": 80,
+        "stack": 0,
+        "grid": {
+          "outline": [
+            {
+              "p": 0,
+              "at": [
+                0.04,
+                0.06
+              ],
+              "radius": 0
+            },
+            {
+              "p": 0.5,
+              "at": [
+                0.5,
+                0.01
+              ],
+              "radius": 0.8
+            },
+            {
+              "p": 1,
+              "at": [
+                0.96,
+                0.06
+              ],
+              "radius": 0
+            },
+            {
+              "p": 2,
+              "at": [
+                0.98,
+                0.94
+              ],
+              "radius": 0.3
+            },
+            {
+              "p": 3,
+              "at": [
+                0.02,
+                0.94
+              ],
+              "radius": 0.3
+            }
+          ],
+          "inner": [
+            {
+              "uv": [
+                0.5,
+                0.5
+              ],
+              "at": [
+                0.5,
+                0.46
+              ]
+            }
+          ]
+        },
+        "masks": [
+          {
+            "id": "demo-mask",
+            "name": "Cut for the riser",
+            "points": [
+              {
+                "at": [
+                  0.25,
+                  0.95
+                ],
+                "in": [
+                  0,
+                  0
+                ],
+                "out": [
+                  0,
+                  -0.12
+                ],
+                "smooth": false
+              },
+              {
+                "at": [
+                  0.37,
+                  0.76
+                ],
+                "in": [
+                  -0.055,
+                  0
+                ],
+                "out": [
+                  0.055,
+                  0
+                ],
+                "smooth": true
+              },
+              {
+                "at": [
+                  0.49,
+                  0.95
+                ],
+                "in": [
+                  0,
+                  -0.12
+                ],
+                "out": [
+                  0,
+                  0
+                ],
+                "smooth": false
+              }
+            ],
+            "feather": 0.01,
+            "inverted": false,
+            "enabled": true
+          }
+        ],
+        "blend": {
+          "edges": {
+            "left": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "right": {
+              "width": 0.06,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "top": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "bottom": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            }
+          },
+          "black": 0
+        },
+        "mirror": false,
+        "rotate": false
+      },
+      {
+        "surface": "demo-output-rear",
+        "area": {
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 36
+        },
+        "density": {
+          "value": 10,
+          "unit": "ppcm"
+        },
+        "id": "demo-output-rear",
+        "kind": "projector",
+        "name": "Rear screen",
+        "enabled": false,
+        "display": "",
+        "fullscreen": false,
+        "x": 760,
+        "y": 80,
+        "stack": 1,
+        "grid": {
+          "outline": [
+            {
+              "p": 0,
+              "at": [
+                0,
+                0
+              ],
+              "radius": 0
+            },
+            {
+              "p": 1,
+              "at": [
+                1,
+                0
+              ],
+              "radius": 0
+            },
+            {
+              "p": 2,
+              "at": [
+                1,
+                1
+              ],
+              "radius": 0
+            },
+            {
+              "p": 3,
+              "at": [
+                0,
+                1
+              ],
+              "radius": 0
+            }
+          ],
+          "inner": []
+        },
+        "masks": [],
+        "blend": {
+          "edges": {
+            "left": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "right": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "top": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "bottom": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            }
+          },
+          "black": 0
+        },
+        "mirror": true,
+        "rotate": false
+      },
+      {
+        "surface": "demo-output-feed",
+        "area": {
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 16
+        },
+        "density": {
+          "value": 10,
+          "unit": "ppcm"
+        },
+        "id": "demo-output-feed",
+        "kind": "virtual",
+        "name": "Matrix feed",
+        "enabled": false,
+        "display": "",
+        "fullscreen": true,
+        "x": 0,
+        "y": 0,
+        "stack": 2,
+        "grid": {
+          "outline": [
+            {
+              "p": 0,
+              "at": [
+                0,
+                0
+              ],
+              "radius": 0
+            },
+            {
+              "p": 1,
+              "at": [
+                1,
+                0
+              ],
+              "radius": 0
+            },
+            {
+              "p": 2,
+              "at": [
+                1,
+                1
+              ],
+              "radius": 0
+            },
+            {
+              "p": 3,
+              "at": [
+                0,
+                1
+              ],
+              "radius": 0
+            }
+          ],
+          "inner": []
+        },
+        "masks": [],
+        "blend": {
+          "edges": {
+            "left": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "right": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "top": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "bottom": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            }
+          },
+          "black": 0
+        },
+        "mirror": false,
+        "rotate": false
+      },
+      {
+        "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "area": {
+          "x": 66,
+          "y": 9,
+          "width": 30,
+          "height": 27
+        },
+        "density": {
+          "value": 10,
+          "unit": "ppcm"
+        },
+        "id": "demo-output-side",
+        "kind": "screen",
+        "name": "Side screen",
+        "enabled": false,
+        "display": "",
+        "fullscreen": false,
+        "x": 760,
+        "y": 480,
+        "stack": 3,
+        "grid": {
+          "outline": [
+            {
+              "p": 0,
+              "at": [
+                0,
+                0
+              ],
+              "radius": 0
+            },
+            {
+              "p": 1,
+              "at": [
+                1,
+                0
+              ],
+              "radius": 0
+            },
+            {
+              "p": 2,
+              "at": [
+                1,
+                1
+              ],
+              "radius": 0
+            },
+            {
+              "p": 3,
+              "at": [
+                0,
+                1
+              ],
+              "radius": 0
+            }
+          ],
+          "inner": []
+        },
+        "masks": [],
+        "blend": {
+          "edges": {
+            "left": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "right": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "top": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            },
+            "bottom": {
+              "width": 0,
+              "curve": 2,
+              "gamma": 2.2
+            }
+          },
+          "black": 0
+        },
+        "mirror": false,
+        "rotate": false
+      }
+    ],
+    "presets": [
+      {
+        "id": "demo-preset-doors",
+        "name": "Doors",
+        "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "layers": [
+          {
+            "source": {
+              "kind": "gobo",
+              "gobo": "g1"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-blue",
+        "name": "Blue wash",
+        "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#102a6b"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-inset",
+        "name": "Picture in picture",
+        "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#102a6b"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-rear-doors",
+        "name": "Doors text",
+        "surface": "demo-output-rear",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#000000"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          },
+          {
+            "source": {
+              "kind": "gobo",
+              "gobo": "g1"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-rear-clock",
+        "name": "Set countdown",
+        "surface": "demo-output-rear",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#000000"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          },
+          {
+            "source": {
+              "kind": "timer",
+              "timer": "t1"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      }
+    ],
+    "gobos": [
+      {
+        "id": "g1",
+        "name": "Doors",
+        "text": "Doors open\nin {countdown}",
+        "font": "sans-serif",
+        "weight": "bold",
+        "size": 0.14,
+        "color": "#ffd27a",
+        "outlineColor": "#000000",
+        "outline": 0.04,
+        "align": "center",
+        "x": 0.5,
+        "y": 0.5,
+        "mask": "circle",
+        "maskFile": "",
+        "maskSize": 0.95,
+        "softness": 0.4,
+        "focus": 0.05,
+        "rotation": 0,
+        "prism": 3,
+        "prismSpread": 0.25,
+        "animation": "rotate",
+        "speed": 0.1,
+        "direction": "right",
+        "countdownMode": "duration",
+        "countdownSeconds": 600,
+        "countdownTime": "21:00"
+      }
+    ],
+    "timers": [
+      {
+        "id": "t1",
+        "name": "Set countdown",
+        "mode": "countdown",
+        "label": "Show starts in",
+        "showSeconds": true,
+        "showDate": false,
+        "duration": 120,
+        "targetTime": "21:00",
+        "atZero": "negative",
+        "flashAtZero": true,
+        "warningSeconds": 60,
+        "color": "#ffffff",
+        "warningColor": "#e8b420",
+        "endColor": "#d8383a",
+        "background": "",
+        "font": "sans-serif"
+      },
+      {
+        "id": "t2",
+        "name": "Stage clock",
+        "mode": "clock",
+        "label": "Local time",
+        "showSeconds": true,
+        "showDate": true,
+        "duration": 120,
+        "targetTime": "21:00",
+        "atZero": "negative",
+        "flashAtZero": true,
+        "warningSeconds": 60,
+        "color": "#ffffff",
+        "warningColor": "#e8b420",
+        "endColor": "#d8383a",
+        "background": "#000000",
+        "font": "sans-serif"
+      }
+    ]
+  },
+  "mixers": {
+    "mixers": []
+  },
+  "timelines": {
+    "timelines": []
+  },
+  "stage": {
+    "objects": [],
+    "models": []
+  },
+  "operators": [
+    {
+      "id": "3b6def86-5fa1-46f2-a2d9-999364c87f04",
+      "name": "Demo",
+      "pinSalt": "5be7e34b3f56ec92bb937fbba653b278",
+      "pinHash": "f1ba0a4f0a6ada9d6a0b8f814fa13f8b3fe6a5cdf4e77762f8ac749ca61d5499"
+    }
+  ]
+}

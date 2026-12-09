@@ -45,9 +45,6 @@ export interface ShowAudio {
     items: AudioItem[];
 }
 
-/** Audio of a new show */
-export const EMPTY_AUDIO: ShowAudio = { device: '', volume: 1, autoAdvance: false, items: [] };
-
 /** Audio output of the computer */
 export interface AudioDevice {
     id: string;

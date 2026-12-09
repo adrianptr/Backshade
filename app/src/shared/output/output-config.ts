@@ -38,9 +38,6 @@ export interface ShowOutput {
     universes: OutputUniverse[];
 }
 
-/** Output of a new show */
-export const DEFAULT_OUTPUT: ShowOutput = { frameRate: FRAME_RATE.default, universes: [] };
-
 const IPV4_PATTERN = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 
 /**

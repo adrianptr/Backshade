@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Demo Video",
+    "it": "Demo Video"
+  },
+  "description": {
+    "en": "Network demo, video client: surfaces and outputs, presets of layers, a switcher and timers. Work with Demo Direction on another computer. It keeps its project id and has the operator Demo with PIN 0000.",
+    "it": "Demo di rete, client video: superfici e uscite, preset di livelli, un mixer video e timer. Si usa con Demo Direction su un altro computer. Mantiene l'id del progetto e ha l'operatore Demo con PIN 0000."
+  },
+  "keepIdentity": true,
+  "pin": "0000"
+}

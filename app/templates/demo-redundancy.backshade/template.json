@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Demo Redundancy",
+    "it": "Demo Ridondanza"
+  },
+  "description": {
+    "en": "Network demo, redundancy: it waits for a client and takes over when it stops. Open it on another computer, choose the client to follow in the Redundancy section with PIN 0000. It keeps its project id and has the operator Demo with PIN 0000.",
+    "it": "Demo di rete, ridondanza: aspetta un client e subentra quando si ferma. Aprila su un altro computer e scegli il client da seguire nella sezione Ridondanza con PIN 0000. Mantiene l'id del progetto e ha l'operatore Demo con PIN 0000."
+  },
+  "keepIdentity": true,
+  "pin": "0000"
+}

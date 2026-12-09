@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { screenHeight } from '../../shared/stage/screen.js';
-import { STAGE_ANGLE, STAGE_GRID, STAGE_LIFT, STAGE_LIMIT, type StageObject, type StageVector } from '../../shared/stage/stage.js';
+import { STAGE_GRID, STAGE_LIFT, STAGE_LIMIT, type StageObject, type StageVector } from '../../shared/stage/stage.js';
 import type { ModelInfo } from './model-library.js';
 
 const round = (value: number): number => Math.round(value * 10000) / 10000 || 0;
@@ -65,11 +65,6 @@ export function transform(objects: readonly StageObject[], id: string, position:
         }
         return object.hungOn === id ? { ...object, ...placement(delta.clone().multiply(matrix(object.position, object.rotation))) } : object;
     });
-}
-
-/** Rounds a rotation to the step of the handles */
-export function snapRotation(rotation: StageVector): StageVector {
-    return rotation.map((angle) => round(Math.round(angle / STAGE_ANGLE) * STAGE_ANGLE)) as StageVector;
 }
 
 /** Where a fixture can hang: its place in the world and the object carrying it */

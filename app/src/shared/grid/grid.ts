@@ -100,9 +100,6 @@ export interface ShowGrid {
 /** Limits of a page */
 export const GRID_LIMITS = { columns: { min: 1, max: 32 }, rows: { min: 1, max: 24 }, pages: 50, widgets: 400 } as const;
 
-/** Grid of a new show */
-export const EMPTY_GRID: ShowGrid = { pages: [] };
-
 /** Default size of a new widget, in cells */
 export const WIDGET_SIZES: Readonly<Record<WidgetType, { w: number; h: number }>> = {
     key: { w: 1, h: 1 },

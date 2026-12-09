@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Demo Lights",
+    "it": "Demo Luci"
+  },
+  "description": {
+    "en": "Network demo, lights client: fixtures and an LED wall, scenes, chasers, cues, a virtual console and the 3D stage. Work with Demo Direction on another computer. It keeps its project id and has the operator Demo with PIN 0000.",
+    "it": "Demo di rete, client luci: fixture e un LED wall, scene, chaser, cue, console virtuale e palco 3D. Si usa con Demo Direction su un altro computer. Mantiene l'id del progetto e ha l'operatore Demo con PIN 0000."
+  },
+  "keepIdentity": true,
+  "pin": "0000"
+}

@@ -19,8 +19,9 @@ export interface NewShowChoice {
     name: string;
     folder: string;
     templateId: string;
-    contexts: ProjectContext[];
-    operator: FirstOperatorChoice;
+    /** Absent for a template that keeps its identity: it brings its own contexts and operator */
+    contexts?: ProjectContext[];
+    operator?: FirstOperatorChoice;
 }
 
 /**
@@ -35,9 +36,17 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
 
         let selected = templates[0]?.id ?? '';
         const contexts = new ContextChoice(templates[0]?.contexts ?? []);
+        const keeps = new Label({ text: t('newShow.keepsIdentity'), tone: 'secondary', size: 'small' });
         const problem = new Label({ text: '', tone: 'accent', size: 'small' });
         problem.element.setAttribute('role', 'alert');
         contexts.onChange(() => problem.setText(''));
+        /** A template that keeps its identity brings contexts and operator: they are not asked */
+        const showChoices = (): void => {
+            const keep = templates.find((template) => template.id === selected)?.keepIdentity === true;
+            contexts.element.hidden = keep;
+            first.element.hidden = keep;
+            keeps.element.hidden = !keep;
+        };
         const items = templates.map((template) => {
             const item = new ListItem({
                 children: [new Stack({
@@ -53,6 +62,7 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
                 selected = template.id;
                 contexts.value = template.contexts;
                 problem.setText('');
+                showChoices();
                 items.forEach((other, index) => other.setSelected(templates[index].id === selected));
             });
             return item;
@@ -68,10 +78,12 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
                     new Stack({ gap: 8, classes: ['template-choice'], children: items })
                 ]
             }),
+            keeps,
             contexts,
             problem,
             first
         );
+        showChoices();
 
         const finish = (choice: NewShowChoice | null): void => {
             dialog.close();
@@ -81,6 +93,10 @@ export function askNewShow(templates: readonly TemplateInfo[], defaultFolder: st
         const create = new Key({ label: t('newShow.create'), icon: 'file-plus', state: 'active' });
         cancel.onPress(() => finish(null));
         create.onPress(() => {
+            if (templates.find((template) => template.id === selected)?.keepIdentity === true) {
+                finish({ name: name.value.trim(), folder: folder.folder, templateId: selected });
+                return;
+            }
             if (contexts.value.length === 0) {
                 problem.setText(t('errors.noContext'));
                 return;

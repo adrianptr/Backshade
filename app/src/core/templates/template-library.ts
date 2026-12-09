@@ -26,6 +26,8 @@ export const TEMPLATE_ONLY_ENTRIES: readonly string[] = [TEMPLATE_FILE, 'templat
 /** Template found on disk */
 export interface TemplateRecord extends TemplateInfo {
     folder: string;
+    /** PIN of the operator a template that keeps its identity comes with */
+    pin?: string;
 }
 
 const SOURCES: ReadonlyArray<[TemplateInfo['source'], string]> = [
@@ -55,7 +57,7 @@ function readTemplate(source: TemplateInfo['source'], folder: string): TemplateR
         return null;
     }
     try {
-        const meta = readProjectFile(path.join(folder, TEMPLATE_FILE)) as { name?: unknown; description?: unknown } | undefined;
+        const meta = readProjectFile(path.join(folder, TEMPLATE_FILE)) as { name?: unknown; description?: unknown; keepIdentity?: unknown; pin?: unknown } | undefined;
         const fallbackName = path.basename(folder, SHOW_FOLDER_EXTENSION);
         return {
             id: `${source}:${path.basename(folder, SHOW_FOLDER_EXTENSION)}`,
@@ -63,6 +65,7 @@ function readTemplate(source: TemplateInfo['source'], folder: string): TemplateR
             description: isLocalizedText(meta?.description) ? meta.description : '',
             source,
             contexts: templateContexts(folder),
+            ...(meta?.keepIdentity === true ? { keepIdentity: true, ...(typeof meta.pin === 'string' ? { pin: meta.pin } : {}) } : {}),
             folder
         };
     } catch (error) {

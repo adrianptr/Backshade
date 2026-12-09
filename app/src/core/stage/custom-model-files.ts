@@ -82,6 +82,3 @@ export function readModel(showFolder: string, id: string): { obj: string; mtl: s
     return { obj: readText(obj), mtl: fs.existsSync(mtl) ? readText(mtl) : null };
 }
 
-export function deleteModel(showFolder: string, id: string): void {
-    modelFiles(showFolder, id).forEach((file) => fs.rmSync(file, { force: true }));
-}

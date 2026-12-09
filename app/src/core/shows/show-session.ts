@@ -101,22 +101,22 @@ export class ShowSession {
      * @param operator - First operator of the show: the operators of a template never pass to a new show
      * @param contexts - What the project covers
      */
-    create(name: string, parentFolder: string, templateFolder: string, exclude: readonly string[], operator: ShowOperator, contexts: ProjectContext[]): SessionOpenResult {
+    create(name: string, parentFolder: string, templateFolder: string, exclude: readonly string[], operator: ShowOperator | null, contexts: ProjectContext[] | null): SessionOpenResult {
         this.requireClosedOrSaved();
         fs.mkdirSync(parentFolder, { recursive: true });
         const folder = uniquePath(parentFolder, toFileName(name), SHOW_FOLDER_EXTENSION);
 
         copyFolder(templateFolder, folder, [...showFiles.TRANSIENT_ENTRIES, ...exclude]);
         const now = new Date().toISOString();
+        const template = showFiles.readShow(folder);
         const document: ShowDocument = {
-            ...showFiles.readShow(folder),
-            id: randomUUID(),
+            ...template,
+            // A template that keeps its identity gives its id, contexts and operators to the project
+            ...(operator === null || contexts === null ? {} : { id: randomUUID(), contexts, operators: [operator] }),
             name: name.trim(),
             createdAt: now,
             modifiedAt: now,
-            createdWith: environment().version,
-            contexts,
-            operators: [operator]
+            createdWith: environment().version
         };
         showFiles.writeShow(folder, document, false);
 

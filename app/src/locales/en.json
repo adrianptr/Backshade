@@ -15,7 +15,6 @@
     "shell": {
       "noShow": "No project open",
       "navigation": "Sections",
-      "logo": "Backshade",
       "fullScreen": "Fullscreen",
       "leaveFullScreen": "Leave fullscreen",
       "detachSection": "Move this section to a window of its own",
@@ -34,9 +33,7 @@
       "redundancy": "Redundancy",
       "gobo": "Gobo",
       "media": "Media",
-      "stage": "3D stage",
       "settings": "Settings",
-      "placeholder": "This section will arrive in a next version.",
       "output": "I/O"
     },
     "start": {
@@ -70,6 +67,7 @@
       "defaultName": "New project",
       "folder": "Folder",
       "chooseFolder": "Choose folder",
+      "keepsIdentity": "This template keeps its project identifier, its contexts and its operator (PIN 0000), so that the projects of the demo find each other on the network.",
       "template": "Template",
       "create": "Create"
     },
@@ -243,9 +241,7 @@
       "apply": "Apply"
     },
     "status": {
-      "ready": "Ready",
-      "connected": "Connected to {target}",
-      "disconnected": "Disconnected"
+      "ready": "Ready"
     },
     "console": {
       "grid": "Grid",
@@ -260,10 +256,8 @@
       "channel": "Channel {number}"
     },
     "playback": {
-      "title": "Playback",
       "go": "Go",
-      "pause": "Pause",
-      "back": "Back"
+      "pause": "Pause"
     },
     "attributes": {
       "dimmer": "Dimmer",
@@ -273,8 +267,7 @@
       "effects": "Effects",
       "intensity": "Intensity",
       "pan": "Pan",
-      "tilt": "Tilt",
-      "zoom": "Zoom"
+      "tilt": "Tilt"
     },
     "units": {
       "percent": "{value} %",
@@ -1137,7 +1130,6 @@
       "allFound": "All the definitions are now available."
     },
     "output": {
-      "title": "Output",
       "master": "Master",
       "grandMaster": "Grand master",
       "blackout": "Blackout",
@@ -1171,7 +1163,6 @@
       "unicastTargets": "Unicast: {targets}",
       "unicastNone": "Unicast: no address",
       "disabled": "Not sent",
-      "fixtureCount": "{count}",
       "universeTitle": "Universe {number}",
       "universeNumber": "Universe",
       "enabled": "Send this universe",
@@ -1189,7 +1180,6 @@
       "addTarget": "Add",
       "resetDefault": "Default destination",
       "monitor": "DMX monitor",
-      "monitorUniverse": "Universe",
       "monitorEmpty": "No universes to show.",
       "valuesDmx": "0-255",
       "valuesPercent": "%",
@@ -1242,8 +1232,7 @@
       "fullOn": "Full on",
       "blind": "Blind",
       "home": "Home",
-      "blindOn": "Blind: the faders change without reaching the output.",
-      "noShow": "Open a project to use the console."
+      "blindOn": "Blind: the faders change without reaching the output."
     },
     "attributesPanel": {
       "title": "Attributes",
@@ -1686,7 +1675,6 @@
       }
     },
     "redundancy": {
-      "title": "Redundancy",
       "follows": "Client followed",
       "available": "Found on the network",
       "noTarget": "No client yet: choose one found on the network.",
@@ -1929,8 +1917,6 @@
       "editing": "Edit",
       "masks": "Masks",
       "mask": "Mask {number}",
-      "addRectangle": "Rectangle",
-      "addEllipse": "Ellipse",
       "noMask": "No mask: nothing is hidden.",
       "maskEnabled": "Active",
       "inverted": "Inverted: show only inside",
@@ -1980,7 +1966,9 @@
         "y": "From the top",
         "width": "Width",
         "height": "Height"
-      }
+      },
+      "addRectangle": "Rectangle",
+      "addEllipse": "Ellipse"
     },
     "locks": {
       "title": "Being edited",

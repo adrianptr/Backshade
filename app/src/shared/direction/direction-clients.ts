@@ -35,8 +35,6 @@ export interface ShowDirection {
     projects: DirectedProject[];
 }
 
-export const EMPTY_DIRECTION: ShowDirection = { projects: [] };
-
 const record = (value: unknown): Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
 /** Reads the place of a client; null when it is not valid */

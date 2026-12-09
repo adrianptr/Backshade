@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Demo Gobo",
+    "it": "Demo Gobo"
+  },
+  "description": {
+    "en": "Network demo, gobo client: text gobos on a screen, countdowns and a clock. Work with Demo Direction on another computer. It keeps its project id and has the operator Demo with PIN 0000.",
+    "it": "Demo di rete, client gobo: gobo di testo su uno schermo, conti alla rovescia e un orologio. Si usa con Demo Direction su un altro computer. Mantiene l'id del progetto e ha l'operatore Demo con PIN 0000."
+  },
+  "keepIdentity": true,
+  "pin": "0000"
+}

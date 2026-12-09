@@ -1,0 +1,736 @@
+{
+  "formatVersion": 1,
+  "id": "7c1a2b3d-5555-4a55-8a55-0000000000a5",
+  "name": "Demo Direction",
+  "createdAt": "2026-12-09T09:00:00.000Z",
+  "modifiedAt": "2026-12-09T09:00:00.000Z",
+  "createdWith": "0.0.0",
+  "contexts": [
+    "direction"
+  ],
+  "settings": {
+    "description": "Network demo, Direction: it directs the four demo clients (lights, audio, video, gobo) with their definitions already loaded and a timeline with a track for each. Open the demo clients on other computers, link them from Clients with PIN 0000, and play. It keeps its project id and has the operator Demo with PIN 0000.",
+    "notes": "",
+    "timecodeRate": "25",
+    "fadeInSeconds": 0,
+    "fadeOutSeconds": 0
+  },
+  "patch": {
+    "fixtures": [],
+    "matrices": [],
+    "groups": []
+  },
+  "output": {
+    "frameRate": 40,
+    "universes": []
+  },
+  "memories": {
+    "scenes": [],
+    "chasers": [],
+    "cues": []
+  },
+  "grid": {
+    "pages": []
+  },
+  "audio": {
+    "device": "",
+    "volume": 1,
+    "autoAdvance": false,
+    "items": []
+  },
+  "video": {
+    "surfaces": [],
+    "outputs": [],
+    "presets": [],
+    "gobos": [],
+    "timers": []
+  },
+  "mixers": {
+    "mixers": []
+  },
+  "timelines": {
+    "timelines": [
+      {
+        "id": "7c1a2b3d-7777-4a77-8a77-0000000000b1",
+        "name": "Opening song",
+        "bpm": 120,
+        "beatsPerBar": 4,
+        "length": 60,
+        "tracks": [
+          {
+            "id": "t1",
+            "name": "Stage lights",
+            "kind": "light",
+            "parent": null,
+            "collapsed": false,
+            "muted": false,
+            "height": 64,
+            "clips": [
+              {
+                "id": "c1",
+                "start": 0,
+                "duration": 8,
+                "offset": 0,
+                "fadeIn": 1,
+                "fadeOut": 1,
+                "name": "",
+                "source": {
+                  "kind": "scene",
+                  "id": "a855ac35-269f-4d54-ad24-51ba87f5cdba"
+                }
+              },
+              {
+                "id": "c2",
+                "start": 8,
+                "duration": 8,
+                "offset": 0,
+                "fadeIn": 1,
+                "fadeOut": 1,
+                "name": "",
+                "source": {
+                  "kind": "scene",
+                  "id": "095614dc-3ad6-4591-877a-b2a94b5614d2"
+                }
+              },
+              {
+                "id": "c3",
+                "start": 16,
+                "duration": 8,
+                "offset": 0,
+                "fadeIn": 0,
+                "fadeOut": 0,
+                "name": "",
+                "source": {
+                  "kind": "chaser",
+                  "id": "3af3c74d-afbc-4cb7-b4cd-0e7270579a9f"
+                }
+              }
+            ],
+            "device": "",
+            "volume": 1,
+            "output": "",
+            "target": null,
+            "points": [],
+            "mixer": "",
+            "client": "7c1a2b3d-1111-4a11-8a11-0000000000a1"
+          },
+          {
+            "id": "t2",
+            "name": "Wash level",
+            "kind": "automation",
+            "parent": null,
+            "collapsed": false,
+            "muted": false,
+            "height": 64,
+            "clips": [],
+            "device": "",
+            "volume": 1,
+            "output": "",
+            "target": {
+              "kind": "group",
+              "id": "32397bb7-2d41-4f29-8073-1836b65d354c"
+            },
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                12,
+                0.3
+              ],
+              [
+                20,
+                1
+              ]
+            ],
+            "mixer": "",
+            "client": "7c1a2b3d-1111-4a11-8a11-0000000000a1"
+          },
+          {
+            "id": "t3",
+            "name": "Backing track",
+            "kind": "audio",
+            "parent": null,
+            "collapsed": false,
+            "muted": false,
+            "height": 64,
+            "clips": [
+              {
+                "id": "c4",
+                "start": 0,
+                "duration": 16.0,
+                "offset": 0,
+                "fadeIn": 0,
+                "fadeOut": 0,
+                "name": "",
+                "source": {
+                  "kind": "item",
+                  "item": "147294c2-e544-4c54-ae80-3284e33c6b97"
+                }
+              },
+              {
+                "id": "c5",
+                "start": 20,
+                "duration": 4.0,
+                "offset": 0,
+                "fadeIn": 0,
+                "fadeOut": 0,
+                "name": "",
+                "source": {
+                  "kind": "item",
+                  "item": "97734042-62cc-45f8-a88d-902a62973a29"
+                }
+              }
+            ],
+            "device": "",
+            "volume": 1,
+            "output": "",
+            "target": null,
+            "points": [],
+            "mixer": "",
+            "client": "7c1a2b3d-2222-4a22-8a22-0000000000a2"
+          },
+          {
+            "id": "t4",
+            "name": "FOH scenes",
+            "kind": "mixer",
+            "parent": null,
+            "collapsed": false,
+            "muted": false,
+            "height": 64,
+            "clips": [
+              {
+                "id": "c6",
+                "start": 0,
+                "duration": 16,
+                "offset": 0,
+                "fadeIn": 0,
+                "fadeOut": 0,
+                "name": "Walk-in",
+                "source": {
+                  "kind": "mixer",
+                  "number": 1
+                }
+              },
+              {
+                "id": "c7",
+                "start": 16,
+                "duration": 44,
+                "offset": 0,
+                "fadeIn": 0,
+                "fadeOut": 0,
+                "name": "Opening song",
+                "source": {
+                  "kind": "mixer",
+                  "number": 2
+                }
+              }
+            ],
+            "device": "",
+            "volume": 1,
+            "output": "",
+            "target": null,
+            "points": [],
+            "mixer": "40324b32-1a74-4132-bd58-a436b6524566",
+            "client": "7c1a2b3d-2222-4a22-8a22-0000000000a2"
+          },
+          {
+            "id": "t5",
+            "name": "Screen",
+            "kind": "video",
+            "parent": null,
+            "collapsed": false,
+            "muted": false,
+            "height": 64,
+            "clips": [
+              {
+                "id": "c8",
+                "start": 0,
+                "duration": 12,
+                "offset": 0,
+                "fadeIn": 2,
+                "fadeOut": 2,
+                "name": "",
+                "source": {
+                  "kind": "preset",
+                  "preset": "demo-preset-loop"
+                }
+              },
+              {
+                "id": "c9",
+                "start": 12,
+                "duration": 12,
+                "offset": 0,
+                "fadeIn": 1,
+                "fadeOut": 1,
+                "name": "",
+                "source": {
+                  "kind": "preset",
+                  "preset": "demo-preset-blue"
+                }
+              }
+            ],
+            "device": "",
+            "volume": 1,
+            "output": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+            "target": null,
+            "points": [],
+            "mixer": "",
+            "client": "7c1a2b3d-3333-4a33-8a33-0000000000a3"
+          },
+          {
+            "id": "t6",
+            "name": "Doors",
+            "kind": "video",
+            "parent": null,
+            "collapsed": false,
+            "muted": false,
+            "height": 64,
+            "clips": [
+              {
+                "id": "c10",
+                "start": 0,
+                "duration": 24,
+                "offset": 0,
+                "fadeIn": 1,
+                "fadeOut": 1,
+                "name": "",
+                "source": {
+                  "kind": "preset",
+                  "preset": "demo-preset-rear-doors"
+                }
+              }
+            ],
+            "device": "",
+            "volume": 1,
+            "output": "demo-output-rear",
+            "target": null,
+            "points": [],
+            "mixer": "",
+            "client": "7c1a2b3d-4444-4a44-8a44-0000000000a4"
+          }
+        ],
+        "markers": [
+          {
+            "id": "m1",
+            "time": 0,
+            "name": "Walk-in",
+            "stop": false
+          },
+          {
+            "id": "m2",
+            "time": 8,
+            "name": "Blue wash",
+            "stop": false
+          },
+          {
+            "id": "m3",
+            "time": 16,
+            "name": "Hold for the band",
+            "stop": true
+          }
+        ]
+      }
+    ]
+  },
+  "stage": {
+    "objects": [],
+    "models": []
+  },
+  "operators": [
+    {
+      "id": "3b6def86-5fa1-46f2-a2d9-999364c87f04",
+      "name": "Demo",
+      "pinSalt": "5be7e34b3f56ec92bb937fbba653b278",
+      "pinHash": "f1ba0a4f0a6ada9d6a0b8f814fa13f8b3fe6a5cdf4e77762f8ac749ca61d5499"
+    }
+  ],
+  "direction": {
+    "projects": [
+      {
+        "id": "7c1a2b3d-1111-4a11-8a11-0000000000a1",
+        "name": "Demo Lights",
+        "contexts": [
+          "lights"
+        ],
+        "definitions": {
+          "formatVersion": 1,
+          "project": {
+            "id": "7c1a2b3d-1111-4a11-8a11-0000000000a1",
+            "name": "Demo Lights",
+            "contexts": [
+              "lights"
+            ]
+          },
+          "lights": {
+            "scenes": [
+              {
+                "id": "a855ac35-269f-4d54-ad24-51ba87f5cdba",
+                "slot": 1,
+                "name": "Warm open",
+                "fadeIn": 3,
+                "fadeOut": 2
+              },
+              {
+                "id": "095614dc-3ad6-4591-877a-b2a94b5614d2",
+                "slot": 2,
+                "name": "Blue wash",
+                "fadeIn": 2,
+                "fadeOut": 2
+              },
+              {
+                "id": "54e910a5-c260-4f16-8aef-8584b53b9cdb",
+                "slot": 3,
+                "name": "Chorus red",
+                "fadeIn": 2,
+                "fadeOut": 2
+              },
+              {
+                "id": "9c83de8f-f233-4a86-a010-b62b32111c0e",
+                "slot": 4,
+                "name": "Beams up",
+                "fadeIn": 2,
+                "fadeOut": 2
+              },
+              {
+                "id": "84c023fd-434b-4f29-bad2-47438f026300",
+                "slot": 5,
+                "name": "Front white",
+                "fadeIn": 2,
+                "fadeOut": 2
+              },
+              {
+                "id": "42a7a2a1-768c-4359-a1b5-3a0101f67144",
+                "slot": 6,
+                "name": "Outro amber",
+                "fadeIn": 2,
+                "fadeOut": 2
+              },
+              {
+                "id": "fa07b106-7f2e-4314-9cfd-78aac7013169",
+                "slot": 7,
+                "name": "LED plasma",
+                "fadeIn": 0,
+                "fadeOut": 0
+              },
+              {
+                "id": "000c743d-05d0-423e-9aa0-b32f91ed9d09",
+                "slot": 8,
+                "name": "Doors countdown",
+                "fadeIn": 0,
+                "fadeOut": 0
+              },
+              {
+                "id": "demo-scene-video-wall",
+                "slot": 9,
+                "name": "Video wall",
+                "fadeIn": 0,
+                "fadeOut": 0
+              }
+            ],
+            "chasers": [
+              {
+                "id": "3af3c74d-afbc-4cb7-b4cd-0e7270579a9f",
+                "slot": 1,
+                "name": "Color loop",
+                "steps": 3,
+                "bpm": 128
+              },
+              {
+                "id": "2f94916d-df33-4c37-9930-00a08bc184d1",
+                "slot": 2,
+                "name": "Bounce",
+                "steps": 3,
+                "bpm": 96
+              },
+              {
+                "id": "2654b8a2-6255-43f3-9ebb-b99f8e4c56c8",
+                "slot": 3,
+                "name": "Strobe hits",
+                "steps": 2,
+                "bpm": 240
+              }
+            ],
+            "cues": [
+              {
+                "id": "affea2bd-1fa4-48b0-9c01-699876b99e29",
+                "number": 1,
+                "scene": "a855ac35-269f-4d54-ad24-51ba87f5cdba",
+                "note": "Doors open"
+              },
+              {
+                "id": "e0e454ac-a5f2-40da-8298-6b59124ed4e1",
+                "number": 2,
+                "scene": "095614dc-3ad6-4591-877a-b2a94b5614d2",
+                "note": "Verse 1"
+              },
+              {
+                "id": "6e40e480-6534-4aa3-82fa-bbde7182e7a7",
+                "number": 3,
+                "scene": "54e910a5-c260-4f16-8aef-8584b53b9cdb",
+                "note": "Chorus"
+              },
+              {
+                "id": "63d59a72-3932-4518-9c6f-ccc95a3fc7a9",
+                "number": 4,
+                "scene": "9c83de8f-f233-4a86-a010-b62b32111c0e",
+                "note": "Bridge"
+              },
+              {
+                "id": "90abbaf2-e45f-4d88-a0db-6cca6275a245",
+                "number": 5,
+                "scene": "42a7a2a1-768c-4359-a1b5-3a0101f67144",
+                "note": "Final song"
+              }
+            ],
+            "groups": [
+              {
+                "id": "32397bb7-2d41-4f29-8073-1836b65d354c",
+                "number": 1,
+                "name": "Wash"
+              },
+              {
+                "id": "e6be3996-a88a-4acf-91ad-d60c6df7cc2d",
+                "number": 2,
+                "name": "Pars"
+              },
+              {
+                "id": "204767e8-a5df-497f-867d-8c20f05f96ed",
+                "number": 3,
+                "name": "Beams"
+              }
+            ]
+          }
+        },
+        "client": null
+      },
+      {
+        "id": "7c1a2b3d-2222-4a22-8a22-0000000000a2",
+        "name": "Demo Audio",
+        "contexts": [
+          "audio"
+        ],
+        "definitions": {
+          "formatVersion": 1,
+          "project": {
+            "id": "7c1a2b3d-2222-4a22-8a22-0000000000a2",
+            "name": "Demo Audio",
+            "contexts": [
+              "audio"
+            ]
+          },
+          "audio": {
+            "items": [
+              {
+                "id": "147294c2-e544-4c54-ae80-3284e33c6b97",
+                "name": "Walk-in music",
+                "file": "walk-in-music.wav",
+                "duration": 16,
+                "loop": true
+              },
+              {
+                "id": "97734042-62cc-45f8-a88d-902a62973a29",
+                "name": "Intro sting",
+                "file": "intro-sting.wav",
+                "duration": 4,
+                "loop": false
+              }
+            ],
+            "mixers": [
+              {
+                "id": "40324b32-1a74-4132-bd58-a436b6524566",
+                "name": "FOH mixer",
+                "model": "x32",
+                "first": 0,
+                "last": 99
+              }
+            ]
+          }
+        },
+        "client": null
+      },
+      {
+        "id": "7c1a2b3d-3333-4a33-8a33-0000000000a3",
+        "name": "Demo Video",
+        "contexts": [
+          "video"
+        ],
+        "definitions": {
+          "formatVersion": 1,
+          "project": {
+            "id": "7c1a2b3d-3333-4a33-8a33-0000000000a3",
+            "name": "Demo Video",
+            "contexts": [
+              "video"
+            ]
+          },
+          "video": {
+            "surfaces": [
+              {
+                "id": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+                "name": "Stage",
+                "width": 96,
+                "height": 36
+              },
+              {
+                "id": "demo-output-rear",
+                "name": "Rear screen",
+                "width": 64,
+                "height": 36
+              },
+              {
+                "id": "demo-output-feed",
+                "name": "Matrix feed",
+                "width": 32,
+                "height": 16
+              }
+            ],
+            "outputs": [
+              {
+                "id": "4a84ad64-16f1-4a8e-925a-36b515cc6988",
+                "name": "Stage screen",
+                "kind": "projector",
+                "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988"
+              },
+              {
+                "id": "demo-output-rear",
+                "name": "Rear screen",
+                "kind": "projector",
+                "surface": "demo-output-rear"
+              },
+              {
+                "id": "demo-output-feed",
+                "name": "Matrix feed",
+                "kind": "virtual",
+                "surface": "demo-output-feed"
+              },
+              {
+                "id": "demo-output-side",
+                "name": "Side screen",
+                "kind": "screen",
+                "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988"
+              }
+            ],
+            "presets": [
+              {
+                "id": "demo-preset-loop",
+                "name": "Color loop",
+                "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988"
+              },
+              {
+                "id": "demo-preset-blue",
+                "name": "Blue wash",
+                "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988"
+              },
+              {
+                "id": "demo-preset-inset",
+                "name": "Picture in picture",
+                "surface": "4a84ad64-16f1-4a8e-925a-36b515cc6988"
+              },
+              {
+                "id": "demo-preset-loop-rear",
+                "name": "Color loop",
+                "surface": "demo-output-rear"
+              },
+              {
+                "id": "demo-preset-loop-feed",
+                "name": "Color loop",
+                "surface": "demo-output-feed"
+              },
+              {
+                "id": "demo-preset-rear-clock",
+                "name": "Set countdown",
+                "surface": "demo-output-rear"
+              }
+            ],
+            "timers": [
+              {
+                "id": "t1",
+                "name": "Set countdown",
+                "mode": "countdown"
+              },
+              {
+                "id": "t2",
+                "name": "Stage clock",
+                "mode": "clock"
+              }
+            ],
+            "gobos": []
+          }
+        },
+        "client": null
+      },
+      {
+        "id": "7c1a2b3d-4444-4a44-8a44-0000000000a4",
+        "name": "Demo Gobo",
+        "contexts": [
+          "gobo"
+        ],
+        "definitions": {
+          "formatVersion": 1,
+          "project": {
+            "id": "7c1a2b3d-4444-4a44-8a44-0000000000a4",
+            "name": "Demo Gobo",
+            "contexts": [
+              "gobo"
+            ]
+          },
+          "video": {
+            "surfaces": [
+              {
+                "id": "demo-output-rear",
+                "name": "Rear screen",
+                "width": 64,
+                "height": 36
+              }
+            ],
+            "outputs": [
+              {
+                "id": "demo-output-rear",
+                "name": "Rear screen",
+                "kind": "projector",
+                "surface": "demo-output-rear"
+              }
+            ],
+            "presets": [
+              {
+                "id": "demo-preset-rear-doors",
+                "name": "Doors text",
+                "surface": "demo-output-rear"
+              },
+              {
+                "id": "demo-preset-rear-clock",
+                "name": "Set countdown",
+                "surface": "demo-output-rear"
+              }
+            ],
+            "timers": [
+              {
+                "id": "t1",
+                "name": "Set countdown",
+                "mode": "countdown"
+              },
+              {
+                "id": "t2",
+                "name": "Stage clock",
+                "mode": "clock"
+              }
+            ],
+            "gobos": [
+              {
+                "id": "g1",
+                "name": "Doors"
+              }
+            ]
+          }
+        },
+        "client": null
+      }
+    ]
+  }
+}

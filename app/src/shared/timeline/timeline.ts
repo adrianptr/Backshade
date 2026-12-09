@@ -103,8 +103,6 @@ export interface ShowTimelines {
     timelines: Timeline[];
 }
 
-export const EMPTY_TIMELINES: ShowTimelines = { timelines: [] };
-
 /** Limits */
 export const TIMELINE_LIMITS = { timelines: 100, tracks: 128, clips: 2000, length: 4 * 3600, bpm: { min: 20, max: 300 } } as const;
 
