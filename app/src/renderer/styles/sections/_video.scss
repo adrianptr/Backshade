@@ -527,3 +527,26 @@ body.video-output .blend-layer {
         content: '';
     }
 }
+
+// Multiview window: the program of every surface in a grid
+.multiview {
+    min-height: 100vh;
+    padding: space(8);
+    background: color('surface');
+}
+
+.multiview__bar {
+    justify-content: space-between;
+}
+
+.multiview__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(space(64) * 5, 1fr));
+    gap: space(8);
+}
+
+.multiview__tile .switcher {
+    width: 100%;
+    aspect-ratio: var(--output-ratio, 16 / 9);
+    border-radius: $radius-square-key;
+}

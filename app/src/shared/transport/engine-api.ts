@@ -299,6 +299,8 @@ export interface EngineMethods {
     'stage.set': { params: { stage: ShowStage }; result: ShowStage };
     /** Opens the window of the 3D stage (desktop only) */
     'stage.open': { params: undefined; result: undefined };
+    /** Opens the multiview window of the video surfaces (desktop only) */
+    'multiview.open': { params: undefined; result: undefined };
     /** Measures an .obj before importing it */
     'stage.inspectModel': { params: { file: string }; result: { size: [number, number, number]; name: string; materials: boolean } };
     'stage.importModel': { params: { file: string; name: string; unit: ModelUnit; up: ModelAxis; library?: boolean }; result: CustomModel };

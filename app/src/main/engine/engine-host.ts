@@ -10,6 +10,7 @@ import { machineIdentity } from '../../core/network/machine';
 import { registerRemoteService } from '../../core/services/remote-service';
 import { startCloseGuard } from '../services/close-guard-service';
 import { registerRemoteViewService } from '../services/remote-view-service';
+import { registerMultiviewWindowService } from '../services/multiview-window-service';
 import { registerStageWindowService } from '../services/stage-window-service';
 import { registerWindowService } from '../services/window-service';
 import { attachIpcTransport } from '../transport/ipc-transport';
@@ -23,6 +24,7 @@ export function startEngine(): void {
 
     registerWindowService(router, bus);
     registerStageWindowService(router);
+    registerMultiviewWindowService(router);
     registerRemoteViewService(router);
     startCloseGuard(bus, session);
     attachIpcTransport(router, bus);

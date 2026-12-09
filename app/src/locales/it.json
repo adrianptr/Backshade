@@ -1610,6 +1610,14 @@
       "progress": "File {number} di {count}",
       "done": "{number} file di {count} inviati."
     },
+    "multiview": {
+      "title": "Multiview",
+      "open": "Apri la multiview",
+      "notRemote": "La multiview è solo per il computer dell'applicazione.",
+      "noShow": "Nessun progetto aperto.",
+      "locked": "L'operatore è bloccato.",
+      "denied": "Questo operatore non vede la sezione video."
+    },
     "stage": {
       "title": "Palco 3D",
       "open": "Apri il palco 3D",

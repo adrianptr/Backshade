@@ -377,7 +377,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
   - [x] 23.8.1 Surfaces measured in cm or m, video outputs placed inside them, pixel density in the hardware map; older projects converted
   - [x] 23.8.2 Presets that belong to a surface, previews in its proportions
   - [x] 23.8.3 Layout editor: outputs dragged inside their surface
-- [ ] 23.6 Managed multiview window with the previews of the outputs, on this screen or another, also fullscreen
+- [x] 23.6 Multiview window with the program of the surfaces, a window of the system on any screen, also fullscreen
 - [ ] 23.7 Definitions given to the Direction: presets and outputs
 
 ## Phase 24 - Gobo client

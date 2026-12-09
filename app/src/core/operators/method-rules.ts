@@ -197,6 +197,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'timeline.delete': edit('timeline'),
     'grid.set': edit('virtualConsole'),
     'stage.open': play('stage'),
+    'multiview.open': play('video'),
     'stage.get': play('stage'),
     'stage.set': edit('stage'),
     'stage.inspectModel': edit('stage'),

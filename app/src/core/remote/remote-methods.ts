@@ -18,6 +18,7 @@ export const LOCAL_ONLY_METHODS: ReadonlySet<EngineMethod> = new Set<EngineMetho
     'remoteView.open',
     'remoteView.close',
     'stage.open',
+    'multiview.open',
     'hardware.setMap',
     'output.setWorkstation',
     'output.setUsbDevice',
