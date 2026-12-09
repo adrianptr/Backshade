@@ -49,6 +49,7 @@ function bind(engine: EngineParts, takeOver: (standby: EngineParts) => void): Bo
     redundancy.onTakeover(takeOver);
     engine.live.timeline.setRemote(direction.sink);
     remoteAccess.setDirecting(direction.directing);
+    remoteAccess.redundancies.setPins(direction.pins);
     remoteAccess.redundancies.setLive(() => collectLive(engine.live, sessionTime()));
 
     return {

@@ -21,6 +21,7 @@ import { DirectionClient } from '../direction/direction-client';
 import { readPin, removePin, writePin } from '../direction/direction-pins';
 import type { EngineParts } from '../engine/engine';
 import type { ShowSession } from '../shows/show-session';
+import { isValidPin } from '../../shared/show/operators';
 import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
 
@@ -164,7 +165,7 @@ export class RedundancyManager {
         this.searching = true;
         try {
             // Other redundancies and Directions are not clients to follow
-            this.found = (await this.search()).filter((item) => item.project !== undefined && item.direction !== true && !item.project.contexts.includes('redundancy'));
+            this.found = (await this.search()).filter((item) => item.project !== undefined && !item.project.contexts.includes('redundancy'));
         } finally {
             this.searching = false;
         }
@@ -293,10 +294,28 @@ export class RedundancyManager {
                     this.told();
                 }
             }
+        } else if (message.type === 'pins') {
+            this.keepPins((message as unknown as { pins?: unknown }).pins);
         } else if (message.type === 'rank' && typeof (message as { rank?: unknown }).rank === 'number') {
             this.setRank(Math.max(1, Math.floor((message as unknown as { rank: number }).rank)));
         } else if (message.type === 'files' && typeof (message as { ticket?: unknown }).ticket === 'string') {
             void this.sync((message as unknown as { ticket: string }).ticket);
+        }
+    }
+
+    /**
+     * The PINs of the clients a Direction directs: the copy, once it runs as
+     * that Direction, links them with these (26.4).
+     */
+    private keepPins(value: unknown): void {
+        const target = this.target();
+        if (target === null || typeof value !== 'object' || value === null) {
+            return;
+        }
+        for (const [project, pin] of Object.entries(value)) {
+            if (typeof pin === 'string' && isValidPin(pin) && readPin(target.id, project) !== pin) {
+                writePin(target.id, project, pin);
+            }
         }
     }
 

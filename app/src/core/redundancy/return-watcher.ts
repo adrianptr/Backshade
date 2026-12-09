@@ -31,10 +31,10 @@ export class ReturnWatcher {
         this.follow();
     }
 
-    /** A project that is a client, and not a Direction or a redundancy, is looked after */
+    /** A project that is a client or a Direction, and not a redundancy, is looked after */
     private watching(): boolean {
         const show = this.session.summary();
-        return show !== null && !show.contexts.includes('redundancy') && !show.contexts.includes('direction') && readPin(show.id, show.id) !== null;
+        return show !== null && !show.contexts.includes('redundancy') && readPin(show.id, show.id) !== null;
     }
 
     private follow(): void {

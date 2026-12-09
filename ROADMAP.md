@@ -405,12 +405,12 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 - [x] 26.1 Redundancy client: dormant, associated to a client with the PIN of one of its operators, one or more in order, with its own hardware map (the hardware map was already per machine)
 - [x] 26.2 Project, media (versioned copy) and live state kept in sync, outputs off (the copy is taken; the live state is stored and applied at the takeover, 26.3)
-- [ ] 26.3 Takeover without a break when the client stops, told to the Direction; the client coming back becomes the redundancy. Decided on 2026-12-09: no break, so the redundancy runs the copy in a second engine kept in standby. Steps:
+- [x] 26.3 Takeover without a break when the client stops, told to the Direction; the client coming back becomes the redundancy. Decided on 2026-12-09: no break, so the redundancy runs the copy in a second engine kept in standby. Steps:
   - [x] 26.3.1 Hardware given to an engine (not only the global one) and a standby mode: the second engine opens the copy of the project of the client, follows its live state (restored every second with its age) and drives nothing (DMX, Art-Net, mixers, sound, video windows off)
   - [x] 26.3.2 Detection of the silence of the client (a few seconds) and takeover: the standby engine gets the hardware and the outputs, the windows, the web server and the services of the machine move to it, the Direction finds it by the project id and links again
   - [x] 26.3.3 The client coming back finds the other instance already directing its project and becomes its redundancy
   - [x] 26.3.4 Several redundancies in order: the next one takes over if the first is lost
-- [ ] 26.4 Redundancy of the Direction, which takes back the connections of the clients
+- [x] 26.4 Redundancy of the Direction, which takes back the connections of the clients (decided on 2026-12-09: the Direction sends it the PINs of its clients; at the takeover the timeline stays where it was and the clients go on by hand until the new Direction links them)
 
 ## Known limits (to review)
 
@@ -429,6 +429,8 @@ Direction (25):
 - [ ] The lost-link notice waits 3 seconds to ignore the temporary link of an association.
 
 Redundancy (26):
+- [ ] The PINs of the clients of a Direction travel in clear on the local network to its redundancies, and are kept in clear in the data folder of the redundancy.
+- [ ] A Direction that takes over leaves the timeline paused: the operator plays it again; the clips of the client tracks already running on the clients are not resent.
 - [ ] A client that comes back becomes a redundancy only if the other instance already directs (the Direction has linked it again): if it comes back first, the Direction finds two instances and the operator chooses.
 - [ ] The PIN of an operator is kept in clear in the data folder of the client (as the Direction and redundancy PINs already are), so that it can follow by itself when it comes back.
 - [ ] The contexts the client had stay in the project but it opens as a redundancy: going back to client is a change of contexts by hand.

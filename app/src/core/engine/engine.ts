@@ -137,6 +137,8 @@ export function createEngine(machineName: (context: RequestContext) => string, f
             if (switchable === null) {
                 return;
             }
+            // The timeline of a Direction stays where it was: the clients go on by hand and the operator plays again (26.4)
+            timeline.pause();
             switchable.activate(hardware());
             mixers.setHardware(() => true);
             output.silence(false);

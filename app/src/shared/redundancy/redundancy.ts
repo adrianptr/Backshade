@@ -24,7 +24,9 @@ export type RedundancyNotice =
     | { type: 'files'; ticket: string }
     | { type: 'live'; snapshot: LiveSnapshot }
     /** Place in the order of takeover (1 is the first), told again when a redundancy comes or goes */
-    | { type: 'rank'; rank: number };
+    | { type: 'rank'; rank: number }
+    /** PINs of the clients a Direction directs, by project id, so that a redundancy of the Direction can link them when it takes over (26.4) */
+    | { type: 'pins'; pins: Record<string, string> };
 
 /** Most redundancies a client keeps linked */
 export const MAX_REDUNDANCIES = 4;

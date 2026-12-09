@@ -44,6 +44,7 @@ export class RedundancyLinks {
     private readonly pins = new PinLock();
     private linked: Linked[] = [];
     private collect: (() => LiveSnapshot) | null = null;
+    private pinsOf: (() => Record<string, string>) | null = null;
     private timer: NodeJS.Timeout | null = null;
     private ticks = 0;
 
@@ -63,12 +64,20 @@ export class RedundancyLinks {
         this.collect = collect;
     }
 
+    /** Where the PINs of the clients of a Direction come from (a Direction only) */
+    setPins(pins: (() => Record<string, string>) | null): void {
+        this.pinsOf = pins;
+    }
+
     /** Tells every redundancy that its files may have changed, or sends the live state */
     private notify(what: { kind: 'files' } | { kind: 'live' }): void {
         for (const item of this.linked) {
             const notice: RedundancyNotice | null = what.kind === 'files'
                 ? { type: 'files', ticket: item.ticket }
                 : this.collect === null ? null : { type: 'live', snapshot: this.collect() };
+            if (what.kind === 'files' && this.pinsOf !== null && this.session.covers('direction')) {
+                item.connection.send(JSON.stringify({ type: 'pins', pins: this.pinsOf() } satisfies RedundancyNotice));
+            }
             if (notice !== null) {
                 item.connection.send(JSON.stringify(notice));
             }
@@ -217,6 +226,9 @@ export class RedundancyLinks {
         connection.send(JSON.stringify(welcome));
         const files: RedundancyNotice = { type: 'files', ticket: item.ticket };
         connection.send(JSON.stringify(files));
+        if (this.pinsOf !== null && this.session.covers('direction')) {
+            connection.send(JSON.stringify({ type: 'pins', pins: this.pinsOf() } satisfies RedundancyNotice));
+        }
         this.follow();
         this.told();
     }

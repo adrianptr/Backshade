@@ -88,6 +88,18 @@ export class DirectedProjects {
         }
     }
 
+    /** PINs kept for the directed projects, by project id */
+    pins(): Record<string, string> {
+        const pins: Record<string, string> = {};
+        for (const project of this.projects()) {
+            const pin = readPin(this.directionId(), project.id);
+            if (pin !== null) {
+                pins[project.id] = pin;
+            }
+        }
+        return pins;
+    }
+
     private directionId(): string {
         return this.session.summary()?.id ?? '';
     }
