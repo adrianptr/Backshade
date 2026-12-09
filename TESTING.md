@@ -335,3 +335,4 @@ How to use it:
 ## 22. EFX (17.1, engine only)
 
 - [ ] With moving heads patched, start an EFX through the engine API: pan and tilt follow the chosen shape around the centre, the size grows with the fade in and shrinks with the fade out, then the fixtures return to the values of the other sources (the editor and the keys come with 17.5 and 17.6)
+- [ ] Shape of the user and preset (17.3, with the editor of 17.6): draw a shape, smooth it, use it in an EFX, save a preset and apply it to another EFX: the fixtures follow the drawn path and the preset keeps speed, size and fades but not the fixtures

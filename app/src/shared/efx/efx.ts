@@ -29,7 +29,7 @@ export const EFX_SLOTS = 12;
 export const EFX_NAME_MAX_LENGTH = 60;
 
 /** Most EFX in a show, and most fixtures and groups in one */
-export const EFX_LIMITS = { efx: 100, fixtures: 128, groups: 32 } as const;
+export const EFX_LIMITS = { efx: 100, fixtures: 128, groups: 32, presets: 32 } as const;
 
 /** Limits of the parameters */
 export const EFX_RANGES = {
@@ -103,10 +103,14 @@ export interface Efx {
     fadeOut: number;
 }
 
+/** Parameters of an EFX saved to be reused, 17.3: everything but the place and the fixtures */
+export interface EfxPreset extends Omit<Efx, 'slot' | 'fixtures' | 'groups'> {}
+
 /** Efx section of show.json */
 export interface ShowEfx {
     efx: Efx[];
     shapes: CustomShape[];
+    presets: EfxPreset[];
 }
 
 /** An EFX being played */
@@ -154,12 +158,12 @@ export function newEfx(id: string, slot: number, name: string): Efx {
     };
 }
 
-function readEfx(value: unknown, used: Set<number>, ids_: Set<string>, shapeIds: ReadonlySet<string>): Efx | null {
+function readEfx(value: unknown, used: Set<number>, ids_: Set<string>, shapeIds: ReadonlySet<string>, preset = false): Efx | null {
     const input = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
     if (typeof input.id !== 'string' || input.id === '' || ids_.has(input.id)) {
         return null;
     }
-    const slot = Number.isInteger(input.slot) ? input.slot as number : 0;
+    const slot = preset ? 1 : Number.isInteger(input.slot) ? input.slot as number : 0;
     if (slot < 1 || slot > EFX_SLOTS || used.has(slot)) {
         return null;
     }
@@ -235,5 +239,14 @@ export function normalizeEfx(value: unknown): ShowEfx {
         const read = readEfx(item, slots, efxIds, shapeIds);
         return read === null ? [] : [read];
     });
-    return { efx: efx.sort((a, b) => a.slot - b.slot), shapes };
+    const presetIds = new Set<string>();
+    const presets = (Array.isArray(input.presets) ? input.presets.slice(0, EFX_LIMITS.presets) : []).flatMap((item) => {
+        const read = readEfx(item, new Set<number>(), presetIds, shapeIds, true);
+        if (read === null) {
+            return [];
+        }
+        const { slot: _slot, fixtures: _fixtures, groups: _groups, ...preset } = read;
+        return [preset];
+    });
+    return { efx: efx.sort((a, b) => a.slot - b.slot), shapes, presets };
 }
