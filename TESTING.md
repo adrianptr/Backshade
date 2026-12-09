@@ -351,3 +351,12 @@ How to use it:
 ## 25. Responsive layout (10.3)
 
 - [ ] Open the web interface from a phone (or narrow the window below 720 px): the top bar and the section tabs scroll sideways, the Console shows the presets scrolling sideways with the masters below, memories in rows of 4 keys, cues in a column with the playback keys below; on a tablet (up to 1024 px) the status bar shows only the section tabs and the memory keys come in rows of 6; in the New project dialog the list of templates scrolls without overlapping rows
+
+## 26. Redundancy follow-ups (limits reviewed on 2026-12-09, two real computers)
+
+- [ ] A client that closes its project or quits the application on purpose does not make its redundancy take over; a client whose computer is switched off or whose cable is pulled does, in about 5 seconds
+- [ ] A sound playing on the client goes on from about the right place after the takeover, on the redundancy
+- [ ] A Direction playing its timeline is taken over by its redundancy: the timeline goes on, the clients already running their clips go on, and the next clips start on time once the clients are linked again
+- [ ] The project settings of a client or a Direction list its redundancies in the order of takeover, and the list changes when one links or goes
+- [ ] A client that came back and became a redundancy by itself has a key "Become a client again" in the Redundancy section, which gives it its contexts back
+- [ ] After a takeover, the project that was open on the redundancy before can be opened again from the recent projects, with its recovery copy offered if it had unsaved changes

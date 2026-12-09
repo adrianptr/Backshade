@@ -26,7 +26,9 @@ export type RedundancyNotice =
     /** Place in the order of takeover (1 is the first), told again when a redundancy comes or goes */
     | { type: 'rank'; rank: number }
     /** PINs of the clients a Direction directs, by project id, so that a redundancy of the Direction can link them when it takes over (26.4) */
-    | { type: 'pins'; pins: Record<string, string> };
+    | { type: 'pins'; pins: Record<string, string> }
+    /** The client closes its project or quits on purpose: the redundancy stays dormant instead of taking over */
+    | { type: 'bye' };
 
 /** Most redundancies a client keeps linked */
 export const MAX_REDUNDANCIES = 4;
@@ -54,17 +56,21 @@ export interface RedundancyTarget {
 /** What a redundancy keeps in its project, saved in show.bsd under "redundancy" */
 export interface ShowRedundancy {
     target: RedundancyTarget | null;
+    /** Contexts the project had before it became a redundancy by itself, to go back to being a client; absent when it was created as a redundancy */
+    returnContexts?: ProjectContext[];
 }
 
 /** Reads what a file holds */
 export function normalizeRedundancy(value: unknown): ShowRedundancy {
+    const returning = typeof value === 'object' && value !== null ? listContexts((value as Record<string, unknown>).returnContexts).filter((context) => context !== 'redundancy') : [];
     const input = typeof value === 'object' && value !== null ? (value as Record<string, unknown>).target : null;
     const target = typeof input === 'object' && input !== null ? input as Record<string, unknown> : null;
     const client = target === null ? null : normalizePlace(target.client);
     if (target === null || client === null || typeof target.id !== 'string' || target.id === '') {
-        return { target: null };
+        return { ...(returning.length > 0 ? { returnContexts: returning } : {}), target: null };
     }
     return {
+        ...(returning.length > 0 ? { returnContexts: returning } : {}),
         target: {
             id: target.id,
             name: typeof target.name === 'string' ? target.name.slice(0, 100) : '',

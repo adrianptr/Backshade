@@ -77,7 +77,8 @@ export class ReturnWatcher {
         }
         const [place] = taken;
         // The PIN is known (watching() checked) and the manager of the redundancy takes the link from here
+        const before = show.contexts;
         this.session.setContexts(['redundancy']);
-        this.session.setRedundancy({ target: { id: show.id, name: place.project?.name ?? show.name, contexts: place.project?.contexts ?? [], client: { name: place.name, address: place.address, port: place.port } } });
+        this.session.setRedundancy({ returnContexts: [...before], target: { id: show.id, name: place.project?.name ?? show.name, contexts: place.project?.contexts ?? [], client: { name: place.name, address: place.address, port: place.port } } });
     }
 }

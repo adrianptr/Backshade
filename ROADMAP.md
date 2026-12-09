@@ -416,31 +416,10 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 ## Known limits (to review)
 
-Collected on 2026-12-09 from Phases 25 and 26, to be reviewed together as soon as possible (a limit that is solved is ticked and removed from here).
+Reviewed with the human on 2026-12-09. Solved: goodbye of a client that closes on purpose (no takeover), faster heartbeat of the redundancy link (takeover about 5 seconds after a cable pulled, 2 seconds when the client closes its connection without a goodbye), sounds that go on after a takeover, the timeline of a Direction that goes on after a takeover, the client that lists its redundancies (project settings), the way back to client with a key in the Redundancy section. The accepted ones are recorded in `MEMORY.md` (Accepted limits of the redundancy).
 
-Takeover (26.3):
-- [ ] Sounds playing on the client do not resume at the takeover (the playback of the standby engine drops the commands).
-- [ ] A client whose project is closed on purpose is also taken over: there is no goodbye message that tells the redundancy to stay dormant.
-- [ ] The silence before the takeover is about 9 seconds (7 of heartbeat of the client, 2 of wait): the heartbeat of a redundancy link could be shorter.
-- [ ] Audio devices and video windows open after the wake, not instantly.
-- [ ] The copy is the last saved version of the client plus its live state of 1 second ago: changes not saved and not in the live picture are lost.
-- [ ] The old engine of the machine is stopped before the takeover and its unsaved recovery copy is kept, but its project is not reachable until the application is restarted.
-
-Direction (25):
-- [ ] The lost-link notice waits 3 seconds to ignore the temporary link of an association.
-
-Redundancy (26):
-- [ ] The PINs of the clients of a Direction travel in clear on the local network to its redundancies, and are kept in clear in the data folder of the redundancy.
-- [ ] A Direction that takes over leaves the timeline paused: the operator plays it again; the clips of the client tracks already running on the clients are not resent.
-- [ ] A client that comes back becomes a redundancy only if the other instance already directs (the Direction has linked it again): if it comes back first, the Direction finds two instances and the operator chooses.
-- [ ] The PIN of an operator is kept in clear in the data folder of the client (as the Direction and redundancy PINs already are), so that it can follow by itself when it comes back.
-- [ ] The contexts the client had stay in the project but it opens as a redundancy: going back to client is a change of contexts by hand.
-- [ ] The client does not show its redundancies in its interface.
-- [ ] The second redundancy takes over 4 seconds after the first would have (so the first is up and found): a slower first one is passed.
-- [ ] The client does not tell a redundancy of the places before it when it is gone: after a takeover the redundancies that were behind keep their place number until the new client tells them again.
-
-Checks:
-- [ ] Public API methods that nothing in the application calls, left because they may serve remote clients: `locks.list`, `fixtures.validate`; events emitted that nobody listens to: `definitions.changed`, `redundancy.linksChanged` (the second one waits for the client to show its redundancies). To be decided at the final review (0.6).
+Left open:
+- [ ] The project that was open on the machine of a redundancy before the takeover is closed (its unsaved recovery copy is kept): reopening it from the recent projects has to be tried on real computers (TESTING.md section 26).
 - [ ] The interfaces of Phases 25 and 26 were never opened by eye: the live tests in TESTING.md are all open, and nothing was tried on two real computers.
 
 ## Phase 27 - Checks of the new structure

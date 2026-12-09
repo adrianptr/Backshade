@@ -180,6 +180,22 @@ export class RemoteClips {
         }
     }
 
+    /**
+     * Playback is already running on the clients (a redundancy of the
+     * Direction took over): nothing is sent for what is under the playhead,
+     * but it is released when playback stops and what comes next goes out as usual.
+     */
+    adopt(tracks: Track[], position: number): void {
+        this.horizon = position;
+        for (const track of tracks) {
+            for (const { key, plan: piece } of pieces(track)) {
+                if (piece.start <= position && position < piece.end) {
+                    this.active.set(key, { client: track.client, release: piece.release });
+                }
+            }
+        }
+    }
+
     /** Playback goes on: sends the starts and ends that fall within the lead */
     advance(tracks: Track[], position: number): void {
         const until = position + LEAD;

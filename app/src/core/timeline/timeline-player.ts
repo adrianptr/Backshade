@@ -139,6 +139,17 @@ export class TimelinePlayer {
         this.announce();
     }
 
+    /**
+     * Playback goes on from a picture of another player and the clients
+     * already run what is under the playhead (a Direction that takes over):
+     * only what comes next is sent to them.
+     */
+    adoptRemote(): void {
+        if (this.playing) {
+            this.remote.adopt(this.remoteTracks(), this.position());
+        }
+    }
+
     /** Pauses at the current position: lights and video stay as they are */
     pause(): void {
         if (!this.playing) {

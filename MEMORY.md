@@ -1360,3 +1360,13 @@ Status: Confirmed.
 ## Responsive layout (10.3)
 
 - Breakpoints: 1024 px (tablet) and 720 px (phone), all in `app/src/renderer/styles/shell/_responsive.scss`. Below them the top bar and the status bar scroll sideways, the status text and credit are hidden, panels flow in columns and wrap their rows; the preset strips keep a fixed column width and scroll sideways. Clickable list rows never shrink (`flex-shrink: 0`), so a scroll container scrolls instead of overlapping rows.
+
+## Accepted limits of the redundancy (2026-12-09, decided with the human)
+
+- PINs (the operators of the clients a Direction directs, and the PIN of an operator kept by a client to follow it back) are kept in clear in the data folder and the Direction PINs travel in clear on the local network: they only tell the operators apart, they hide nothing delicate. (Confirmed)
+- The lost-link notice waits 3 seconds to ignore the temporary link of an association; the copy is the last saved version plus the live state of 1 second ago; audio devices and video windows open after the wake, not instantly. (Confirmed)
+- A client that comes back becomes a redundancy only if the other instance already directs; if it comes back first the Direction finds two instances and the operator chooses. The second redundancy takes over 4 seconds after the first would have. The client does not tell the places of the redundancies behind it when a place is gone: they keep their number until the client tells them again. (Confirmed)
+- Public API methods nothing calls (`locks.list`, `fixtures.validate`) and the event `definitions.changed` stay for remote clients; to be decided at the final review. (Proposed)
+- Commands of a Direction that falls during the takeover for clients not yet linked again are lost: the clips already running on the clients go on, what comes next is sent once the client is linked. (Confirmed)
+- Redundancy heartbeat: a ping every second, 3 seconds of silence (a Direction link keeps 2 and 7 seconds), then 2 seconds of wait. A client that quits or closes its project tells the redundancies (`bye`) and none takes over. (Confirmed)
+- Returning to a client: a project that followed the instance that took over keeps the contexts it had (`returnContexts` in the redundancy of show.bsd) and the Redundancy section has a key to go back to them. The project settings list the redundancies linked to a client or a Direction. (Confirmed)

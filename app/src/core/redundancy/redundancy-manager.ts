@@ -33,6 +33,8 @@ const TAKEOVER_MS = 2000;
 const RANK_STEP_MS = 4000;
 /** A better place told by the client counts after the link has lasted this long */
 const RANK_SETTLE_MS = 3000;
+/** Heartbeat of the link to the client: a faster one than a Direction's, so the takeover comes sooner (about 5 s from a cable pulled) */
+const LINK_TIMING = { pingEveryMs: 1000, silenceMs: 3000 };
 /** Time to wait for a client that was asked to link */
 const LINK_WAIT_MS = 6000;
 
@@ -183,6 +185,8 @@ export class RedundancyManager {
 
     private connect(projectId: string, address: string, port: number, name: string, pin: string): void {
         let wasLinked = false;
+        // The client said it goes away on purpose: no takeover
+        let farewell = false;
         this.link?.stop();
         const link: DirectionClient = this.link = new DirectionClient(address, port, { id: this.ownId(), name: this.instanceName() }, pin, {
             welcome: (project) => {
@@ -192,22 +196,28 @@ export class RedundancyManager {
                 }
             },
             definitions: () => undefined,
-            other: (message) => this.notice(message),
+            other: (message) => {
+                if (message.type === 'bye') {
+                    farewell = true;
+                }
+                this.notice(message);
+            },
             state: (state) => {
                 if (state === 'linked') {
                     wasLinked = true;
+                    farewell = false;
                     this.clearLost();
                 }
                 if (state === 'closed' || state === 'refused') {
                     this.latest = null;
                     this.copy = { ...this.copy, live: false };
                 }
-                if (state === 'closed' && wasLinked && link === this.link) {
+                if (state === 'closed' && wasLinked && !farewell && link === this.link) {
                     this.armTakeover();
                 }
                 this.told();
             }
-        }, REDUNDANCY_PATH);
+        }, REDUNDANCY_PATH, LINK_TIMING);
     }
 
     /**
@@ -425,8 +435,20 @@ export class RedundancyManager {
         if (target !== null) {
             removePin(this.ownId(), target.id);
         }
-        this.session.setRedundancy({ target: null });
+        const returnContexts = this.session.redundancy().returnContexts;
+        this.session.setRedundancy({ ...(returnContexts === undefined ? {} : { returnContexts }), target: null });
         this.told();
+    }
+
+    /** Goes back to being a client with the contexts the project had before it followed the one that took over */
+    becomeClient(): void {
+        const contexts = this.session.redundancy().returnContexts;
+        if (contexts === undefined || contexts.length === 0) {
+            throw new EngineError('no-previous-contexts', 'The project was not a client before');
+        }
+        this.dissociate();
+        this.session.setRedundancy({ target: null });
+        this.session.setContexts([...contexts]);
     }
 
     /** The client it follows and the state of the link */
@@ -442,7 +464,8 @@ export class RedundancyManager {
             candidates: candidates.map((item) => ({ name: item.name, address: item.address, port: item.port })),
             available: this.found,
             copy: this.copy,
-            pinKnown: target !== null && readPin(this.ownId(), target.id) !== null
+            pinKnown: target !== null && readPin(this.ownId(), target.id) !== null,
+            canReturn: (this.session.redundancy().returnContexts?.length ?? 0) > 0
         };
     }
 }

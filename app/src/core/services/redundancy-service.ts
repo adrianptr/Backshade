@@ -40,6 +40,10 @@ export function registerRedundancyService(router: RequestRouter, bus: EventBus, 
         manager.dissociate();
         return manager.state();
     });
+    router.register('redundancy.becomeClient', () => {
+        manager.becomeClient();
+        return manager.state();
+    });
     return {
         stop: () => {
             returning.stop();

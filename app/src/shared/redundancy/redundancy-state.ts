@@ -50,4 +50,6 @@ export interface RedundancyState {
     copy: RedundancyCopy;
     /** A PIN is kept on this computer to enter by itself */
     pinKnown: boolean;
+    /** The project was a client before and can go back to being one */
+    canReturn: boolean;
 }

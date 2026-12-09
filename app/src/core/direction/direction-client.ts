@@ -17,6 +17,12 @@ const PING_EVERY_MS = 2000;
 /** A linked client that does not answer for this long is taken as lost (cable pulled, computer off) */
 const SILENCE_MS = 7000;
 
+/** Timing of the heartbeat of a link */
+export interface LinkTiming {
+    pingEveryMs: number;
+    silenceMs: number;
+}
+
 export type ClientState = 'connecting' | 'linked' | 'refused' | 'closed';
 
 export interface ClientHandlers {
@@ -47,7 +53,8 @@ export class DirectionClient {
         private readonly pin: string,
         private readonly handlers: ClientHandlers,
         /** Path of the channel: the one of a Direction, or of a redundancy */
-        private readonly path: string = DIRECTION_PATH
+        private readonly path: string = DIRECTION_PATH,
+        private readonly timing: LinkTiming = { pingEveryMs: PING_EVERY_MS, silenceMs: SILENCE_MS }
     ) {
         this.open();
     }
@@ -129,7 +136,7 @@ export class DirectionClient {
     private startPings(): void {
         this.lastHeard = Date.now();
         const ping = (): void => {
-            if (Date.now() - this.lastHeard > SILENCE_MS) {
+            if (Date.now() - this.lastHeard > this.timing.silenceMs) {
                 this.change('closed');
                 return;
             }
@@ -139,7 +146,7 @@ export class DirectionClient {
         ping();
         setTimeout(ping, 100).unref();
         setTimeout(ping, 300).unref();
-        this.pinger = setInterval(ping, PING_EVERY_MS);
+        this.pinger = setInterval(ping, this.timing.pingEveryMs);
         this.pinger.unref();
     }
 

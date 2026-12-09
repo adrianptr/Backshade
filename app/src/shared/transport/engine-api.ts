@@ -329,6 +329,7 @@ export interface EngineMethods {
     'redundancy.associate': { params: { address: string; port: number; name: string; pin: string }; result: RedundancyState };
     /** Redundancy: leaves its client */
     'redundancy.dissociate': { params: undefined; result: RedundancyState };
+    'redundancy.becomeClient': { params: undefined; result: RedundancyState };
     /** Runs a method that plays the show on a linked client, after `delay` milliseconds on the common clock */
     'direction.send': { params: { project: string; method: string; params?: unknown; delay?: number }; result: undefined };
     /** Direction: searches the network now */

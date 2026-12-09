@@ -1793,6 +1793,14 @@
       "search": "Cerca",
       "follow": "Segui",
       "followWith": "Segui {name}",
+      "becomeClient": "Torna client",
+      "returnHint": "Questo progetto seguiva quello che è subentrato: torna ai contesti che aveva.",
+      "links": {
+        "title": "Ridondanze",
+        "none": "Nessuna ridondanza collegata.",
+        "place": "Posto {rank}: {name} ({address})",
+        "hint": "Ridondanze collegate a questo progetto, nell'ordine di subentro."
+      },
       "leave": "Lascia",
       "associateTitle": "Segui {name}",
       "pinHint": "PIN di un operatore del client",

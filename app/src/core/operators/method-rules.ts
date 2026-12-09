@@ -212,6 +212,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'redundancy.search': OPERATOR,
     'redundancy.associate': OPERATOR,
     'redundancy.dissociate': OPERATOR,
+    'redundancy.becomeClient': OPERATOR,
     'direction.search': OPERATOR,
     'direction.associate': OPERATOR,
     'direction.dissociate': OPERATOR,

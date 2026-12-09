@@ -21,6 +21,8 @@ function contextNames(contexts: readonly string[]): string {
 export class RedundancySection extends Stack {
     private readonly follows = new Panel({ title: t('redundancy.follows') });
     private readonly available = new Panel({ title: t('redundancy.available') });
+    private readonly back: Key;
+    private readonly hint = new Label({ text: t('redundancy.returnHint'), size: 'small', tone: 'secondary' });
     constructor() {
         super({ gap: 12 });
         const search = new Key({ label: t('redundancy.search'), icon: 'radar' });
@@ -28,7 +30,10 @@ export class RedundancySection extends Stack {
             search.setDisabled(true);
             void engine().request('redundancy.search').then((next) => this.show(next)).catch(showError).finally(() => search.setDisabled(false));
         });
-        this.append(this.follows, this.available, new Stack({ direction: 'row', gap: 8, children: [search] }));
+        this.back = new Key({ label: t('redundancy.becomeClient'), icon: 'skip-back' });
+        this.back.element.hidden = true;
+        this.back.onPress(() => void engine().request('redundancy.becomeClient').catch(showError));
+        this.append(this.follows, this.available, new Stack({ direction: 'row', gap: 8, children: [search, this.back] }), this.hint);
         this.track(engine().on('redundancy.stateChanged', ({ state }) => this.show(state)));
         void engine().request('redundancy.getState').then((state) => this.show(state)).catch(() => undefined);
     }
@@ -46,6 +51,8 @@ export class RedundancySection extends Stack {
     }
 
     private show(state: RedundancyState): void {
+        this.back.element.hidden = !state.canReturn;
+        this.hint.element.hidden = !state.canReturn;
         for (const panel of [this.follows, this.available]) {
             panel.element.querySelectorAll('.redundancy-row').forEach((row) => row.remove());
         }

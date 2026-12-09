@@ -172,6 +172,24 @@ export class AudioEngine {
         this.announce();
     }
 
+    /**
+     * The real player is there now (a standby engine took over): the output
+     * is applied again and the sound that was following goes on from the
+     * position it has reached.
+     */
+    resume(): void {
+        this.applyOutput();
+        const voice = this.current;
+        if (voice === null) {
+            return;
+        }
+        if (!voice.paused) {
+            voice.position += (Date.now() - voice.positionAt) / 1000;
+        }
+        voice.positionAt = Date.now();
+        this.send(voice, 0);
+    }
+
     /** The voice is within half a second of a position, round the loop of a looping item */
     private near(voice: Voice, position: number): boolean {
         let apart = Math.abs(voice.position + (voice.paused ? 0 : (Date.now() - voice.positionAt) / 1000) - position);

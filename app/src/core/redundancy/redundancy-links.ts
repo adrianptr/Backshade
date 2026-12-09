@@ -52,6 +52,7 @@ export class RedundancyLinks {
         // The project changes under the redundancies: they enter again for the new one
         session.onContentChange((part) => {
             if (part === 'all') {
+                this.goodbye();
                 [...this.linked].forEach((item) => item.connection.close(4001));
             }
         });
@@ -138,8 +139,15 @@ export class RedundancyLinks {
         return this.linked.map((item, index) => ({ id: item.id, name: item.name, address: item.address, rank: index + 1 }));
     }
 
+    /** Tells the redundancies that this client goes away on purpose, so that none of them takes over */
+    private goodbye(): void {
+        const notice: RedundancyNotice = { type: 'bye' };
+        this.linked.forEach((item) => item.connection.send(JSON.stringify(notice)));
+    }
+
     /** The web server stops: the redundancies are told */
     close(): void {
+        this.goodbye();
         [...this.linked].forEach((item) => item.connection.close(1001));
     }
 

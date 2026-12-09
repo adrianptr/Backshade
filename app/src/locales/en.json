@@ -1793,6 +1793,14 @@
       "search": "Search",
       "follow": "Follow",
       "followWith": "Follow {name}",
+      "becomeClient": "Become a client again",
+      "returnHint": "This project followed the one that took over: it goes back to the contexts it had.",
+      "links": {
+        "title": "Redundancies",
+        "none": "No redundancy is linked.",
+        "place": "Place {rank}: {name} ({address})",
+        "hint": "Redundancies linked to this project, in order of takeover."
+      },
       "leave": "Leave",
       "associateTitle": "Follow {name}",
       "pinHint": "PIN of an operator of the client",
