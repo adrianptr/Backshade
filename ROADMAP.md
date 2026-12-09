@@ -409,7 +409,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
   - [x] 26.3.1 Hardware given to an engine (not only the global one) and a standby mode: the second engine opens the copy of the project of the client, follows its live state (restored every second with its age) and drives nothing (DMX, Art-Net, mixers, sound, video windows off)
   - [x] 26.3.2 Detection of the silence of the client (a few seconds) and takeover: the standby engine gets the hardware and the outputs, the windows, the web server and the services of the machine move to it, the Direction finds it by the project id and links again
   - [x] 26.3.3 The client coming back finds the other instance already directing its project and becomes its redundancy
-  - [ ] 26.3.4 Several redundancies in order: the next one takes over if the first is lost
+  - [x] 26.3.4 Several redundancies in order: the next one takes over if the first is lost
 - [ ] 26.4 Redundancy of the Direction, which takes back the connections of the clients
 
 ## Known limits (to review)
@@ -433,7 +433,8 @@ Redundancy (26):
 - [ ] The PIN of an operator is kept in clear in the data folder of the client (as the Direction and redundancy PINs already are), so that it can follow by itself when it comes back.
 - [ ] The contexts the client had stay in the project but it opens as a redundancy: going back to client is a change of contexts by hand.
 - [ ] The client does not show its redundancies in its interface.
-- [ ] Several redundancies in order are not yet used for the takeover (26.3.4).
+- [ ] The second redundancy takes over 4 seconds after the first would have (so the first is up and found): a slower first one is passed.
+- [ ] The client does not tell a redundancy of the places before it when it is gone: after a takeover the redundancies that were behind keep their place number until the new client tells them again.
 
 Checks:
 - [ ] The interfaces of Phases 25 and 26 were never opened by eye: the live tests in TESTING.md are all open, and nothing was tried on two real computers.

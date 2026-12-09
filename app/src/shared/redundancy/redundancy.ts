@@ -22,7 +22,9 @@ export const REDUNDANCY_TICKET_HEADER = 'x-redundancy-ticket';
 /** What a client tells a linked redundancy besides the answers: the files changed, the live state */
 export type RedundancyNotice =
     | { type: 'files'; ticket: string }
-    | { type: 'live'; snapshot: LiveSnapshot };
+    | { type: 'live'; snapshot: LiveSnapshot }
+    /** Place in the order of takeover (1 is the first), told again when a redundancy comes or goes */
+    | { type: 'rank'; rank: number };
 
 /** Most redundancies a client keeps linked */
 export const MAX_REDUNDANCIES = 4;

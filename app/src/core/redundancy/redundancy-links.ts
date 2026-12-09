@@ -160,6 +160,10 @@ export class RedundancyLinks {
     }
 
     private told(): void {
+        this.linked.forEach((item, index) => {
+            const notice: RedundancyNotice = { type: 'rank', rank: index + 1 };
+            item.connection.send(JSON.stringify(notice));
+        });
         this.bus.emit('redundancy.linksChanged', { links: this.list() });
     }
 

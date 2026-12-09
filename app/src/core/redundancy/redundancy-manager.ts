@@ -28,6 +28,10 @@ import type { EventBus } from '../transport/event-bus';
 const SEARCH_EVERY_MS = 5000;
 /** Silence of a linked client (after its own heartbeat is missed) before the redundancy takes over */
 const TAKEOVER_MS = 2000;
+/** Each place after the first waits this much longer, so that the first one is up and can be found (26.3.4) */
+const RANK_STEP_MS = 4000;
+/** A better place told by the client counts after the link has lasted this long */
+const RANK_SETTLE_MS = 3000;
 /** Time to wait for a client that was asked to link */
 const LINK_WAIT_MS = 6000;
 
@@ -70,6 +74,9 @@ export class RedundancyManager {
     /** Gets the engine that takes over (still in standby: the receiver wakes it), to be put in place of the one of the machine (26.3.2) */
     handover: ((engine: EngineParts) => void) | null = null;
     private lostTimer: NodeJS.Timeout | null = null;
+    /** Place in the order of takeover, as the client told it */
+    private rank = 1;
+    private rankTimer: NodeJS.Timeout | null = null;
     private syncing = false;
     private resync: string | null = null;
     private link: DirectionClient | null = null;
@@ -118,6 +125,10 @@ export class RedundancyManager {
 
     stop(): void {
         this.clearLost();
+        if (this.rankTimer !== null) {
+            clearTimeout(this.rankTimer);
+            this.rankTimer = null;
+        }
         this.standby.stop();
         this.link?.stop();
         this.link = null;
@@ -198,6 +209,30 @@ export class RedundancyManager {
         }, REDUNDANCY_PATH);
     }
 
+    /**
+     * A later place is taken at once; an earlier one only if the link lasts: a
+     * client that stops closes its links one by one and each redundancy
+     * would see itself move up just before losing it.
+     */
+    private setRank(rank: number): void {
+        if (this.rankTimer !== null) {
+            clearTimeout(this.rankTimer);
+            this.rankTimer = null;
+        }
+        if (rank >= this.rank) {
+            this.rank = rank;
+            return;
+        }
+        const link = this.link;
+        this.rankTimer = setTimeout(() => {
+            this.rankTimer = null;
+            if (link === this.link && link?.state === 'linked') {
+                this.rank = rank;
+            }
+        }, RANK_SETTLE_MS);
+        this.rankTimer.unref();
+    }
+
     private clearLost(): void {
         if (this.lostTimer !== null) {
             clearTimeout(this.lostTimer);
@@ -210,18 +245,30 @@ export class RedundancyManager {
         if (this.lostTimer !== null || this.handover === null || this.standby.parts() === null) {
             return;
         }
-        this.lostTimer = setTimeout(() => {
-            this.lostTimer = null;
-            if (!this.active() || this.link?.state === 'linked') {
-                return;
-            }
-            const engine = this.standby.takeOver();
-            if (engine !== null) {
-                this.stop();
-                this.handover?.(engine);
-            }
-        }, TAKEOVER_MS);
+        this.lostTimer = setTimeout(() => void this.decide(), TAKEOVER_MS + (this.rank - 1) * RANK_STEP_MS);
         this.lostTimer.unref();
+    }
+
+    /**
+     * The wait is over: the redundancy takes over, unless the project is
+     * found on the network (the client is back, or a redundancy before this
+     * one took over): then it follows it.
+     */
+    private async decide(): Promise<void> {
+        this.lostTimer = null;
+        if (!this.active() || this.link?.state === 'linked') {
+            return;
+        }
+        await this.look();
+        const now = (): string | undefined => this.link?.state;
+        if (!this.active() || this.lostTimer !== null || now() === 'linked' || now() === 'connecting' || this.candidates().length > 0) {
+            return;
+        }
+        const engine = this.standby.takeOver();
+        if (engine !== null) {
+            this.stop();
+            this.handover?.(engine);
+        }
     }
 
     /** The last live state of the client, and how old it is in milliseconds on the clock of the client */
@@ -246,6 +293,8 @@ export class RedundancyManager {
                     this.told();
                 }
             }
+        } else if (message.type === 'rank' && typeof (message as { rank?: unknown }).rank === 'number') {
+            this.setRank(Math.max(1, Math.floor((message as unknown as { rank: number }).rank)));
         } else if (message.type === 'files' && typeof (message as { ticket?: unknown }).ticket === 'string') {
             void this.sync((message as unknown as { ticket: string }).ticket);
         }
