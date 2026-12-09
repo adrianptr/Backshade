@@ -21,7 +21,7 @@ import { EngineError } from '../transport/engine-error';
 import type { EventBus } from '../transport/event-bus';
 import { optionalString, requireChoice, requireInteger, requireNumber, requireObject, requireString } from '../transport/params';
 import type { RequestRouter } from '../transport/request-router';
-import { hardware } from '../platform/hardware';
+import { hardware as machineHardware, type Hardware } from '../platform/hardware';
 import { VideoEngine } from '../video/video-engine';
 
 /** What runs of the video */
@@ -34,11 +34,11 @@ export interface VideoRuntime {
  * Registers the methods of the service.
  * @returns the video engine, also used by the scenes and cues, and its timers
  */
-export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>): VideoRuntime {
+export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>, hardware: () => Hardware = machineHardware): VideoRuntime {
     // A project without video has no outputs to open: they stay in the project, unused
     const videoOf = (): ShowVideo | null => session.coversVideo() ? session.video() : null;
     const clock = new TimerClock();
-    const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot());
+    const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot(), hardware);
     const timersChanged = (): Record<string, TimerState> => {
         const states = clock.snapshot();
         bus.emit('video.timersChanged', { states });

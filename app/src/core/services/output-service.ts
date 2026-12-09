@@ -15,7 +15,7 @@ import {
     type ShowOutput
 } from '../../shared/output/output-config';
 import { normalizeUsbDmxDevice } from '../../shared/output/usb-dmx';
-import { hardware } from '../platform/hardware';
+import { hardware, type Hardware } from '../platform/hardware';
 import { MAX_UNIVERSE } from '../../shared/patch/patch';
 import { ArtNetSocket } from '../artnet/artnet-socket';
 import { listNetworkInterfaces } from '../artnet/network-interfaces';
@@ -41,6 +41,8 @@ function requireUniverse(value: number): number {
 /** Output started by the service */
 export interface OutputRuntime {
     engine: OutputEngine;
+    /** Silences the output (standby) or lets it send again, as the settings of the workstation say */
+    silence(on: boolean): void;
     /** Another output engine on the same hardware, for the replica of a node */
     replica(): OutputEngine;
     /** Told when the hardware or the workstation settings change */
@@ -52,13 +54,15 @@ export interface OutputRuntime {
 /**
  * Starts the output and registers the methods of the service.
  */
-export function registerOutputService(router: RequestRouter, bus: EventBus, session: ShowSession, library: FixtureLibrary): OutputRuntime {
+export function registerOutputService(router: RequestRouter, bus: EventBus, session: ShowSession, library: FixtureLibrary, machine: () => Hardware = hardware, silent = false): OutputRuntime {
     const socket = new ArtNetSocket();
     const settings = readSettings();
+    // A standby engine follows the show and sends nothing, whatever the settings of the workstation say
+    let quiet = silent;
     // The state is announced when a USB interface connects or disconnects
     let announce = (): void => undefined;
-    const usb = hardware().createUsbDmx(() => announce());
-    const engine = new OutputEngine(socket, usb, { enabled: settings.outputEnabled, artNetInterface: settings.artNetInterface });
+    const usb = machine().createUsbDmx(() => announce());
+    const engine = new OutputEngine(socket, usb, { enabled: settings.outputEnabled && !quiet, artNetInterface: settings.artNetInterface });
 
     const listeners: Array<() => void> = [];
     const stateChanged = (): ReturnType<OutputEngine['state']> => {
@@ -127,7 +131,7 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
             ...(enabled === undefined ? {} : { outputEnabled: enabled }),
             ...(artNetInterface === undefined ? {} : { artNetInterface })
         });
-        engine.setWorkstation(next.outputEnabled, next.artNetInterface);
+        engine.setWorkstation(next.outputEnabled && !quiet, next.artNetInterface);
         return stateChanged();
     });
 
@@ -187,7 +191,7 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
         return nodes.sort((a, b) => a.address.localeCompare(b.address, undefined, { numeric: true }));
     });
 
-    router.register('output.listSerialPorts', () => hardware().listSerialPorts());
+    router.register('output.listSerialPorts', () => machine().listSerialPorts());
 
     router.register('output.setUsbDevice', (params) => {
         const device = normalizeUsbDmxDevice(params);
@@ -211,6 +215,12 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
     follow();
     return {
         engine,
+        silence: (on) => {
+            quiet = on;
+            const now = readSettings();
+            engine.setWorkstation(now.outputEnabled && !on, now.artNetInterface);
+            stateChanged();
+        },
         replica: () => {
             const settings = readSettings();
             return new OutputEngine(socket, usb, { enabled: settings.outputEnabled, artNetInterface: settings.artNetInterface });

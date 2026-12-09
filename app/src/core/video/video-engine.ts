@@ -24,7 +24,7 @@ import { DEFAULT_TRANSITION, type SwitcherSettings, type Transition } from '../.
 import type { ProgramState, VideoSnapshot } from '../../shared/live/live-snapshot';
 import type { GoboContext } from '../../shared/video/text-gobo';
 import type { ComposeMessage, SampleRequest } from '../../shared/video/video-output-protocol';
-import { hardware, type VideoWindow } from '../platform/hardware';
+import { hardware as machineHardware, type Hardware, type VideoWindow } from '../platform/hardware';
 import { videoSamples } from '../matrix/video-samples';
 
 interface SurfaceRuntime {
@@ -79,7 +79,8 @@ export class VideoEngine {
     /**
      * @param timerStates - Live states of the timer screens
      */
-    constructor(video: () => ShowVideo | null, onState: (compositions: Record<string, OutputComposition>) => void, timerStates: () => Record<string, TimerState>) {
+    /** @param hardware - Where the output windows come from: the machine, unless the engine is a standby one */
+    constructor(video: () => ShowVideo | null, onState: (compositions: Record<string, OutputComposition>) => void, timerStates: () => Record<string, TimerState>, private readonly hardware: () => Hardware = machineHardware) {
         this.video = video;
         this.onState = onState;
         this.timerStates = timerStates;
@@ -164,7 +165,7 @@ export class VideoEngine {
             let window = this.windows.get(output.id);
             if (window === undefined) {
                 // Without displays (the core alone) nothing is shown
-                const opened = hardware().createVideoWindow(this.place(output), this.shows(output), (frames) => videoSamples.receive(output.id, frames));
+                const opened = this.hardware().createVideoWindow(this.place(output), this.shows(output), (frames) => videoSamples.receive(output.id, frames));
                 if (opened === null) {
                     continue;
                 }

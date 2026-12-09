@@ -7,7 +7,7 @@
  */
 
 import { FixtureLibrary } from '../fixtures/fixture-library';
-import { hardware, type Playback } from '../platform/hardware';
+import { hardware, type Hardware, type Playback } from '../platform/hardware';
 import type { LiveParts } from '../live/live-parts';
 import { registerAppInfoService } from '../services/app-info-service';
 import { registerAttributeService } from '../services/attribute-service';
@@ -45,6 +45,14 @@ import { EventBus } from '../transport/event-bus';
 import type { RequestContext } from '../transport/request-router';
 import { RequestRouter } from '../transport/request-router';
 
+/** How an engine is made, besides the common case of the engine of the machine */
+export interface EngineOptions {
+    /** The hardware this engine drives, the one of the machine when missing */
+    hardware?: Hardware;
+    /** The engine follows the show and drives nothing: no output, no mixer (a redundancy waiting to take over) */
+    standby?: boolean;
+}
+
 export interface EngineParts {
     router: RequestRouter;
     bus: EventBus;
@@ -65,7 +73,8 @@ export interface EngineParts {
  * @param machineName - Name of the machine a request comes from, for the edit locks
  * @param followLocales - Tells the changes of the language packs (not in the threads of the shows: the main thread does)
  */
-export function createEngine(machineName: (context: RequestContext) => string, followLocales = true): EngineParts {
+export function createEngine(machineName: (context: RequestContext) => string, followLocales = true, options: EngineOptions = {}): EngineParts {
+    const machine = (): Hardware => options.hardware ?? hardware();
     const router = new RequestRouter();
     const bus = new EventBus();
     const session = new ShowSession((show) => bus.emit('show.changed', { show }));
@@ -77,16 +86,20 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     registerShowService(router, bus, session, library, operators);
     registerFixtureService(router, bus, session, library);
     registerPatchService(router, bus, session, library);
-    const output = registerOutputService(router, bus, session, library);
+    const output = registerOutputService(router, bus, session, library, machine, options.standby === true);
     const desk = registerConsoleService(router, bus, session, library, output.engine);
     registerAttributeService(router, bus, session, library, desk);
     const groupLevels = registerGroupService(router, bus, session, output.engine, desk);
-    const playback = hardware().createPlayback();
+    const playback = machine().createPlayback();
     const audio = registerAudioService(router, bus, session, playback);
-    const videoRuntime = registerVideoService(router, bus, session, () => audio.videoInputs());
+    const videoRuntime = registerVideoService(router, bus, session, () => audio.videoInputs(), machine);
     const video = videoRuntime.engine;
     const matrices = registerMatrixService(router, bus, session, output.engine, desk);
     const mixers = registerMixerService(router, bus, session, playback);
+    if (options.standby === true) {
+        // The mixers of the project are not reached while the engine only follows
+        mixers.setHardware(() => false);
+    }
     const player = registerMemoryService(router, bus, session, desk, output.engine, matrices, audio, video, mixers);
     const cues = registerCueService(router, bus, session, player);
     const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, mixers });

@@ -16,6 +16,7 @@ import type { DiscoveredInstance } from '../../shared/remote/instance';
 import { sessionTime } from '../network/clock';
 import { copyProblem, updateCopy, type Download, type ShowManifest } from '../network/show-files-sync';
 import { environment } from '../platform/environment';
+import { StandbyEngine } from './standby-engine';
 import { DirectionClient } from '../direction/direction-client';
 import { readPin, removePin, writePin } from '../direction/direction-pins';
 import type { ShowSession } from '../shows/show-session';
@@ -61,6 +62,8 @@ export class RedundancyManager {
     private copy: RedundancyCopy = { state: 'none', done: 0, total: 0, live: false };
     /** Last picture of the live state of the client, with the instant it came (session time of this computer) */
     private latest: { snapshot: LiveSnapshot; receivedAt: number } | null = null;
+    /** The copy open in a second engine, following the client */
+    readonly standby = new StandbyEngine();
     private syncing = false;
     private resync: string | null = null;
     private link: DirectionClient | null = null;
@@ -107,6 +110,7 @@ export class RedundancyManager {
     }
 
     stop(): void {
+        this.standby.stop();
         this.link?.stop();
         this.link = null;
         if (this.timer !== null) {
@@ -193,6 +197,8 @@ export class RedundancyManager {
             if (snapshot !== undefined && snapshot !== null && typeof snapshot === 'object') {
                 const first = this.latest === null;
                 this.latest = { snapshot, receivedAt: sessionTime() };
+                // The standby engine follows the client, once the copy is open
+                this.standby.follow(snapshot, this.link?.clock.latency ?? 0);
                 if (first) {
                     this.copy = { ...this.copy, live: true };
                     this.told();
@@ -243,6 +249,10 @@ export class RedundancyManager {
                 }
             });
             this.copy = { ...this.copy, state: 'ready', savedAt: manifest.savedAt, done: 0, total: 0 };
+            // The copy is open in the standby engine, again when the client saved a newer version
+            if (this.standby.ensure(folder, manifest.savedAt) && this.latest !== null) {
+                this.standby.follow(this.latest.snapshot, Math.max(0, sessionTime() - this.latest.receivedAt));
+            }
             delete this.copy.problem;
         } catch (error) {
             const problem = copyProblem(error, folder, '');
@@ -300,6 +310,7 @@ export class RedundancyManager {
         const target = this.target();
         this.link?.stop();
         this.link = null;
+        this.standby.stop();
         if (target !== null) {
             removePin(this.ownId(), target.id);
         }

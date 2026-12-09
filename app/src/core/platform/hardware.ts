@@ -87,7 +87,7 @@ class NoUsbDmx implements UsbDmxPorts {
 }
 
 /** The hardware of the core alone: nothing but the network */
-const NO_HARDWARE: Hardware = {
+export const NO_HARDWARE: Hardware = {
     createPlayback: () => new SilentPlayback(),
     createUsbDmx: () => new NoUsbDmx(),
     listSerialPorts: async () => [],
