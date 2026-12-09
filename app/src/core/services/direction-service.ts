@@ -23,6 +23,7 @@ export function registerDirectionService(router: RequestRouter, bus: EventBus, s
     const projects = new DirectedProjects(session, bus, search, instanceName);
 
     router.register('direction.getClients', () => projects.list());
+    router.register('direction.getProjects', () => session.summary() !== null && session.covers('direction') ? session.direction() : { projects: [] });
     router.register('direction.search', async () => {
         await projects.look();
         return projects.list();

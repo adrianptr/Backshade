@@ -892,6 +892,8 @@
       "locateMarker": "Vai al marker {name}",
       "editMarker": "Modifica il marker {name}",
       "stop": "Stop",
+      "client": "Client",
+      "ownProject": "Questo progetto",
       "noSurface": "Nessuna superficie"
     },
     "fixtures": {

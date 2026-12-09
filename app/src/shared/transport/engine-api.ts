@@ -24,6 +24,7 @@ import type { VideoPreset } from '../video/video-preset.js';
 import type { ProjectDefinitions } from '../definitions/definitions.js';
 import type { DirectionLinkInfo } from '../direction/direction.js';
 import type { DirectedList } from '../direction/direction-state.js';
+import type { ShowDirection } from '../direction/direction-clients.js';
 import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
 import type { Chaser, ChaserDirection, Cue, MemoriesState, MemoriesSummary, MemoryKind, SceneSummary } from '../console/memories.js';
 import type { ChannelLabel, PresetDeskState, PresetLevels, PresetMaster, PresetMode, PresetRow } from '../console/preset-desk.js';
@@ -310,6 +311,8 @@ export interface EngineMethods {
     'definitions.read': { params: { file: string }; result: ProjectDefinitions };
     /** Direction: the projects directed and the clients on the network that can be associated */
     'direction.getClients': { params: undefined; result: DirectedList };
+    /** Direction: the projects directed with their definitions, for the timeline */
+    'direction.getProjects': { params: undefined; result: ShowDirection };
     /** Direction: searches the network now */
     'direction.search': { params: undefined; result: DirectedList };
     /** Direction: links to a client with the PIN of one of its operators and directs its project */

@@ -193,6 +193,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'definitions.get': OPERATOR,
     'direction.getLink': OPERATOR,
     'direction.getClients': OPERATOR,
+    'direction.getProjects': OPERATOR,
     'direction.search': OPERATOR,
     'direction.associate': OPERATOR,
     'direction.dissociate': OPERATOR,

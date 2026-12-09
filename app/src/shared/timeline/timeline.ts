@@ -19,6 +19,8 @@ export type ClipSource =
     | { kind: 'chaser'; id: string }
     | { kind: 'audio'; file: string; volume: number }
     | { kind: 'preset'; preset: string }
+    /** A playlist item of the project of a client (a Direction): the client plays it from its own files */
+    | { kind: 'item'; item: string }
     | { kind: 'mixer'; number: number };
 
 /** Clip on a track */
@@ -63,6 +65,11 @@ export interface Track {
     volume: number;
     /** Video tracks: output */
     output: string;
+    /**
+     * Project of the client the track directs (a Direction, 25.3), by its unique
+     * identifier; empty for a track of this project, which this computer plays
+     */
+    client: string;
     /** Mixer tracks: the external mixer whose scenes the clips recall, at their start */
     mixer: string;
     /** Automation tracks: target and curve */
@@ -107,7 +114,7 @@ export const TRACK_HEIGHT = { default: 64, min: 32, max: 256 } as const;
 /** Kinds of clip accepted by each kind of track */
 export const TRACK_SOURCES: Readonly<Record<TrackKind, readonly ClipSource['kind'][]>> = {
     light: ['scene', 'chaser'],
-    audio: ['audio'],
+    audio: ['audio', 'item'],
     video: ['preset'],
     automation: [],
     mixer: ['mixer'],
@@ -118,7 +125,7 @@ export const TRACK_SOURCES: Readonly<Record<TrackKind, readonly ClipSource['kind
 export function newTrack(id: string, kind: TrackKind, name: string): Track {
     return {
         id, name, kind, parent: null, collapsed: false, muted: false, height: TRACK_HEIGHT.default, clips: [],
-        device: '', volume: 1, output: '', mixer: '', target: null, points: []
+        device: '', volume: 1, output: '', client: '', mixer: '', target: null, points: []
     };
 }
 
@@ -191,6 +198,8 @@ function readSource(value: unknown): ClipSource | null {
             return typeof input.id === 'string' && input.id !== '' ? { kind: input.kind, id: input.id } : null;
         case 'audio':
             return typeof input.file === 'string' && input.file !== '' ? { kind: 'audio', file: input.file, volume: num(input.volume, 0, 1, 1) } : null;
+        case 'item':
+            return typeof input.item === 'string' && input.item !== '' ? { kind: 'item', item: input.item.slice(0, 100) } : null;
         case 'preset':
             return typeof input.preset === 'string' && input.preset !== '' ? { kind: 'preset', preset: input.preset.slice(0, 100) } : null;
         case 'mixer':
@@ -226,6 +235,7 @@ function readTrack(value: unknown, ids: Set<string>, count: { clips: number }): 
     track.device = text(input.device, 300);
     track.volume = num(input.volume, 0, 1, 1);
     track.output = text(input.output, 100);
+    track.client = kind === 'folder' ? '' : text(input.client, 100);
     track.mixer = kind === 'mixer' ? text(input.mixer, 100) : '';
     track.target = kind === 'automation' ? readTarget(input.target) : null;
     if (kind === 'automation' && Array.isArray(input.points)) {

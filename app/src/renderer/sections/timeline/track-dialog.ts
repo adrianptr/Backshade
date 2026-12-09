@@ -1,6 +1,7 @@
 /**
- * Settings of a track: name, folder, height and, by kind, the audio output
- * and volume, the video output, or the target of the automation;
+ * Settings of a track: name, folder, height, the client it directs (a
+ * Direction) and, by kind, the audio output and volume, the video surface,
+ * or the target of the automation;
  * the track can be deleted (a folder gives its tracks to its own parent).
  */
 
@@ -44,26 +45,46 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
         const fields: Stack[] = [new Stack({ direction: 'row', gap: 8, wrap: true, children: [name, parent, height] })];
 
         const volume = new LinearSlider({ label: t('audio.volume'), value: track.volume });
-        const output = new SelectField<string>({
-            label: t('video.surface'),
-            options: [{ value: '', label: t('timeline.noSurface') }, ...context.video.surfaces.map((item) => ({ value: item.id, label: item.name }))],
-            value: track.output
-        });
-        const target = new SelectField<string>({
-            label: t('timeline.target'),
-            options: [
+        // What the track can use: this project, or what its client told
+        const surfaceOptions = (client: string): Array<{ value: string; label: string }> => {
+            const told = context.directed.find((project) => project.id === client)?.definitions?.video;
+            return [{ value: '', label: t('timeline.noSurface') }, ...(client === '' ? context.video.surfaces : told?.surfaces ?? []).map((item) => ({ value: item.id, label: item.name }))];
+        };
+        const targetOptions = (client: string): Array<{ value: string; label: string }> => {
+            const told = context.directed.find((project) => project.id === client)?.definitions?.lights;
+            const groups = client === '' ? context.groups : told?.groups ?? [];
+            const scenes = client === '' ? context.memories.scenes : told?.scenes ?? [];
+            return [
                 { value: '', label: t('timeline.noTarget') },
+                // The masters are those of the desk of the client, always the same
                 ...(['a', 'b', 'scene', 'grand'] as const).map((master) => ({ value: `master:${master}`, label: t(`grid.masters.${master}`) })),
-                ...context.groups.map((group) => ({ value: `group:${group.id}`, label: t('timeline.groupTarget', { name: group.name }) })),
-                ...context.memories.scenes.map((scene) => ({ value: `scene:${scene.id}`, label: t('timeline.sceneTarget', { name: scene.name }) }))
-            ],
-            value: targetValue(track.target)
+                ...groups.map((group) => ({ value: `group:${group.id}`, label: t('timeline.groupTarget', { name: group.name }) })),
+                ...scenes.map((scene) => ({ value: `scene:${scene.id}`, label: t('timeline.sceneTarget', { name: scene.name }) }))
+            ];
+        };
+        const mixerOptions = (client: string): Array<{ value: string; label: string }> => {
+            const told = context.directed.find((project) => project.id === client)?.definitions?.audio;
+            return [{ value: '', label: t('mixers.none') }, ...(client === '' ? context.mixers : told?.mixers ?? []).map((item) => ({ value: item.id, label: item.name }))];
+        };
+        const output = new SelectField<string>({ label: t('video.surface'), options: surfaceOptions(track.client), value: track.output });
+        const target = new SelectField<string>({ label: t('timeline.target'), options: targetOptions(track.client), value: targetValue(track.target) });
+        const mixer = new SelectField<string>({ label: t('mixers.mixer'), options: mixerOptions(track.client), value: track.mixer });
+        // The client the track directs: a folder has none; with no client directed there is nothing to choose
+        const client = new SelectField<string>({
+            label: t('timeline.client'),
+            options: [{ value: '', label: t('timeline.ownProject') }, ...context.directed.map((project) => ({ value: project.id, label: project.name || project.id }))],
+            value: context.directed.some((project) => project.id === track.client) ? track.client : ''
         });
-        const mixer = new SelectField<string>({
-            label: t('mixers.mixer'),
-            options: [{ value: '', label: t('mixers.none') }, ...context.mixers.map((item) => ({ value: item.id, label: item.name }))],
-            value: track.mixer
+        client.onChange((chosen) => {
+            // What was chosen belongs to the other client
+            output.setOptions(surfaceOptions(chosen), '');
+            target.setOptions(targetOptions(chosen), '');
+            mixer.setOptions(mixerOptions(chosen), '');
+            volume.element.hidden = chosen !== '';
         });
+        if (track.kind !== 'folder' && context.directed.length > 0) {
+            fields.push(new Stack({ children: [client] }));
+        }
         if (track.kind === 'mixer') {
             fields.push(new Stack({ children: [mixer] }));
         } else if (track.kind === 'audio') {
@@ -99,6 +120,7 @@ export function openTrackDialog(track: Track, timeline: Timeline, context: Edito
                 parent: parent.value === '' ? null : parent.value,
                 height: Math.round(height.value / 8) * 8,
                 volume: volume.value,
+                client: track.kind === 'folder' ? '' : client.value,
                 output: output.value,
                 mixer: track.kind === 'mixer' ? mixer.value : track.mixer,
                 target: track.kind === 'automation' ? readTarget() : track.target

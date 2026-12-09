@@ -892,6 +892,8 @@
       "locateMarker": "Go to the marker {name}",
       "editMarker": "Change the marker {name}",
       "stop": "Stop",
+      "client": "Client",
+      "ownProject": "This project",
       "noSurface": "No surface"
     },
     "fixtures": {

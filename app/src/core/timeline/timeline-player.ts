@@ -70,9 +70,13 @@ export class TimelinePlayer {
         };
     }
 
-    /** Timeline loaded */
+    /**
+     * Timeline loaded, with the tracks this computer plays: those of this
+     * project. The tracks of the clients are sent to them (25.4).
+     */
     current(): Timeline | null {
-        return this.context.timelines()?.timelines.find((timeline) => timeline.id === this.timelineId) ?? null;
+        const timeline = this.context.timelines()?.timelines.find((item) => item.id === this.timelineId) ?? null;
+        return timeline === null ? null : { ...timeline, tracks: timeline.tracks.filter((track) => track.client === '') };
     }
 
     /** Scene or chaser played by a light clip of the loaded timeline */

@@ -148,6 +148,7 @@ export class DirectedProjects {
             definitions: (definitions) => {
                 if (definitions.project.id === projectId) {
                     this.update(projectId, (item) => ({ ...item, name: definitions.project.name, contexts: definitions.project.contexts, definitions }));
+                    this.told();
                 }
             },
             state: () => this.told()

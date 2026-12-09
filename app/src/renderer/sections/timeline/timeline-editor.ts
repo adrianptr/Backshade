@@ -338,6 +338,16 @@ export class TimelineEditor extends Component<HTMLDivElement> {
     }
 
     private summary(track: Track): string {
+        // A track of a client: its name first, then what it uses there
+        const client = track.client === '' || track.kind === 'folder' ? undefined : this.context.directed.find((project) => project.id === track.client);
+        if (client !== undefined) {
+            const told = client.definitions;
+            const detail = track.kind === 'video' ? told?.video?.surfaces.find((item) => item.id === track.output)?.name ?? t('timeline.noSurface')
+                : track.kind === 'mixer' ? told?.audio?.mixers.find((mixer) => mixer.id === track.mixer)?.name ?? t('mixers.none')
+                    : track.kind === 'automation' ? targetName(track.target, this.context)
+                        : t(`timeline.kinds.${track.kind}`);
+            return `${client.name || client.id}: ${detail}`;
+        }
         switch (track.kind) {
             case 'audio': return this.context.devices.find((device) => device.id === track.device)?.label || t('audio.defaultOutput');
             case 'video': {

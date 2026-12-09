@@ -34,6 +34,7 @@ function sourceValue(source: ClipSource): string {
         case 'scene': return `scene:${source.id}`;
         case 'chaser': return `chaser:${source.id}`;
         case 'audio': return `audio:${source.file}`;
+        case 'item': return `item:${source.item}`;
         case 'mixer': return `mixer:${source.number}`;
         case 'preset': return `preset:${source.preset}`;
     }
@@ -47,7 +48,20 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
     return new Promise((resolve) => {
         const dialog = new Dialog({ title: isNew ? t('timeline.addClip') : t('timeline.clip') });
         const options: Array<{ value: string; label: string }> = [];
-        if (track.kind === 'light') {
+        // A track of a client offers what the client told in its definitions
+        const remote = track.client !== '';
+        const told = context.directed.find((project) => project.id === track.client)?.definitions ?? null;
+        const items = told?.audio?.items ?? [];
+        if (remote) {
+            if (track.kind === 'light') {
+                options.push(...(told?.lights?.scenes ?? []).map((scene) => ({ value: `scene:${scene.id}`, label: `S${scene.slot} ${scene.name}` })));
+                options.push(...(told?.lights?.chasers ?? []).map((chaser) => ({ value: `chaser:${chaser.id}`, label: `C${chaser.slot} ${chaser.name}` })));
+            } else if (track.kind === 'audio') {
+                options.push(...items.map((item) => ({ value: `item:${item.id}`, label: item.name })));
+            } else if (track.kind === 'video') {
+                options.push(...(told?.video?.presets ?? []).filter((preset) => preset.surface === track.output).map((preset) => ({ value: `preset:${preset.id}`, label: preset.name })));
+            }
+        } else if (track.kind === 'light') {
             options.push(...context.memories.scenes.map((scene) => ({ value: `scene:${scene.id}`, label: `S${scene.slot} ${scene.name}` })));
             options.push(...context.memories.chasers.map((chaser) => ({ value: `chaser:${chaser.id}`, label: `C${chaser.slot} ${chaser.name}` })));
         } else if (track.kind === 'audio') {
@@ -57,7 +71,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         }
         const source = new SelectField<string>({ label: t('timeline.source'), options, value: sourceValue(clip.source) || options[0]?.value || '' });
         // Mixer tracks: the number of the scene of the mixer of the track
-        const model = context.mixers.find((item) => item.id === track.mixer)?.model ?? 'osc';
+        const model = (remote ? told?.audio?.mixers : context.mixers)?.find((item) => item.id === track.mixer)?.model ?? 'osc';
         const range = MIXER_PROFILES[model];
         const sceneNumber = new NumberField({
             label: t('mixers.scene'),
@@ -77,7 +91,8 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
         const fadeIn = seconds(t('memories.fadeIn'), clip.fadeIn);
         const fadeOut = seconds(t('memories.fadeOut'), clip.fadeOut);
         const volume = new LinearSlider({ label: t('audio.volume'), value: clip.source.kind === 'audio' ? clip.source.volume : 1 });
-        offset.element.hidden = track.kind !== 'audio';
+        // The offset and volume of a client belong to its playlist item
+        offset.element.hidden = track.kind !== 'audio' || remote;
         fadeIn.element.hidden = recalls;
         fadeOut.element.hidden = recalls;
 
@@ -87,11 +102,19 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             name,
             new Stack({ direction: 'row', gap: 8, wrap: true, children: [start, duration, offset] }),
             new Stack({ direction: 'row', gap: 8, wrap: true, children: [fadeIn, fadeOut] }),
-            ...(track.kind === 'audio' ? [slider(t('audio.volume'), volume)] : [])
+            ...(track.kind === 'audio' && !remote ? [slider(t('audio.volume'), volume)] : [])
         );
 
         // A new audio or video clip takes the length of its file
+        // A new clip of a playlist item of a client takes the length of the item
+        const itemLength = (value: string): void => {
+            const length = items.find((item) => item.id === value.slice('item:'.length))?.duration;
+            if (isNew && value.startsWith('item:') && length !== null && length !== undefined) {
+                duration.setValue(length);
+            }
+        };
         source.onChange((value) => {
+            itemLength(value);
             const [kind, ...rest] = value.split(':');
             if (isNew && kind === 'audio') {
                 void mediaDuration(rest.join(':'), kind).then((length) => {
@@ -102,6 +125,7 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             }
         });
         if (isNew && options.length > 0) {
+            itemLength(source.value);
             const [kind, ...rest] = source.value.split(':');
             if (kind === 'audio') {
                 void mediaDuration(rest.join(':'), kind).then((length) => {
@@ -128,6 +152,9 @@ export function openClipDialog(track: Track, clip: Clip, isNew: boolean, context
             }
             if (kind === 'audio') {
                 return { kind: 'audio', file: rest, volume: volume.value };
+            }
+            if (kind === 'item') {
+                return { kind: 'item', item: rest };
             }
             return { kind: 'preset', preset: rest };
         };
