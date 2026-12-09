@@ -15,6 +15,7 @@ import { assignPresetSurfaces } from '../../shared/video/preset-surfaces';
 import { normalizeVideo } from '../../shared/video/video';
 import { normalizeMixers } from '../../shared/mixers/mixers';
 import { normalizeDirection } from '../../shared/direction/direction-clients';
+import { normalizeRedundancy } from '../../shared/redundancy/redundancy';
 import { normalizeMidi } from '../../shared/midi/midi';
 import { normalizeStage } from '../../shared/stage/stage';
 import { normalizeOutput } from '../../shared/output/output-config';
@@ -61,6 +62,7 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
         video: normalizeVideo(document.video),
         mixers: normalizeMixers(document.mixers),
         direction: normalizeDirection(document.direction),
+        redundancy: normalizeRedundancy(document.redundancy),
         midi: normalizeMidi(document.midi),
         stage: normalizeStage(document.stage),
         timelines: normalizeTimelines(document.timelines),

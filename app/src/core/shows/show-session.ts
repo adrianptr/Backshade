@@ -18,6 +18,7 @@ import type { ShowTimelines } from '../../shared/timeline/timeline';
 import type { ShowVideo } from '../../shared/video/video';
 import type { ShowMixers } from '../../shared/mixers/mixers';
 import type { ShowDirection } from '../../shared/direction/direction-clients';
+import type { ShowRedundancy } from '../../shared/redundancy/redundancy';
 import type { ShowMidi } from '../../shared/midi/midi';
 import type { ShowStage } from '../../shared/stage/stage';
 import type { ShowOutput } from '../../shared/output/output-config';
@@ -46,7 +47,7 @@ export type ShowChangeListener = (show: ShowSummary | null) => void;
 export type SessionOpenResult = Omit<OpenShowResult, 'missingFixtures'>;
 
 /** Part of the show content that changed; "all" when the show is opened, closed or recovered */
-export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'direction' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
+export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'direction' | 'redundancy' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
 
 /** Function called when a part of the show content may have changed */
 export type ContentChangeListener = (part: ContentPart) => void;
@@ -385,6 +386,23 @@ export class ShowSession {
         show.dirty = true;
         this.notify();
         this.notifyContent('direction');
+    }
+
+    /** The client the open show is a redundancy of */
+    redundancy(): ShowRedundancy {
+        return this.requireOpen().document.redundancy;
+    }
+
+    /** Replaces the client the show is a redundancy of; the change must be saved */
+    setRedundancy(redundancy: ShowRedundancy): void {
+        const show = this.requireOpen();
+        if (JSON.stringify(redundancy) === JSON.stringify(this.redundancy())) {
+            return;
+        }
+        show.document = { ...show.document, redundancy };
+        show.dirty = true;
+        this.notify();
+        this.notifyContent('redundancy');
     }
 
     /**

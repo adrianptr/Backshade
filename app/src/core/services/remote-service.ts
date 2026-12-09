@@ -6,6 +6,7 @@
 
 import os from 'node:os';
 import { DirectionLink } from '../direction/direction-link';
+import { RedundancyLinks } from '../redundancy/redundancy-links';
 import { Discovery } from '../network/discovery';
 import { RemoteClients } from '../remote/remote-clients';
 import type { DiscoveredInstance } from '../../shared/remote/instance';
@@ -29,8 +30,10 @@ function localAddresses(): string[] {
  */
 export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void; search: () => Promise<DiscoveredInstance[]>; setDirecting: (directing: () => boolean) => void } {
     const direction = new DirectionLink(session, bus, router);
-    const server = new WebServer(new RemoteClients(router, bus, () => session.summary() !== null), uploads, direction);
+    const redundancies = new RedundancyLinks(session, bus);
+    const server = new WebServer(new RemoteClients(router, bus, () => session.summary() !== null), uploads, direction, redundancies);
     router.register('direction.getLink', () => direction.current());
+    router.register('redundancy.getLinks', () => redundancies.list());
     // The windows of the computer always use it; remote clients ask their connection
     router.register('remote.claim', () => ({ granted: true }));
     router.register('remote.getInfo', () => ({
@@ -52,6 +55,7 @@ export function registerRemoteService(router: RequestRouter, bus: EventBus, sess
         stop: () => {
             discovery.stop();
             direction.close();
+            redundancies.close();
             server.stop();
         }
     };

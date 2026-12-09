@@ -114,7 +114,7 @@ export class DirectedProjects {
         this.searching = true;
         try {
             const all = await this.search();
-            this.found = all.filter((item) => item.project !== undefined && item.direction !== true);
+            this.found = all.filter((item) => item.project !== undefined && item.direction !== true && !item.project.contexts.includes('redundancy'));
             this.others = all.filter((item) => item.directing === true);
         } finally {
             this.searching = false;

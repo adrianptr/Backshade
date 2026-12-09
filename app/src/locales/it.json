@@ -31,6 +31,7 @@
       "matrices": "Matrici",
       "audio": "Audio",
       "video": "Video",
+      "redundancy": "Ridondanza",
       "gobo": "Gobo",
       "media": "Media",
       "stage": "Palco 3D",
@@ -1656,6 +1657,35 @@
         "locked": "PIN bloccato",
         "busy": "diretto da un'altra Direction",
         "no-project": "nessun progetto aperto",
+        "bad-message": "non capito",
+        "unreachable": "non raggiungibile"
+      }
+    },
+    "redundancy": {
+      "title": "Ridondanza",
+      "follows": "Client seguito",
+      "available": "Trovati in rete",
+      "noTarget": "Nessun client: sceglierne uno trovato in rete.",
+      "noneFound": "Nessun'altra istanza con un progetto aperto trovata.",
+      "search": "Cerca",
+      "follow": "Segui",
+      "followWith": "Segui {name}",
+      "leave": "Lascia",
+      "associateTitle": "Segui {name}",
+      "pinHint": "PIN di un operatore del client",
+      "states": {
+        "linked": "Collegato a {name}, dormiente",
+        "connecting": "Collegamento",
+        "refused": "Rifiutato",
+        "found": "Client in rete, non collegato",
+        "ambiguous": "Piu client in rete, sceglierne uno",
+        "absent": "Non in rete"
+      },
+      "reasons": {
+        "wrong-pin": "PIN errato",
+        "locked": "PIN bloccato",
+        "busy": "il client ha gia tutte le sue ridondanze",
+        "no-project": "nessun progetto aperto, o e una ridondanza",
         "bad-message": "non capito",
         "unreachable": "non raggiungibile"
       }

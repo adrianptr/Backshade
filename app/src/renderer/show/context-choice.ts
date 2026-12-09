@@ -23,7 +23,17 @@ export class ContextChoice extends Stack {
                 checked: contexts.includes(context),
                 disabled: !available
             });
-            box.onChange(() => this.changes.emit(this.value));
+            box.onChange(() => {
+                // Redundancy is chosen alone: checking it clears the others, checking another clears it
+                if (box.checked) {
+                    this.boxes.forEach((other, name) => {
+                        if (other !== box && (context === 'redundancy' || name === 'redundancy')) {
+                            other.setChecked(false);
+                        }
+                    });
+                }
+                this.changes.emit(this.value);
+            });
             this.boxes.set(context, box);
             rows.append(box);
         }

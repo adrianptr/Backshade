@@ -4,7 +4,7 @@
  * opened, created and saved shows go into the recent shows.
  */
 
-import { AVAILABLE_CONTEXTS, listContexts, type ProjectContext } from '../../shared/show/contexts';
+import { AVAILABLE_CONTEXTS, aloneContexts, listContexts, type ProjectContext } from '../../shared/show/contexts';
 import type { OpenShowResult } from '../../shared/transport/engine-api';
 import type { FixtureLibrary } from '../fixtures/fixture-library';
 import { newOperator } from '../operators/new-operator';
@@ -31,7 +31,7 @@ function requireContexts(value: unknown): ProjectContext[] {
     if (contexts.length === 0) {
         throw new EngineError('no-context', 'A project covers at least one context');
     }
-    return contexts;
+    return aloneContexts(contexts);
 }
 
 /**

@@ -403,7 +403,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 ## Phase 26 - Redundancy
 
-- [ ] 26.1 Redundancy client: dormant, associated to a client with the PIN of one of its operators, one or more in order, with its own hardware map
+- [x] 26.1 Redundancy client: dormant, associated to a client with the PIN of one of its operators, one or more in order, with its own hardware map (the hardware map was already per machine)
 - [ ] 26.2 Project, media (versioned copy) and live state kept in sync, outputs off
 - [ ] 26.3 Takeover without a break when the client stops, told to the Direction; the client coming back becomes the redundancy
 - [ ] 26.4 Redundancy of the Direction, which takes back the connections of the clients

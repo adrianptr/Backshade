@@ -43,7 +43,9 @@ export class DirectionClient {
         readonly port: number,
         private readonly direction: { id: string; name: string },
         private readonly pin: string,
-        private readonly handlers: ClientHandlers
+        private readonly handlers: ClientHandlers,
+        /** Path of the channel: the one of a Direction, or of a redundancy */
+        private readonly path: string = DIRECTION_PATH
     ) {
         this.open();
     }
@@ -65,7 +67,7 @@ export class DirectionClient {
         const host = this.address.includes(':') ? `[${this.address.replace(/^::ffff:/, '')}]` : this.address;
         let socket: WebSocket;
         try {
-            socket = new WebSocket(`ws://${host.replace(/^\[(\d+\.\d+\.\d+\.\d+)\]$/, '$1')}:${this.port}${DIRECTION_PATH}`);
+            socket = new WebSocket(`ws://${host.replace(/^\[(\d+\.\d+\.\d+\.\d+)\]$/, '$1')}:${this.port}${this.path}`);
         } catch {
             this.change('closed', 'unreachable');
             return;

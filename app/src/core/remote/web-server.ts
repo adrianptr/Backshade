@@ -15,6 +15,8 @@ import { handleLocaleRequest } from '../web/locale-routes';
 import { handleShowMediaRequest } from '../web/show-media-route';
 import { SHOW_MEDIA_ROUTE } from '../../shared/audio/playback-protocol';
 import { DIRECTION_PATH } from '../../shared/direction/direction';
+import { REDUNDANCY_PATH } from '../../shared/redundancy/redundancy';
+import type { RedundancyLinks } from '../redundancy/redundancy-links';
 import type { DirectionLink } from '../direction/direction-link';
 import type { Uploads } from './uploads';
 import type { RemoteClients } from './remote-clients';
@@ -35,7 +37,7 @@ export class WebServer {
 
     private readonly uploads: Uploads;
 
-    constructor(clients: RemoteClients, uploads: Uploads, private readonly direction: DirectionLink) {
+    constructor(clients: RemoteClients, uploads: Uploads, private readonly direction: DirectionLink, private readonly redundancies: RedundancyLinks) {
         this.clients = clients;
         this.uploads = uploads;
     }
@@ -140,12 +142,14 @@ export class WebServer {
     private upgrade(request: IncomingMessage, socket: Duplex): void {
         const url = new URL(request.url ?? '/', 'http://localhost');
         // The channel of a Direction: another Backshade, never a page of a browser (which always sends an Origin)
-        if (url.pathname === DIRECTION_PATH) {
+        if (url.pathname === DIRECTION_PATH || url.pathname === REDUNDANCY_PATH) {
             const link = isOwnHost(request) && request.headers.origin === undefined ? WebSocketConnection.accept(request, socket) : null;
             if (link === null) {
                 socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
-            } else {
+            } else if (url.pathname === DIRECTION_PATH) {
                 this.direction.add(link, request.socket.remoteAddress ?? '');
+            } else {
+                this.redundancies.add(link, request.socket.remoteAddress ?? '');
             }
             return;
         }

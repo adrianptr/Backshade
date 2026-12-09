@@ -11,6 +11,7 @@ import type { ShowTimelines } from '../timeline/timeline.js';
 import type { ShowVideo } from '../video/video.js';
 import type { ShowMixers } from '../mixers/mixers.js';
 import type { ShowDirection } from '../direction/direction-clients.js';
+import type { ShowRedundancy } from '../redundancy/redundancy.js';
 import type { ShowMidi } from '../midi/midi.js';
 import type { ShowOutput } from '../output/output-config.js';
 import type { ShowPatch } from '../patch/patch.js';
@@ -59,6 +60,8 @@ export interface ShowDocument {
     mixers: ShowMixers;
     /** Projects a Direction directs; missing in older files, completed when reading */
     direction: ShowDirection;
+    /** The client a redundancy is associated to; missing in older files, completed when reading */
+    redundancy: ShowRedundancy;
     /** MIDI mappings of the controllers, with the name of their device; missing in older files, completed when reading */
     midi: ShowMidi;
     /** Timelines of tracks; missing in older files, completed when reading */

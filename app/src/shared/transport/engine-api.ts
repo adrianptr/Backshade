@@ -23,6 +23,8 @@ import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
 import type { ProjectDefinitions } from '../definitions/definitions.js';
 import type { DirectionLinkInfo } from '../direction/direction.js';
+import type { RedundancyLinkInfo } from '../redundancy/redundancy.js';
+import type { RedundancyState } from '../redundancy/redundancy-state.js';
 import type { DirectedList } from '../direction/direction-state.js';
 import type { ShowDirection } from '../direction/direction-clients.js';
 import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
@@ -313,6 +315,16 @@ export interface EngineMethods {
     'direction.getClients': { params: undefined; result: DirectedList };
     /** Direction: the projects directed with their definitions, for the timeline */
     'direction.getProjects': { params: undefined; result: ShowDirection };
+    /** Redundancies linked to this client, in order of takeover */
+    'redundancy.getLinks': { params: undefined; result: RedundancyLinkInfo[] };
+    /** Redundancy: the client it is associated to and the state of the link */
+    'redundancy.getState': { params: undefined; result: RedundancyState };
+    /** Redundancy: looks for the clients on the network */
+    'redundancy.search': { params: undefined; result: RedundancyState };
+    /** Redundancy: links to the client of an instance with the PIN of one of its operators */
+    'redundancy.associate': { params: { address: string; port: number; name: string; pin: string }; result: RedundancyState };
+    /** Redundancy: leaves its client */
+    'redundancy.dissociate': { params: undefined; result: RedundancyState };
     /** Runs a method that plays the show on a linked client, after `delay` milliseconds on the common clock */
     'direction.send': { params: { project: string; method: string; params?: unknown; delay?: number }; result: undefined };
     /** Direction: searches the network now */
@@ -845,6 +857,10 @@ export interface EngineEvents {
     'direction.clientsChanged': Record<string, never>;
     /** The link to the Direction changed; `lost` is the name of a Direction that went away */
     'direction.linkChanged': { direction: DirectionLinkInfo | null; lost?: string };
+    /** Redundancies linked to this client changed */
+    'redundancy.linksChanged': { links: RedundancyLinkInfo[] };
+    /** Redundancy: the state of the link to its client changed */
+    'redundancy.stateChanged': { state: RedundancyState };
     /** A directed client that was linked is not any more */
     'direction.clientLost': { id: string; name: string };
     /** The definitions may have changed (told once for a series of changes) */

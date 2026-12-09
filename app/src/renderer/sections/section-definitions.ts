@@ -13,13 +13,14 @@ import { GridSection } from './grid/grid-section.js';
 import { MatricesSection } from './matrices/matrices-section.js';
 import { MediaSection } from './media/media-section.js';
 import { OutputSection } from './output/output-section.js';
+import { RedundancySection } from './redundancy/redundancy-section.js';
 import { PatchSection } from './patch/patch-section.js';
 import { TimelineSection } from './timeline/timeline-section.js';
 import { SettingsSection } from './settings/settings-section.js';
 import { VideoSection } from './video/video-section.js';
 
 /** Identifier of a section */
-export type SectionId = 'start' | 'console' | 'virtualConsole' | 'timeline' | 'patch' | 'matrices' | 'audio' | 'video' | 'gobo' | 'output' | 'media' | 'settings';
+export type SectionId = 'start' | 'console' | 'virtualConsole' | 'timeline' | 'patch' | 'matrices' | 'audio' | 'video' | 'gobo' | 'redundancy' | 'output' | 'media' | 'settings';
 
 /** Section definition */
 export interface SectionDefinition {
@@ -42,6 +43,7 @@ export const MAIN_SECTIONS: readonly SectionDefinition[] = [
     { id: 'audio', labelKey: 'sections.audio', create: () => new AudioSection() },
     { id: 'video', labelKey: 'sections.video', create: () => new VideoSection() },
     { id: 'gobo', labelKey: 'sections.gobo', create: () => new VideoSection(true) },
+    { id: 'redundancy', labelKey: 'sections.redundancy', create: () => new RedundancySection() },
     { id: 'output', labelKey: 'sections.output', create: () => new OutputSection() },
     { id: 'media', labelKey: 'sections.media', create: () => new MediaSection() }
 ];

@@ -1,0 +1,63 @@
+/**
+ * Redundancy (Phase 26, decided by the human on 2026-11-29 and 2026-12-09):
+ * a dormant project (the Redundancy context, chosen alone) associated to the
+ * client of another project with the PIN of one of its operators. It links
+ * to the client on a channel of its own, on the web server of the client,
+ * with the same messages as the channel of a Direction (hello with an id and
+ * a name, then welcome or refused, then ping and pong). A client may have
+ * several redundancies, in the order they linked.
+ */
+
+import { listContexts, type ProjectContext } from '../show/contexts.js';
+import { normalizePlace, type ClientPlace } from '../direction/direction-clients.js';
+
+/** Path of the channel on the web server of a client */
+export const REDUNDANCY_PATH = '/api/redundancy';
+
+/** Most redundancies a client keeps linked */
+export const MAX_REDUNDANCIES = 4;
+
+/** Redundancy linked to a client, as the client tells it */
+export interface RedundancyLinkInfo {
+    /** Identifier of the redundancy (its project) and its name on the network */
+    id: string;
+    name: string;
+    address: string;
+    /** Order of takeover, 1 is the first */
+    rank: number;
+}
+
+/** The client a redundancy is associated to */
+export interface RedundancyTarget {
+    /** Unique identifier of the project of the client, its name and contexts */
+    id: string;
+    name: string;
+    contexts: ProjectContext[];
+    /** Where the client was last found */
+    client: ClientPlace;
+}
+
+/** What a redundancy keeps in its project, saved in show.bsd under "redundancy" */
+export interface ShowRedundancy {
+    target: RedundancyTarget | null;
+}
+
+export const EMPTY_REDUNDANCY: ShowRedundancy = { target: null };
+
+/** Reads what a file holds */
+export function normalizeRedundancy(value: unknown): ShowRedundancy {
+    const input = typeof value === 'object' && value !== null ? (value as Record<string, unknown>).target : null;
+    const target = typeof input === 'object' && input !== null ? input as Record<string, unknown> : null;
+    const client = target === null ? null : normalizePlace(target.client);
+    if (target === null || client === null || typeof target.id !== 'string' || target.id === '') {
+        return { target: null };
+    }
+    return {
+        target: {
+            id: target.id,
+            name: typeof target.name === 'string' ? target.name.slice(0, 100) : '',
+            contexts: listContexts(target.contexts),
+            client
+        }
+    };
+}

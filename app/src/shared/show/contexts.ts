@@ -13,8 +13,13 @@ export const PROJECT_CONTEXTS = ['lights', 'audio', 'video', 'gobo', 'direction'
 
 export type ProjectContext = typeof PROJECT_CONTEXTS[number];
 
-/** Contexts that already work: the others are shown but cannot be chosen yet (Redundancy, Phase 26) */
-export const AVAILABLE_CONTEXTS: readonly ProjectContext[] = ['lights', 'audio', 'video', 'gobo', 'direction'];
+/** Contexts that already work: the others are shown but cannot be chosen yet */
+export const AVAILABLE_CONTEXTS: readonly ProjectContext[] = ['lights', 'audio', 'video', 'gobo', 'direction', 'redundancy'];
+
+/** Redundancy is chosen alone: with it every other context is dropped */
+export function aloneContexts(contexts: readonly ProjectContext[]): ProjectContext[] {
+    return contexts.includes('redundancy') ? ['redundancy'] : [...contexts];
+}
 
 /** Contexts of a project made before they existed */
 export const DEFAULT_CONTEXTS: readonly ProjectContext[] = ['lights', 'audio', 'video'];
@@ -29,6 +34,7 @@ const SECTION_CONTEXTS: Record<OperatorSection, readonly ProjectContext[]> = {
     video: ['video'],
     gobo: ['gobo'],
     timeline: ['direction'],
+    redundancy: ['redundancy'],
     // The hardware map of every context is here
     output: [],
     media: ['lights', 'audio', 'video', 'gobo'],

@@ -31,6 +31,7 @@
       "matrices": "Matrices",
       "audio": "Audio",
       "video": "Video",
+      "redundancy": "Redundancy",
       "gobo": "Gobo",
       "media": "Media",
       "stage": "3D stage",
@@ -1656,6 +1657,35 @@
         "locked": "PIN locked",
         "busy": "directed by another Direction",
         "no-project": "no project open",
+        "bad-message": "not understood",
+        "unreachable": "not reachable"
+      }
+    },
+    "redundancy": {
+      "title": "Redundancy",
+      "follows": "Client followed",
+      "available": "Found on the network",
+      "noTarget": "No client yet: choose one found on the network.",
+      "noneFound": "No other instance with a project open was found.",
+      "search": "Search",
+      "follow": "Follow",
+      "followWith": "Follow {name}",
+      "leave": "Leave",
+      "associateTitle": "Follow {name}",
+      "pinHint": "PIN of an operator of the client",
+      "states": {
+        "linked": "Linked to {name}, dormant",
+        "connecting": "Linking",
+        "refused": "Refused",
+        "found": "Client on the network, not linked",
+        "ambiguous": "Several clients on the network, choose one",
+        "absent": "Not on the network"
+      },
+      "reasons": {
+        "wrong-pin": "wrong PIN",
+        "locked": "PIN locked",
+        "busy": "the client has all its redundancies",
+        "no-project": "no project open, or it is a redundancy",
         "bad-message": "not understood",
         "unreachable": "not reachable"
       }

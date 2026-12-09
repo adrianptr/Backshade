@@ -99,7 +99,7 @@ export class DirectionLink {
             return;
         }
         const project = this.session.summary();
-        if (project === null) {
+        if (project === null || project.contexts.includes('redundancy')) {
             this.refuse(connection, 'no-project');
             return;
         }
