@@ -382,9 +382,9 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 ## Phase 24 - Gobo client
 
-- [ ] 24.1 Gobo context, combinable: text gobos on one or more video outputs, texts changed live
-- [ ] 24.2 Screens with timers, countdowns and stopwatches
-- [ ] 24.3 Reduced switcher: presets and transitions
+- [x] 24.1 Gobo context, combinable: text gobos on one or more video outputs, texts changed live
+- [x] 24.2 Screens with timers, countdowns and stopwatches
+- [x] 24.3 Reduced switcher: presets and transitions
 - [ ] 24.4 Definitions given to the Direction
 
 ## Phase 25 - Direction client

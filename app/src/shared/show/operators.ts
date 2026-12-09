@@ -6,7 +6,7 @@
  */
 
 /** Working sections of the interface, shown or not by the contexts of the project */
-export const OPERATOR_SECTIONS = ['console', 'virtualConsole', 'timeline', 'patch', 'matrices', 'audio', 'video', 'output', 'media', 'stage'] as const;
+export const OPERATOR_SECTIONS = ['console', 'virtualConsole', 'timeline', 'patch', 'matrices', 'audio', 'video', 'gobo', 'output', 'media', 'stage'] as const;
 
 export type OperatorSection = typeof OPERATOR_SECTIONS[number];
 

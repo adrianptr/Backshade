@@ -56,22 +56,26 @@ export class LayerRow extends Stack {
         inputs: readonly VideoInput[],
         gobos: readonly TextGobo[],
         timers: readonly ShowTimer[],
-        changed: (layer: LayerState) => void
+        changed: (layer: LayerState) => void,
+        /** The Gobo section: no files nor inputs, only colors, gobos and timers (the one already there stays) */
+        reduced = false
     ) {
         super({ direction: 'row', gap: 8, align: 'end', wrap: true, classes: ['video-layer'] });
         this.layer = layer;
-        const files = media.filter((item) => item.kind === 'video' || (item.kind === 'image' && !item.file.toLowerCase().endsWith('.svg')));
         const current = layer.source;
+        const files = reduced ? [] : media.filter((item) => item.kind === 'video' || (item.kind === 'image' && !item.file.toLowerCase().endsWith('.svg')));
         // An input not connected now stays in the list with its name
-        const knownInputs = current?.kind === 'input' && !inputs.some((input) => input.id === current.device)
-            ? [...inputs, { id: current.device, label: current.label }]
-            : inputs;
+        const listed = reduced ? [] : inputs;
+        const knownInputs = current?.kind === 'input' && !listed.some((input) => input.id === current.device)
+            ? [...listed, { id: current.device, label: current.label }]
+            : listed;
         this.source = new SelectField<string>({
             ariaLabel: t('video.layerSource', { number: index + 1 }),
             options: [
                 { value: '', label: t('video.noSource') },
                 { value: 'color:', label: t('video.solidColor') },
                 ...files.map((item) => ({ value: `${item.kind}:${item.file}`, label: item.name })),
+                ...(reduced && (current?.kind === 'video' || current?.kind === 'image') ? [{ value: `${current.kind}:${current.file}`, label: current.file }] : []),
                 ...knownInputs.map((input) => ({ value: `input:${input.id}`, label: t('video.inputName', { name: input.label || input.id.slice(0, 8) }) })),
                 ...gobos.map((gobo) => ({ value: `gobo:${gobo.id}`, label: t('video.goboName', { name: gobo.name }) })),
                 ...timers.map((timer) => ({ value: `timer:${timer.id}`, label: t('video.timerName', { name: timer.name }) }))

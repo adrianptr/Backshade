@@ -204,6 +204,11 @@ export class ShowSession {
         return this.current?.document.contexts.includes(context) === true;
     }
 
+    /** The open project drives video outputs: Video, or Gobo (text on simple screens) */
+    coversVideo(): boolean {
+        return this.covers('video') || this.covers('gobo');
+    }
+
     /**
      * Folder of the open show.
      * @throws EngineError "no-show"

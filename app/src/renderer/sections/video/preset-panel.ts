@@ -52,7 +52,11 @@ export class PresetPanel extends Panel {
     private timer: number | null = null;
     private saving = 0;
 
-    constructor() {
+    /**
+     * @param gobos - The sources include the text gobos (a project with Gobo)
+     * @param reduced - The Gobo section: only colors, gobos and timers as sources
+     */
+    constructor(private readonly gobos = true, private readonly reduced = false) {
         super({ title: t('video.presets'), classes: ['preset-panel'] });
         this.add = new Key({ label: t('video.addPreset'), icon: 'plus' });
         this.add.onPress(() => {
@@ -178,8 +182,8 @@ export class PresetPanel extends Panel {
             this.build(this.draft);
         };
         const replace = (index: number, changed: LayerState): void => this.save({ layers: layers().map((item, at) => at === index ? changed : item) });
-        const rows = preset.layers.map((layer, index) => new LayerRow(index, layer, this.media, this.inputs, video.gobos, video.timers,
-            (changed) => replace(index, changed)));
+        const rows = preset.layers.map((layer, index) => new LayerRow(index, layer, this.media, this.inputs, this.gobos ? video.gobos : [], video.timers,
+            (changed) => replace(index, changed), this.reduced));
 
         // Handles on the picture and values below for the chosen layer
         const handles = new LayerHandles();

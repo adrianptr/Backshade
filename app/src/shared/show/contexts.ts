@@ -13,8 +13,8 @@ export const PROJECT_CONTEXTS = ['lights', 'audio', 'video', 'gobo', 'direction'
 
 export type ProjectContext = typeof PROJECT_CONTEXTS[number];
 
-/** Contexts that already work: the others are shown but cannot be chosen yet (Gobo, Phase 24; Redundancy, Phase 26) */
-export const AVAILABLE_CONTEXTS: readonly ProjectContext[] = ['lights', 'audio', 'video', 'direction'];
+/** Contexts that already work: the others are shown but cannot be chosen yet (Redundancy, Phase 26) */
+export const AVAILABLE_CONTEXTS: readonly ProjectContext[] = ['lights', 'audio', 'video', 'gobo', 'direction'];
 
 /** Contexts of a project made before they existed */
 export const DEFAULT_CONTEXTS: readonly ProjectContext[] = ['lights', 'audio', 'video'];
@@ -27,10 +27,11 @@ const SECTION_CONTEXTS: Record<OperatorSection, readonly ProjectContext[]> = {
     stage: ['lights'],
     audio: ['audio'],
     video: ['video'],
+    gobo: ['gobo'],
     timeline: ['direction'],
     // The hardware map of every context is here
     output: [],
-    media: ['lights', 'audio', 'video'],
+    media: ['lights', 'audio', 'video', 'gobo'],
     virtualConsole: []
 };
 

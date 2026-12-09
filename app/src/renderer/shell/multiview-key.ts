@@ -22,6 +22,6 @@ export class MultiviewKey extends Key {
     }
 
     private visibility(): void {
-        this.element.hidden = isRemote() || currentShow() === null || !showCovers('video') || accessTo('video') === 'hidden';
+        this.element.hidden = isRemote() || currentShow() === null || (!showCovers('video') && !showCovers('gobo')) || (accessTo('video') === 'hidden' && accessTo('gobo') === 'hidden');
     }
 }

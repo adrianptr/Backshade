@@ -64,7 +64,7 @@ function needsMap(session: ShowSession): boolean {
     const map = currentHardwareMap(session);
     const contexts = session.summary()?.contexts ?? [];
     // Only what the contexts of the project drive: the player alone counts with audio
-    return (contexts.includes('video') && Object.keys(map.video).length > 0)
+    return ((contexts.includes('video') || contexts.includes('gobo')) && Object.keys(map.video).length > 0)
         || (contexts.includes('audio') && (Object.keys(map.mixers).length > 0 || session.audio().items.length > 0 || Object.keys(map.audio).length > 1))
         || (contexts.includes('lights') && Object.keys(map.universes).length > 0);
 }

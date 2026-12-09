@@ -111,7 +111,7 @@ export class HardwarePanel extends Component<HTMLDivElement> {
     private render(map: HardwareMap, names: Names, choices: { displays: Array<{ value: string; label: string }>; devices: Array<{ value: string; label: string }>; midi: string[] }): void {
         this.content?.destroy();
         const groups: Stack[] = [];
-        if (showCovers('video') && names.video.length > 0) {
+        if ((showCovers('video') || showCovers('gobo')) && names.video.length > 0) {
             groups.push(group(t('hardware.video'), names.video.map((output) => this.videoRow(output, map.video[output.id], choices.displays))));
         }
         if (showCovers('audio')) {

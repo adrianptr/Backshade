@@ -99,7 +99,7 @@ export function registerMemoryService(
                 if (scene.audio !== null && session.covers('audio')) {
                     audio.startFromScene(key, scene.audio, fadeIn, level);
                 }
-                if (Object.keys(scene.video).length > 0 && session.covers('video')) {
+                if (Object.keys(scene.video).length > 0 && session.coversVideo()) {
                     video.startFromScene(key, scene.video, fadeIn);
                 }
                 if (scene.mixer !== null && session.covers('audio')) {
@@ -167,7 +167,7 @@ export function registerMemoryService(
         const settings = session.settings();
         // Only the outputs that show something are recorded, so a scene never blanks the others.
         // The parts of the contexts the project does not cover are kept as they were
-        const videoPrograms = session.covers('video')
+        const videoPrograms = session.coversVideo()
             ? video.programs()
             : existing?.video ?? {};
         const song = session.covers('audio') ? audio.state().item : existing?.audio ?? null;

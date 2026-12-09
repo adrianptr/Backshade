@@ -9,6 +9,7 @@
     "lights",
     "audio",
     "video",
+    "gobo",
     "direction"
   ],
   "settings": {
@@ -2992,6 +2993,56 @@
             "source": {
               "kind": "video",
               "file": "color-loop.webm"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-rear-doors",
+        "name": "Doors text",
+        "surface": "demo-output-rear",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#000000"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          },
+          {
+            "source": {
+              "kind": "gobo",
+              "gobo": "g1"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          }
+        ]
+      },
+      {
+        "id": "demo-preset-rear-clock",
+        "name": "Set countdown",
+        "surface": "demo-output-rear",
+        "layers": [
+          {
+            "source": {
+              "kind": "color",
+              "color": "#000000"
+            },
+            "opacity": 1,
+            "fit": "fill",
+            "loop": true
+          },
+          {
+            "source": {
+              "kind": "timer",
+              "timer": "t1"
             },
             "opacity": 1,
             "fit": "fill",

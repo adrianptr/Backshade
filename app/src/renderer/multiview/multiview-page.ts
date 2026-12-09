@@ -47,7 +47,7 @@ export class MultiviewPage extends Stack {
 
     private async load(): Promise<void> {
         const show = currentShow();
-        const reason = show === null ? t('multiview.noShow') : isLocked() ? t('multiview.locked') : accessTo('video') === 'hidden' ? t('multiview.denied') : null;
+        const reason = show === null ? t('multiview.noShow') : isLocked() ? t('multiview.locked') : accessTo('video') === 'hidden' && accessTo('gobo') === 'hidden' ? t('multiview.denied') : null;
         this.message.setText(reason ?? '');
         this.message.element.hidden = reason === null;
         if (reason !== null) {

@@ -5,6 +5,9 @@
  * side by side, in its proportions. A preset is put in preview with its key
  * and Take or the T-bar bring it to program with the chosen transition. The
  * presets are composed below.
+ * The same section serves the Gobo context (decided by the human on
+ * 2026-11-29): only simple screens, no mapping nor layout, presets of colors,
+ * text gobos and timers.
  */
 
 import { Key, Label, Panel, Stack, } from '../../../shared/framework/ts/index.js';
@@ -15,6 +18,7 @@ import type { OutputComposition, ShowVideo, VideoInput, VideoOutputConfig } from
 import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { markEdit } from '../../show/edit-access.js';
+import { showCovers } from '../../show/operator-store.js';
 import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { GoboPanel } from './gobo-panel.js';
@@ -63,7 +67,8 @@ export class VideoSection extends Stack {
     private selectedOutput: string | null = null;
     private outputButtons: Key[] = [];
 
-    constructor() {
+    /** @param gobo - The section of the Gobo context */
+    constructor(private readonly gobo = false) {
         super({ gap: 12, classes: ['video-section'] });
         const addSimple = new Key({ label: t('video.addSimple'), icon: 'plus' });
         addSimple.onPress(() => void openSimpleSurfaceDialog(t('video.surfaceName', { number: this.video.surfaces.length + 1 }), (surface) => {
@@ -105,6 +110,8 @@ export class VideoSection extends Stack {
                 void openMappingDialog(output).catch(showError);
             }
         });
+        // Gobo: simple screens only
+        addSurface.element.hidden = gobo;
         markEdit(addSimple, addSurface, this.surfaceSettings, add, this.settings, this.mapping);
         this.empty = new Label({ text: t('video.empty'), tone: 'secondary' });
 
@@ -124,10 +131,11 @@ export class VideoSection extends Stack {
         });
         markEdit(this.layout.element);
         this.append(header, this.layout, this.body, this.switcher);
-        this.presetPanel = new PresetPanel();
+        this.presetPanel = new PresetPanel(gobo || showCovers('gobo'), gobo);
         this.append(this.presetPanel);
         this.timerPanel = new TimerPanel();
         this.goboPanel = new GoboPanel();
+        this.goboPanel.element.hidden = !(gobo || showCovers('gobo'));
         this.append(this.timerPanel, this.goboPanel);
         this.track(engine().on('video.timersChanged', ({ states }) => {
             this.timerStates = states;
@@ -144,7 +152,13 @@ export class VideoSection extends Stack {
     }
 
     private surface(): VideoSurface | null {
-        return this.video.surfaces.find((item) => item.id === this.selected) ?? this.video.surfaces[0] ?? null;
+        const shown = this.surfaces();
+        return shown.find((item) => item.id === this.selected) ?? shown[0] ?? null;
+    }
+
+    /** The Gobo section works on simple screens only */
+    private surfaces(): VideoSurface[] {
+        return this.gobo ? this.video.surfaces.filter((item) => item.simple !== undefined) : this.video.surfaces;
     }
 
     private outputsOfSurface(): VideoOutputConfig[] {
@@ -179,7 +193,7 @@ export class VideoSection extends Stack {
         const output = this.output();
         this.selectedOutput = output?.id ?? null;
         this.keys.forEach((key) => key.destroy());
-        this.keys = this.video.surfaces.map((item) => {
+        this.keys = this.surfaces().map((item) => {
             const key = new Key({ label: item.name, icon: 'video', state: item.id === this.selected ? 'active' : 'normal' });
             // Lit when an output of it is on
             key.setArmed(this.video.outputs.some((other) => other.surface === item.id && other.enabled && other.kind !== 'virtual'));
@@ -201,7 +215,7 @@ export class VideoSection extends Stack {
             return key;
         });
         this.outputKeys.append(...this.outputButtons);
-        this.layout.show(surface, this.video.outputs, this.selectedOutput);
+        this.layout.show(this.gobo ? null : surface, this.video.outputs, this.selectedOutput);
         this.presetPanel?.show(this.video, surface, this.media, this.inputs, this.timerStates, this.context);
         this.goboPanel?.show(this.video.gobos, this.media);
         this.timerPanel?.show(this.video.timers, this.timerStates);
@@ -210,7 +224,7 @@ export class VideoSection extends Stack {
         // A simple surface has its one output
         this.addOutput.element.hidden = surface?.simple !== undefined && this.outputsOfSurface().length > 0;
         this.settings.element.hidden = output === null;
-        this.mapping.element.hidden = output?.kind !== 'projector';
+        this.mapping.element.hidden = this.gobo || output?.kind !== 'projector';
         this.empty.element.hidden = surface !== null;
 
         this.switcher.setSurface(this.selected, surface === null ? 0 : this.compositions[surface.id]?.bar ?? 0);

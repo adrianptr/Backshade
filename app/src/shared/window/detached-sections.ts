@@ -4,7 +4,7 @@
  */
 
 /** Sections that can be detached: those of the status bar */
-export const DETACHABLE_SECTIONS = ['console', 'virtualConsole', 'timeline', 'patch', 'matrices', 'audio', 'video', 'output', 'media'] as const;
+export const DETACHABLE_SECTIONS = ['console', 'virtualConsole', 'timeline', 'patch', 'matrices', 'audio', 'video', 'gobo', 'output', 'media'] as const;
 
 export type DetachableSection = typeof DETACHABLE_SECTIONS[number];
 

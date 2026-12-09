@@ -36,7 +36,7 @@ export interface VideoRuntime {
  */
 export function registerVideoService(router: RequestRouter, bus: EventBus, session: ShowSession, inputs: () => Promise<VideoInput[]>): VideoRuntime {
     // A project without video has no outputs to open: they stay in the project, unused
-    const videoOf = (): ShowVideo | null => session.covers('video') ? session.video() : null;
+    const videoOf = (): ShowVideo | null => session.coversVideo() ? session.video() : null;
     const clock = new TimerClock();
     const engine = new VideoEngine(videoOf, (compositions) => bus.emit('video.stateChanged', { compositions }), () => clock.snapshot());
     const timersChanged = (): Record<string, TimerState> => {
