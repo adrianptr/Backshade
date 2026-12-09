@@ -389,6 +389,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 ## Phase 25 - Direction client
 
+- [x] 25.0 Project data files in BSON with an extension of their own, our own encoder (decided by the human on 2026-11-29); old JSON projects are read and converted at the first save
 - [ ] 25.1 Definitions of a project (with its unique id) given live to an associated Direction and exported to a file for offline work
 - [ ] 25.2 List of the clients on the network, association of the chosen ones, import of definition files; association by project id, automatic or by hand when ambiguous; indicator for definitions without a client on the network
 - [ ] 25.3 Timeline only here, with the tracks of the associated clients; the timelines of older shows are kept for projects with Direction

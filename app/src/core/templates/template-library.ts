@@ -1,6 +1,6 @@
 /**
  * Library of show templates. A template is a complete show folder
- * with an additional template.json (name and description). Included templates are
+ * with an additional template.bsd (name and description; template.json before BSON). Included templates are
  * read-only; user templates live in the user data folder.
  */
 
@@ -13,14 +13,15 @@ import { BUNDLED_TEMPLATES_DIR, USER_TEMPLATES_DIR } from '../paths';
 import { SHOW_FILE, TRANSIENT_ENTRIES, isShowFolder } from '../shows/show-files';
 import { copyFolder } from '../storage/copy-folder';
 import { toFileName, uniquePath } from '../storage/file-names';
-import { readJsonFile, writeJsonFileAtomic } from '../storage/json-file';
+import { readProjectFile, writeProjectFileAtomic } from '../storage/project-file';
 import { EngineError } from '../transport/engine-error';
 
 /** File with the name and description of the template */
-export const TEMPLATE_FILE = 'template.json';
+export const TEMPLATE_FILE = 'template.bsd';
 
 /** Template entries not to copy into a new show */
-export const TEMPLATE_ONLY_ENTRIES: readonly string[] = [TEMPLATE_FILE];
+// The JSON name is that of the templates written before the BSON files
+export const TEMPLATE_ONLY_ENTRIES: readonly string[] = [TEMPLATE_FILE, 'template.json'];
 
 /** Template found on disk */
 export interface TemplateRecord extends TemplateInfo {
@@ -42,7 +43,7 @@ function isLocalizedText(value: unknown): value is LocalizedText {
 
 /** Contexts of the show of a template: an explicit empty list proposes none */
 function templateContexts(folder: string): ProjectContext[] {
-    const contexts = (readJsonFile(path.join(folder, SHOW_FILE)) as { contexts?: unknown } | undefined)?.contexts;
+    const contexts = (readProjectFile(path.join(folder, SHOW_FILE)) as { contexts?: unknown } | undefined)?.contexts;
     return Array.isArray(contexts) && contexts.length === 0 ? [] : normalizeContexts(contexts);
 }
 
@@ -54,7 +55,7 @@ function readTemplate(source: TemplateInfo['source'], folder: string): TemplateR
         return null;
     }
     try {
-        const meta = readJsonFile(path.join(folder, TEMPLATE_FILE)) as { name?: unknown; description?: unknown } | undefined;
+        const meta = readProjectFile(path.join(folder, TEMPLATE_FILE)) as { name?: unknown; description?: unknown } | undefined;
         const fallbackName = path.basename(folder, SHOW_FOLDER_EXTENSION);
         return {
             id: `${source}:${path.basename(folder, SHOW_FOLDER_EXTENSION)}`,
@@ -65,7 +66,7 @@ function readTemplate(source: TemplateInfo['source'], folder: string): TemplateR
             folder
         };
     } catch (error) {
-        console.warn(`Template ignored, unreadable template.json: ${folder}`, error);
+        console.warn(`Template ignored, unreadable template.bsd: ${folder}`, error);
         return null;
     }
 }
@@ -137,8 +138,8 @@ export function createTemplateFromShow(showFolder: string, name: string, descrip
     copyFolder(showFolder, folder, TRANSIENT_ENTRIES);
     // A template never carries the operators and their PINs
     const showFile = path.join(folder, SHOW_FILE);
-    writeJsonFileAtomic(showFile, { ...(readJsonFile(showFile) as object), operators: [] });
-    writeJsonFileAtomic(path.join(folder, TEMPLATE_FILE), { name: name.trim(), description: description.trim() });
+    writeProjectFileAtomic(showFile, { ...(readProjectFile(showFile) as object), operators: [] });
+    writeProjectFileAtomic(path.join(folder, TEMPLATE_FILE), { name: name.trim(), description: description.trim() });
     return readTemplateFolder('user', folder);
 }
 
@@ -150,7 +151,7 @@ export function updateTemplate(id: string, name: string, description: string): T
     if (name.trim() === '') {
         throw new EngineError('invalid-name', 'Empty name');
     }
-    writeJsonFileAtomic(path.join(record.folder, TEMPLATE_FILE), { name: name.trim(), description: description.trim() });
+    writeProjectFileAtomic(path.join(record.folder, TEMPLATE_FILE), { name: name.trim(), description: description.trim() });
     return readTemplateFolder('user', record.folder);
 }
 

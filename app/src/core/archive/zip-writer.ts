@@ -30,7 +30,7 @@ export interface ZipWriteOptions {
 
 const MAX32 = 0xffffffff;
 const MAX16 = 0xffff;
-const COMPRESSED_EXTENSIONS = new Set(['.json', '.txt', '.svg', '.csv', '.xml', '.md']);
+const COMPRESSED_EXTENSIONS = new Set(['.json', '.bsd', '.txt', '.svg', '.csv', '.xml', '.md']);
 // Bit 3: data descriptor; bit 11: UTF-8 names
 const FLAGS = 0x0808;
 const READ_CHUNK = 1024 * 1024;
