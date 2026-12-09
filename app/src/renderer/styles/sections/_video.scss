@@ -449,3 +449,81 @@ body.video-output .blend-layer {
     border-radius: 50%;
     cursor: grab;
 }
+
+// Layout editor: the surface in its proportions, the outputs placed in it
+.layout-editor__stage {
+    position: relative;
+    width: min(100%, calc(40vh * var(--surface-number, 1.7778)));
+    margin: 0 auto;
+    // Room around the surface for outputs going outside (percent is of the width)
+    padding: var(--surface-margin, 15%);
+    box-sizing: border-box;
+}
+
+.layout-editor__surface {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--surface-number, 16 / 9);
+    border: 1px solid color('panel-border');
+    background: color('display');
+    touch-action: none;
+}
+
+.layout-editor__output {
+    position: absolute;
+    border: 2px solid color('text-secondary');
+    background: color('panel');
+    opacity: 0.9;
+    box-sizing: border-box;
+}
+
+.layout-editor__output--virtual {
+    border-style: dashed;
+}
+
+.layout-editor__output--chosen {
+    border-color: color('accent');
+}
+
+.layout-editor__move {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: move;
+    touch-action: none;
+}
+
+.layout-editor__name {
+    position: absolute;
+    top: space(4);
+    left: space(4);
+    max-width: calc(100% - space(8));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    font-size: 12px;
+}
+
+.layout-editor__size {
+    position: absolute;
+    right: calc(space(16) / -2);
+    bottom: calc(space(16) / -2);
+    width: space(16);
+    height: space(16);
+    padding: 0;
+    border: 2px solid color('accent');
+    background: color('display');
+    cursor: nwse-resize;
+    touch-action: none;
+
+    // Hit area of 48 px
+    &::after {
+        position: absolute;
+        inset: calc((space(16) - space(48)) / 2);
+        content: '';
+    }
+}

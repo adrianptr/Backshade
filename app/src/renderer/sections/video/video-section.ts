@@ -19,6 +19,7 @@ import { engine, isRemote } from '../../transport/engine.js';
 import { CompositionView } from '../../video/composition-view.js';
 import { GoboPanel } from './gobo-panel.js';
 import { SwitchedComposition } from '../../video/switched-composition.js';
+import { LayoutEditor } from './layout-editor.js';
 import { PresetPanel } from './preset-panel.js';
 import { SwitcherControls } from './switcher-controls.js';
 import { openMappingDialog } from './mapping-dialog.js';
@@ -48,6 +49,7 @@ export class VideoSection extends Stack {
     private grid: Stack | null = null;
     private video: ShowVideo = { surfaces: [], outputs: [], presets: [], gobos: [], timers: [] };
     private presetPanel: PresetPanel | null = null;
+    private readonly layout = new LayoutEditor();
     private sendKeys: Array<{ id: string | null; key: Key }> = [];
     private timerStates: Record<string, TimerState> = {};
     private timerPanel: TimerPanel | null = null;
@@ -116,7 +118,12 @@ export class VideoSection extends Stack {
             children: [new Label({ text: t('video.outputs'), size: 'small', tone: 'secondary' }), this.outputKeys, add, this.settings, this.mapping]
         });
         header.append(new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.surfaceKeys, addSimple, addSurface, this.surfaceSettings] }), this.outputRow, this.empty);
-        this.append(header, this.body, this.switcher);
+        this.layout.onSelect((id) => {
+            this.selectedOutput = id;
+            this.render();
+        });
+        markEdit(this.layout.element);
+        this.append(header, this.layout, this.body, this.switcher);
         this.presetPanel = new PresetPanel();
         this.append(this.presetPanel);
         this.timerPanel = new TimerPanel();
@@ -194,6 +201,7 @@ export class VideoSection extends Stack {
             return key;
         });
         this.outputKeys.append(...this.outputButtons);
+        this.layout.show(surface, this.video.outputs, this.selectedOutput);
         this.presetPanel?.show(this.video, surface, this.media, this.inputs, this.timerStates, this.context);
         this.goboPanel?.show(this.video.gobos, this.media);
         this.timerPanel?.show(this.video.timers, this.timerStates);
