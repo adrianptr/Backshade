@@ -5,12 +5,17 @@
  * manager decides when to try again.
  */
 
-import { DIRECTION_PATH, MAX_MESSAGE_LENGTH, type AnnouncedProject, type RefusalReason, type ToClientMessage, type ToDirectionMessage } from '../../shared/direction/direction';
+import { DIRECTION_PATH, MAX_MESSAGE_LENGTH, type AnnouncedProject, type DirectedCommand, type RefusalReason, type ToClientMessage, type ToDirectionMessage } from '../../shared/direction/direction';
 import { normalizeDefinitions, type ProjectDefinitions } from '../../shared/definitions/definitions';
 import { listContexts } from '../../shared/show/contexts';
+import { ClockEstimate, sessionTime } from '../network/clock';
 
 /** Seconds to wait for the client before giving up */
 const CONNECT_MS = 5000;
+/** Time between two measures of the latency of the link */
+const PING_EVERY_MS = 2000;
+/** A linked client that does not answer for this long is taken as lost (cable pulled, computer off) */
+const SILENCE_MS = 7000;
 
 export type ClientState = 'connecting' | 'linked' | 'refused' | 'closed';
 
@@ -25,6 +30,11 @@ export class DirectionClient {
     private socket: WebSocket | null = null;
     private timeout: NodeJS.Timeout | null = null;
     private ended = false;
+    private pinger: NodeJS.Timeout | null = null;
+    private pings = 0;
+    private lastHeard = 0;
+    /** Latency and difference between the clock of the client and ours, measured while linked */
+    readonly clock = new ClockEstimate();
     state: ClientState = 'connecting';
     reason: RefusalReason | 'unreachable' | null = null;
 
@@ -90,8 +100,12 @@ export class DirectionClient {
                 this.timeout = null;
             }
             this.state = 'linked';
+            this.startPings();
             this.handlers.welcome({ id: String(message.project.id), name: String(message.project.name), contexts: listContexts(message.project.contexts) });
             this.handlers.state('linked');
+        } else if (message.type === 'pong') {
+            this.lastHeard = Date.now();
+            this.clock.add(message.sent, message.received, message.answered, sessionTime());
         } else if (message.type === 'definitions') {
             const definitions = normalizeDefinitions(message.definitions);
             if (definitions !== null) {
@@ -100,8 +114,56 @@ export class DirectionClient {
         }
     }
 
+    private startPings(): void {
+        this.lastHeard = Date.now();
+        const ping = (): void => {
+            if (Date.now() - this.lastHeard > SILENCE_MS) {
+                this.change('closed');
+                return;
+            }
+            void this.send({ type: 'ping', id: this.pings++, sent: sessionTime() });
+        };
+        // A few quick ones at first, to know the clock before the first command
+        ping();
+        setTimeout(ping, 100).unref();
+        setTimeout(ping, 300).unref();
+        this.pinger = setInterval(ping, PING_EVERY_MS);
+        this.pinger.unref();
+    }
+
+    private send(message: ToClientMessage): boolean {
+        if (this.socket === null || this.socket.readyState !== WebSocket.OPEN) {
+            return false;
+        }
+        this.socket.send(JSON.stringify(message));
+        return true;
+    }
+
+    /**
+     * Sends commands to run on the client at an instant of our session time
+     * (0 for at once). The time is turned into the one of the client with the
+     * difference measured between the two clocks; without a measure yet the
+     * commands go at once. False when the client is not linked.
+     */
+    command(at: number, commands: DirectedCommand[]): boolean {
+        if (this.state !== 'linked') {
+            return false;
+        }
+        const instant = at > 0 && this.clock.known ? at + this.clock.offset : 0;
+        return this.send({ type: 'commands', at: instant, commands });
+    }
+
+    /** The client forgets the commands waiting for their instant */
+    cancel(): void {
+        this.send({ type: 'cancel' });
+    }
+
     /** Closes without telling */
     close(): void {
+        if (this.pinger !== null) {
+            clearInterval(this.pinger);
+            this.pinger = null;
+        }
         this.ended = this.ended || this.state === 'closed' || this.state === 'refused';
         if (this.timeout !== null) {
             clearTimeout(this.timeout);

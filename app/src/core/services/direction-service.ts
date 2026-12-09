@@ -5,6 +5,9 @@
 
 import { normalizeDefinitions } from '../../shared/definitions/definitions';
 import type { DiscoveredInstance } from '../../shared/remote/instance';
+import { DIRECTED_METHODS, type DirectedCommand } from '../../shared/direction/direction';
+import type { RemoteSink } from '../timeline/remote-clips';
+import { sessionTime } from '../network/clock';
 import { DirectedProjects } from '../direction/directed-projects';
 import { pickedFile } from '../files/picked-paths';
 import type { ShowSession } from '../shows/show-session';
@@ -19,7 +22,7 @@ import type { RequestRouter } from '../transport/request-router';
  * @param search - Looks for the instances on the network
  * @param instanceName - Name of this computer on the network
  */
-export function registerDirectionService(router: RequestRouter, bus: EventBus, session: ShowSession, search: () => Promise<DiscoveredInstance[]>, instanceName: () => string): { stop: () => void } {
+export function registerDirectionService(router: RequestRouter, bus: EventBus, session: ShowSession, search: () => Promise<DiscoveredInstance[]>, instanceName: () => string): { stop: () => void; sink: RemoteSink } {
     const projects = new DirectedProjects(session, bus, search, instanceName);
 
     router.register('direction.getClients', () => projects.list());
@@ -60,5 +63,22 @@ export function registerDirectionService(router: RequestRouter, bus: EventBus, s
         projects.importDefinitions(definitions);
         return projects.list();
     });
-    return { stop: () => projects.stop() };
+    // Commands to a client: its own project, a method that plays the show; `delay` in milliseconds
+    router.register('direction.send', (params) => {
+        const input = requireObject(params);
+        const method = requireString(input, 'method');
+        if (!(DIRECTED_METHODS as readonly string[]).includes(method)) {
+            throw new EngineError('invalid-params', 'Method not allowed on a client');
+        }
+        const delay = input.delay === undefined ? 0 : requireNumber(input, 'delay');
+        const sent = projects.send(requireString(input, 'project'), delay > 0 ? sessionTime() + Math.min(delay, 60_000) : 0, [{ method, params: input.params } as DirectedCommand]);
+        if (!sent) {
+            throw new EngineError('client-not-linked', 'The client is not linked');
+        }
+        return undefined;
+    });
+    return {
+        stop: () => projects.stop(),
+        sink: { send: (project, at, commands) => projects.send(project, at, commands), cancel: (project) => projects.cancel(project) }
+    };
 }

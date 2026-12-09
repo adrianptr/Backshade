@@ -1623,6 +1623,8 @@
     },
     "direction": {
       "linked": "Directed by {name}",
+      "lost": "Direction lost: {name}. Go on by hand.",
+      "clientLost": "Client lost: {name}",
       "clients": "Clients",
       "directed": "Projects directed",
       "available": "Found on the network",

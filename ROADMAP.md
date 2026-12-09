@@ -397,7 +397,8 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
   - [x] 25.2.1 Client side: the announcement tells the project (id, name, contexts) and whether it is a Direction; a channel of its own on the web server that a Direction enters with the PIN of an operator and that gets the definitions live; one Direction at a time; the client shows that it is directed (decided by the human on 2026-11-29)
   - [x] 25.2.2 Direction side: the list of the clients, association (by hand, and by itself when the project id matches), the definition files imported, indicator for definitions without a client
 - [x] 25.3 Timeline only here, with the tracks of the associated clients; the timelines of older shows are kept for projects with Direction
-- [ ] 25.4 Commands to the clients (open, close, start and stop their projects, scenes, cues, playlist, presets) at instants of a common network clock; a client that loses the Direction goes on
+- [x] 25.4 Commands to the clients at instants of a common network clock (scenes, chasers, cues, playlist, video presets, mixer scenes; timeline clips of the client tracks sent one by one); a client that loses the Direction goes on by hand and says so
+- [ ] 25.4.1 Left over from 25.4: open and close projects on the clients, fades of light clips, automation tracks of clients, buttons on the Direction to send commands by hand
 - [ ] 25.5 One Direction per network: others refused, except its redundancy taking over
 
 ## Phase 26 - Redundancy

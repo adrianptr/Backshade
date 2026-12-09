@@ -11,7 +11,7 @@
 
 import type { DirectedProject, ShowDirection } from '../../shared/direction/direction-clients';
 import { MAX_DIRECTED_PROJECTS } from '../../shared/direction/direction-clients';
-import type { AnnouncedProject, RefusalReason } from '../../shared/direction/direction';
+import type { AnnouncedProject, DirectedCommand, RefusalReason } from '../../shared/direction/direction';
 import type { ProjectDefinitions } from '../../shared/definitions/definitions';
 import type { DiscoveredInstance } from '../../shared/remote/instance';
 import type { DirectedClientInfo, DirectedList } from '../../shared/direction/direction-state';
@@ -138,8 +138,10 @@ export class DirectedProjects {
 
     private connect(projectId: string, address: string, port: number, name: string, pin: string, onWelcome?: (project: AnnouncedProject) => void): DirectionClient {
         this.links.get(projectId)?.stop();
+        let wasLinked = false;
         const link = new DirectionClient(address, port, { id: this.directionId(), name: this.instanceName() }, pin, {
             welcome: (project) => {
+                wasLinked = true;
                 if (project.id === projectId) {
                     this.update(projectId, (item) => ({ ...item, name: project.name, contexts: project.contexts, client: { name, address, port } }));
                 }
@@ -151,7 +153,14 @@ export class DirectedProjects {
                     this.told();
                 }
             },
-            state: () => this.told()
+            state: (state) => {
+                // A client that was linked and is not any more: the operator has to know
+                if (wasLinked && (state === 'closed' || state === 'refused')) {
+                    wasLinked = false;
+                    this.bus.emit('direction.clientLost', { id: projectId, name: this.projects().find((item) => item.id === projectId)?.name ?? name });
+                }
+                this.told();
+            }
         });
         this.links.set(projectId, link);
         return link;
@@ -200,6 +209,25 @@ export class DirectedProjects {
         this.told();
     }
 
+    /**
+     * Sends commands to the client of a project, to run at an instant of the
+     * session time of this computer (0 for at once). False when it is not linked.
+     */
+    send(projectId: string, at: number, commands: DirectedCommand[]): boolean {
+        return this.links.get(projectId)?.command(at, commands) ?? false;
+    }
+
+    /** The client of a project forgets the commands waiting for their instant */
+    cancel(projectId: string): void {
+        this.links.get(projectId)?.cancel();
+    }
+
+    /** Latency of the link of a project, in milliseconds, null when not measured */
+    latency(projectId: string): number | null {
+        const link = this.links.get(projectId);
+        return link?.state === 'linked' && link.clock.known ? link.clock.latency : null;
+    }
+
     /** Leaves the client of a project; the definitions stay, to go on programming */
     dissociate(projectId: string): void {
         this.links.get(projectId)?.stop();
@@ -246,6 +274,7 @@ export class DirectedProjects {
                 client: project.client,
                 state: link?.state === 'linked' ? 'linked' : link?.state === 'connecting' ? 'connecting' : link?.state === 'refused' ? 'refused' : candidates.length > 1 ? 'ambiguous' : candidates.length === 1 ? 'found' : 'absent',
                 ...(link?.reason === null || link?.reason === undefined ? {} : { reason: link.reason }),
+                ...(this.latency(project.id) === null ? {} : { latency: Math.round((this.latency(project.id) ?? 0) * 10) / 10 }),
                 candidates: candidates.map((item) => ({ name: item.name, address: item.address, port: item.port })),
                 pinKnown: readPin(this.directionId(), project.id) !== null
             };

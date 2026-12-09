@@ -35,6 +35,8 @@ export interface DirectedClientInfo {
     reason?: RefusalReason | 'unreachable';
     /** Instances of the network with the project open */
     candidates: ClientPlace[];
+    /** One way latency of the link, in milliseconds; measured every few seconds while linked */
+    latency?: number;
     /** A PIN is kept on this computer to enter it by itself */
     pinKnown: boolean;
 }

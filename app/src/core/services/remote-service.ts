@@ -28,7 +28,7 @@ function localAddresses(): string[] {
  * Registers the service and starts the web server.
  */
 export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void; search: () => Promise<DiscoveredInstance[]> } {
-    const direction = new DirectionLink(session, bus);
+    const direction = new DirectionLink(session, bus, router);
     const server = new WebServer(new RemoteClients(router, bus, () => session.summary() !== null), uploads, direction);
     router.register('direction.getLink', () => direction.current());
     // The windows of the computer always use it; remote clients ask their connection
@@ -48,6 +48,7 @@ export function registerRemoteService(router: RequestRouter, bus: EventBus, sess
         search: () => discovery.search(),
         stop: () => {
             discovery.stop();
+            direction.close();
             server.stop();
         }
     };

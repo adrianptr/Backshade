@@ -131,6 +131,7 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'video.setPreview': play('video', 'virtualConsole'),
     'video.take': play('video', 'virtualConsole'),
     'video.timerCommand': play('video', 'virtualConsole'),
+    'direction.send': play('timeline'),
     'timeline.load': play('timeline', 'virtualConsole'),
     'timeline.transport': play('timeline', 'virtualConsole'),
     'timeline.setOptions': play('timeline'),

@@ -313,6 +313,8 @@ export interface EngineMethods {
     'direction.getClients': { params: undefined; result: DirectedList };
     /** Direction: the projects directed with their definitions, for the timeline */
     'direction.getProjects': { params: undefined; result: ShowDirection };
+    /** Runs a method that plays the show on a linked client, after `delay` milliseconds on the common clock */
+    'direction.send': { params: { project: string; method: string; params?: unknown; delay?: number }; result: undefined };
     /** Direction: searches the network now */
     'direction.search': { params: undefined; result: DirectedList };
     /** Direction: links to a client with the PIN of one of its operators and directs its project */
@@ -841,8 +843,10 @@ export interface EngineEvents {
     'video.transitionChanged': { settings: SwitcherSettings };
     /** Direction: the projects directed or the clients found changed */
     'direction.clientsChanged': Record<string, never>;
-    /** This client was linked to a Direction, or lost it */
-    'direction.linkChanged': { direction: DirectionLinkInfo | null };
+    /** The link to the Direction changed; `lost` is the name of a Direction that went away */
+    'direction.linkChanged': { direction: DirectionLinkInfo | null; lost?: string };
+    /** A directed client that was linked is not any more */
+    'direction.clientLost': { id: string; name: string };
     /** The definitions may have changed (told once for a series of changes) */
     'definitions.changed': Record<string, never>;
     'video.stateChanged': { compositions: Record<string, OutputComposition> };

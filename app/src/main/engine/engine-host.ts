@@ -32,6 +32,8 @@ export function startEngine(): void {
     const remoteAccess = registerRemoteService(router, bus, session, engine.uploads);
     const direction = registerDirectionService(router, bus, session, remoteAccess.search, () => machineIdentity().name);
 
+    engine.live.timeline.setRemote(direction.sink);
+
     // At quit the recovery copy stays only if there are unsaved changes
     app.on('before-quit', () => {
         direction.stop();

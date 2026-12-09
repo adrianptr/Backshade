@@ -80,7 +80,7 @@ export function openClientsDialog(): void {
             children: [
                 new Stack({ children: [
                     new Label({ text: project.name || project.id, weight: 'medium' }),
-                    new Label({ text: `${contextNames(project.contexts)} - ${state}${reason}`, size: 'small', tone: 'secondary' }),
+                    new Label({ text: `${contextNames(project.contexts)} - ${state}${reason}${project.latency === undefined ? '' : ` - ${project.latency} ms`}`, size: 'small', tone: 'secondary' }),
                     ...(noClient ? [new Label({ text: t(project.state === 'absent' || project.state === 'refused' ? 'direction.noClient' : 'direction.notLinked'), size: 'small', tone: 'secondary' })] : [])
                 ] }),
                 ...keys

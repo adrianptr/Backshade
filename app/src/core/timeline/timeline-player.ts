@@ -14,6 +14,7 @@ import { beatLength, clipLevel, curveValue, type Clip, type ShowTimelines, type 
 import type { GridMaster } from '../../shared/grid/grid';
 import type { MemoryPlayer } from '../console/memory-player';
 import type { VideoEngine } from '../video/video-engine';
+import { RemoteClips, type RemoteSink } from './remote-clips';
 import type { TimelineAudio } from './timeline-audio';
 
 /** Where the automation curves send their values */
@@ -54,9 +55,22 @@ export class TimelinePlayer {
     /** Video clip on air on each track */
     private readonly videoTracks = new Map<string, { clip: string; output: string; fadeOut: number }>();
     private readonly automation = new Map<string, number>();
+    /** Clips of the tracks of the directed clients */
+    private readonly remote = new RemoteClips();
 
     constructor(context: TimelinePlayerContext) {
         this.context = context;
+    }
+
+    /** Link to the clients of a Direction, set once the engine is up */
+    setRemote(sink: RemoteSink | null): void {
+        this.remote.setSink(sink);
+    }
+
+    /** Tracks of the clients that play something: not muted, not folders */
+    private remoteTracks(): Track[] {
+        const timeline = this.context.timelines()?.timelines.find((item) => item.id === this.timelineId) ?? null;
+        return timeline === null ? [] : timeline.tracks.filter((track) => track.client !== '' && track.kind !== 'folder' && !this.muted(timeline, track));
     }
 
     state(): TimelineState {
@@ -117,6 +131,7 @@ export class TimelinePlayer {
         this.timer = setInterval(() => this.tick(), TICK_MS);
         this.apply(this.basePosition, true);
         this.recallClips(timeline, this.basePosition, this.basePosition, true);
+        this.remote.jump(this.remoteTracks(), this.basePosition);
         this.announce();
     }
 
@@ -129,6 +144,7 @@ export class TimelinePlayer {
         this.playing = false;
         this.stopTimer();
         this.context.audio.stopAll();
+        this.remote.release();
         this.announce();
     }
 
@@ -180,12 +196,14 @@ export class TimelinePlayer {
         const timeline = this.current();
         const position = Math.max(0, Math.min(timeline?.length ?? 0, time));
         this.context.audio.stopAll();
+        this.remote.release();
         this.basePosition = position;
         this.startedAt = performance.now();
         this.lastPosition = position;
         if (this.playing && timeline !== null) {
             this.apply(position, true);
             this.recallClips(timeline, position, position, true);
+            this.remote.jump(this.remoteTracks(), position);
         }
         this.announce();
     }
@@ -291,10 +309,12 @@ export class TimelinePlayer {
             this.playing = false;
             this.stopTimer();
             this.context.audio.stopAll();
+            this.remote.release();
             this.announce();
             return;
         }
         this.recallClips(timeline, this.lastPosition, position, false);
+        this.remote.advance(this.remoteTracks(), position);
         this.lastPosition = position;
         this.apply(position, false);
     }
@@ -427,6 +447,7 @@ export class TimelinePlayer {
 
     /** Takes every clip of the timeline off the outputs */
     private release(): void {
+        this.remote.release();
         for (const id of this.lightClips) {
             this.context.memory.setClipLevel(id, 0);
         }
