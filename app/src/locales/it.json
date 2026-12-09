@@ -1324,6 +1324,36 @@
       "pathEditor": "Percorso sul quadrato di pan e tilt",
       "pathHint": "Premi per aggiungere un punto, trascina per spostarlo, tieni premuto per toglierlo."
     },
+    "osc": {
+      "title": "Superfici di controllo OSC",
+      "hint": "Un tablet o un telefono con un'applicazione OSC (per esempio TouchOSC) può comandare lo show. Ogni superficie invia a una porta di questo computer. Per collegare un controllo, attiva l'apprendimento MIDI con il tasto MIDI della barra in alto, scegli un controllo dello show e poi muovi il controllo sulla superficie. Usa tasti a pressione, che inviano 1 quando premuti e 0 quando rilasciati.",
+      "surfaces": "Superfici",
+      "noSurfaces": "Non ci sono ancora superfici.",
+      "addSurface": "Aggiungi una superficie",
+      "defaultName": "Superficie {number}",
+      "name": "Nome",
+      "listenPort": "Porta a cui invia (qui)",
+      "host": "Indirizzo su cui ascolta",
+      "port": "Porta su cui ascolta",
+      "deleteSurface": "Elimina la superficie",
+      "notListening": "Non in ascolto: assegna una porta.",
+      "listening": "In ascolto",
+      "failed": "La porta non si può aprire: {error}",
+      "mappings": "Mappature",
+      "noMappings": "Ancora nessuna mappatura.",
+      "clearSurface": "Elimina le sue mappature"
+    },
+    "hid": {
+      "title": "Tasti (Stream Deck)",
+      "hint": "Uno Stream Deck di Elgato (MK.2, XL o Neo) collegato a questo computer offre tasti con schermo proprio. Chiudi prima l'applicazione Elgato: un solo programma alla volta può usare il dispositivo. Per collegare un tasto, attiva l'apprendimento MIDI con il tasto MIDI della barra in alto, scegli un controllo dello show e poi premi il tasto sul dispositivo. Il tasto mostra il nome di ciò che comanda e si accende quando è attivo.",
+      "devices": "Dispositivi",
+      "noDevices": "Nessuno Stream Deck trovato.",
+      "device": "{name}: {keys} tasti, {columns} per {rows}",
+      "mappings": "Mappature",
+      "noMappings": "Ancora nessuna mappatura.",
+      "key": "Tasto {number}",
+      "clearDevice": "Elimina le sue mappature"
+    },
     "memories": {
       "title": "Memorie",
       "bank": "Banco scene",

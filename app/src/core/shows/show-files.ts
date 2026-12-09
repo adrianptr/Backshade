@@ -18,6 +18,8 @@ import { normalizeMixers } from '../../shared/mixers/mixers';
 import { normalizeDirection } from '../../shared/direction/direction-clients';
 import { normalizeRedundancy } from '../../shared/redundancy/redundancy';
 import { normalizeMidi } from '../../shared/midi/midi';
+import { normalizeOsc } from '../../shared/osc/osc';
+import { normalizeHid } from '../../shared/hid/hid';
 import { normalizeStage } from '../../shared/stage/stage';
 import { normalizeOutput } from '../../shared/output/output-config';
 import { normalizePatch } from '../../shared/patch/patch';
@@ -66,6 +68,8 @@ function toShowDocument(data: unknown, file: string): ShowDocument {
         direction: normalizeDirection(document.direction),
         redundancy: normalizeRedundancy(document.redundancy),
         midi: normalizeMidi(document.midi),
+        osc: normalizeOsc(document.osc),
+        hid: normalizeHid(document.hid),
         stage: normalizeStage(document.stage),
         timelines: normalizeTimelines(document.timelines),
         operators: normalizeOperators(document.operators)

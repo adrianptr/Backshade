@@ -26,6 +26,8 @@ import { registerMatrixService } from '../services/matrix-service';
 import { registerMediaService } from '../services/media-service';
 import { registerMemoryService } from '../services/memory-service';
 import { registerMidiService } from '../services/midi-service';
+import { registerHidService } from '../services/hid-service';
+import { registerOscService } from '../services/osc-service';
 import { registerMixerService, type MixerRuntime } from '../services/mixer-service';
 import { registerOperatorService, type OperatorSessionInfo } from '../services/operator-service';
 import { registerOutputService, type OutputRuntime } from '../services/output-service';
@@ -112,7 +114,9 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     const timeline = registerTimelineService(router, bus, session, { memory: player, video, playback, desk, output: output.engine, groupLevels, mixers, efx });
     efx.setTempoSource(() => timeline.tempo());
     registerGridService(router, bus, session);
-    registerMidiService(router, bus, session, playback, timeline);
+    const midi = registerMidiService(router, bus, session, playback, timeline);
+    const osc = registerOscService(router, bus, session, midi, !standby);
+    const stopHid = registerHidService(router, bus, session, playback, midi);
     registerHardwareService(router, bus, session);
     registerRecentService(router, bus);
     registerTemplateService(router, bus, session);
@@ -144,6 +148,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
             timeline.pause();
             switchable.activate(hardware());
             mixers.setHardware(() => true);
+            osc.enable(true);
             output.silence(false);
             video.sync();
             if (!followLocales) {
@@ -153,6 +158,8 @@ export function createEngine(machineName: (context: RequestContext) => string, f
         live: { output: output.engine, desk, groups: groupLevels.levels, matrices, player, cues, timeline, efx, video, timers: videoRuntime.timers, audio },
         stop: () => {
             session.autosave();
+            osc.close();
+            stopHid();
             session.dispose();
             output.dispose();
             playback.close();

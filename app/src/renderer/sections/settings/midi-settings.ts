@@ -15,6 +15,7 @@ import { MIDI_ENCODINGS, type MidiEncoding, type MidiMapping, type MidiMonitorEn
 import { GUIDED_PROFILES, mackieMappings } from '../../../shared/midi/midi-profiles.js';
 import { showError } from '../../dialogs/show-error.js';
 import { resolveRole } from '../../midi/profile-roles.js';
+import { midiTargetText } from '../../midi/target-text.js';
 import { frameRate, timecode } from '../timeline/timeline-time.js';
 import { openProfileDialog } from './midi-profile-dialog.js';
 import { t } from '../../i18n/i18n.js';
@@ -133,21 +134,7 @@ export class MidiSettings extends Panel {
     }
 
     private targetText(target: MidiTarget): string {
-        switch (target.kind) {
-            case 'scene': return t('midi.targets.scene', { name: this.memories.scenes.find((scene) => scene.id === target.id)?.name ?? t('grid.missing') });
-            case 'chaser': return t('midi.targets.chaser', { name: this.memories.chasers.find((chaser) => chaser.id === target.id)?.name ?? t('grid.missing') });
-            case 'efx': return t('midi.targets.efx');
-            case 'cue': return t(`grid.cueActions.${target.action}`);
-            case 'master': return t(`grid.masters.${target.master}`);
-            case 'group': return t('midi.targets.group');
-            case 'channel': return t('grid.channelName', { universe: target.universe, channel: target.channel });
-            case 'desk': return t(`grid.deskActions.${target.action}`);
-            case 'audio': return t(`grid.audioActions.${target.action}`);
-            case 'timer': return t('midi.targets.timer');
-            case 'timeline': return t(`midi.timeline.${target.action}`);
-            case 'switcher': return t(`midi.switcher.${target.action}`);
-            case 'none': return '';
-        }
+        return midiTargetText(target, this.memories);
     }
 
     private setMonitor(on: boolean): void {

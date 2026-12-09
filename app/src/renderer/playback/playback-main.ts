@@ -8,6 +8,7 @@ import type { PlaybackBridge } from '../../shared/audio/playback-bridge.js';
 import type { PlaybackCommand } from '../../shared/audio/playback-protocol.js';
 import { AudioBus } from './audio-bus.js';
 import { AudioVoice } from './audio-voice.js';
+import { showFaces, startHidHost } from './hid-host.js';
 import { sendMidi, startMidiHost } from './midi-host.js';
 
 declare global {
@@ -82,6 +83,9 @@ function handle(command: PlaybackCommand): void {
         case 'midiSend':
             sendMidi(command.device, command.data);
             break;
+        case 'hidFaces':
+            showFaces(command.device, command.faces);
+            break;
         case 'listDevices':
             void listDevices().catch(() => []).then((devices) => bridge.report({ type: 'devices', request: command.request, devices }));
             break;
@@ -99,3 +103,4 @@ navigator.mediaDevices.addEventListener('devicechange', () => {
 bridge.onCommand(handle);
 bridge.report({ type: 'ready' });
 startMidiHost((status) => bridge.report(status));
+startHidHost((status) => bridge.report(status));

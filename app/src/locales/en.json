@@ -1324,6 +1324,36 @@
       "pathEditor": "Path on the square of pan and tilt",
       "pathHint": "Press to add a point, drag to move it, long press to remove it."
     },
+    "osc": {
+      "title": "OSC control surfaces",
+      "hint": "A tablet or phone with an OSC application (for example TouchOSC) can drive the show. Each surface sends to a port of this workstation. To tie a control, turn on MIDI learn with the MIDI key of the top bar, choose a control of the show, then move the control on the surface. Use push buttons, which send 1 when pressed and 0 when released.",
+      "surfaces": "Surfaces",
+      "noSurfaces": "There are no surfaces yet.",
+      "addSurface": "Add a surface",
+      "defaultName": "Surface {number}",
+      "name": "Name",
+      "listenPort": "Port it sends to (here)",
+      "host": "Address it listens on",
+      "port": "Port it listens on",
+      "deleteSurface": "Delete the surface",
+      "notListening": "Not listening: give it a port.",
+      "listening": "Listening",
+      "failed": "The port cannot be opened: {error}",
+      "mappings": "Mappings",
+      "noMappings": "No mappings yet.",
+      "clearSurface": "Delete its mappings"
+    },
+    "hid": {
+      "title": "Keys (Stream Deck)",
+      "hint": "An Elgato Stream Deck (MK.2, XL or Neo) connected to this workstation gives keys with their own screens. Close the Elgato application first: only one program can hold the device. To tie a key, turn on MIDI learn with the MIDI key of the top bar, choose a control of the show, then press the key on the device. The key shows the name of what it drives and lights when it is on.",
+      "devices": "Devices",
+      "noDevices": "No Stream Deck found.",
+      "device": "{name}: {keys} keys, {columns} by {rows}",
+      "mappings": "Mappings",
+      "noMappings": "No mappings yet.",
+      "key": "Key {number}",
+      "clearDevice": "Delete its mappings"
+    },
     "memories": {
       "title": "Memories",
       "bank": "Scene bank",

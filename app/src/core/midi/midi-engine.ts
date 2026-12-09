@@ -105,6 +105,25 @@ export class MidiEngine {
         }
     }
 
+    /**
+     * Control chosen in learn mode, taken by another layer (OSC) that received
+     * the message to tie to it; null when learn is off or nothing was chosen.
+     */
+    takePending(): NonNullable<MidiState['pending']> | null {
+        if (!this.learn || this.pending === null) {
+            return null;
+        }
+        const pending = this.pending;
+        this.pending = null;
+        this.announce();
+        return pending;
+    }
+
+    /** Learn mode is on */
+    isLearning(): boolean {
+        return this.learn;
+    }
+
     /** The mappings changed (show opened, mapping deleted): the pickups start again */
     mappingsChanged(): void {
         this.pickups.clear();

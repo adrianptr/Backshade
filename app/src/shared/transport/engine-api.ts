@@ -47,6 +47,8 @@ import type { ImportCatalog, ImportChoice, ImportResult } from '../show/show-imp
 import type { ShowSettings } from '../show/show-settings.js';
 import type { MixerRecall, ShowMixer, ShowMixers } from '../mixers/mixers.js';
 import type { MidiEncoding, MidiMapping, MidiMode, MidiMonitorEntry, MidiState, MidiTarget, ShowMidi } from '../midi/midi.js';
+import type { HidDevice, ShowHid } from '../hid/hid.js';
+import type { OscMonitorEntry, OscState, OscSurface, ShowOsc } from '../osc/osc.js';
 
 /** Information about the application, for the About window */
 export interface AppInfo {
@@ -669,6 +671,24 @@ export interface EngineMethods {
     'midi.deleteMapping': { params: { id: string }; result: ShowMidi };
     /** Deletes the mappings of a device, or all of them (unsaved change) */
     'midi.clearMappings': { params: { device?: string } | undefined; result: ShowMidi };
+    /** Mappings of the keys of the devices of keys (Stream Deck) */
+    'hid.get': { params: undefined; result: ShowHid };
+    /** Devices of keys connected to this workstation */
+    'hid.getDevices': { params: undefined; result: HidDevice[] };
+    'hid.deleteMapping': { params: { id: string }; result: ShowHid };
+    /** Deletes the mappings of a device, or all of them */
+    'hid.clearMappings': { params: { device?: string } | undefined; result: ShowHid };
+    /** OSC surfaces and mappings of the show */
+    'osc.get': { params: undefined; result: ShowOsc };
+    /** Whether each surface listens on its port */
+    'osc.getState': { params: undefined; result: OscState };
+    /** Replaces the surfaces (the mappings of a surface that is gone are removed; unsaved change) */
+    'osc.setSurfaces': { params: { surfaces: OscSurface[] }; result: ShowOsc };
+    'osc.deleteMapping': { params: { id: string }; result: ShowOsc };
+    /** Deletes the mappings of a surface, or all of them */
+    'osc.clearMappings': { params: { surface?: string } | undefined; result: ShowOsc };
+    /** Starts or stops the monitor of the messages */
+    'osc.setMonitor': { params: { on: boolean }; result: undefined };
     /** External audio mixers of the open show */
     'mixers.get': { params: undefined; result: ShowMixers };
     /** Creates (empty id) or changes a mixer (unsaved change) */
@@ -858,6 +878,13 @@ export interface EngineEvents {
     'midi.changed': Record<string, never>;
     /** Messages received and sent, while the monitor is on */
     'midi.monitor': { entries: MidiMonitorEntry[] };
+    'hid.stateChanged': { devices: HidDevice[] };
+    /** Mappings of the keys changed */
+    'hid.changed': Record<string, never>;
+    'osc.stateChanged': { state: OscState };
+    /** Surfaces or mappings changed */
+    'osc.changed': Record<string, never>;
+    'osc.monitor': { entries: OscMonitorEntry[] };
     /** The mixers of the open show have changed */
     'mixers.changed': Record<string, never>;
     /** A timer was started, paused, reset or changed */

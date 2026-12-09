@@ -10,6 +10,7 @@
 import type { VideoInput } from '../video/video.js';
 import type { AudioDevice } from './audio.js';
 import type { MidiDevice } from '../midi/midi.js';
+import type { HidDevice, KeyFace } from '../hid/hid.js';
 
 /** Command from the engine to the playback window */
 export type PlaybackCommand =
@@ -46,7 +47,9 @@ export type PlaybackCommand =
     | { type: 'listDevices'; request: number }
     | { type: 'listVideoInputs'; request: number }
     // MIDI message to an output port, by its name (feedback to controllers)
-    | { type: 'midiSend'; device: string; data: number[] };
+    | { type: 'midiSend'; device: string; data: number[] }
+    // Faces of the keys of a device of keys (Stream Deck), by its name
+    | { type: 'hidFaces'; device: string; faces: KeyFace[] };
 
 /** Report from the playback window to the engine */
 export type PlaybackStatus =
@@ -59,7 +62,11 @@ export type PlaybackStatus =
     // MIDI ports of the workstation, at the start and at every plug or unplug
     | { type: 'midiDevices'; devices: MidiDevice[] }
     // Message received from a MIDI input: name of the port and the bytes
-    | { type: 'midiMessage'; device: string; data: number[] };
+    | { type: 'midiMessage'; device: string; data: number[] }
+    // Devices of keys connected, at the start and at every plug or unplug
+    | { type: 'hidDevices'; devices: HidDevice[] }
+    // Key of a device of keys pressed or released
+    | { type: 'hidKey'; device: string; key: number; down: boolean };
 
 /** IPC channels of the playback window */
 export const PLAYBACK_COMMAND_CHANNEL = 'backshade:playback-command';

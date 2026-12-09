@@ -14,6 +14,8 @@ import { showCovers } from '../../show/operator-store.js';
 import { onShowChange } from '../../show/show-store.js';
 import { engine } from '../../transport/engine.js';
 import { MidiSettings } from './midi-settings.js';
+import { HidSettings } from './hid-settings.js';
+import { OscSettings } from './osc-settings.js';
 import { OperatorsSettings } from './operators-settings.js';
 import { ShowImportSettings } from './show-import-settings.js';
 
@@ -79,6 +81,6 @@ export class ShowSettingsPanels extends Stack {
         this.track(onShowChange(() => {
             timecode.element.hidden = !showCovers('direction');
         }));
-        this.append(general, new ContextsSettings(), timecode, fades, new OperatorsSettings(), new MidiSettings(), new ShowImportSettings());
+        this.append(general, new ContextsSettings(), timecode, fades, new OperatorsSettings(), new MidiSettings(), new OscSettings(), new HidSettings(), new ShowImportSettings());
     }
 }

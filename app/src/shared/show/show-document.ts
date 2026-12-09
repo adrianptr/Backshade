@@ -14,6 +14,8 @@ import type { ShowMixers } from '../mixers/mixers.js';
 import type { ShowDirection } from '../direction/direction-clients.js';
 import type { ShowRedundancy } from '../redundancy/redundancy.js';
 import type { ShowMidi } from '../midi/midi.js';
+import type { ShowOsc } from '../osc/osc.js';
+import type { ShowHid } from '../hid/hid.js';
 import type { ShowOutput } from '../output/output-config.js';
 import type { ShowPatch } from '../patch/patch.js';
 import type { ProjectContext } from './contexts.js';
@@ -67,6 +69,10 @@ export interface ShowDocument {
     redundancy: ShowRedundancy;
     /** MIDI mappings of the controllers, with the name of their device; missing in older files, completed when reading */
     midi: ShowMidi;
+    /** OSC control surfaces and their mappings; missing in older files, completed when reading */
+    osc: ShowOsc;
+    /** Mappings of the keys of devices of keys (Stream Deck); missing in older files, completed when reading */
+    hid: ShowHid;
     /** Timelines of tracks; missing in older files, completed when reading */
     timelines: ShowTimelines;
     /** Layout of the 3D stage; missing in older files, completed when reading */

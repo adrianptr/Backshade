@@ -21,6 +21,8 @@ import type { ShowMixers } from '../../shared/mixers/mixers';
 import type { ShowDirection } from '../../shared/direction/direction-clients';
 import type { ShowRedundancy } from '../../shared/redundancy/redundancy';
 import type { ShowMidi } from '../../shared/midi/midi';
+import type { ShowOsc } from '../../shared/osc/osc';
+import type { ShowHid } from '../../shared/hid/hid';
 import type { ShowStage } from '../../shared/stage/stage';
 import type { ShowOutput } from '../../shared/output/output-config';
 import type { ShowPatch } from '../../shared/patch/patch';
@@ -48,7 +50,7 @@ export type ShowChangeListener = (show: ShowSummary | null) => void;
 export type SessionOpenResult = Omit<OpenShowResult, 'missingFixtures'>;
 
 /** Part of the show content that changed; "all" when the show is opened, closed or recovered */
-export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'efx' | 'audio' | 'video' | 'mixers' | 'direction' | 'redundancy' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
+export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'efx' | 'audio' | 'video' | 'mixers' | 'direction' | 'redundancy' | 'midi' | 'osc' | 'hid' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
 
 /** Function called when a part of the show content may have changed */
 export type ContentChangeListener = (part: ContentPart) => void;
@@ -433,6 +435,48 @@ export class ShowSession {
         show.dirty = true;
         this.notify();
         this.notifyContent('midi');
+    }
+
+    /**
+     * OSC surfaces and mappings of the open show.
+     */
+    osc(): ShowOsc {
+        return this.requireOpen().document.osc;
+    }
+
+    /**
+     * Replaces the OSC surfaces and mappings; the change must be saved.
+     */
+    setOsc(osc: ShowOsc): void {
+        const show = this.requireOpen();
+        if (JSON.stringify(osc) === JSON.stringify(show.document.osc)) {
+            return;
+        }
+        show.document = { ...show.document, osc };
+        show.dirty = true;
+        this.notify();
+        this.notifyContent('osc');
+    }
+
+    /**
+     * Mappings of the keys of devices of keys in the open show.
+     */
+    hid(): ShowHid {
+        return this.requireOpen().document.hid;
+    }
+
+    /**
+     * Replaces the mappings of the keys; the change must be saved.
+     */
+    setHid(hid: ShowHid): void {
+        const show = this.requireOpen();
+        if (JSON.stringify(hid) === JSON.stringify(show.document.hid)) {
+            return;
+        }
+        show.document = { ...show.document, hid };
+        show.dirty = true;
+        this.notify();
+        this.notifyContent('hid');
     }
 
     /**

@@ -312,7 +312,9 @@ Requirements that apply to the whole interface: every new component is designed 
   - [x] 16.2.6 Mappings saved per show and per workstation (the same show on different hardware)
   - [x] 16.2.7 Ready-made profiles for common controllers (for example Akai APC, Novation Launchpad and Launch Control, Behringer X-Touch, Korg nanoKONTROL), also in Mackie Control mode: guided profiles and an automatic Mackie Control profile (decided by the human on 2026-11-27)
   - [x] 16.2.8 Monitor of the received and sent MIDI messages
-- [ ] 16.3 Other controllers: OSC control surfaces (for example TouchOSC) on the OSC layer of Phase 9.2; HID devices such as Stream Deck to be evaluated (they need a native dependency)
+- [x] 16.3 Other controllers:
+  - [x] 16.3.1 OSC control surfaces (for example TouchOSC): a surface listens on a UDP port, its controls are mapped to the same targets as MIDI (learned with the MIDI learn of the top bar), the state goes back to its address (LEDs, faders), monitor of the messages (decided by the human on 2026-12-09; headless tested with real UDP)
+  - [x] 16.3.2 Stream Deck (second generation: MK.2, original v2, XL, Neo) over WebHID with a protocol written by us, no dependency (decided by the human on 2026-12-09): keys mapped with the MIDI learn, the faces of the keys drawn from the names of the targets and lit when on. Protocol checked only with simulated tests: it must be tried on a real device (TESTING.md). Mini, original v1 (BMP images), Plus and pedal left out
 
 ## Phase 17 - Movement effects (EFX) for moving heads
 
@@ -357,7 +359,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 - [x] 21.1 Lights context: patch, fixtures, matrices, basic console, groups, light hardware (USB DMX, Art-Net) and the 3D stage
 - [x] 21.2 3D stage lights only: LED walls show their colored test image, projection screens stay white, video projectors are scenery without cones; nothing of the video in the 3D stage
 - [x] 21.3 Pixel mapping from a video output only in projects that are both Lights and Video, from real or virtual outputs; pixel mapping from images stays
-- [ ] 21.4 Movement effects (EFX) of Phase 17 belong to this client
+- [x] 21.4 Movement effects (EFX) of Phase 17 belong to this client
 - [x] 21.5 Definitions given to the Direction: scenes, chasers, cues, groups (EFX join them with Phase 17.5)
 
 ## Phase 22 - Audio client
