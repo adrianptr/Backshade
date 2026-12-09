@@ -28,6 +28,8 @@ export interface AudioItem {
     fadeOut: number;
     /** Volume of the item, 0 to 1 */
     volume: number;
+    /** Length of the whole file in seconds, measured by the interface; null until then. The Direction needs it to size the clips */
+    length: number | null;
     /** Plays again from the start time when it reaches the end */
     loop: boolean;
 }
@@ -91,6 +93,7 @@ export function normalizeAudio(value: unknown): ShowAudio {
             fadeIn: seconds(item.fadeIn, 0, FADE_LIMITS.max),
             fadeOut: seconds(item.fadeOut, 0, FADE_LIMITS.max),
             volume: seconds(item.volume, 1, 1),
+            length: typeof item.length === 'number' && Number.isFinite(item.length) && item.length > 0 ? Math.min(item.length, 86400) : null,
             loop: item.loop === true
         });
     }

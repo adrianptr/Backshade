@@ -14,7 +14,7 @@ export interface FileRoot {
 }
 
 /** Kind of an entry */
-export type FileKind = MediaKind | 'folder' | 'show' | 'showArchive' | 'templateArchive' | 'document' | 'other';
+export type FileKind = MediaKind | 'folder' | 'show' | 'showArchive' | 'templateArchive' | 'definitions' | 'document' | 'other';
 
 /** File or folder */
 export interface FileEntry {
@@ -39,6 +39,7 @@ export interface FolderContent {
 export const SHOW_FOLDER_SUFFIX = '.backshade';
 export const SHOW_ARCHIVE_SUFFIX = '.bshow';
 export const TEMPLATE_ARCHIVE_SUFFIX = '.btemplate';
+export const DEFINITIONS_SUFFIX = '.bdefs';
 
 const DOCUMENT_SUFFIXES = ['.txt', '.md', '.pdf', '.json', '.csv', '.doc', '.docx', '.odt'];
 
@@ -56,6 +57,9 @@ export function fileKindOf(name: string, folder: boolean): FileKind {
     }
     if (lower.endsWith(TEMPLATE_ARCHIVE_SUFFIX)) {
         return 'templateArchive';
+    }
+    if (lower.endsWith(DEFINITIONS_SUFFIX)) {
+        return 'definitions';
     }
     return mediaKindOf(lower) ?? (DOCUMENT_SUFFIXES.some((suffix) => lower.endsWith(suffix)) ? 'document' : 'other');
 }

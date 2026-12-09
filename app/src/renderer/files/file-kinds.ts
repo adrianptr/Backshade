@@ -14,6 +14,7 @@ export const KIND_ICONS: Readonly<Record<FileKind, IconName>> = {
     image: 'image',
     showArchive: 'package',
     templateArchive: 'package',
+    definitions: 'file-text',
     document: 'file-text',
     other: 'file'
 };
@@ -26,6 +27,7 @@ export const KIND_LABELS: Readonly<Record<FileKind, TextKey>> = {
     image: 'files.kinds.image',
     showArchive: 'files.kinds.showArchive',
     templateArchive: 'files.kinds.templateArchive',
+    definitions: 'files.kinds.definitions',
     document: 'files.kinds.document',
     other: 'files.kinds.other'
 };

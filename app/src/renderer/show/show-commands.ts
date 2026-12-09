@@ -149,6 +149,20 @@ export function exportShow(): Promise<void> {
     });
 }
 
+/** Exports the definitions of the open project to a .bdefs file, for the Direction */
+export function exportDefinitions(): Promise<void> {
+    return guarded(async () => {
+        if (currentShow() === null) {
+            return;
+        }
+        const target = await pickSaveFile(t('start.exportDefinitions'), currentShow()?.name ?? 'Show', 'bdefs');
+        if (target !== null) {
+            const file = await engine().request('definitions.export', { file: target });
+            await askChoice(t('start.exportDefinitions'), t('start.definitionsExported', { file }), [{ id: 'ok', label: t('common.ok'), primary: true }]);
+        }
+    });
+}
+
 /** Saves the open show */
 export function saveShow(): Promise<void> {
     return guarded(async () => {

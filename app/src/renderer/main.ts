@@ -5,6 +5,7 @@
  * The window of a detached section mounts only that section.
  */
 
+import { followAudioLengths } from './audio/audio-lengths.js';
 import { initI18n, t } from './i18n/i18n.js';
 import { followMidiLearn } from './midi/midi-learn.js';
 import { initTouchMode } from './preferences/touch-mode.js';
@@ -28,5 +29,9 @@ document.title = t('app.name');
 const section = ownSection();
 (section === null ? new AppShell() : new DetachedShell(section)).mount(document.body);
 followMidiLearn();
+// The main window of the application measures the files of the playlist
+if (!isRemote() && section === null) {
+    followAudioLengths();
+}
 
 document.documentElement.dataset.ready = 'true';

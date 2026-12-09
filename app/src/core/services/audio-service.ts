@@ -107,6 +107,7 @@ export function registerAudioService(router: RequestRouter, bus: EventBus, sessi
                 fadeIn: 0,
                 fadeOut: 0,
                 volume: 1,
+                length: null,
                 loop: false
             }));
             return { ...audio, items: [...audio.items, ...added] };
@@ -141,6 +142,18 @@ export function registerAudioService(router: RequestRouter, bus: EventBus, sessi
             engine.stop(0);
         }
         return update((audio) => ({ ...audio, items: audio.items.filter((entry) => entry.id !== id) }));
+    });
+
+    // Lengths measured by the interface: they change the project without touching the playlist
+    router.register('audio.setLengths', (params) => {
+        const lengths = requireObject(requireObject(params).lengths);
+        return update((audio) => ({
+            ...audio,
+            items: audio.items.map((item) => {
+                const length = lengths[item.id];
+                return typeof length === 'number' && Number.isFinite(length) && length > 0 ? { ...item, length: Math.min(length, 86400) } : item;
+            })
+        }));
     });
 
     router.register('audio.moveItem', (params) => {

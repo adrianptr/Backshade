@@ -2407,6 +2407,7 @@
         "fadeIn": 2,
         "fadeOut": 3,
         "volume": 0.8,
+        "length": 16.0,
         "loop": true
       },
       {
@@ -2418,6 +2419,7 @@
         "fadeIn": 0,
         "fadeOut": 0,
         "volume": 1,
+        "length": 4.0,
         "loop": false
       }
     ]

@@ -33,6 +33,7 @@ import { registerRecentService } from '../services/recent-service';
 import { registerSettingsService } from '../services/settings-service';
 import { registerShowImportService } from '../services/show-import-service';
 import { registerShowService } from '../services/show-service';
+import { registerDefinitionsService } from '../services/definitions-service';
 import { registerStageService } from '../services/stage-service';
 import { registerTemplateService } from '../services/template-service';
 import { registerTimelineService } from '../services/timeline-service';
@@ -98,6 +99,7 @@ export function createEngine(machineName: (context: RequestContext) => string, f
     registerFileService(router, bus, session);
     registerShowImportService(router, bus, session, operators, library);
     registerStageService(router, bus, session);
+    registerDefinitionsService(router, bus, session);
     registerLockService(router, bus, session, operators, machineName);
     const uploads = registerUploadService(router, bus, session);
     if (followLocales) {

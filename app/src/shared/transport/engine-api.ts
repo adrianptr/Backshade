@@ -21,6 +21,7 @@ import type { ShowTimelines, Timeline, TimelineState } from '../timeline/timelin
 import type { TextGobo } from '../video/text-gobo.js';
 import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
+import type { ProjectDefinitions } from '../definitions/definitions.js';
 import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
 import type { Chaser, ChaserDirection, Cue, MemoriesState, MemoriesSummary, MemoryKind, SceneSummary } from '../console/memories.js';
 import type { ChannelLabel, PresetDeskState, PresetLevels, PresetMaster, PresetMode, PresetRow } from '../console/preset-desk.js';
@@ -299,6 +300,12 @@ export interface EngineMethods {
     'stage.set': { params: { stage: ShowStage }; result: ShowStage };
     /** Opens the window of the 3D stage (desktop only) */
     'stage.open': { params: undefined; result: undefined };
+    /** Definitions of the open project, built now (what the Direction needs to program it) */
+    'definitions.get': { params: undefined; result: ProjectDefinitions };
+    /** Exports the definitions to a .bdefs file; returns the file */
+    'definitions.export': { params: { file: string }; result: string };
+    /** Reads a .bdefs file, checked, for the Direction */
+    'definitions.read': { params: { file: string }; result: ProjectDefinitions };
     /** Opens the multiview window of the video surfaces (desktop only) */
     'multiview.open': { params: undefined; result: undefined };
     /** Measures an .obj before importing it */
@@ -552,6 +559,8 @@ export interface EngineMethods {
     /** Changes an item of the playlist (unsaved change) */
     'audio.updateItem': { params: { id: string; name: string; start: number; end: number | null; fadeIn: number; fadeOut: number; volume: number; loop: boolean }; result: ShowAudio };
     /** Removes an item of the playlist (unsaved change) */
+    /** Saves the lengths of the files of the items, measured by the interface (item identifier -> seconds) */
+    'audio.setLengths': { params: { lengths: Record<string, number> }; result: ShowAudio };
     'audio.removeItem': { params: { id: string }; result: ShowAudio };
     /** Moves an item of the playlist to a place, from 0 (unsaved change) */
     'audio.moveItem': { params: { id: string; to: number }; result: ShowAudio };
@@ -811,6 +820,8 @@ export interface EngineEvents {
     'video.timersChanged': { states: Record<string, TimerState> };
     /** Program or preview of the video outputs have changed */
     'video.transitionChanged': { settings: SwitcherSettings };
+    /** The definitions may have changed (told once for a series of changes) */
+    'definitions.changed': Record<string, never>;
     'video.stateChanged': { compositions: Record<string, OutputComposition> };
     /** The timelines of the open show have changed */
     'timeline.changed': Record<string, never>;

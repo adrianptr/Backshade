@@ -54,6 +54,8 @@
       "actions": "Actions",
       "importShow": "Import project",
       "exportShow": "Export project",
+      "exportDefinitions": "Export definitions",
+      "definitionsExported": "Definitions exported to {file}.",
       "exported": "Project exported to {file}.",
       "recent": "Recent projects",
       "noRecent": "No recent projects yet. Create a new project or open one from a folder.",
@@ -1575,6 +1577,7 @@
         "image": "Image",
         "showArchive": "Project archive",
         "templateArchive": "Template archive",
+        "definitions": "Definitions",
         "document": "Document",
         "other": "File"
       }

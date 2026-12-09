@@ -52,9 +52,23 @@ export function readProjectFile(file: string): unknown {
  * @param file - Path with the extension of the data files
  */
 export function writeProjectFileAtomic(file: string, value: unknown): void {
+    writeBsonFileAtomic(file, value);
+    fs.rmSync(legacyFile(file), { force: true });
+}
+
+/** Writes a file of BSON, atomically, whatever its extension */
+export function writeBsonFileAtomic(file: string, value: unknown): void {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const temporary = `${file}.${process.pid}.tmp`;
     fs.writeFileSync(temporary, encodeBson(value as { [key: string]: BsonValue | undefined }));
     fs.renameSync(temporary, file);
-    fs.rmSync(legacyFile(file), { force: true });
+}
+
+/**
+ * Reads a file of BSON, whatever its extension.
+ * @throws if the file is damaged
+ */
+export function readBsonFile(file: string): unknown {
+    const bytes = fs.readFileSync(file);
+    return decodeBson(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 }

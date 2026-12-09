@@ -358,13 +358,13 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 - [x] 21.2 3D stage lights only: LED walls show their colored test image, projection screens stay white, video projectors are scenery without cones; nothing of the video in the 3D stage
 - [x] 21.3 Pixel mapping from a video output only in projects that are both Lights and Video, from real or virtual outputs; pixel mapping from images stays
 - [ ] 21.4 Movement effects (EFX) of Phase 17 belong to this client
-- [ ] 21.5 Definitions given to the Direction: scenes, chasers, cues, EFX
+- [x] 21.5 Definitions given to the Direction: scenes, chasers, cues, groups (EFX join them with Phase 17.5)
 
 ## Phase 22 - Audio client
 
 - [x] 22.1 Audio context: audio section, playlist, external mixers and audio hardware
 - [x] 22.2 A device set for an output and not present falls back to the default device of the computer
-- [ ] 22.3 Definitions given to the Direction: playlist items with their durations, mixer scenes
+- [x] 22.3 Definitions given to the Direction: playlist items with their durations, mixer scenes
 
 ## Phase 23 - Video client
 
@@ -378,19 +378,21 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
   - [x] 23.8.2 Presets that belong to a surface, previews in its proportions
   - [x] 23.8.3 Layout editor: outputs dragged inside their surface
 - [x] 23.6 Multiview window with the program of the surfaces, a window of the system on any screen, also fullscreen
-- [ ] 23.7 Definitions given to the Direction: presets and outputs
+- [x] 23.7 Definitions given to the Direction: presets and outputs
 
 ## Phase 24 - Gobo client
 
 - [x] 24.1 Gobo context, combinable: text gobos on one or more video outputs, texts changed live
 - [x] 24.2 Screens with timers, countdowns and stopwatches
 - [x] 24.3 Reduced switcher: presets and transitions
-- [ ] 24.4 Definitions given to the Direction
+- [x] 24.4 Definitions given to the Direction
 
 ## Phase 25 - Direction client
 
 - [x] 25.0 Project data files in BSON with an extension of their own, our own encoder (decided by the human on 2026-11-29); old JSON projects are read and converted at the first save
 - [ ] 25.1 Definitions of a project (with its unique id) given live to an associated Direction and exported to a file for offline work
+  - [x] 25.1.1 One format for every client, built from the project, `definitions.get` and `definitions.changed`, export to a .bdefs file of BSON and its reading (decided by the human on 2026-11-29); playlist items keep the length of their file
+  - [ ] 25.1.2 Given live to the associated Direction (with 25.2)
 - [ ] 25.2 List of the clients on the network, association of the chosen ones, import of definition files; association by project id, automatic or by hand when ambiguous; indicator for definitions without a client on the network
 - [ ] 25.3 Timeline only here, with the tracks of the associated clients; the timelines of older shows are kept for projects with Direction
 - [ ] 25.4 Commands to the clients (open, close, start and stop their projects, scenes, cues, playlist, presets) at instants of a common network clock; a client that loses the Direction goes on
