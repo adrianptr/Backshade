@@ -15,6 +15,7 @@ import type { LiveSnapshot } from '../../shared/live/live-snapshot';
 import { MAX_REDUNDANCIES, REDUNDANCY_FILES_PATH, REDUNDANCY_TICKET_HEADER, type RedundancyLinkInfo, type RedundancyNotice } from '../../shared/redundancy/redundancy';
 import { isValidPin } from '../../shared/show/operators';
 import { sessionTime } from '../network/clock';
+import { writePin } from '../direction/direction-pins';
 import { matchesPin } from '../operators/operator-pin';
 import { PinLock } from '../remote/pin-lock';
 import type { WebSocketConnection } from '../remote/websocket';
@@ -203,6 +204,8 @@ export class RedundancyLinks {
             return;
         }
         this.pins.succeed(address);
+        // Kept on this computer: if this client is lost and comes back, it follows the one that took over with it (26.3.3)
+        writePin(project.id, project.id, hello.pin);
         before?.connection.close(4003);
         const item: Linked = { id, name: name.slice(0, 40), address, connection, ticket: randomUUID() };
         this.linked = before === undefined ? [...this.linked, item] : this.linked.map((other) => other.id === id ? item : other);
