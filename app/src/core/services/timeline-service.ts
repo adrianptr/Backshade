@@ -6,12 +6,15 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { newTimeline, normalizeTimeline, TIMELINE_LIMITS, type ShowTimelines, type Timeline } from '../../shared/timeline/timeline';
+import type { RampTarget } from '../../shared/direction/direction';
+import type { GridMaster } from '../../shared/grid/grid';
+import { newTimeline, normalizeTimeline, readTarget, TIMELINE_LIMITS, type ShowTimelines, type Timeline } from '../../shared/timeline/timeline';
 import type { MemoryPlayer } from '../console/memory-player';
 import type { PresetDesk } from '../console/preset-desk';
 import type { OutputEngine } from '../output/output-engine';
 import type { Playback } from '../platform/hardware';
 import type { ShowSession } from '../shows/show-session';
+import { Ramps } from '../timeline/ramps';
 import { TimelineAudio } from '../timeline/timeline-audio';
 import { TimelinePlayer } from '../timeline/timeline-player';
 import { EngineError } from '../transport/engine-error';
@@ -42,25 +45,26 @@ export interface TimelineTargets {
 export function registerTimelineService(router: RequestRouter, bus: EventBus, session: ShowSession, targets: TimelineTargets): TimelinePlayer {
     const timelinesOf = (): ShowTimelines | null => session.summary() === null ? null : session.timelines();
     const audio = new TimelineAudio(targets.playback, () => session.covers('audio'));
+    const automation = {
+        // The masters move in every window too
+        master: (master: GridMaster, level: number): void => {
+            if (master === 'grand') {
+                targets.output.setGrandMaster(level);
+                bus.emit('output.stateChanged', { state: targets.output.state() });
+            } else {
+                targets.desk.setMaster(master, level);
+                bus.emit('console.stateChanged', { state: targets.desk.getState() });
+            }
+        },
+        group: (id: string, level: number): void => targets.groupLevels.set(id, level),
+        scene: (id: string, level: number): void => targets.memory.setLevel('scene', id, level)
+    };
     const player = new TimelinePlayer({
         timelines: timelinesOf,
         memory: targets.memory,
         video: targets.video,
         audio,
-        automation: {
-            // The masters move in every window too
-            master: (master, level) => {
-                if (master === 'grand') {
-                    targets.output.setGrandMaster(level);
-                    bus.emit('output.stateChanged', { state: targets.output.state() });
-                } else {
-                    targets.desk.setMaster(master, level);
-                    bus.emit('console.stateChanged', { state: targets.desk.getState() });
-                }
-            },
-            group: (id, level) => targets.groupLevels.set(id, level),
-            scene: (id, level) => targets.memory.setLevel('scene', id, level)
-        },
+        automation,
         onState: (state) => bus.emit('timeline.stateChanged', { state }),
         recallMixer: (mixer, number) => {
             if (session.covers('audio')) {
@@ -163,6 +167,36 @@ export function registerTimelineService(router: RequestRouter, bus: EventBus, se
             player.setGoMode(goMode);
         }
         return player.state();
+    });
+
+    // Ramps asked by a Direction for the tracks of this client (25.4.1)
+    const ramps = new Ramps();
+    const move = (target: RampTarget, level: number): void => {
+        if (target.kind === 'master') {
+            automation.master(target.master, level);
+        } else if (target.kind === 'group') {
+            automation.group(target.id, level);
+        } else if (target.kind === 'scene') {
+            automation.scene(target.id, level);
+        } else {
+            targets.memory.setLevel('chaser', target.id, level);
+        }
+    };
+    router.register('automation.ramp', (params) => {
+        const input = requireObject(params);
+        const raw = typeof input.target === 'object' && input.target !== null ? input.target as { kind?: unknown; id?: unknown } : {};
+        const target: RampTarget | null = raw.kind === 'chaser' && typeof raw.id === 'string' && raw.id !== '' ? { kind: 'chaser', id: raw.id } : readTarget(input.target);
+        if (target === null) {
+            throw new EngineError('invalid-params', 'Invalid target');
+        }
+        const level = (name: string): number => Math.max(0, Math.min(1, requireNumber(input, name)));
+        const seconds = Math.max(0, Math.min(3600, requireNumber(input, 'seconds')));
+        ramps.start(JSON.stringify(target), level('from'), level('to'), seconds, (value) => move(target, value));
+        return undefined;
+    });
+    router.register('automation.stop', () => {
+        ramps.stopAll();
+        return undefined;
     });
 
     return player;

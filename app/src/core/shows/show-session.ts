@@ -490,33 +490,6 @@ export class ShowSession {
     }
 
     /**
-     * Takes the content of the same show on another machine, telling the
-     * parts that changed; it is never saved. Used by the replica of a node.
-     */
-    adopt(document: ShowDocument): void {
-        const show = this.requireOpen();
-        const before = show.document;
-        show.document = document;
-        for (const part of ['patch', 'output', 'memories', 'grid', 'audio', 'video', 'mixers', 'midi', 'timelines', 'stage'] as const) {
-            if (JSON.stringify(before[part]) !== JSON.stringify(document[part])) {
-                this.notifyContent(part);
-            }
-        }
-    }
-
-    /**
-     * Takes back the content the show had before its thread stopped, with
-     * its unsaved changes, telling every part.
-     */
-    resume(document: ShowDocument, dirty: boolean): void {
-        const show = this.requireOpen();
-        show.document = document;
-        show.dirty = dirty;
-        this.notify();
-        this.notifyContent('all');
-    }
-
-    /**
      * Folder and content of the open show.
      */
     snapshot(): { folder: string; document: ShowDocument } {

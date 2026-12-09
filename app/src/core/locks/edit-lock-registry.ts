@@ -1,7 +1,6 @@
 /**
  * Edit locks held on this engine, each by one client: a window of this
- * computer, a remote client, or a client of a node (its key starts with the
- * key of the node and a slash). Kept in memory only, for the open show.
+ * computer or a remote client. Kept in memory only, for the open show.
  */
 
 import type { EditLock } from '../../shared/locks/edit-locks';
@@ -43,9 +42,9 @@ export class EditLockRegistry {
         }
     }
 
-    /** Releases the locks of a client, and of the clients inside it (those of a node) */
+    /** Releases the locks of a client */
     releaseClient(client: string): void {
-        this.releaseWhere((holder) => holder === client || holder.startsWith(`${client}/`));
+        this.releaseWhere((holder) => holder === client);
     }
 
     /** Releases the locks of the clients that match */

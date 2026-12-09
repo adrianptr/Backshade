@@ -2,8 +2,9 @@
  * Hardware of the machine where the engine runs, as the engines see it:
  * the playback of sound (and MIDI), the windows of the video outputs, the
  * displays and the USB DMX interfaces. The Electron application sets its
- * own once, before the engine starts; the core alone has none of them, so
- * its engines keep the state and drive only the network (Art-Net, mixers).
+ * own once, before the engine starts; a standby engine has none of them
+ * until it takes over, and a headless engine has none: both keep the state
+ * and drive only the network (Art-Net, mixers).
  */
 
 import type { PlaybackCommand, PlaybackStatus } from '../../shared/audio/playback-protocol';
@@ -86,7 +87,7 @@ class NoUsbDmx implements UsbDmxPorts {
     async dispose(): Promise<void> {}
 }
 
-/** The hardware of the core alone: nothing but the network */
+/** No hardware: nothing but the network */
 export const NO_HARDWARE: Hardware = {
     createPlayback: () => new SilentPlayback(),
     createUsbDmx: () => new NoUsbDmx(),

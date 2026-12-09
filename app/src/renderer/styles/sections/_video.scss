@@ -373,23 +373,6 @@ body.video-output .blend-layer {
     pointer-events: none;
 }
 
-// Compositions of the screens of the 3D stage: played out of sight
-.stage-composition {
-    position: fixed;
-    left: -10000px;
-    top: 0;
-    width: space(64) * 10;
-    aspect-ratio: var(--ratio, 16 / 9);
-    pointer-events: none;
-
-    > * {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-    }
-}
-
 // Handles of the chosen layer over the picture of a preset
 .preset-panel__picture {
     position: relative;

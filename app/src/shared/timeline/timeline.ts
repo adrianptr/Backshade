@@ -209,7 +209,8 @@ function readSource(value: unknown): ClipSource | null {
     }
 }
 
-function readTarget(value: unknown): AutomationTarget | null {
+/** Reads the target of an automation track, null when it is not valid */
+export function readTarget(value: unknown): AutomationTarget | null {
     const input = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
     if (input.kind === 'master' && ['a', 'b', 'scene', 'grand'].includes(input.master as string)) {
         return { kind: 'master', master: input.master as GridMaster };

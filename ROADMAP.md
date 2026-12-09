@@ -398,7 +398,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
   - [x] 25.2.2 Direction side: the list of the clients, association (by hand, and by itself when the project id matches), the definition files imported, indicator for definitions without a client
 - [x] 25.3 Timeline only here, with the tracks of the associated clients; the timelines of older shows are kept for projects with Direction
 - [x] 25.4 Commands to the clients at instants of a common network clock (scenes, chasers, cues, playlist, video presets, mixer scenes; timeline clips of the client tracks sent one by one); a client that loses the Direction goes on by hand and says so
-- [ ] 25.4.1 Left over from 25.4: open and close projects on the clients, fades of light clips, automation tracks of clients, buttons on the Direction to send commands by hand
+- [x] 25.4.1 Left over from 25.4: fades of light clips and automation tracks of clients (ramps sent as timed commands), buttons on the Direction to send commands by hand. Opening and closing projects on the clients from the Direction is NOT done: decided by the human on 2026-12-09, the clients open their projects themselves
 - [x] 25.5 One Direction per network: a second one does not direct (the redundancy taking over comes with Phase 26)
 
 ## Phase 26 - Redundancy
@@ -425,7 +425,6 @@ Takeover (26.3):
 - [ ] The old engine of the machine is stopped before the takeover and its unsaved recovery copy is kept, but its project is not reachable until the application is restarted.
 
 Direction (25):
-- [ ] Open and close projects on the clients, fades of light clips, automation tracks of clients and buttons to send commands by hand (25.4.1).
 - [ ] The lost-link notice waits 3 seconds to ignore the temporary link of an association.
 
 Redundancy (26):
@@ -439,6 +438,7 @@ Redundancy (26):
 - [ ] The client does not tell a redundancy of the places before it when it is gone: after a takeover the redundancies that were behind keep their place number until the new client tells them again.
 
 Checks:
+- [ ] Public API methods that nothing in the application calls, left because they may serve remote clients: `locks.list`, `fixtures.validate`; events emitted that nobody listens to: `definitions.changed`, `redundancy.linksChanged` (the second one waits for the client to show its redundancies). To be decided at the final review (0.6).
 - [ ] The interfaces of Phases 25 and 26 were never opened by eye: the live tests in TESTING.md are all open, and nothing was tried on two real computers.
 
 ## Phase 27 - Checks of the new structure

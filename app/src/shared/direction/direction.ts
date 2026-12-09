@@ -8,6 +8,7 @@
 
 import type { ProjectDefinitions } from '../definitions/definitions.js';
 import type { ProjectContext } from '../show/contexts.js';
+import type { AutomationTarget } from '../timeline/timeline.js';
 
 /** Path of the channel on the web server of a client */
 export const DIRECTION_PATH = '/api/direction';
@@ -50,8 +51,15 @@ export const DIRECTED_METHODS = [
     'video.take',
     'video.setBar',
     'console.setGroupLevel',
-    'mixers.recall'
+    'mixers.recall',
+    'automation.ramp',
+    'automation.stop'
 ] as const;
+
+/** What a ramp moves on a client: what an automation track moves, or the level of a chaser */
+export type RampTarget =
+    | AutomationTarget
+    | { kind: 'chaser'; id: string };
 
 export type DirectedMethod = (typeof DIRECTED_METHODS)[number];
 

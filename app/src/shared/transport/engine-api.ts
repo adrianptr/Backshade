@@ -7,7 +7,6 @@
 
 import type { EditLock, LockAnswer } from '../locks/edit-locks.js';
 import type { DetachableSection, DetachedWindow } from '../window/detached-sections.js';
-import type { ComposeMessage } from '../video/video-output-protocol.js';
 import type { OutputMapping } from '../video/output-mapping.js';
 import type { CustomModel, ModelAxis, ModelUnit } from '../stage/custom-model.js';
 import type { ShowStage } from '../stage/stage.js';
@@ -22,7 +21,7 @@ import type { TextGobo } from '../video/text-gobo.js';
 import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
 import type { ProjectDefinitions } from '../definitions/definitions.js';
-import type { DirectionLinkInfo } from '../direction/direction.js';
+import type { DirectionLinkInfo, RampTarget } from '../direction/direction.js';
 import type { RedundancyLinkInfo } from '../redundancy/redundancy.js';
 import type { RedundancyState } from '../redundancy/redundancy-state.js';
 import type { DirectedList } from '../direction/direction-state.js';
@@ -618,7 +617,6 @@ export interface EngineMethods {
     'locks.release': { params: { key?: string }; result: undefined };
     /** Edit locks held now */
     'locks.list': { params: undefined; result: EditLock[] };
-    'video.getOnAir': { params: undefined; result: Record<string, ComposeMessage> };
     'video.setMapping': { params: { id: string; mapping: OutputMapping }; result: undefined };
     'video.setTestPattern': { params: { id: string; on: boolean }; result: undefined };
     'video.getTestPatterns': { params: undefined; result: string[] };
@@ -705,6 +703,9 @@ export interface EngineMethods {
     /** Loads a timeline in the player, stopped at its start */
     'timeline.load': { params: { id: string }; result: TimelineState };
     /** Play, pause, play or pause, stop, move the playhead to a time in seconds, Go (play to the next stop marker) or Back (previous marker) */
+    /** Moves a level from a value to another in some seconds; sent by a Direction to a client (25.4.1) */
+    'automation.ramp': { params: { target: RampTarget; from: number; to: number; seconds: number }; result: undefined };
+    'automation.stop': { params: undefined; result: undefined };
     'timeline.transport': { params: { action: 'play' | 'pause' | 'toggle' | 'stop' | 'locate' | 'go' | 'back'; time?: number }; result: TimelineState };
     /** Loop (null to turn it off) and go mode */
     'timeline.setOptions': { params: { loop?: { start: number; end: number } | null; goMode?: boolean }; result: TimelineState };

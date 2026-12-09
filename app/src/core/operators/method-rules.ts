@@ -135,6 +135,8 @@ export const METHOD_RULES: Partial<Record<EngineMethod, MethodRule>> = {
     'timeline.load': play('timeline', 'virtualConsole'),
     'timeline.transport': play('timeline', 'virtualConsole'),
     'timeline.setOptions': play('timeline'),
+    'automation.ramp': play('timeline'),
+    'automation.stop': play('timeline'),
     'mixers.recall': play('output', 'console', 'virtualConsole', 'timeline'),
 
     'patch.add': edit('patch'),

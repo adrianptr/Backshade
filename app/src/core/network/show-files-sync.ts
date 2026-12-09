@@ -1,6 +1,6 @@
 /**
- * Files of a show shared with the nodes: the master lists them with size,
- * time and hash; the node keeps a copy in its "Sessions" folder and takes
+ * Files of a project shared with its redundancies: the client lists them with
+ * size, time and hash; the redundancy keeps a copy in its "Sessions" folder and takes
  * only what changed, also what changed while it was off. A replaced or
  * removed file is kept in history/ under the date of the copy it belonged to
  * (decided by the human: versions by timestamp).
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { HISTORY_FOLDER, TRANSIENT_ENTRIES } from '../shows/show-files';
 
-/** Index of a copy: what it holds and from which save of the master */
+/** Index of a copy: what it holds and from which save of the client */
 const INDEX_FILE = 'session-index.json';
 /** Versions kept in history/ */
 const KEPT_VERSIONS = 10;
@@ -28,7 +28,7 @@ export interface SharedFile {
 export interface ShowManifest {
     show: string;
     name: string;
-    /** Date of the last save on the master */
+    /** Date of the last save on the client */
     savedAt: string;
     files: SharedFile[];
 }
@@ -156,7 +156,7 @@ export function copyProblem(error: unknown, folder: string, file: string): CopyP
         : problem('unknown', code ?? message ?? String(error));
 }
 
-/** Content of a file of the master, from a byte on */
+/** Content of a file of the client, from a byte on */
 export type Download = (name: string, from: number) => Promise<{ body: ReadableStream<Uint8Array>; from: number }>;
 
 /** Pieces of a transfer; a long silence interrupts it */
@@ -180,7 +180,7 @@ async function* chunks(body: ReadableStream<Uint8Array>, taken: (bytes: number) 
     }
 }
 
-/** Writes a file of the master beside its place, continuing what an interruption left */
+/** Writes a file of the client beside its place, continuing what an interruption left */
 async function take(download: Download, file: SharedFile, part: string, taken: (bytes: number) => void): Promise<void> {
     const have = fs.existsSync(part) ? fs.statSync(part).size : 0;
     const start = have < file.size ? have : 0;
@@ -196,7 +196,7 @@ async function take(download: Download, file: SharedFile, part: string, taken: (
     }
     if (await hashOf(part) !== file.hash) {
         fs.rmSync(part, { force: true });
-        throw new TransferError('changed', 'The content is not the one announced by the master');
+        throw new TransferError('changed', 'The content is not the one announced by the client');
     }
 }
 
@@ -212,8 +212,8 @@ function dropOtherParts(target: string, part: string): void {
 }
 
 /**
- * Brings a copy up to the manifest of the master.
- * @param download - Content of a file of the master
+ * Brings a copy up to the manifest of the client.
+ * @param download - Content of a file of the client
  * @param progress - What is being taken
  * @returns what changed since the copy before, none for the first copy
  */

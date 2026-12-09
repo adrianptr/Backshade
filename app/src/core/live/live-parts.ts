@@ -1,6 +1,6 @@
 /**
  * The parts of an engine that hold the running show, and the picture of it
- * taken from the master and given to a node.
+ * taken from a client and given to its redundancy (26.2, 26.3).
  */
 
 import type { LiveSnapshot } from '../../shared/live/live-snapshot';

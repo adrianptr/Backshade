@@ -141,7 +141,7 @@ export class AudioEngine {
         });
     }
 
-    /** What plays now, for a node that starts */
+    /** What plays now, for a redundancy that follows */
     snapshot(): AudioSnapshot | null {
         const voice = this.current;
         if (voice === null) {
@@ -159,7 +159,7 @@ export class AudioEngine {
         }
         const position = snapshot.position + (snapshot.paused ? 0 : age / 1000);
         const voice = this.current;
-        // Already playing there, as on a node back after losing the master: it goes on
+        // Already playing there, as on a redundancy that took over: it goes on
         if (voice !== null && voice.item.id === item.id && voice.paused === snapshot.paused && this.near(voice, position)) {
             voice.scene = snapshot.scene;
             voice.level = snapshot.level;

@@ -47,7 +47,6 @@ export class OutputEngine {
     private artNetInterface: string;
     private broadcasts: string[] = [];
     /** Universes this machine sends: in a session some are of other machines */
-    private allows: (universe: number) => boolean = () => true;
 
     constructor(socket: ArtNetSocket, usb: UsbDmxPorts, workstation: { enabled: boolean; artNetInterface: string }) {
         this.socket = socket;
@@ -87,11 +86,6 @@ export class OutputEngine {
      */
     setFullOn(on: boolean): void {
         this.fullOn = on;
-    }
-
-    /** Chooses the universes sent by this machine */
-    setUniverseFilter(allows: (universe: number) => boolean): void {
-        this.allows = allows;
     }
 
     levels(): { grandMaster: number; blackout: boolean; fullOn: boolean } {
@@ -207,9 +201,6 @@ export class OutputEngine {
         }
         const artNet = new Set(this.artNetUniverses());
         for (const universe of this.universes()) {
-            if (!this.allows(universe)) {
-                continue;
-            }
             const frame = this.frame(universe);
             this.usb.send(universe, frame);
             if (!artNet.has(universe)) {

@@ -257,7 +257,7 @@ export class TimelinePlayer {
 
     /** Takes the place of another player, its light clips already on the outputs */
     restore(snapshot: TimelineSnapshot, age: number): void {
-        // Sound already playing at the right place goes on, as on a node back after losing the master
+        // Sound already playing at the right place goes on, as on a redundancy that took over
         if (!snapshot.playing || snapshot.timeline !== this.timelineId || Math.abs(snapshot.position + age / 1000 - this.position()) > 0.5) {
             this.context.audio.stopAll();
         }

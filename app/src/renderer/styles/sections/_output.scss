@@ -124,13 +124,6 @@
     font-weight: $font-weight-medium;
 }
 
-// Outputs of the session: name, machine and the key to take or leave it
-.machine-table__row {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) space(64);
-    min-height: space(48);
-    padding: space(4) space(12);
-}
-
 .hardware-row > .label:first-child {
     min-width: calc(#{space(64)} * 2);
 }

@@ -1,7 +1,7 @@
 /**
  * Common time of a session. The clock used between the machines is monotonic
- * (it does not jump when the system clock is corrected). A node asks the
- * master the time over and over: from the four instants of each exchange come
+ * (it does not jump when the system clock is corrected). A machine asks
+ * another one (a Direction its client, a redundancy its client) the time over and over: from the four instants of each exchange come
  * the latency and the difference of the two clocks, as in NTP. The fastest
  * recent exchange gives the difference, since it was delayed the least.
  */
@@ -39,7 +39,7 @@ export class ClockEstimate {
         return (delays[Math.floor(delays.length / 2)] ?? 0) / 2;
     }
 
-    /** Master time minus node time, in milliseconds */
+    /** Time of the machine asked minus time of this one, in milliseconds */
     get offset(): number {
         return this.samples.reduce((best, sample) => sample.delay < best.delay ? sample : best, this.samples[0] ?? { delay: 0, offset: 0 }).offset;
     }

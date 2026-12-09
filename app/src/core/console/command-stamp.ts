@@ -1,24 +1,11 @@
 /**
- * Instant of the live command being run, the same on the master and on the
- * nodes of a session. What would depend on chance is drawn from it, so every
- * machine draws the same.
+ * What depends on chance in the live show (the random order of a chaser, for
+ * example) is drawn from a seed, so the same seed always gives the same draw.
  */
-
-let stamp: number | null = null;
-
-/** Runs something as the command of an instant */
-export function withStamp<T>(at: number, run: () => T): T {
-    stamp = at;
-    try {
-        return run();
-    } finally {
-        stamp = null;
-    }
-}
 
 /** Seed of what starts now with this name */
 export function seedFor(name: string): number {
-    const text = `${name}:${stamp === null ? Math.random() : Math.round(stamp)}`;
+    const text = `${name}:${Math.random()}`;
     let hash = 2166136261;
     for (let index = 0; index < text.length; index++) {
         hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);

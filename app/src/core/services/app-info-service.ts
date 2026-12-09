@@ -16,7 +16,7 @@ function readAppInfo(): AppInfo {
         name: environment().name,
         version: environment().version,
         license: LICENSE,
-        // Empty for the core alone, which runs on Node.js only
+        // Empty without Electron (a headless engine runs on Node.js only)
         electron: process.versions.electron ?? '',
         chrome: process.versions.chrome ?? '',
         node: process.versions.node,

@@ -127,14 +127,6 @@ export class VideoEngine {
         return result;
     }
 
-    /** What every output shows now, as sent to its window: also for the outputs that are off */
-    onAir(): Record<string, ComposeMessage> {
-        return Object.fromEntries(this.outputs().map((output) => {
-            const state = this.state(output.surface);
-            return [output.id, structuredClone(this.message(output, this.onAirLayers(output.surface), state.transition))];
-        }));
-    }
-
     /** Preset on air on each surface that shows something, as a scene records it */
     programs(): Record<string, string> {
         return Object.fromEntries(this.surfaces().flatMap(({ id }) => {
@@ -164,7 +156,7 @@ export class VideoEngine {
             }
             let window = this.windows.get(output.id);
             if (window === undefined) {
-                // Without displays (the core alone) nothing is shown
+                // Without displays (a standby engine, a headless test) nothing is shown
                 const opened = this.hardware().createVideoWindow(this.place(output), this.shows(output), (frames) => videoSamples.receive(output.id, frames));
                 if (opened === null) {
                     continue;

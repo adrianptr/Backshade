@@ -2,7 +2,7 @@
  * The engine of the core: the request router, the event bus, the show
  * session, the fixture library and the services of the show. It is the only
  * place that knows all of them; the services do not know each other. The
- * place where it runs (the Electron application or the core alone) adds
+ * place where it runs (the Electron application or a headless test) adds
  * its own services and transports to the parts it returns.
  */
 
@@ -73,7 +73,7 @@ export interface EngineParts {
 /**
  * Creates the engine and registers the services of the show.
  * @param machineName - Name of the machine a request comes from, for the edit locks
- * @param followLocales - Tells the changes of the language packs (not in the threads of the shows: the main thread does)
+ * @param followLocales - Tells the changes of the language packs (a standby engine does not: it has no windows)
  */
 export function createEngine(machineName: (context: RequestContext) => string, followLocales = true, options: EngineOptions = {}): EngineParts {
     const standby = options.standby === true;

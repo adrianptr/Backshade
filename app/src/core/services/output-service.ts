@@ -43,8 +43,6 @@ export interface OutputRuntime {
     engine: OutputEngine;
     /** Silences the output (standby) or lets it send again, as the settings of the workstation say */
     silence(on: boolean): void;
-    /** Another output engine on the same hardware, for the replica of a node */
-    replica(): OutputEngine;
     /** Told when the hardware or the workstation settings change */
     onState(listener: () => void): void;
     /** Stops the output, to call when the application quits */
@@ -220,10 +218,6 @@ export function registerOutputService(router: RequestRouter, bus: EventBus, sess
             const now = readSettings();
             engine.setWorkstation(now.outputEnabled && !on, now.artNetInterface);
             stateChanged();
-        },
-        replica: () => {
-            const settings = readSettings();
-            return new OutputEngine(socket, usb, { enabled: settings.outputEnabled, artNetInterface: settings.artNetInterface });
         },
         onState: (listener) => {
             listeners.push(listener);

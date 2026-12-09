@@ -19,6 +19,7 @@ import { showError } from '../../dialogs/show-error.js';
 import { t } from '../../i18n/i18n.js';
 import { engine } from '../../transport/engine.js';
 import { openClientsDialog } from './clients-dialog.js';
+import { openHandDialog } from './hand-dialog.js';
 import { EMPTY_CONTEXT, type EditorContext } from './editor-context.js';
 import { MarkerPanel } from './marker-panel.js';
 import { TimelineEditor } from './timeline-editor.js';
@@ -66,6 +67,8 @@ export class TimelineSection extends Stack {
         this.settings.onPress(() => void this.changeTimeline());
         const clients = new Key({ label: t('direction.clients'), icon: 'radar' });
         clients.onPress(() => openClientsDialog());
+        const hand = new Key({ label: t('direction.hand.button') });
+        hand.onPress(() => openHandDialog());
         this.addTrack = new SelectField<string>({
             ariaLabel: t('timeline.addTrack'),
             options: [{ value: '', label: t('timeline.addTrack') }, ...TRACK_KINDS.map((kind) => ({ value: kind, label: t(`timeline.kinds.${kind}`) }))],
@@ -118,7 +121,7 @@ export class TimelineSection extends Stack {
 
         const header = new Panel({ classes: ['timeline-section__header'] });
         header.append(
-            new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.chooser, this.settings, create, this.addTrack, undo, redo, new Spacer(), clients, zoomOut, zoomIn, this.snap] }),
+            new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [this.chooser, this.settings, create, this.addTrack, undo, redo, new Spacer(), clients, hand, zoomOut, zoomIn, this.snap] }),
             new Stack({ direction: 'row', gap: 8, align: 'center', wrap: true, children: [start, stop, this.play, this.loopKey, this.goKey, marker, new Spacer(), this.time, this.bar, this.bpm] })
         );
         this.markerPanel.onAction((action) => {
