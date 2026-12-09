@@ -17,6 +17,7 @@ import type { ShowGrid } from '../../shared/grid/grid';
 import type { ShowTimelines } from '../../shared/timeline/timeline';
 import type { ShowVideo } from '../../shared/video/video';
 import type { ShowMixers } from '../../shared/mixers/mixers';
+import type { ShowDirection } from '../../shared/direction/direction-clients';
 import type { ShowMidi } from '../../shared/midi/midi';
 import type { ShowStage } from '../../shared/stage/stage';
 import type { ShowOutput } from '../../shared/output/output-config';
@@ -45,7 +46,7 @@ export type ShowChangeListener = (show: ShowSummary | null) => void;
 export type SessionOpenResult = Omit<OpenShowResult, 'missingFixtures'>;
 
 /** Part of the show content that changed; "all" when the show is opened, closed or recovered */
-export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
+export type ContentPart = 'patch' | 'output' | 'memories' | 'grid' | 'audio' | 'video' | 'mixers' | 'direction' | 'midi' | 'timelines' | 'operators' | 'stage' | 'contexts' | 'all';
 
 /** Function called when a part of the show content may have changed */
 export type ContentChangeListener = (part: ContentPart) => void;
@@ -363,6 +364,27 @@ export class ShowSession {
         show.dirty = true;
         this.notify();
         this.notifyContent('mixers');
+    }
+
+    /**
+     * Projects the open show directs (a Direction).
+     */
+    direction(): ShowDirection {
+        return this.requireOpen().document.direction;
+    }
+
+    /**
+     * Replaces the directed projects; the change must be saved.
+     */
+    setDirection(direction: ShowDirection): void {
+        const show = this.requireOpen();
+        if (JSON.stringify(direction) === JSON.stringify(this.direction())) {
+            return;
+        }
+        show.document = { ...show.document, direction };
+        show.dirty = true;
+        this.notify();
+        this.notifyContent('direction');
     }
 
     /**

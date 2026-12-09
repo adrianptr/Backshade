@@ -7,6 +7,7 @@
 import { app } from 'electron';
 import { createEngine } from '../../core/engine/engine';
 import { machineIdentity } from '../../core/network/machine';
+import { registerDirectionService } from '../../core/services/direction-service';
 import { registerRemoteService } from '../../core/services/remote-service';
 import { startCloseGuard } from '../services/close-guard-service';
 import { registerRemoteViewService } from '../services/remote-view-service';
@@ -29,9 +30,11 @@ export function startEngine(): void {
     startCloseGuard(bus, session);
     attachIpcTransport(router, bus);
     const remoteAccess = registerRemoteService(router, bus, session, engine.uploads);
+    const direction = registerDirectionService(router, bus, session, remoteAccess.search, () => machineIdentity().name);
 
     // At quit the recovery copy stays only if there are unsaved changes
     app.on('before-quit', () => {
+        direction.stop();
         remoteAccess.stop();
         engine.stop();
     });

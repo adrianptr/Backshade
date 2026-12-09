@@ -8,6 +8,7 @@ import os from 'node:os';
 import { DirectionLink } from '../direction/direction-link';
 import { Discovery } from '../network/discovery';
 import { RemoteClients } from '../remote/remote-clients';
+import type { DiscoveredInstance } from '../../shared/remote/instance';
 import type { Uploads } from '../remote/uploads';
 import { WebServer } from '../remote/web-server';
 import { readSettings } from '../settings/app-settings';
@@ -26,7 +27,7 @@ function localAddresses(): string[] {
 /**
  * Registers the service and starts the web server.
  */
-export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void } {
+export function registerRemoteService(router: RequestRouter, bus: EventBus, session: ShowSession, uploads: Uploads): { stop: () => void; search: () => Promise<DiscoveredInstance[]> } {
     const direction = new DirectionLink(session, bus);
     const server = new WebServer(new RemoteClients(router, bus, () => session.summary() !== null), uploads, direction);
     router.register('direction.getLink', () => direction.current());
@@ -44,6 +45,7 @@ export function registerRemoteService(router: RequestRouter, bus: EventBus, sess
     server.start();
     discovery.start();
     return {
+        search: () => discovery.search(),
         stop: () => {
             discovery.stop();
             server.stop();

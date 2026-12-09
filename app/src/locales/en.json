@@ -164,6 +164,11 @@
       "operatorNotFound": "The operator does not exist anymore.",
       "sameShow": "Choose a project other than the open one.",
       "sourcePinRequired": "The source project is protected: the PIN of one of its operators is needed.",
+      "directionBusy": "This client is already directed by another Direction.",
+      "clientWithoutProject": "The client has no project open.",
+      "invalidDefinitions": "This is not a file of definitions, or it is of a newer version.",
+      "noDirection": "The project is not a Direction.",
+      "tooManyProjects": "There are too many projects.",
       "fileNotFound": "The file or folder was not found.",
       "fileNotAllowed": "Only the home folder and external drives can be used.",
       "fileProtected": "This is protected: the places, the application data and the open project (except its media) cannot be changed.",
@@ -1615,7 +1620,40 @@
       "done": "{number} of {count} files sent."
     },
     "direction": {
-      "linked": "Directed by {name}"
+      "linked": "Directed by {name}",
+      "clients": "Clients",
+      "directed": "Projects directed",
+      "available": "Found on the network",
+      "noProjects": "No project directed yet: direct one found on the network, or import its definitions.",
+      "noneFound": "No other instance with a project open was found.",
+      "search": "Search",
+      "importDefinitions": "Import definitions",
+      "associate": "Link",
+      "associateWith": "Link {name}",
+      "associateTitle": "Link {name}",
+      "pinHint": "PIN of an operator of the client",
+      "dissociate": "Unlink",
+      "direct": "Direct",
+      "removeTitle": "Remove project",
+      "removeConfirm": "Remove {name} and its definitions from this Direction?",
+      "noClient": "No client on the network: the definitions are kept.",
+      "notLinked": "Not linked: the definitions are the last known.",
+      "states": {
+        "linked": "Linked to {name}",
+        "connecting": "Linking",
+        "refused": "Refused",
+        "found": "Client on the network, not linked",
+        "ambiguous": "Several clients on the network, choose one",
+        "absent": "Not on the network"
+      },
+      "reasons": {
+        "wrong-pin": "wrong PIN",
+        "locked": "PIN locked",
+        "busy": "directed by another Direction",
+        "no-project": "no project open",
+        "bad-message": "not understood",
+        "unreachable": "not reachable"
+      }
     },
     "multiview": {
       "title": "Multiview",

@@ -10,6 +10,7 @@ import type { ShowGrid } from '../grid/grid.js';
 import type { ShowTimelines } from '../timeline/timeline.js';
 import type { ShowVideo } from '../video/video.js';
 import type { ShowMixers } from '../mixers/mixers.js';
+import type { ShowDirection } from '../direction/direction-clients.js';
 import type { ShowMidi } from '../midi/midi.js';
 import type { ShowOutput } from '../output/output-config.js';
 import type { ShowPatch } from '../patch/patch.js';
@@ -56,6 +57,8 @@ export interface ShowDocument {
     video: ShowVideo;
     /** External audio mixers recalled over OSC; missing in older files, completed when reading */
     mixers: ShowMixers;
+    /** Projects a Direction directs; missing in older files, completed when reading */
+    direction: ShowDirection;
     /** MIDI mappings of the controllers, with the name of their device; missing in older files, completed when reading */
     midi: ShowMidi;
     /** Timelines of tracks; missing in older files, completed when reading */

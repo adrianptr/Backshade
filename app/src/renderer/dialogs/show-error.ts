@@ -63,7 +63,12 @@ const MESSAGES: Record<string, TextKey> = {
     'disk-full': 'errors.diskFull',
     'upload-busy': 'errors.uploadBusy',
     'same-show': 'errors.sameShow',
-    'source-pin-required': 'errors.sourcePinRequired'
+    'source-pin-required': 'errors.sourcePinRequired',
+    'direction-busy': 'errors.directionBusy',
+    'client-without-project': 'errors.clientWithoutProject',
+    'invalid-definitions': 'errors.invalidDefinitions',
+    'no-direction': 'errors.noDirection',
+    'too-many-projects': 'errors.tooManyProjects'
 };
 
 /**

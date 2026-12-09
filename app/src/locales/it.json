@@ -164,6 +164,11 @@
       "operatorNotFound": "L'operatore non esiste più.",
       "sameShow": "Scegli un progetto diverso da quello aperto.",
       "sourcePinRequired": "Il progetto sorgente è protetto: serve il PIN di un suo operatore.",
+      "directionBusy": "Questo client è già diretto da un'altra Direction.",
+      "clientWithoutProject": "Il client non ha un progetto aperto.",
+      "invalidDefinitions": "Non è un file di definizioni, o è di una versione più nuova.",
+      "noDirection": "Il progetto non è una Direction.",
+      "tooManyProjects": "I progetti sono troppi.",
       "fileNotFound": "File o cartella non trovati.",
       "fileNotAllowed": "Si possono usare solo la cartella home e i dischi esterni.",
       "fileProtected": "È protetto: le posizioni, i dati dell'applicazione e il progetto aperto (tranne i suoi media) non si possono modificare.",
@@ -1615,7 +1620,40 @@
       "done": "{number} file di {count} inviati."
     },
     "direction": {
-      "linked": "Diretto da {name}"
+      "linked": "Diretto da {name}",
+      "clients": "Client",
+      "directed": "Progetti diretti",
+      "available": "Trovati in rete",
+      "noProjects": "Nessun progetto diretto: dirigine uno trovato in rete, o importa le sue definizioni.",
+      "noneFound": "Nessun'altra istanza con un progetto aperto trovata.",
+      "search": "Cerca",
+      "importDefinitions": "Importa definizioni",
+      "associate": "Collega",
+      "associateWith": "Collega {name}",
+      "associateTitle": "Collega {name}",
+      "pinHint": "PIN di un operatore del client",
+      "dissociate": "Scollega",
+      "direct": "Dirigi",
+      "removeTitle": "Rimuovi progetto",
+      "removeConfirm": "Rimuovere {name} e le sue definizioni da questa Direction?",
+      "noClient": "Nessun client in rete: le definizioni restano.",
+      "notLinked": "Non collegato: le definizioni sono le ultime note.",
+      "states": {
+        "linked": "Collegato a {name}",
+        "connecting": "Collegamento",
+        "refused": "Rifiutato",
+        "found": "Client in rete, non collegato",
+        "ambiguous": "Più client in rete, scegline uno",
+        "absent": "Non in rete"
+      },
+      "reasons": {
+        "wrong-pin": "PIN errato",
+        "locked": "PIN bloccato",
+        "busy": "diretto da un'altra Direction",
+        "no-project": "nessun progetto aperto",
+        "bad-message": "non capito",
+        "unreachable": "non raggiungibile"
+      }
     },
     "multiview": {
       "title": "Multiview",

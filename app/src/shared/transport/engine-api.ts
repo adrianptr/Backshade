@@ -23,6 +23,7 @@ import type { SwitcherSettings } from '../video/transition.js';
 import type { VideoPreset } from '../video/video-preset.js';
 import type { ProjectDefinitions } from '../definitions/definitions.js';
 import type { DirectionLinkInfo } from '../direction/direction.js';
+import type { DirectedList } from '../direction/direction-state.js';
 import type { OutputComposition, ShowVideo, VideoDisplay, VideoInput, VideoOutputConfig } from '../video/video.js';
 import type { Chaser, ChaserDirection, Cue, MemoriesState, MemoriesSummary, MemoryKind, SceneSummary } from '../console/memories.js';
 import type { ChannelLabel, PresetDeskState, PresetLevels, PresetMaster, PresetMode, PresetRow } from '../console/preset-desk.js';
@@ -307,6 +308,18 @@ export interface EngineMethods {
     'definitions.export': { params: { file: string }; result: string };
     /** Reads a .bdefs file, checked, for the Direction */
     'definitions.read': { params: { file: string }; result: ProjectDefinitions };
+    /** Direction: the projects directed and the clients on the network that can be associated */
+    'direction.getClients': { params: undefined; result: DirectedList };
+    /** Direction: searches the network now */
+    'direction.search': { params: undefined; result: DirectedList };
+    /** Direction: links to a client with the PIN of one of its operators and directs its project */
+    'direction.associate': { params: { address: string; port: number; name: string; pin: string }; result: DirectedList };
+    /** Direction: leaves the client of a project, keeping its definitions */
+    'direction.dissociate': { params: { id: string }; result: DirectedList };
+    /** Direction: takes a project away, with its definitions */
+    'direction.remove': { params: { id: string }; result: DirectedList };
+    /** Direction: directs a project from a .bdefs file, to program before its client is there */
+    'direction.importDefinitions': { params: { file: string }; result: DirectedList };
     /** Direction this client is linked to, null for none */
     'direction.getLink': { params: undefined; result: DirectionLinkInfo | null };
     /** Opens the multiview window of the video surfaces (desktop only) */
@@ -823,6 +836,8 @@ export interface EngineEvents {
     'video.timersChanged': { states: Record<string, TimerState> };
     /** Program or preview of the video outputs have changed */
     'video.transitionChanged': { settings: SwitcherSettings };
+    /** Direction: the projects directed or the clients found changed */
+    'direction.clientsChanged': Record<string, never>;
     /** This client was linked to a Direction, or lost it */
     'direction.linkChanged': { direction: DirectionLinkInfo | null };
     /** The definitions may have changed (told once for a series of changes) */
