@@ -33,6 +33,7 @@ export function startEngine(): void {
     const direction = registerDirectionService(router, bus, session, remoteAccess.search, () => machineIdentity().name);
 
     engine.live.timeline.setRemote(direction.sink);
+    remoteAccess.setDirecting(direction.directing);
 
     // At quit the recovery copy stays only if there are unsaved changes
     app.on('before-quit', () => {

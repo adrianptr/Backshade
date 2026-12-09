@@ -38,6 +38,8 @@ const ERRORS: Record<RefusalReason | 'unreachable', [string, string]> = {
 export class DirectedProjects {
     private readonly links = new Map<string, DirectionClient>();
     private found: DiscoveredInstance[] = [];
+    /** Other Directions that are directing now */
+    private others: DiscoveredInstance[] = [];
     private timer: NodeJS.Timeout | null = null;
     private searching = false;
 
@@ -111,11 +113,16 @@ export class DirectedProjects {
         }
         this.searching = true;
         try {
-            this.found = (await this.search()).filter((item) => item.project !== undefined && item.direction !== true);
+            const all = await this.search();
+            this.found = all.filter((item) => item.project !== undefined && item.direction !== true);
+            this.others = all.filter((item) => item.directing === true);
         } finally {
             this.searching = false;
         }
         for (const project of this.projects()) {
+            if (this.blocked()) {
+                break;
+            }
             const link = this.links.get(project.id);
             if (link !== undefined && link.state !== 'closed' && link.state !== 'refused') {
                 continue;
@@ -129,6 +136,16 @@ export class DirectedProjects {
             }
         }
         this.told();
+    }
+
+    /** This Direction is directing: a client is linked */
+    directing(): boolean {
+        return [...this.links.values()].some((link) => link.state === 'linked');
+    }
+
+    /** One Direction per network (25.5): another is directing and this one is not, so it does not direct */
+    private blocked(): boolean {
+        return this.others.length > 0 && !this.directing();
     }
 
     /** Instances of the network that have the project open */
@@ -173,6 +190,9 @@ export class DirectedProjects {
     async associate(address: string, port: number, name: string, pin: string): Promise<void> {
         if (this.session.summary() === null || !this.session.covers('direction')) {
             throw new EngineError('no-direction', 'The project is not a Direction');
+        }
+        if (this.blocked()) {
+            throw new EngineError('other-direction', `${this.others[0]?.name ?? 'Another Direction'} is already directing on the network`);
         }
         const direction = this.session.direction();
         // The project is told once it enters, with its definitions
@@ -282,7 +302,8 @@ export class DirectedProjects {
         const directed = new Set(projects.map((project) => project.id));
         return {
             projects,
-            available: this.found.filter((item) => item.project !== undefined && !directed.has(item.project.id))
+            available: this.found.filter((item) => item.project !== undefined && !directed.has(item.project.id)),
+            ...(this.blocked() ? { otherDirection: this.others[0]?.name ?? '' } : {})
         };
     }
 }

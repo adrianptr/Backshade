@@ -1625,6 +1625,7 @@
       "linked": "Diretto da {name}",
       "lost": "Direction persa: {name}. Si prosegue a mano.",
       "clientLost": "Client perso: {name}",
+      "otherDirection": "{name} sta gia' dirigendo su questa rete: questo progetto non dirige, attendi che si fermi.",
       "clients": "Client",
       "directed": "Progetti diretti",
       "available": "Trovati in rete",

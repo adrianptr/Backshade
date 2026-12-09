@@ -22,7 +22,7 @@ import type { RequestRouter } from '../transport/request-router';
  * @param search - Looks for the instances on the network
  * @param instanceName - Name of this computer on the network
  */
-export function registerDirectionService(router: RequestRouter, bus: EventBus, session: ShowSession, search: () => Promise<DiscoveredInstance[]>, instanceName: () => string): { stop: () => void; sink: RemoteSink } {
+export function registerDirectionService(router: RequestRouter, bus: EventBus, session: ShowSession, search: () => Promise<DiscoveredInstance[]>, instanceName: () => string): { stop: () => void; sink: RemoteSink; directing: () => boolean } {
     const projects = new DirectedProjects(session, bus, search, instanceName);
 
     router.register('direction.getClients', () => projects.list());
@@ -79,6 +79,7 @@ export function registerDirectionService(router: RequestRouter, bus: EventBus, s
     });
     return {
         stop: () => projects.stop(),
+        directing: () => projects.directing(),
         sink: { send: (project, at, commands) => projects.send(project, at, commands), cancel: (project) => projects.cancel(project) }
     };
 }

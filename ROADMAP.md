@@ -399,7 +399,7 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 - [x] 25.3 Timeline only here, with the tracks of the associated clients; the timelines of older shows are kept for projects with Direction
 - [x] 25.4 Commands to the clients at instants of a common network clock (scenes, chasers, cues, playlist, video presets, mixer scenes; timeline clips of the client tracks sent one by one); a client that loses the Direction goes on by hand and says so
 - [ ] 25.4.1 Left over from 25.4: open and close projects on the clients, fades of light clips, automation tracks of clients, buttons on the Direction to send commands by hand
-- [ ] 25.5 One Direction per network: others refused, except its redundancy taking over
+- [x] 25.5 One Direction per network: a second one does not direct (the redundancy taking over comes with Phase 26)
 
 ## Phase 26 - Redundancy
 

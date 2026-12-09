@@ -45,4 +45,6 @@ export interface DirectedList {
     projects: DirectedClientInfo[];
     /** Instances found with a project that is not directed */
     available: DiscoveredInstance[];
+    /** Another Direction is directing on the network (25.5): this one does not direct, it only shows it */
+    otherDirection?: string;
 }

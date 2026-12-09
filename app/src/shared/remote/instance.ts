@@ -19,4 +19,6 @@ export interface DiscoveredInstance {
     project?: AnnouncedProject;
     /** The project open is a Direction (it covers the Direction context) */
     direction?: boolean;
+    /** It is directing now: at least one client is linked to it (25.5) */
+    directing?: boolean;
 }

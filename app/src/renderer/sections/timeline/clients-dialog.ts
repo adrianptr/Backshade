@@ -119,9 +119,13 @@ export function openClientsDialog(): void {
             row.element.classList.add('direction-row');
             available.append(row);
         });
+        other.setText(list.otherDirection === undefined ? '' : t('direction.otherDirection', { name: list.otherDirection }));
+        other.element.hidden = list.otherDirection === undefined;
         empty.element.hidden = rows.length > 0;
         none.element.hidden = free.length > 0;
     };
+    const other = new Label({ text: '', size: 'small', tone: 'accent' });
+    other.element.hidden = true;
     const empty = new Label({ text: t('direction.noProjects'), size: 'small', tone: 'secondary' });
     const none = new Label({ text: t('direction.noneFound'), size: 'small', tone: 'secondary' });
     projects.append(empty);
@@ -144,7 +148,7 @@ export function openClientsDialog(): void {
     }).catch(showError));
     const close = new Key({ label: t('common.close'), state: 'active' });
     close.onPress(() => dialog.close());
-    dialog.append(projects, available);
+    dialog.append(other, projects, available);
     dialog.addActions(search, importKey, close);
     const stop = engine().on('direction.clientsChanged', () => void engine().request('direction.getClients').then((next) => {
         list = next;
