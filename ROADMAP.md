@@ -405,7 +405,11 @@ Decided by the human on 2026-11-29 (see `MEMORY.md`, Project contexts and networ
 
 - [x] 26.1 Redundancy client: dormant, associated to a client with the PIN of one of its operators, one or more in order, with its own hardware map (the hardware map was already per machine)
 - [x] 26.2 Project, media (versioned copy) and live state kept in sync, outputs off (the copy is taken; the live state is stored and applied at the takeover, 26.3)
-- [ ] 26.3 Takeover without a break when the client stops, told to the Direction; the client coming back becomes the redundancy
+- [ ] 26.3 Takeover without a break when the client stops, told to the Direction; the client coming back becomes the redundancy. Decided on 2026-12-09: no break, so the redundancy runs the copy in a second engine kept in standby. Steps:
+  - [ ] 26.3.1 Hardware given to an engine (not only the global one) and a standby mode: the second engine opens the copy of the project of the client, follows its live state (restored every second with its age) and drives nothing (DMX, Art-Net, mixers, sound, video windows off)
+  - [ ] 26.3.2 Detection of the silence of the client (a few seconds) and takeover: the standby engine gets the hardware and the outputs, the windows, the web server and the services of the machine move to it, the Direction finds it by the project id and links again
+  - [ ] 26.3.3 The client coming back finds the other instance already directing its project and becomes its redundancy
+  - [ ] 26.3.4 Several redundancies in order: the next one takes over if the first is lost
 - [ ] 26.4 Redundancy of the Direction, which takes back the connections of the clients
 
 ## Phase 27 - Checks of the new structure
