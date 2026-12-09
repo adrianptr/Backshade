@@ -104,6 +104,19 @@
                   "kind": "chaser",
                   "id": "3af3c74d-afbc-4cb7-b4cd-0e7270579a9f"
                 }
+              },
+              {
+                "id": "demo-clip-efx",
+                "start": 8,
+                "duration": 16,
+                "offset": 0,
+                "fadeIn": 0,
+                "fadeOut": 0,
+                "name": "",
+                "source": {
+                  "kind": "efx",
+                  "id": "demo-efx-eight"
+                }
               }
             ],
             "device": "",
@@ -503,6 +516,23 @@
                 "id": "204767e8-a5df-497f-867d-8c20f05f96ed",
                 "number": 3,
                 "name": "Beams"
+              }
+            ],
+            "efx": [
+              {
+                "id": "demo-efx-circle",
+                "slot": 1,
+                "name": "Wash circle"
+              },
+              {
+                "id": "demo-efx-eight",
+                "slot": 2,
+                "name": "Beams eight"
+              },
+              {
+                "id": "demo-efx-heart",
+                "slot": 3,
+                "name": "Gobo heart"
               }
             ]
           }

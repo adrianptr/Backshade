@@ -660,7 +660,8 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "095614dc-3ad6-4591-877a-b2a94b5614d2",
@@ -955,7 +956,8 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "54e910a5-c260-4f16-8aef-8584b53b9cdb",
@@ -1218,7 +1220,10 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": [
+          "demo-efx-circle"
+        ]
       },
       {
         "id": "9c83de8f-f233-4a86-a010-b62b32111c0e",
@@ -1348,7 +1353,8 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "84c023fd-434b-4f29-bad2-47438f026300",
@@ -1583,7 +1589,8 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "42a7a2a1-768c-4359-a1b5-3a0101f67144",
@@ -1766,7 +1773,8 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "fa07b106-7f2e-4314-9cfd-78aac7013169",
@@ -1797,7 +1805,8 @@
         },
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "000c743d-05d0-423e-9aa0-b32f91ed9d09",
@@ -1809,7 +1818,8 @@
         "matrices": {},
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       },
       {
         "id": "demo-scene-video-wall",
@@ -1846,7 +1856,8 @@
         },
         "audio": null,
         "video": {},
-        "mixer": null
+        "mixer": null,
+        "efx": []
       }
     ],
     "chasers": [
@@ -3469,5 +3480,172 @@
       "pinSalt": "5be7e34b3f56ec92bb937fbba653b278",
       "pinHash": "f1ba0a4f0a6ada9d6a0b8f814fa13f8b3fe6a5cdf4e77762f8ac749ca61d5499"
     }
-  ]
+  ],
+  "efx": {
+    "efx": [
+      {
+        "lissajous": {
+          "a": 3,
+          "b": 2,
+          "phase": 90
+        },
+        "fixtures": [],
+        "groups": [
+          "32397bb7-2d41-4f29-8073-1836b65d354c"
+        ],
+        "rotation": 0,
+        "followTempo": false,
+        "beats": 4,
+        "direction": "forward",
+        "mode": "loop",
+        "spread": 0.5,
+        "centre": {
+          "mode": "fixed",
+          "pan": 0.5,
+          "tilt": 0.5
+        },
+        "fadeIn": 2,
+        "fadeOut": 2,
+        "id": "demo-efx-circle",
+        "slot": 1,
+        "name": "Wash circle",
+        "shape": "circle",
+        "width": 0.3,
+        "height": 0.2,
+        "speed": 10
+      },
+      {
+        "lissajous": {
+          "a": 3,
+          "b": 2,
+          "phase": 90
+        },
+        "fixtures": [],
+        "groups": [
+          "204767e8-a5df-497f-867d-8c20f05f96ed"
+        ],
+        "rotation": 0,
+        "followTempo": true,
+        "beats": 8,
+        "direction": "forward",
+        "mode": "loop",
+        "spread": 0.25,
+        "centre": {
+          "mode": "fixed",
+          "pan": 0.5,
+          "tilt": 0.4
+        },
+        "fadeIn": 1,
+        "fadeOut": 1,
+        "id": "demo-efx-eight",
+        "slot": 2,
+        "name": "Beams eight",
+        "shape": "eight",
+        "width": 0.4,
+        "height": 0.3,
+        "speed": 12
+      },
+      {
+        "lissajous": {
+          "a": 3,
+          "b": 2,
+          "phase": 90
+        },
+        "fixtures": [
+          "ab2457f9-c6c1-53b8-8261-a62053e08467",
+          "699fcda7-b2d5-51bf-ae9d-5e6b18b58f51"
+        ],
+        "groups": [],
+        "rotation": 0,
+        "followTempo": false,
+        "beats": 4,
+        "direction": "forward",
+        "mode": "loop",
+        "spread": 0.5,
+        "centre": {
+          "mode": "fixed",
+          "pan": 0.5,
+          "tilt": 0.5
+        },
+        "fadeIn": 1,
+        "fadeOut": 1,
+        "id": "demo-efx-heart",
+        "slot": 3,
+        "name": "Gobo heart",
+        "shape": "demo-efx-shape-heart",
+        "width": 0.3,
+        "height": 0.3,
+        "speed": 8
+      }
+    ],
+    "shapes": [
+      {
+        "id": "demo-efx-shape-heart",
+        "name": "Heart",
+        "points": [
+          [
+            0,
+            0.55
+          ],
+          [
+            0.35,
+            0.95
+          ],
+          [
+            0.85,
+            0.85
+          ],
+          [
+            0.95,
+            0.35
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -0.95,
+            0.35
+          ],
+          [
+            -0.85,
+            0.85
+          ],
+          [
+            -0.35,
+            0.95
+          ]
+        ],
+        "smooth": true
+      }
+    ],
+    "presets": [
+      {
+        "lissajous": {
+          "a": 3,
+          "b": 2,
+          "phase": 90
+        },
+        "rotation": 0,
+        "followTempo": false,
+        "beats": 4,
+        "direction": "forward",
+        "mode": "loop",
+        "spread": 0,
+        "centre": {
+          "mode": "fixed",
+          "pan": 0.5,
+          "tilt": 0.5
+        },
+        "fadeIn": 3,
+        "fadeOut": 3,
+        "id": "demo-efx-preset-slow",
+        "name": "Slow and wide",
+        "shape": "circle",
+        "width": 0.6,
+        "height": 0.4,
+        "speed": 4
+      }
+    ]
+  }
 }

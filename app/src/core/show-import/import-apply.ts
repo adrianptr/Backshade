@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ShowAudio } from '../../shared/audio/audio';
+import { EFX_SLOTS, type ShowEfx } from '../../shared/efx/efx';
 import { CHASER_SLOTS, SCENE_SLOTS, type Chaser, type Scene, type ShowMemories, type UniverseLevels } from '../../shared/console/memories';
 import { findFreeAddress, findFreeNumber, fixturesInRange, occupiedRanges } from '../../shared/patch/address-map';
 import { matrixSegments } from '../../shared/patch/matrix';
@@ -29,6 +30,7 @@ import { mediaItemKind, type ImportShow } from './import-catalog';
 export interface ImportPlan {
     patch: ShowPatch | null;
     memories: ShowMemories | null;
+    efx: ShowEfx | null;
     audio: ShowAudio | null;
     video: ShowVideo | null;
     operators: ShowOperator[] | null;
@@ -131,6 +133,7 @@ export function planImport(
     // Patch: fixtures and matrices on their addresses, moved or replacing what is there
     let patch: ShowPatch | null = null;
     const patchIds = new Map<string, string>();
+    const groupIds = new Map<string, string>();
     const moves: ChannelMove[] = [];
     const work = (): ShowPatch => {
         patch ??= structuredClone(to.patch);
@@ -221,7 +224,9 @@ export function planImport(
         const current = work();
         const used = current.groups.map((item) => ({ number: item.number }));
         const members = group.fixtures.flatMap((id) => patchIds.has(id) ? [patchIds.get(id)!] : []);
-        current.groups.push({ ...group, id: randomUUID(), number: findFreeNumber(used, 1, group.number), fixtures: members });
+        const groupId = randomUUID();
+        groupIds.set(group.id, groupId);
+        current.groups.push({ ...group, id: groupId, number: findFreeNumber(used, 1, group.number), fixtures: members });
         done();
     }
     const moveLevels = (levels: readonly UniverseLevels[]): UniverseLevels[] => {
@@ -315,6 +320,51 @@ export function planImport(
         }
     }
 
+    // Movement effects: their slot, the first free slot or in place of the one there; their fixtures and groups follow the import
+    let efx: ShowEfx | null = null;
+    const efxIds = new Map<string, string>();
+    for (const item of [...from.efx.efx].sort((a, b) => a.slot - b.slot)) {
+        if (!chosen('efx', item.id)) {
+            continue;
+        }
+        efx ??= structuredClone(to.efx);
+        const resolution = decide('efx', item.id);
+        if (resolution === 'skip') {
+            skip();
+            continue;
+        }
+        let slot = item.slot;
+        let id: string = randomUUID();
+        const occupant = efx.efx.findIndex((other) => other.slot === item.slot);
+        if (occupant >= 0) {
+            if (resolution === 'replace') {
+                id = efx.efx.splice(occupant, 1)[0].id;
+            } else {
+                const free = firstFree(new Set(efx.efx.map((other) => other.slot)), EFX_SLOTS);
+                if (free === null) {
+                    skip();
+                    continue;
+                }
+                slot = free;
+            }
+        }
+        // A shape of the user comes with the EFX that uses it, unless the show has it already
+        const custom = from.efx.shapes.find((shape) => shape.id === item.shape);
+        if (custom !== undefined && !efx.shapes.some((shape) => shape.id === custom.id)) {
+            efx.shapes.push(structuredClone(custom));
+        }
+        efxIds.set(item.id, id);
+        efx.efx.push({
+            ...item,
+            id,
+            slot,
+            fixtures: item.fixtures.flatMap((fixture) => patchIds.has(fixture) ? [patchIds.get(fixture)!] : []),
+            groups: item.groups.flatMap((group) => groupIds.has(group) ? [groupIds.get(group)!] : [])
+        });
+        done();
+    }
+    efx?.efx.sort((a, b) => a.slot - b.slot);
+
     // Scenes and chasers: their slot, the first free slot, or in place of the scene there
     let memories: ShowMemories | null = null;
     const sceneIds = new Map<string, string>();
@@ -360,7 +410,8 @@ export function planImport(
             levels: moveLevels(scene.levels),
             matrices,
             audio: scene.audio === null ? null : audioIds.get(scene.audio) ?? null,
-            video: sceneVideo
+            video: sceneVideo,
+            efx: scene.efx.flatMap((id) => efxIds.has(id) ? [efxIds.get(id)!] : [])
         });
         done();
     }
@@ -449,5 +500,5 @@ export function planImport(
         done();
     }
 
-    return { patch, memories, audio, video, operators, stage, copies, result };
+    return { patch, memories, efx, audio, video, operators, stage, copies, result };
 }

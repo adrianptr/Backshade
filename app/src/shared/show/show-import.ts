@@ -1,5 +1,5 @@
 /**
- * Import from another show: scenes, chasers, fixtures (with matrices and
+ * Import from another show: scenes, chasers, movement effects, fixtures (with matrices and
  * groups), audio (playlist items and files), video (outputs, text gobos,
  * timers and files), images, operators and the 3D stage (its scenery and
  * its placed fixtures). Every item lists the items it
@@ -9,13 +9,13 @@
  */
 
 /** Categories of the import dialog */
-export const IMPORT_CATEGORIES = ['scenes', 'chasers', 'fixtures', 'audio', 'video', 'images', 'operators', 'stage'] as const;
+export const IMPORT_CATEGORIES = ['scenes', 'chasers', 'efx', 'fixtures', 'audio', 'video', 'images', 'operators', 'stage'] as const;
 
 export type ImportCategory = typeof IMPORT_CATEGORIES[number];
 
 /** Kind of an importable item */
 export type ImportItemKind =
-    | 'scene' | 'chaser'
+    | 'scene' | 'chaser' | 'efx'
     | 'fixture' | 'matrix' | 'group'
     | 'audioItem' | 'audioFile'
     | 'videoSurface' | 'videoOutput' | 'videoPreset' | 'gobo' | 'timer' | 'videoFile'
@@ -27,6 +27,7 @@ export type ImportItemKind =
 export const IMPORT_KIND_CATEGORY: Readonly<Record<ImportItemKind, ImportCategory>> = {
     scene: 'scenes',
     chaser: 'chasers',
+    efx: 'efx',
     fixture: 'fixtures',
     matrix: 'fixtures',
     group: 'fixtures',

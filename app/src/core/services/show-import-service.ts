@@ -106,6 +106,9 @@ export function registerShowImportService(router: RequestRouter, bus: EventBus, 
         if (plan.video !== null) {
             session.setVideo(plan.video);
         }
+        if (plan.efx !== null) {
+            session.setEfx(plan.efx);
+        }
         if (plan.memories !== null) {
             session.setMemories(plan.memories);
         }

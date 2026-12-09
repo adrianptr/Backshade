@@ -221,6 +221,20 @@ export function buildCatalog(source: ImportShow, target: ImportShow, currentOper
         });
     }
 
+    // Movement effects: they need the fixtures and groups they move
+    const efxSlots = new Map(to.efx.efx.map((efx) => [efx.slot, efx.name]));
+    for (const efx of from.efx.efx) {
+        const occupant = efxSlots.get(efx.slot);
+        items.push({
+            key: importKey('efx', efx.id),
+            kind: 'efx',
+            label: efx.name,
+            detail: `E${efx.slot}`,
+            requires: [...efx.fixtures.flatMap(patchKey), ...efx.groups.filter((id) => from.patch.groups.some((group) => group.id === id)).map((id) => importKey('group', id))],
+            conflict: occupant === undefined ? null : { kind: 'slot', with: occupant, resolutions: ALL }
+        });
+    }
+
     // Operators: a name already used collides; the operator who entered is never replaced
     for (const operator of from.operators) {
         const same = to.operators.find((item) => item.name.toLowerCase() === operator.name.toLowerCase());

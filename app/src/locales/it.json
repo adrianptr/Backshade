@@ -1449,6 +1449,7 @@
       "categories": {
         "scenes": "Scene",
         "chasers": "Chaser",
+        "efx": "EFX",
         "fixtures": "Fixture",
         "audio": "Audio",
         "video": "Video",
@@ -1459,6 +1460,7 @@
       "kinds": {
         "scene": "Scena",
         "chaser": "Chaser",
+        "efx": "EFX",
         "fixture": "Fixture",
         "matrix": "Matrice",
         "group": "Gruppo",

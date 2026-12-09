@@ -324,7 +324,7 @@ Decided by the human on 2026-12-09: an EFX moves the fixtures it names (patched 
 - [x] 17.3 Shapes of the user (closed path of points on a pan/tilt square, optionally a smooth curve) and presets of parameters, saved in the show and reused (data and engine headless tested; the drawing on the square is in the editor of 17.6)
 - [x] 17.5 EFX started and stopped like scenes and chasers: grid keys and monitors, MIDI keys, EFX clips on the light tracks (also the tracks of the clients of a Direction, with the EFX listed in their definitions and the directed command `efx.setActive`), scenes that start EFX, and the picture of the running show for a redundancy (headless tested). The panel with the bank of 12 keys is part of the editor (17.6)
 - [x] 17.6 Editor in the Console section: panel with the bank of 12 EFX keys (press turns on and off, Edit and empty keys open the dialog, Stop all), dialog with all the parameters, the fixtures and groups, presets and a preview of the path with the heads moving along it, and the dialog of the shapes of the user drawn on the square (`PathEditor` in the framework); the 3D stage follows the heads by itself because it reads the output frames (not yet tried by eye: see TESTING.md)
-- [ ] 17.7 Demo project and import from other shows
+- [x] 17.7 Demo project and import from other shows: the demos have three EFX (wash circle, beams eight on the shared tempo, gobo heart drawn by the user), a preset, a scene that starts one and an EFX clip on the light track of the timeline (also on the Direction demo); the import dialog has an EFX category with their fixtures, groups and shape of the user (headless tested)
 
 ## Phase 18 - Detachable sections
 
